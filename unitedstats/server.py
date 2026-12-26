@@ -52,6 +52,7 @@ from unitedstats.noaa import tools as noaa
 from unitedstats.nyfed import tools as nyfed
 from unitedstats.phillyfed import tools as phillyfed
 from unitedstats.planner.tools import plan_query
+from unitedstats.profile.tools import us_get_place_profile
 from unitedstats.reproduce.tools import reproduce_code_tool
 from unitedstats.treasury import tools as treasury
 from unitedstats.usaspending import tools as usaspending
@@ -113,7 +114,8 @@ mcp = FastMCP(
         "of jobs and GDP growth were revised since the 1960s. "
         "us_search_docs finds "
         "how an agency defines or measures something, in its own words. "
-        "us_get_release_calendar says when the next figures come out."
+        "us_get_release_calendar says when the next figures come out. "
+        "us_get_place_profile gives the key figures of one state or county in one call."
     ),
 )
 names = []
@@ -124,6 +126,7 @@ for function in (
     docs.us_search_docs,
     docs.us_read_doc,
     calendar.us_get_release_calendar,
+    us_get_place_profile,
     export_excel,
     bls.bls_search_series,
     bls.bls_get_series,

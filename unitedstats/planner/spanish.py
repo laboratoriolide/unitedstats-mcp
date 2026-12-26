@@ -727,6 +727,13 @@ como se (?:mide|miden) | how is measured
 como (?:cuenta|cuentan|se cuenta|se cuentan) | how does the count as
 glosario | glossary
 
+# About a place
+(?:hablame|cuentame)(?: algo| mas)? | tell me about
+que sabes | what do you know about
+perfil | profile
+panorama | overview
+(?:datos|cifras) (?:clave|principales|basic[oa]s) | key facts
+
 # Weather, food and farms
 temperatura | temperature
 precipitacion | precipitation
