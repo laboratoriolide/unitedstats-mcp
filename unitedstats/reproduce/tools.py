@@ -41,6 +41,7 @@ from unitedstats.fna import scripts as fna
 from unitedstats.frb import scripts as frb
 from unitedstats.hmda import scripts as hmda
 from unitedstats.irs import scripts as irs
+from unitedstats.nces import graduation_scripts as graduation
 from unitedstats.nces import scripts as nces
 from unitedstats.ncua import scripts as ncua
 from unitedstats.noaa import scripts as noaa
@@ -118,6 +119,8 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "bts_get_transport": bts.transport_scripts,
     "nces_get_test_scores": nces.scores_scripts,
     "nces_compare_states": nces.states_scripts,
+    "nces_get_graduation_rates": graduation.rates_scripts,
+    "nces_compare_graduation_rates": graduation.states_scripts,
     "bjs_get_victimization": bjs.victimization_scripts,
     "bjs_get_violent_crime_trend": bjs.trend_scripts,
     "bjs_get_victimization_by_group": bjs.group_scripts,

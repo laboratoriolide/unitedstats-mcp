@@ -333,7 +333,7 @@ def test_a_question_without_a_grade_gets_both():
 def test_what_is_not_covered_is_said(question):
     plan = plan_query(question)
     assert not plan.topics
-    assert "graduation rates" in plan.not_covered[0].label
+    assert "enrollment" in plan.not_covered[0].label
 
 
 @pytest.fixture(scope="module")

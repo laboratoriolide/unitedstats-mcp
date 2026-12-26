@@ -1,4 +1,4 @@
-"""Reads NAEP scores and their changes again for check_answer."""
+"""Reads NAEP scores, their changes and graduation rates again for check_answer."""
 
 from typing import get_args
 
@@ -11,12 +11,12 @@ from unitedstats.answer_check.schemas import (
 )
 from unitedstats.core.errors import InvalidInput
 from unitedstats.core.models import Provenance
-from unitedstats.nces import client, scores
+from unitedstats.nces import client, graduation, graduation_table, scores
 from unitedstats.nces.constants import STATISTICS, Grade, Measure, Subject
 
 FORM = (
-    "'scores/reading/4/average_score/Texas' or "
-    "'change/reading/4/average_score/2019/Texas'"
+    "'scores/reading/4/average_score/Texas', "
+    "'change/reading/4/average_score/2019/Texas' or 'graduation/all_students/Texas'"
 )
 Read = tuple[ReadSeries, list[Provenance]]
 MAX_CHANGES = 5
@@ -95,7 +95,31 @@ async def _changes(
     return series, provenance
 
 
+async def _graduation(group: str, place: str) -> Read:
+    chosen = pick(group, graduation_table.GROUPS, "group")
+    name = graduation.check_place(place)
+    table, provenance = await graduation_table.load()
+    observations = {}
+    for (row, of, year), rate in table.rates.items():
+        if (row, of) == (name, chosen):
+            # '2021-2022' in the answer is the school year 2021-22.
+            first = int(year[:4])
+            notes = (f"{rate.bound}, not an exact figure",) if rate.bound else ()
+            observations[f"{first}-{first + 1}"] = ReadObservation(
+                rate.value, footnotes=(*notes, *rate.notes)
+            )
+    series = ReadSeries(
+        observations,
+        units=graduation.UNITS,
+        place=name,
+        note=f"{graduation.DEFINITION} {graduation.ROUNDING_WARNING}",
+    )
+    return series, [provenance]
+
+
 async def _read(series_id: str, wanted: Wanted) -> Read:
+    if series_id.strip().startswith("graduation/"):
+        return await _graduation(*split_id(series_id, 3, FORM)[1:])
     kind, subject, grade, measure, place = split_id(series_id, 5, FORM)
     if kind not in ("scores", "change"):
         raise InvalidInput(f"{series_id!r} is not a series_id. Write it as {FORM}.")

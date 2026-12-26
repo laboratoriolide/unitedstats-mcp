@@ -636,6 +636,12 @@ alumnos | students
 cuarto grado | fourth grade
 octavo grado | eighth grade
 tasas? de graduacion | graduation rate
+tasas? de graduacion universitaria | college graduation rate
+graduacion (?:de|en) (?:la )?(?:escuela )?(?:secundaria|preparatoria|bachillerato) | high school graduation
+tasas? de graduacion (?:de|en) (?:la )?(?:escuela )?(?:secundaria|preparatoria|bachillerato) | high school graduation rate
+se graduan? (?:de|en) (?:la )?(?:secundaria|preparatoria|bachillerato) | graduate from high school
+terminan? (?:la )?(?:secundaria|preparatoria|bachillerato) | finish high school
+(?:tasas? de )?(?:desercion|abandono) escolar | dropout rate
 matricula escolar | school enrollment
 crimenes | crimes
 delito | crime

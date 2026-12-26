@@ -102,6 +102,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses. The `scorecard_` tools are for [local use only](#colleges) |
 | `scorecard_get_colleges` | Returns the costs, admission, graduation, debt and later earnings of 1 to 10 colleges side by side |
 | `scorecard_compare_state` | Puts the colleges of one state in the order of one measure |
+| `nces_get_graduation_rates` | Returns high school graduation rates by school year, for the nation, states and student groups |
+| `nces_compare_graduation_rates` | Compares the graduation rates of all states in one school year, for all students or one group |
 | `bjs_get_victimization` | Returns how common each kind of crime is, violent and property, with margins of error, or the share reported to police |
 | `bjs_get_violent_crime_trend` | Returns the rate of violent crime each year from 1993 to 2024 |
 | `bjs_get_victimization_by_group` | Returns rates of violent crime by sex, race, age, income, marital status or type of area of the victim |
@@ -557,7 +559,7 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 | `usdm` | `area_percent/D1/Texas` for D1 or worse, `area_percent/D1-only/Texas` for D1 alone, `people/D1/US`, by the date of the map |
 | `hmda` | `originated/Texas`, `denial_rate/United States`, `denial_rate/race/Asian/Texas` |
 | `epa` | `aqi/days_over_100/Houston, TX`, `aqi/median_aqi/Harris County, Texas` |
-| `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period` |
+| `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period`; `graduation/all_students/Texas`, with `2021-2022` as the period of the school year 2021-22 |
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
 | `scorecard` | `graduation_rate/204796`, a measure and the college's ID |
 | `fbi` | `yearly/homicide/US`, `yearly_rate/burglary/Texas`, `city/robbery/Chicago, Illinois` or `city_rate/...`, by year. With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |

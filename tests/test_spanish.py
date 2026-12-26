@@ -76,6 +76,7 @@ FIRST_TOPIC = {
     "Air quality": "¿Cómo está la calidad del aire en Ohio?",
     "Colleges": "¿Cuánto cuesta la matrícula en la Universidad de Harvard?",
     "School test scores": "¿Subieron los puntajes de los exámenes?",
+    "High school graduation": "¿Cuál es la tasa de graduación de la secundaria?",
     "Medicare enrollment": "¿Cuántos beneficiarios de Medicare hay en Texas?",
     "Medicaid and CHIP": "¿Cuántos niños están inscritos en Medicaid?",
     "Crime, from a survey": "¿Cuántos robos de autos hubo en 2025?",

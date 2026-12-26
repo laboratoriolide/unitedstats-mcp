@@ -48,7 +48,8 @@ from unitedstats.irs.constants import (
     MIGRATION_KNOWN_YEAR,
     STATES,
 )
-from unitedstats.nces.constants import SCALES, Grade, Subject
+from unitedstats.nces.constants import NATION, SCALES, Grade, Subject
+from unitedstats.nces.graduation_table import Group
 from unitedstats.ncua.constants import FIRST_YEAR as CREDIT_UNIONS_FIRST_YEAR
 from unitedstats.phillyfed.constants import MAX_MONTHS as MAX_REVISED_MONTHS
 from unitedstats.phillyfed.constants import MAX_QUARTERS as MAX_REVISED_QUARTERS
@@ -166,6 +167,8 @@ FUEL = Source("bts_get_transport", 1991)
 # The newest year of emissions when this was written.
 EMISSIONS_KNOWN_YEAR = 2024
 TEST_SCORES = Source("nces_get_test_scores", 1990)
+# By the year in which the school year ends (read 2026-12-25).
+GRADUATION = Source("The graduation rate tools", 2012, 2022)
 MEDICARE = Source("cms_get_medicare_enrollment", 2013)
 MEDICAID = Source("cms_get_medicaid_enrollment", 2017)
 REPORTED_CRIME = Source("fbi_get_reported_crime", fbi.FIRST_YEAR)
@@ -1863,6 +1866,67 @@ def _colleges(question: str) -> tuple[PlanStep, ...]:
             note,
         ),
     )
+# What a question calls the student groups of the graduation rates.
+GRADUATION_GROUPS: tuple[tuple[str, Group], ...] = (
+    (r"\b(?:black|african[- ]american)\b", "black"),
+    (r"\b(?:hispanic|latin[oa])s?\b", "hispanic"),
+    (r"\bwhite\b", "white"),
+    (r"\basian\b", "asian"),
+    (r"\b(?:native american|american indian)s?\b", "american_indian_alaska_native"),
+    (r"\benglish (?:language )?learners?\b|\blearning english\b", "english_learners"),
+    (r"\bdisabilit(?:y|ies)\b|\bdisabled\b", "students_with_disabilities"),
+    (r"\b(?:low[- ]income|poor|disadvantaged)\b", "economically_disadvantaged"),
+    (r"\bhomeless\b", "homeless"),
+    (r"\bfoster (?:care|child|children|kids|youth)\b", "foster_care"),
+)
+
+
+def _graduation(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    # "2021-22" ends in 2022, and so does the school year of the class of 2022.
+    ends = re.sub(
+        r"\b((?:19|20)\d\d)[-/\u2013](?:20)?(\d\d)\b",
+        lambda m: str(int(m[1]) + 1) if (int(m[1]) + 1) % 100 == int(m[2]) else m[0],
+        question,
+    )
+    states = questions.states(question)
+    groups = [group for words, group in GRADUATION_GROUPS if re.search(words, text)]
+    ranked = not states and (
+        questions.asks_which(question, "state") or questions.asks_each_state(question)
+    )
+    when, note = GRADUATION.one_year(ends) if ranked else GRADUATION.span(ends)
+    if when:
+        note += (
+            " A year is taken as the one in which the school year ends: 2022 is "
+            "'2021-22', the class of 2022."
+        )
+    if groups and questions.period(question):
+        note += " The table has student groups for its last two school years only."
+
+    def school_year(year: int) -> str:
+        return f"{year - 1}-{year % 100:02}"
+
+    what: dict[str, Any] = {}
+    if ranked:
+        if when:
+            what["school_year"] = school_year(when["years"][0])
+        purpose = "The graduation rate of every state, highest first"
+        chosen = [{"group": group} | what for group in groups] or [what]
+        return tuple(
+            PlanStep("nces_compare_graduation_rates", purpose, which, note.strip())
+            for which in chosen
+        )
+    if states:
+        nation = [NATION] if re.search(wording.SETS_AGAINST, text) else []
+        what["places"] = [*states[: 5 - len(nation)], *nation]
+    if groups or re.search(r"\b(?:race|racial|ethnic\w*|student groups?)\b", text):
+        what["by_group"] = True
+    if "start_year" in when:
+        what["start"] = school_year(when["start_year"])
+    if "end_year" in when:
+        what["end"] = school_year(when["end_year"])
+    purpose = "The graduation rate of public high schools by school year"
+    return (PlanStep("nces_get_graduation_rates", purpose, what, note.strip()),)
 
 
 POPULATION_SHARE = re.compile(
@@ -5075,6 +5139,29 @@ TOPICS = (
         unless=wording.NOT_ONE_COLLEGE,
         takes=("state", "city"),
         local_only=("Department of Education", "https://collegescorecard.ed.gov/"),
+        "High school graduation rates",
+        ("graduation rate", "graduation gap"),
+        (),
+        (
+            (
+                "This is the percent of public school students who finish in 4 years. "
+                "It is not 100 minus the dropout rate, nor the share of adults with a "
+                "diploma, and it does not give the number of graduates."
+            ),
+            (
+                "Some rates are missing, or given only as 'at least 90 percent'. Say it "
+                "in those words, and never as a number."
+            ),
+            (
+                "States set their own requirements for a diploma, so do not explain a "
+                "gap between two states by their schools alone."
+            ),
+        ),
+        build=_graduation,
+        asks=said(wording.FINISH_HIGH_SCHOOL),
+        # "High school and college graduation rates" asks for both.
+        unless=rf"(?<!high school and )(?:{wording.NOT_THE_RATE})",
+        takes=("state",),
     ),
     Topic(
         "Medicare enrollment",
@@ -5587,8 +5674,8 @@ NOT_COVERED = (
         "https://bjs.ojp.gov/",
     ),
     Gap(
-        "Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)",
-        ("enrollment", "enrolled", "graduation rate", "sat score", "act score", "pisa"),
+        "Schools: enrollment and other tests (SAT, ACT, PISA)",
+        ("enrollment", "enrolled", "sat score", "act score", "pisa"),
         "National Center for Education Statistics",
         "https://nces.ed.gov/",
         asks=said(wording.HOW_MANY_STUDENTS),
@@ -5601,6 +5688,13 @@ NOT_COVERED = (
         "https://nces.ed.gov/programs/digest/d24/tables/dt24_330.10.asp",
         asks=said(wording.COLLEGE_COSTS_OVER_TIME),
         on_fred=True,
+    ),
+    Gap(
+        "Dropout rates, and graduation rates of colleges",
+        ("dropout rate",),
+        "National Center for Education Statistics",
+        "https://nces.ed.gov/programs/digest/",
+        asks=said(wording.NOT_THE_RATE),
     ),
     Gap(
         "Weather forecasts, daily or city weather, and snowfall",

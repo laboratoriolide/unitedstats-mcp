@@ -141,6 +141,7 @@ def test_three_entry_tools():
         ("mortgage applications denied by race", "hmda_get_home_loans"),
         ("home loans in my county", "hmda_get_home_loans"),
         ("math test scores of students", "nces_get_test_scores"),
+        ("high school graduation rate", "nces_get_graduation_rates"),
         ("states with the best schools", "nces_compare_states"),
         ("crime rate", "bjs_get_victimization"),
         ("stolen cars", "bjs_get_victimization"),

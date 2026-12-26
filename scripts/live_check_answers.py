@@ -279,6 +279,8 @@ NEWEST = [
     ("nces", "scores/reading/4/average_score/Texas"),
     ("nces", "scores/mathematics/8/at_or_above_proficient/United States"),
     ("nces", "change/reading/4/average_score/2019/Texas"),
+    ("nces", "graduation/all_students/Texas"),
+    ("nces", "graduation/english_learners/United States"),
     ("bjs", "redesigned/rate/Robbery"),
     ("bjs", "victimization/number/Total property crime"),
     ("bjs", "victimization/percent_reported/Burglary/trespassing"),

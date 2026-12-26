@@ -464,7 +464,7 @@ def _check_period(
 
     `cited`: the periods of every figure from this series.
     """
-    year, kind, _ = parts(period)
+    year, kind, size = parts(period)
     months = asked(question, kind)
     if not months:
         if str(year) in question:

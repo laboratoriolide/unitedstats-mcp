@@ -643,6 +643,21 @@ FOURTH_GRADE = r"\b(?:fourth|4th)[- ]grade\w*|\bgrade 4\b|\belementary school"
 EIGHTH_GRADE = r"\b(?:eighth|8th)[- ]grade\w*|\bgrade 8\b|\bmiddle school"
 TWELFTH_GRADE = r"\b(?:twelfth|12th)[- ]grade\w*|\bgrade 12\b|\bhigh school"
 PANDEMIC = r"\b(?:pandemic|covid\w*|learning loss)\b"
+_HIGHER_EDUCATION = r"\b(?:colleges?|universit(?:y|ies)|bachelor'?s?|undergraduates?)\b"
+COLLEGE_GRADUATION = (
+    rf"{_HIGHER_EDUCATION}{NEAR}\b(?:graduation|completion) rates?\b"
+    r"|\bgraduation rates? (?:of|at|for|from|in) (?:\w+ ){0,3}?" + _HIGHER_EDUCATION
+)
+# Other measures than the high school graduation rate.
+DROPOUTS = r"\bdrop(?:s|ped|ping)?[- ]?outs? (?:rates?|of (?:high )?school)\b"
+NOT_THE_RATE = rf"{COLLEGE_GRADUATION}|{DROPOUTS}"
+_FINISH = r"\b(?:graduat(?:e|es|ed|ing)|finish\w*|complet(?:e|es|ed|ing))\b"
+_SENIORS = r"\b(?:students?|pupils?|kids?|children|teen\w*|seniors?)\b"
+FINISH_HIGH_SCHOOL = (
+    rf"\bhigh school graduation\b|\bgraduat\w+ on time\b|\bon[- ]time graduation\b"
+    rf"|{_SENIORS}{NEAR}{_FINISH} (?:from )?high school\b"
+    rf"|\bhigh school {_SENIORS}{NEAR}{_FINISH}"
+)
 SETS_AGAINST = (
     r"\b(?:compar\w+|than|versus|vs|above|below|average|better|worse|higher|lower)\b"
 )

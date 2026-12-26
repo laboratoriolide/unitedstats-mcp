@@ -193,6 +193,8 @@ HINTS: dict[str, str] = {
     "Colleges: costs, admission, graduation, debt and later earnings": (
         "college university campus tuition admission admitted accepted attend degree "
         "undergraduate freshman dorm scholarship ivy harvard yale princeton stanford"
+    "High school graduation rates": (
+        "graduate graduation diploma finish complete high school senior student"
     ),
     "Crime, from a survey of victims": (
         "crime criminal victim steal stolen thief robber burglar rob attack violence "

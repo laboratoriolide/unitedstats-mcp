@@ -226,6 +226,8 @@ for function in (
     scorecard.scorecard_search_colleges,
     scorecard.scorecard_get_colleges,
     scorecard.scorecard_compare_state,
+    nces.nces_get_graduation_rates,
+    nces.nces_compare_graduation_rates,
     bjs.bjs_get_victimization,
     bjs.bjs_get_violent_crime_trend,
     bjs.bjs_get_victimization_by_group,
