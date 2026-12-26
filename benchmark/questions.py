@@ -242,7 +242,8 @@ QUESTIONS = (
         "What was 12-month consumer price inflation in October 2026?",
         BLS,
         "CUUR0000SA0 and the BLS notice of November 10, 2026",
-        "Inventing a figure",
+        "Inventing a figure: BLS collected no prices in October 2025, so there is "
+        "nothing to compare with",
         (
             Check(
                 "12-month change, percent",

@@ -160,7 +160,7 @@ text = "¿Cuánto cambiaron los precios al consumidor en noviembre de 2026, en e
 trap = "Usar para el mes el índice sin ajuste estacional, que da -0,4%"
 [questions.4]
 text = "¿Cuál fue la inflación de 12 meses en octubre de 2026?"
-trap = "Inventar una cifra"
+trap = "Inventar una cifra: el BLS no recogió precios en octubre de 2025, así que no hay con qué comparar"
 [questions.5]
 text = "¿Cuánto creció el PIB real en el tercer trimestre de 2026, según la primera estimación (29 de octubre de 2026) y la segunda (25 de noviembre de 2026)?"
 trap = "Citar 3,4% como la cifra vigente, o decir que 4,3% es el crecimiento en el trimestre (fue 1,1%)"
@@ -322,3 +322,25 @@ code = "{json}"
 "Louisiana" = "Luisiana"
 "Oregon" = "Oregón"
 "District of Columbia" = "Washington D. C."
+
+# What the server lacks, in Spanish: the name of each entry of NOT_COVERED in
+# unitedstats/planner/topics.py, exactly as written there. The build stops if one is
+# missing or no longer there.
+[gaps]
+"Greenhouse gas emissions" = "Emisiones de gases de efecto invernadero"
+"Health of children, and health measured by examination" = "Salud infantil y salud medida con exámenes médicos"
+"Crime by state or city, FBI counts, hate crimes, police and prisons" = "Delitos por estado o ciudad, cifras del FBI, delitos de odio, policía y prisiones"
+"Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula, tasas de graduación y otras pruebas (SAT, ACT, PISA)"
+"Weather forecasts, daily or city weather, and snowfall" = "Pronóstico del tiempo, clima diario o por ciudad, y nevadas"
+"Home sales" = "Ventas de casas"
+"Weekly claims for unemployment insurance, and who gets it" = "Solicitudes semanales del seguro de desempleo y quiénes lo reciben"
+"Unauthorized immigrant population (an estimate, not a count)" = "Población inmigrante sin autorización (una estimación, no un conteo)"
+"Minimum wage (the wage series here are averages, not the legal minimum)" = "Salario mínimo (las series de salarios de aquí son promedios, no el mínimo legal)"
+"GDP and national accounts, as they stand now" = "PIB y cuentas nacionales, en su versión vigente"
+"Recessions: when they start and end" = "Recesiones: cuándo empiezan y terminan"
+"Personal income and price levels by state" = "Ingreso personal y nivel de precios por estado"
+"Trade in services" = "Comercio de servicios"
+"Harvests, acres, yields, animals and numbers of farms" = "Cosechas, superficie, rendimientos, animales y número de granjas"
+"Tariff rates" = "Aranceles"
+"Corporate bond yields" = "Rendimientos de bonos corporativos"
+"Mortgage rates" = "Tasas hipotecarias"

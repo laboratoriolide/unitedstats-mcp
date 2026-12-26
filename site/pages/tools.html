@@ -1,19 +1,39 @@
-{en}Tools and sources · UnitedStats{es}Herramientas y fuentes · UnitedStats{/}
-{en}Search the UnitedStats tools and see what each US official source covers.{es}Busca entre las herramientas de UnitedStats y mira qué cubre cada fuente oficial de EE. UU.{/}
+{en}What it covers · UnitedStats{es}Qué cubre · UnitedStats{/}
+{en}Find out if UnitedStats has official US figures on your subject, for which places and years, and what it lacks.{es}Averigua si UnitedStats tiene cifras oficiales de EE. UU. sobre tu tema, para qué lugares y años, y qué le falta.{/}
 <section class="top field">
   <h1>{en}{{tool_count}} tools over {{source_count}} official sources{es}{{tool_count}} herramientas para {{source_count}} fuentes oficiales{/}</h1>
-  <p class="intro">{en}Your assistant sees three tools and finds the rest with this same search. Try it in English or Spanish.{es}Tu asistente ve tres herramientas y encuentra las demás con esta misma búsqueda. Pruébala en español o en inglés.{/}</p>
-  <form class="search" role="search">
-    <label for="q">{en}What do you want to know?{es}¿Qué quieres saber?{/}</label>
-    <input id="q" type="search" autocomplete="off" placeholder="{en}mortgage, banks, immigration from Ecuador…{es}vivienda, bancos, inmigración de Ecuador…{/}">
-    <p class="tries">{en}<button type="button">national debt</button><button type="button">wages by state</button><button type="button">hurricane aid</button><button type="button">leaving California</button>{es}<button type="button">deuda pública</button><button type="button">salarios por estado</button><button type="button">huracanes</button><button type="button">exportaciones a Ecuador</button>{/}</p>
+  <p class="intro">{en}Look up your subject to see the places and years with figures, and a question to ask your assistant. The page also lists <a href="#gaps">what UnitedStats lacks</a>.{es}Busca tu tema para ver los lugares y años con cifras, y una pregunta para tu asistente. La página también dice <a href="#gaps">qué le falta a UnitedStats</a>.{/}</p>
+  <noscript><style>.ask{display:none}{{place_rules}}</style><p class="intro">{en}The search box needs JavaScript. Without it, choose a subject below or use your browser's own search.{es}El buscador necesita JavaScript. Sin él, elige un tema abajo o usa la búsqueda de tu navegador.{/}</p></noscript>
+  <form class="search finder" role="search">
+    <div class="ask">
+      <label for="q">{en}What do you want to know?{es}¿Qué quieres saber?{/}</label>
+      <input id="q" name="q" type="search" autocomplete="off" aria-describedby="found" placeholder="{en}rent, banks, immigration…{es}alquiler, bancos, inmigración…{/}">
+    </div>
+    <div>
+      <label for="place">{en}For which place?{es}¿De qué lugar?{/}</label>
+      <select id="place" name="place"><option value="">{en}Any{es}Cualquiera{/}</option>{{place_options}}</select>
+    </div>
+    <p class="tries ask">{en}<button type="button">wages by state</button><button type="button">hurricane aid</button><button type="button">leaving California</button><button type="button">mortgage rates</button>{es}<button type="button">salarios por estado</button><button type="button">huracanes</button><button type="button">exportaciones a Ecuador</button><button type="button">tasas hipotecarias</button>{/}</p>
   </form>
+  <nav class="subjects" aria-label="{en}Subjects{es}Temas{/}"><ul>{{subject_links}}</ul></nav>
 </section>
-<section class="tools">
-  <p id="found" aria-live="polite" data-none="{en}No tool matches those words.{es}Ninguna herramienta coincide con esas palabras.{/}" data-some="{en}Best matches first{es}Primero las que mejor coinciden{/}"></p>
-  <div id="results"></div>
+<section class="tools" id="covered">
+  <h2>{en}What it covers{es}Qué cubre{/}</h2>
+  <div class="view"><p id="found" role="status" data-some="{en}{n} of {all} topics{es}{n} de {all} temas{/}" data-ranked="{en}Results: {n}, closest first{es}Resultados: {n}, primero los más cercanos{/}" data-none="{en}Nothing here matches. Try a broader word, or ask your assistant: UnitedStats tells it when it has no data.{es}No hay coincidencias. Prueba una palabra más general o pregúntale a tu asistente: UnitedStats le avisa cuando no tiene datos.{/}">{en}{{topic_count}} topics{es}{{topic_count}} temas{/}</p>
+    <p id="acts" hidden><button type="button" id="link">{en}Copy a link to this list{es}Copiar un enlace a esta lista{/}</button> <button type="button" id="clear">{en}Show all{es}Mostrar todo{/}</button></p></div>
+  <ul class="topics" id="results"></ul>
   <div id="all">
-{{tool_groups}}
+{{subject_groups}}
   </div>
+</section>
+<section class="tint" id="gaps">
+  <h2>{en}What it does not cover{es}Qué no cubre{/}</h2>
+  <p class="intro">{en}UnitedStats has no figures on these {{gap_count}} subjects. It says so instead of guessing, and names who publishes them. The list has what people ask for most, so it is not complete.{es}UnitedStats no tiene cifras sobre estos {{gap_count}} temas. Lo dice en lugar de adivinar, e indica quién las publica. La lista tiene lo que más se suele preguntar, así que no está completa.{/}</p>
+  <ul class="gaps">{{gap_rows}}</ul>
+</section>
+<section id="agencies">
+  <h2>{en}Every tool, by source{es}Todas las herramientas, por fuente{/}</h2>
+  <p class="intro">{en}You never call these yourself: your assistant finds the one it needs. This is what it reads about each one.{es}Tú no las llamas: tu asistente encuentra la que necesita. Esto es lo que lee sobre cada una. Las descripciones están en inglés.{/}</p>
+{{tool_groups}}
 </section>
 <script type="application/json" id="index">{{search_index}}</script>
