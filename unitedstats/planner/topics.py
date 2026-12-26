@@ -35,6 +35,8 @@ from unitedstats.census.small_area import FIRST_YEAR as SMALL_AREA_FIRST_YEAR
 from unitedstats.census.small_area import KNOWN_YEAR as SMALL_AREA_KNOWN_YEAR
 from unitedstats.dhs.constants import DEMONYMS, EDITION
 from unitedstats.dhs.flow_tables import PROTECTION_EDITION
+from unitedstats.eia.constants import KEY as EIA_KEY
+from unitedstats.eia.constants import MEASURES, MeasureName
 from unitedstats.fdic.constants import FIRST_YEAR as BANKS_FIRST_YEAR
 from unitedstats.hmda.constants import FIRST_YEAR as HOME_LOANS_FIRST_YEAR
 from unitedstats.irs.constants import (
@@ -154,6 +156,8 @@ CRASH_DEATHS = Source("bts_get_transport", 2008)
 CRASH_RATE = Source("This rate", 2013)
 TRAVEL = Source("bts_get_transport", 2000)
 FUEL = Source("bts_get_transport", 1991)
+# The newest year of emissions when this was written.
+EMISSIONS_KNOWN_YEAR = 2024
 TEST_SCORES = Source("nces_get_test_scores", 1990)
 MEDICARE = Source("cms_get_medicare_enrollment", 2013)
 MEDICAID = Source("cms_get_medicaid_enrollment", 2017)
@@ -1416,6 +1420,145 @@ def _fuel_prices(question: str) -> tuple[PlanStep, ...]:
             note,
         ),
     )
+
+
+ENERGY_REGIONS = (
+    "West Coast", "East Coast", "Gulf Coast", "Midwest", "New England", "Rocky Mountain",
+)  # fmt: skip
+
+
+def _energy(
+    measure: MeasureName,
+    purpose: str,
+    question: str,
+    **more: Any,
+) -> PlanStep:
+    """The places, and the years if it names no month and they are over."""
+    known = MEASURES[measure].places
+    newest = EMISSIONS_KNOWN_YEAR if measure.startswith("co2") else None
+    source = Source("eia_get_energy", MEASURES[measure].since, newest)
+    text = question.lower()
+    named = questions.states_alone(question)
+    if measure in ("gasoline_price", "diesel_price"):
+        cities = [city.name for city in questions.cities(question)]
+        named += [place for place in cities if place not in named]
+    regions = [place for place in ENERGY_REGIONS if place.lower() in text]
+    if not regions and re.search(r"\b(?:by|each|every|per|which|what) region\b", text):
+        regions = ["United States", *ENERGY_REGIONS]
+    named += regions
+    places = [place for place in named if place in known]
+    if questions.asks_which(question, "state") or questions.asks_each_state(question):
+        places = ["all states"] if len(set(STATES.values()) & known.keys()) > 1 else []
+    where: dict[str, Any] = {"places": places} if places else {}
+    asked = questions.dates(question)
+    yearly = (
+        asked is not None
+        and asked.unit == "year"
+        and (asked.first is None or asked.first.year < today().year)
+        and "annual" in MEASURES[measure].frequencies
+    )
+    when, note = source.dates(question, "year" if yearly else "month")
+    if yearly:
+        when = {"frequency": "annual"} | when
+    if absent := [place for place in named if place not in known]:
+        note = f"EIA has no {measure} for {', '.join(absent)}: say so. {note}".strip()
+    arguments = {"measure": measure} | where | more | when
+    return PlanStep("eia_get_energy", purpose, arguments, note)
+
+
+def _named(text: str, words: dict[str, str]) -> list[str]:
+    return [name for name, pattern in words.items() if re.search(pattern, text)]
+
+
+CUSTOMERS = {
+    "residential": r"\bresiden\w+|\bhomes?\b|\bhouseholds?\b",
+    "commercial": r"\bcommercial\b|\bbusiness(?:es)?\b|\bstores?\b",
+    "industrial": r"\bindustr\w+|\bfactor(?:y|ies)\b",
+}
+
+
+def _power_prices(question: str) -> tuple[PlanStep, ...]:
+    kinds = _named(question.lower(), CUSTOMERS)
+    more = {"categories": kinds} if kinds else {}
+    purpose = "The average price of electricity by kind of customer"
+    return (_energy("electricity_price", purpose, question, **more),)
+
+
+POWER_FUELS = {
+    "coal": r"\bcoal\b",
+    "natural_gas": r"\bnatural gas\b",
+    "nuclear": r"\bnuclear\b",
+    "wind": r"\bwind\b|\brenewable",
+    "solar": r"\bsolar\b|\brenewable",
+    "hydro": r"\bhydro|\brenewable",
+    "geothermal": r"\bgeothermal\b|\brenewable",
+    "wood": r"\brenewable",
+    "other_biomass": r"\brenewable",
+}
+
+
+def _power_made(question: str) -> tuple[PlanStep, ...]:
+    fuels = _named(question.lower(), POWER_FUELS)
+    more = {"categories": ["all", *fuels]} if fuels else {}
+    purpose = "Net generation of electricity by fuel, and by all fuels"
+    return (_energy("electricity_generation", purpose, question, **more),)
+
+
+def _local_fuel(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    others = re.search(r"\bgas(?:oline)?\b|\bfuel\b", text)
+    measures: list[MeasureName] = ["gasoline_price"]
+    if "diesel" in text:
+        measures = ["gasoline_price", "diesel_price"] if others else ["diesel_price"]
+    purpose = "The price of a gallon by region, state or city, by week"
+    return tuple(_energy(name, purpose, question) for name in measures)
+
+
+def _oil(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    steps = []
+    if re.search(r"\bproduc|\boutput\b|\bdrill", text):
+        purpose = "Crude oil produced a day"
+        steps.append(_energy("crude_oil_production", purpose, question))
+    if re.search(r"\bstocks?\b|\binventor|\bstorage\b|\breserves?\b", text):
+        purpose = "Commercial stocks of crude oil, by week"
+        steps.append(_energy("crude_oil_stocks", purpose, question))
+    if not steps or re.search(r"\bprices?\b|\bcosts?\b|\bwti\b|\bbrent\b", text):
+        purpose = "The spot prices of WTI and Brent crude"
+        steps.append(_energy("crude_oil_price", purpose, question))
+    return tuple(steps)
+
+
+def _natural_gas(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    if re.search(r"\bstor(?:age|ed?)\b|\bstocks?\b|\binventor", text):
+        purpose = "Natural gas in storage, by week"
+        return (_energy("natural_gas_storage", purpose, question),)
+    kinds = _named(text, CUSTOMERS)
+    more = {"categories": kinds} if kinds else {}
+    purpose = "What customers pay for natural gas"
+    steps = [_energy("natural_gas_price", purpose, question, **more)]
+    if not kinds and "places" not in steps[0].arguments:
+        purpose = "The wholesale price, at the Henry Hub"
+        steps.append(_energy("natural_gas_spot_price", purpose, question))
+    return tuple(steps)
+
+
+def _carbon(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    if re.search(r"\bper (?:person|capita|head)\b", text):
+        purpose = "Energy-related carbon dioxide per person"
+        return (_energy("co2_emissions_per_person", purpose, question),)
+    words = {
+        "coal": r"\bcoal\b",
+        "petroleum": r"\bpetroleum\b|\boil\b",
+        "transportation": r"\btransport\w*|\bcars?\b|\bdriving\b",
+        "electric_power": r"\bpower (?:plants?|sector)\b|\belectric",
+    }
+    kinds = _named(text, words)
+    more = {"categories": ["all", *kinds]} if kinds else {}
+    purpose = "Energy-related carbon dioxide, in million metric tons"
+    return (_energy("co2_emissions", purpose, question, **more),)
 
 
 def _air_quality(question: str) -> tuple[PlanStep, ...]:
@@ -4203,6 +4346,97 @@ TOPICS = (
         asks=said(wording.FUEL_PRICES),
     ),
     Topic(
+        "Gasoline and diesel prices by region, state or city, or by week",
+        (),
+        (),
+        (
+            (
+                "EIA has gasoline prices for the regions of the petroleum market, nine "
+                "states and ten cities, and diesel for the regions and California. Do "
+                "not give a region's price as that of a state."
+            ),
+        ),
+        build=_local_fuel,
+        asks=wording.local_fuel_price,
+        key=EIA_KEY,
+        on_fred=True,
+    ),
+    Topic(
+        "Electricity prices by state and kind of customer",
+        (),
+        (),
+        (
+            (
+                "This is the average paid for a kilowatt hour, not a plan's rate. Say "
+                "for which customers it is: homes pay more than industry."
+            ),
+        ),
+        build=_power_prices,
+        asks=wording.power_price,
+        key=EIA_KEY,
+        on_fred=True,
+    ),
+    Topic(
+        "How electricity is generated: coal, gas, nuclear, wind, solar",
+        (),
+        (),
+        (
+            (
+                "For a share, divide a fuel by 'all' in the same place and period, and "
+                "say that you computed it. 'all' leaves out small-scale solar."
+            ),
+            "A state's generation is not its consumption: states trade electricity.",
+        ),
+        build=_power_made,
+        asks=wording.power_made,
+        key=EIA_KEY,
+    ),
+    Topic(
+        "Crude oil: prices, production and stocks",
+        (),
+        (),
+        (
+            (
+                "Production is in thousand barrels a day. Stocks leave out the "
+                "Strategic Petroleum Reserve."
+            ),
+        ),
+        build=_oil,
+        asks=said(wording.OIL),
+        key=EIA_KEY,
+        on_fred=True,
+    ),
+    Topic(
+        "Natural gas: prices and storage",
+        (),
+        (),
+        (
+            (
+                "What homes pay, per thousand cubic feet, is several times the "
+                "wholesale price, per million Btu. Say which one it is."
+            ),
+        ),
+        build=_natural_gas,
+        asks=said(wording.NATURAL_GAS),
+        key=EIA_KEY,
+        on_fred=True,
+    ),
+    Topic(
+        "Carbon dioxide emissions from energy, by state",
+        (),
+        (),
+        (
+            (
+                "Only carbon dioxide from the use of energy. The total of greenhouse "
+                "gases is from the Environmental Protection Agency."
+            ),
+        ),
+        build=_carbon,
+        asks=said(wording.CARBON),
+        key=EIA_KEY,
+        on_fred=True,
+    ),
+    Topic(
         "School test scores in reading and mathematics",
         (
             "test score",
@@ -4550,7 +4784,7 @@ TOPICS = (
 NOT_COVERED = (
     Gap(
         "Greenhouse gas emissions",
-        ("carbon emission", "greenhouse gas"),
+        ("greenhouse gas",),
         "Environmental Protection Agency",
         "https://www.epa.gov/ghgemissions",
     ),

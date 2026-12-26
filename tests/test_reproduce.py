@@ -133,6 +133,7 @@ def test_python_script_prints_where_windows_saves_output(
 
 
 REQUIRED = {
+    "eia_get_energy": {"measure": "electricity_price"},
     "bls_get_series": {"series_ids": ["CES0000000001", "XYZ123"]},
     "bls_get_latest": {"series_ids": ["LNU04000000"]},
     "census_get_trade": {"partners": ["Ecuador"]},

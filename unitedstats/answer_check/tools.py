@@ -23,6 +23,7 @@ from unitedstats.core.errors import (
     UpstreamUnavailable,
 )
 from unitedstats.dhs.checks import read_series as read_dhs
+from unitedstats.eia.checks import read_series as read_eia
 from unitedstats.epa.checks import read_series as read_epa
 from unitedstats.ers.checks import read_series as read_ers
 from unitedstats.fdic.checks import read_series as read_fdic
@@ -54,6 +55,7 @@ READERS: dict[str, Reader] = {
     "noaa": read_noaa,
     "usdm": read_usdm,
     "epa": read_epa,
+    "eia": read_eia,
     "cdc": read_cdc,
     "cms": read_cms,
     "dhs": read_dhs,

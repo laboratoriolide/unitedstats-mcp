@@ -26,6 +26,7 @@ from unitedstats.core.errors import InvalidInput
 from unitedstats.core.messages import find_name
 from unitedstats.dhs import flow_scripts as dhs_flows
 from unitedstats.dhs import scripts as dhs
+from unitedstats.eia import scripts as eia
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
 from unitedstats.fdic import scripts as fdic
@@ -117,6 +118,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "usdm_rank_places": usdm.ranking_scripts,
     "epa_get_air_quality": epa.air_quality_scripts,
     "epa_rank_air_quality": epa.ranking_scripts,
+    "eia_get_energy": eia.energy_scripts,
     "phillyfed_get_payroll_revisions": phillyfed.revisions_scripts,
     "phillyfed_get_gdp_revisions": growth_scripts,
 }
@@ -221,9 +223,9 @@ async def reproduce_code_tool(
 
     Use it to move a result into an analysis script, replicate a figure or check it
     without this server. Pass the name of the data tool and the arguments you called
-    it with. The scripts need no API key. Their first lines say the packages, the units
-    and the warnings of the figures. There is none for census_get_report_table,
-    nyfed_get_target_changes and us_get_vintage.
+    it with. The scripts need no API key, unless the tool itself needs yours. Their first
+    lines say the packages, the units and the warnings of the figures. There is none for
+    census_get_report_table, nyfed_get_target_changes and us_get_vintage.
 
     Agencies revise their figures, so a script can return others later. For figures that
     must stay the same, as in a paper, add as_of, a date such as 2026-12-23: the script

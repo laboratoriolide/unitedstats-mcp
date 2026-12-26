@@ -35,6 +35,7 @@ from unitedstats.core.timeouts import ToolTimeoutMiddleware
 from unitedstats.dhs import flow_tools as dhs_flows
 from unitedstats.dhs import tools as dhs
 from unitedstats.docs import tools as docs
+from unitedstats.eia import tools as eia
 from unitedstats.epa import tools as epa
 from unitedstats.ers import tools as ers
 from unitedstats.export import files
@@ -231,7 +232,7 @@ mcp.add_transform(
 WITH_KEY: dict[str, tuple[Callable[..., Any], ...]] = {
     "CENSUS_API_KEY": (census.census_get_api_data,),
     "BEA_API_KEY": (),
-    "EIA_API_KEY": (),
+    "EIA_API_KEY": (eia.eia_get_energy, eia.eia_search_routes),
     "NASS_API_KEY": (),
     "HUD_API_TOKEN": (),
     "DATA_GOV_API_KEY": (),
