@@ -114,6 +114,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `us_read_doc` | Returns the full text of a section that `us_search_docs` found |
 | `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
 | `export_excel` | Puts the result of a data tool in an Excel workbook, with a sheet for its sources |
+| `make_chart` | Draws the result of a data tool as a [chart](#charts): lines over time, one panel for each place, or ranked bars |
 
 ## Run it
 
@@ -778,6 +779,21 @@ Each November, copy the next year there from the [BLS](https://www.bls.gov/sched
 
 To build the library yourself, run `uv run python -m unitedstats.docs.collect library.json.gz` and set `UNITEDSTATS_DOCS_FILE` to that file.
 
+## Charts
+
+`make_chart` takes a data tool and its arguments, fetches the figures and returns a [Vega-Lite](https://vega.github.io/vega-lite/) chart with the data inside, so no one retypes a number. Any program that draws Vega-Lite can show it. Without one, paste `spec` in the [Vega editor](https://vega.github.io/editor/).
+
+- The title has the measure and the period, the axis has the unit, and the source and the agency's notice are under the chart.
+- Bars start at zero. The axis of a line may not, and then the chart says so.
+- The line stops where a figure is missing. A place with no figure stays in the ranking as "no figure".
+- Margins of error are drawn when the answer has them. A margin made from a standard error is 1.96 times that error, and the chart says so.
+- Hollow points and pale bars are preliminary figures, forecasts or periods that are not over. The line does not join a period that is not over to the ones before it.
+- Up to three lines share a chart, in colors that people with color blindness can tell apart. From four to twelve, each gets a panel with the same scale. Bars hold up to 60 places.
+- It refuses series with different units, a single figure, and answers over 1,000 points or 80 KB, and says what to ask for instead.
+- It does not draw maps, or the tools whose answers are a table with several units, a test or a list.
+
+To add a tool, describe its answer in `unitedstats/chart/shapes.py`. `tests/test_chart.py` fails until each data tool is there or in `NOT_DRAWN` with a reason.
+
 ## Adding an agency
 
 Each agency is a folder like `unitedstats/bls/`: `client.py` fetches and checks, `schemas.py` defines the results, `tools.py` holds the tools and `scripts.py` writes the code for `reproduce_code`. Then:
@@ -790,6 +806,7 @@ Each agency is a folder like `unitedstats/bls/`: `client.py` fetches and checks,
 6. Add its glossary and methods to `unitedstats/docs/documents.py`, with a question in `scripts/live_check_docs.py`.
 7. In `benchmark/questions.py`, replace `waiting_for` with `compute` in the checks the agency can now answer.
 8. Describe it in English and Spanish in `site/content.toml`, for the website. Its tools and its `NOTICE` appear there by themselves.
+9. Say how its answers are drawn in `unitedstats/chart/shapes.py`.
 
 Every result with figures carries a `Provenance` block and a citation. Searches, which only name series, places or datasets, need not. The weekly workflow runs every `scripts/live_check*.py`, so a new one needs no other setup. Errors are raised, never returned.
 

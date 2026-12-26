@@ -24,6 +24,7 @@ from unitedstats.cdc import health_tools as cdc_health
 from unitedstats.cdc import tools as cdc
 from unitedstats.census import api_data
 from unitedstats.census import tools as census
+from unitedstats.chart.tools import make_chart
 from unitedstats.cms import tools as cms
 from unitedstats.core import cache
 from unitedstats.core.describe import describe_tools
@@ -107,7 +108,8 @@ mcp = FastMCP(
         "check_answer on every figure and correct what it reports. Then offer "
         "reproduce_code, which writes a Python or R script for the same data, with "
         "as_of if later revisions must not change it, or "
-        "export_excel, which puts it in a workbook. "
+        "export_excel, which puts it in a workbook. For a chart, call make_chart "
+        "with the same tool and arguments instead of drawing one from typed figures. "
         "us_get_vintage gives a figure as it stood on a past date, and "
         "phillyfed_get_payroll_revisions and phillyfed_get_gdp_revisions how the number "
         "of jobs and GDP growth were revised since the 1960s. "
@@ -125,6 +127,7 @@ for function in (
     docs.us_read_doc,
     calendar.us_get_release_calendar,
     export_excel,
+    make_chart,
     bls.bls_search_series,
     bls.bls_get_series,
     bls.bls_get_latest,
@@ -214,7 +217,13 @@ for function in (
 ):
     added = mcp.add_tool(function)
     names.append(added.name)
-    if function not in (plan_query, check_answer, reproduce_code_tool, export_excel):
+    if function not in (
+        plan_query,
+        check_answer,
+        reproduce_code_tool,
+        export_excel,
+        make_chart,
+    ):
         closest.tools.append(added)
 clear_errors = ClearErrorsMiddleware(names)
 mcp.add_middleware(clear_errors)

@@ -68,6 +68,7 @@ def test_a_tool_name_finds_that_tool_first(name):
         ("sequía en Texas", "usdm_get_drought"),
         ("calidad del aire en Houston", "epa_get_air_quality"),
         ("pasar los datos a Excel", "export_excel"),
+        ("hacer un gráfico de líneas", "make_chart"),
     ],
 )
 def test_search_in_spanish(query, expected):

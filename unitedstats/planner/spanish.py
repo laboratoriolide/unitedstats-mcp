@@ -86,6 +86,8 @@ otono | fall
 
 # Amounts and comparisons
 tasa | rate
+grafic@ | chart
+grafic@ de (?:barras|lineas) | chart
 porcentaje | percent
 por ciento | percent
 promedio | average
