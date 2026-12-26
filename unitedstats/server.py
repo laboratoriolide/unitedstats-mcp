@@ -68,6 +68,7 @@ from unitedstats.scorecard import tools as scorecard
 from unitedstats.treasury import tools as treasury
 from unitedstats.usaspending import tools as usaspending
 from unitedstats.usdm import tools as usdm
+from unitedstats.whd import tools as whd
 
 
 def _logo(file: str, kind: str, size: str) -> Icon:
@@ -224,6 +225,9 @@ for function in (
     ers.ers_get_food_security,
     fna.fna_get_snap,
     fna.fna_get_snap_costs,
+    whd.whd_get_minimum_wages,
+    whd.whd_get_minimum_wage_history,
+    whd.whd_get_tipped_wages,
     nces.nces_get_test_scores,
     nces.nces_compare_states,
     scorecard.scorecard_search_colleges,

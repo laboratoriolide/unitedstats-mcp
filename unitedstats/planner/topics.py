@@ -161,6 +161,9 @@ INFANT_RATES = Source("cdc_get_infant_maternal_mortality", 2019)
 FOOD_PRICES = Source("ers_get_food_prices", 1974)
 SNAP = Source("fna_get_snap", 1989)
 SNAP_COSTS = Source("fna_get_snap_costs", 1969)
+FEDERAL_MINIMUM = Source("whd_get_minimum_wage_history", 1938)
+# Its page ends in 2024 (read 2026-12-25).
+STATE_MINIMUMS = Source("whd_get_minimum_wage_history", 1968, 2024)
 CRASH_DEATHS = Source("bts_get_transport", 2008)
 CRASH_RATE = Source("This rate", 2013)
 TRAVEL = Source("bts_get_transport", 2000)
@@ -1488,6 +1491,60 @@ def _snap(question: str) -> tuple[PlanStep, ...]:
         note,
     )
     return (costs,) if early else (costs, people)
+
+
+def _minimum_wage(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    places = questions.states(question)
+    places += [
+        city
+        for city, words in wording.CITIES_WITH_A_MINIMUM.items()
+        if re.search(words, text)
+    ]
+    if not places and (
+        questions.asks_which(question, "state") or questions.asks_each_state(question)
+    ):
+        places = ["all states"]
+    named: dict[str, Any] = {"places": places} if places else {}
+    if re.search(wording.TIPS, text):
+        tipped = PlanStep(
+            "whd_get_tipped_wages",
+            "The cash wage of workers who get tips, the tip credit and the total",
+            named,
+            "whd_get_tipped_wages has only the rates in force now: say so if the "
+            "question is of another year."
+            if questions.period(question)
+            else "",
+        )
+        return (tipped,)
+    asked = questions.period(question)
+    now = PlanStep(
+        "whd_get_minimum_wages",
+        "The minimum wage in force, next to the federal one",
+        named,
+        "whd_get_minimum_wages takes no year. It has the rates in force and, in its "
+        "notes, some of the changes to come: give no rate for a day after them."
+        if asked and (asked.last or today().year) >= today().year
+        else "",
+    )
+    past = asked and (asked.first or 0) < today().year
+    if re.search(wording.TO_COME, text) or not (
+        past or re.search(wording.RAISED, text)
+    ):
+        return (now,)
+    when, note = (STATE_MINIMUMS if places else FEDERAL_MINIMUM).span(question)
+    before = PlanStep(
+        "whd_get_minimum_wage_history",
+        "The minimum wage of each year" if places else "Every change and its date",
+        named | when,
+        note,
+    )
+    # The history by state stops before today, and the federal one does not.
+    ended = asked and asked.last and asked.last < today().year
+    steps = (before, now) if places and not ended else (before,)
+    # The topic of real values does not know these words.
+    worth = re.search(r"\bworth\b|\breal minimum\b", text)
+    return steps + _real_minimum_wage(question) if worth else steps
 
 
 def _traffic_deaths(question: str) -> tuple[PlanStep, ...]:
@@ -2991,7 +3048,28 @@ def _sum_of_places(question: str) -> tuple[PlanStep, ...]:
     return (PlanStep("calc_acs_total", purpose, arguments, note),)
 
 
+def _real_minimum_wage(question: str) -> tuple[PlanStep, ...]:
+    places = questions.states(question)
+    when, note = (STATE_MINIMUMS if places else FEDERAL_MINIMUM).span(question)
+    last = str(when.get("end_year") or (STATE_MINIMUMS.known if places else LATEST))
+    # Without a year, since the last federal raise.
+    first = str(when.get("start_year") or (2010 if places else "2009-07"))
+    if first == last:
+        last = str(STATE_MINIMUMS.known) if places else LATEST
+    return tuple(
+        PlanStep(
+            "calc_real_values",
+            "The minimum wage before and after inflation",
+            {"source": "whd", "series_id": series, "periods": [first, last]},
+            note,
+        )
+        for series in [f"history/{place}" for place in places[:3]] or ["federal"]
+    )
+
+
 def _real_wages(question: str) -> tuple[PlanStep, ...]:
+    if re.search(wording.MINIMUM_WAGE, question.lower()):
+        return _real_minimum_wage(question)
     if questions.survey_places(question) or not re.search(
         r"\b(wages?|pay|earnings|salar(y|ies))\b", question.lower()
     ):
@@ -5022,6 +5100,29 @@ TOPICS = (
         ),
         build=_snap,
         unless=wording.NOT_FOOD_STAMPS,
+        takes=("state",),
+    ),
+    Topic(
+        "Minimum wage: federal, by state, past, and of tipped workers",
+        ("minimum wage",),
+        (),
+        (
+            (
+                "It is the legal minimum, not what people earn, and it is information, "
+                "not legal advice. Say on what date the Department of Labor updated "
+                "its page: many states change their rate on January 1."
+            ),
+            (
+                "Where a state has no law or a lower rate, the federal minimum applies "
+                "to most workers. Give that one too."
+            ),
+            (
+                "Some states have several rates, by region or size of employer. Cities "
+                "and counties can have a higher one, which no tool here has."
+            ),
+        ),
+        build=_minimum_wage,
+        asks=said(f"{wording.MINIMUM_WAGE}|{wording.TIPPED_PAY}"),
         takes=("state",),
     ),
     Topic(

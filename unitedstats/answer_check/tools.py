@@ -46,6 +46,7 @@ from unitedstats.scorecard.checks import read_series as read_scorecard
 from unitedstats.treasury.checks import read_series as read_treasury
 from unitedstats.usaspending.checks import read_series as read_usaspending
 from unitedstats.usdm.checks import read_series as read_usdm
+from unitedstats.whd.checks import read_series as read_whd
 
 MAX_FIGURES = 20
 
@@ -72,6 +73,7 @@ READERS: dict[str, Reader] = {
     "usaspending": read_usaspending,
     "ers": read_ers,
     "fna": read_fna,
+    "whd": read_whd,
     "bts": read_bts,
     "hmda": read_hmda,
     "nces": read_nces,

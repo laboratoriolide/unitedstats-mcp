@@ -1260,6 +1260,10 @@ QUESTIONS = (
         "What is the federal minimum wage?",
         "Department of Labor",
         "https://www.dol.gov/agencies/whd/minimum-wage",
+        "whd_get_minimum_wages",
+        {},
+        (Figure("Federal minimum wage per hour", 7.25, one("rate", code="US")),),
+        "It is the legal minimum, not what people earn",
     ),
     WideQuestion(
         62,

@@ -55,6 +55,7 @@ AGENCIES = {
     "usaspending": "USAspending.gov",
     "ers": "USDA Economic Research Service",
     "fna": "USDA Food and Nutrition Administration",
+    "whd": "U.S. Department of Labor, Wage and Hour Division",
     "bts": "Bureau of Transportation Statistics",
     "hmda": "FFIEC and Consumer Financial Protection Bureau",
     "scorecard": "U.S. Department of Education, College Scorecard",

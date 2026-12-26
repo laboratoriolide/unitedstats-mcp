@@ -130,6 +130,12 @@ en = "People and households that get SNAP (food stamps), their benefits, and wha
 es = "Personas y hogares que reciben SNAP (cupones de alimentos), sus beneficios y el costo del programa."
 
 [[sources]]
+prefix = "whd_"
+name = "Department of Labor, Wage and Hour Division"
+en = "The legal minimum wage, federal and by state: in force now, in past years, and for workers who get tips."
+es = "El salario mínimo legal, federal y por estado: el vigente, el de años pasados y el de quienes reciben propinas."
+
+[[sources]]
 prefix = "bts_"
 name = "Bureau of Transportation Statistics"
 en = "For the whole country: traffic deaths, airline passengers, miles driven, transit trips, and gasoline and diesel prices."

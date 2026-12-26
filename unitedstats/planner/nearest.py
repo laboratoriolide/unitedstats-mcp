@@ -169,6 +169,9 @@ HINTS: dict[str, str] = {
     "SNAP (food stamps): people, benefits and cost": (
         "snap stamp ebt food benefit assistance recipient"
     ),
+    "Minimum wage: federal, by state, past, and of tipped workers": (
+        "minimum wage legal floor lowest pay tip waiter server bartender"
+    ),
     "Deaths in traffic crashes": (
         "crash wreck collision road highway driver pedestrian motorcycle drunk killed"
     ),

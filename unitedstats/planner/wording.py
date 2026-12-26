@@ -54,6 +54,17 @@ def aid_to_a_country(text: str) -> str:
     return match[0] if match and questions.countries(text) else ""
 
 
+def local_minimum_wage(text: str) -> str:
+    """The minimum wage of a city or county, unless the state's page has it."""
+    if not re.search(MINIMUM_WAGE, text):
+        return ""
+    if any(re.search(words, text) for words in CITIES_WITH_A_MINIMUM.values()):
+        return ""
+    if match := re.search(r"\b(?:cit(?:y|ies)|count(?:y|ies)|local)\b", text):
+        return match[0]
+    return next((city.name for city in questions.cities(text)), "")
+
+
 def trade_with_a_country(text: str) -> str:
     """ "Do we buy more from China than Vietnam?"."""
     trade = r"\b(?:sells?|sold|buys?|bought|ships?|shipped)\b"
@@ -389,9 +400,34 @@ INTEREST_THE_US_PAYS = (
     rf"(?:\bgovernment\b|\btreasury\b|{US}){NEAR}\bpa(?:y|ys|id)\b{NEAR}\binterest\b"
 )
 # Someone other than an employer pays: the Treasury, taxpayers, FEMA or a bank.
+MINIMUM_WAGE = r"\b(?:minimum|lowest legal) (?:hourly |cash )?(?:wages?|pay)\b"
+TIPS = r"\b(?:tips?|tipped|waiters?|waitress(?:es)?|servers?|bartenders?)\b"
+TIPPED_PAY = (
+    r"\btip credits?\b|\bbefore tips\b"
+    r"|\btipped (?:minimum|cash |workers?|employees?|wages?|jobs?)\b"
+)
+# Words of a question about past minimum wages that names no year.
+RAISED = (
+    r"\b(?:rais(?:e|es|ed|ing)|increase[ds]?|rise[ns]?|rose|history|over time"
+    r"|when did|when was"
+    r"|last time|went up|go(?:ne)? up|chang(?:e|es|ed)|used to be|first)\b"
+)
+# The notes of the rates in force have the changes to come.
+TO_COME = r"\b(?:will|next|upcoming|scheduled|going (?:up|to))\b"
+# The page of the states has a rate of their own for these.
+CITIES_WITH_A_MINIMUM = {
+    "New York City": r"\bnew york city\b|\bnyc\b",
+    "Portland": r"\bportland\b(?!, maine)",
+}
+MINIMUM_WAGE_WORKERS = (
+    r"\b(?:how many|number|share|percent(?:age)?|proportion)\b.{0,30}?"
+    r"\b(?:workers?|people|americans?|employees?|teen\w*|women|men)\b"
+    r".{0,40}\bminimum wage\b"
+)
 NOT_WAGES = (
     rf"\bpa(?:y|ys|id)\b{NEAR}\b(?:interest|tax(?:es)?|tariffs?|debt)\b"
     rf"|\b(?:fema|snap|food stamps) (?:pays?|paid)\b|{BANKS_EARNED}"
+    rf"|{MINIMUM_WAGE}|{TIPPED_PAY}"
 )
 # These rates are not set by the Fed, and other topics have them.
 NOT_A_FED_RATE = (

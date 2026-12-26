@@ -70,6 +70,7 @@ FIRST_TOPIC = {
     "Farm income": "¿Cuál fue el ingreso agrícola en Iowa?",
     "Food insecurity": "¿Cuántos hogares sufren inseguridad alimentaria?",
     "SNAP": "¿Cuánta gente recibe cupones de alimentos?",
+    "Minimum wage: federal": "¿Cuál es el salario mínimo en Texas?",
     "Deaths in traffic crashes": "¿Cuántas muertes por accidentes de tránsito hubo?",
     "Travel": "¿Cuántos pasajeros aéreos hubo en agosto?",
     "Gasoline": "¿A cuánto está el precio de la gasolina?",

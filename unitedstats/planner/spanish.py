@@ -273,6 +273,7 @@ gan(?:o|an) a la inflacion | outpaced inflation
 en conjunto | combined
 remuneracion | earnings
 (?:salario|sueldo) minimo | minimum wage
+propinas? | tips
 gana | earn
 ganan | earn
 ganar | earn

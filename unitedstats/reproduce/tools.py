@@ -55,6 +55,7 @@ from unitedstats.scorecard import scripts as scorecard
 from unitedstats.treasury import scripts as treasury
 from unitedstats.usaspending import scripts as usaspending
 from unitedstats.usdm import scripts as usdm
+from unitedstats.whd import scripts as whd
 
 # Data tool -> function that takes the tool's own arguments and writes its scripts.
 BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
@@ -119,6 +120,9 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "ers_get_food_security": ers.security_scripts,
     "fna_get_snap": fna.snap_scripts,
     "fna_get_snap_costs": fna.cost_scripts,
+    "whd_get_minimum_wages": whd.current_scripts,
+    "whd_get_minimum_wage_history": whd.history_scripts,
+    "whd_get_tipped_wages": whd.tipped_scripts,
     "bts_get_transport": bts.transport_scripts,
     "nces_get_test_scores": nces.scores_scripts,
     "nces_compare_states": nces.states_scripts,

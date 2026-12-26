@@ -132,6 +132,15 @@ FIRST = (
     Fresh("¿Qué condado de Texas es el más pobre?", COUNTY, ("Texas",)),
     Fresh("¿Cuántas personas reciben cupones de alimentos?", ("fna_get_snap",)),
     Fresh(
+        "¿Cuándo subió por última vez el salario mínimo federal?",
+        ("whd_get_minimum_wage_history",),
+    ),
+    Fresh(
+        "How little can restaurants legally pay tipped workers in Ohio?",
+        ("whd_get_tipped_wages",),
+        ("Ohio",),
+    ),
+    Fresh(
         "¿Cómo van los estudiantes de cuarto grado en lectura?",
         ("nces_get_test_scores",),
         ("reading", "4"),
