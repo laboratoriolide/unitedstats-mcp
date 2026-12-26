@@ -22,8 +22,10 @@ from unitedstats.core.errors import (
 )
 from unitedstats.core.shared import once, spent_limit
 
-# httpx logs the whole address of each request, and some hold a key.
-logging.getLogger("httpx").setLevel(logging.WARNING)
+# They log the whole address of each request, or the headers of its answer, and some
+# hold a key.
+for name in ("httpx", "httpcore"):
+    logging.getLogger(name).setLevel(logging.WARNING)
 
 USER_AGENT = "unitedstats-mcp (+https://github.com/laboratoriolide/unitedstats-mcp)"
 ATTEMPTS = 3

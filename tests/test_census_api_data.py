@@ -38,12 +38,20 @@ LISTS = {
             dataset("acs/acs5", 2024),
             dataset("cps/voting/nov", 2024, c_isMicrodata=True),
             dataset("timeseries/eits/marts", None),
+            dataset("ecnbasic", 2022),
+            dataset("acs/flows", 2022),
+            dataset("timeseries/qwi/sa", None),
         ]
     },
     "acs5/variables.json": {
         "variables": {
             "for": {"label": "Census API FIPS 'for' clause"},
-            "NAME": {"label": "Geographic Area Name", "predicateType": "string"},
+            # As in most datasets, the name of the place is not listed by itself.
+            "GEO_ID": {
+                "label": "Geography",
+                "predicateType": "string",
+                "attributes": "NAME",
+            },
             INCOME: {
                 "label": "Estimate!!Median household income",
                 "predicateType": "int",
@@ -54,14 +62,55 @@ LISTS = {
     "acs5/geography.json": {
         "fips": [
             {"name": "us"},
-            {"name": "county", "requires": ["state"], "wildcard": ["state"]},
+            {"name": "state"},
+            {
+                "name": "county",
+                "requires": ["state"],
+                "wildcard": ["state"],
+                "optionalWithWCFor": "state",
+            },
             {
                 "name": "tract",
                 "requires": ["state", "county"],
                 "wildcard": ["county"],
+                "optionalWithWCFor": "county",
+            },
+            {
+                "name": "block",
+                "requires": ["state", "county", "tract"],
+                "wildcard": ["county", "tract"],
+                "optionalWithWCFor": "tract",
             },
         ]
     },
+    "ecnbasic/variables.json": {
+        "variables": {
+            "GEO_ID": {"label": "Geographic identifier code", "attributes": "NAME"},
+            "RCPTOT": {
+                "label": "Sales, value of shipments, or revenue ($1,000)",
+                "predicateType": "int",
+                "attributes": "RCPTOT_F",
+            },
+        }
+    },
+    "ecnbasic/geography.json": {"fips": [{"name": "us"}, {"name": "state"}]},
+    # Here the estimate goes with its margin of error, and codes are called numbers.
+    "flows/variables.json": {
+        "variables": {
+            "MOVEDIN_M": {
+                "label": "Total inbound migration margin of error",
+                "predicateType": "int",
+                "attributes": "MOVEDIN",
+            },
+            "COUNTY2": {
+                "label": "FIPS county code of second geography",
+                "predicateType": "int",
+            },
+        }
+    },
+    "flows/geography.json": {"fips": [{"name": "us"}]},
+    "qwi/sa/variables.json": {"variables": {"Emp": {"label": "Employment"}}},
+    "qwi/sa/geography.json": {"fips": [{"name": "state", "wildcard": False}]},
     "nov/variables.json": {"variables": {"PES1": {"label": "Voted"}}},
     "marts/variables.json": {
         "variables": {
@@ -128,6 +177,62 @@ def test_census_codes_are_not_figures():
     assert any("too few sample observations" in w for w in result.warnings)
 
 
+def test_a_withheld_figure_is_not_zero(census):
+    # Census writes 0 for it, and the reason in the second column.
+    census[1][0] = json.dumps(
+        [
+            ["NAME", "RCPTOT", "RCPTOT_F", "state"],
+            ["Alabama", "0", "D", "01"],
+            ["Alaska", "0", "b", "02"],
+            ["Arizona", "0", None, "04"],
+            ["Arkansas", "512", None, "05"],
+        ]
+    ).encode()
+    result = get("ecnbasic", ["RCPTOT"], geography="state")
+    assert census[0][0][1]["get"] == "NAME,RCPTOT,RCPTOT_F"
+    assert [row["RCPTOT"] for row in result.rows] == [None, None, 0, 512]
+    assert any("disclosing data of single companies" in w for w in result.warnings)
+
+
+def test_an_open_ended_median_is_a_bound(census):
+    census[1][0] = json.dumps(
+        [["NAME", INCOME, "B19013_001M"], ["Tract 3", "250001", "-333333333"]]
+    ).encode()
+    result = get()
+    assert result.rows[0][INCOME] is None
+    assert any("Tract 3: The median is 250,000 or more" in w for w in result.warnings)
+
+
+def test_an_estimate_listed_under_its_margin_of_error(census):
+    census[1][0] = json.dumps(
+        [["MOVEDIN", "MOVEDIN_M", "COUNTY2"], ["120", "35", "003"]]
+    ).encode()
+    result = get("acs/flows", ["MOVEDIN", "COUNTY2"])
+    assert census[0][0][1]["get"] == "MOVEDIN,MOVEDIN_M,COUNTY2"
+    assert result.rows == [{"MOVEDIN": 120, "MOVEDIN_M": 35, "COUNTY2": "003"}]
+    assert result.columns[0].label == "Total inbound migration"
+
+
+@pytest.mark.parametrize(
+    ("geography", "within", "sent"),
+    [
+        ("county:*", None, {"for": "county:*"}),
+        ("county:*", "State:06", {"for": "county:*", "in": "state:06"}),
+        ("county:037", "state:06", {"for": "county:037", "in": "state:06"}),
+        ("tract", "state:06", {"for": "tract:*", "in": "state:06"}),
+        (
+            "block",
+            "county:001 state:06",
+            {"for": "block:*", "in": "state:06 county:001"},
+        ),
+    ],
+)
+def test_places_follow_the_rules_of_census(census, geography, within, sent):
+    get(geography=geography, within=within)
+    params = census[0][0][1]
+    assert {k: v for k, v in params.items() if k in ("for", "in")} == sent
+
+
 def test_the_key_is_never_shown(census, monkeypatch):
     kept = []
     load = cache.load
@@ -146,7 +251,8 @@ def test_the_key_is_never_shown(census, monkeypatch):
 
 
 def test_the_web_client_does_not_log_a_key(caplog):
-    caplog.set_level(logging.INFO)
+    caplog.set_level(logging.DEBUG)
+    assert not logging.getLogger("httpcore").isEnabledFor(logging.INFO)
     transport = httpx.MockTransport(lambda request: httpx.Response(200, text="ok"))
 
     async def ask():
@@ -182,9 +288,26 @@ def test_a_refused_key_is_explained(census):
         ({"names": []}, "1 to 20 variables"),
         ({"geography": "block"}, "no geography 'block'"),
         ({"geography": "tract"}, "needs its state"),
+        ({"geography": "tract", "within": "state:*"}, "needs its state"),
+        ({"geography": "tract:400100", "within": "state:06"}, "needs its county"),
+        ({"geography": "block", "within": "state:06"}, "needs its county"),
+        ({"geography": "county:037"}, "needs its state"),
+        ({"geography": "county", "within": "tract:1"}, "not within a tract"),
+        ({"geography": "us", "within": "state:06"}, "Leave out `within`"),
+        ({"geography": "county", "within": "California"}, "Not a place"),
+        ({"within": "state:06"}, "needs a `geography`"),
+        (
+            {
+                "dataset": "timeseries/qwi/sa",
+                "names": ["Emp"],
+                "geography": "state:*",
+            },
+            "every state at once",
+        ),
         ({"geography": "state=06&x"}, "Not a geography"),
         ({"time": "2025-01"}, "not a `time`"),
         ({"time": "last month"}, "Not a period"),
+        ({"time": "2024-01 to 2025-06"}, "Not a period"),
         ({"filters": {"SEX": "1"}}, "'SEX' to filter by"),
         ({"dataset": "cps/voting/nov", "names": ["PES1"]}, "survey weight"),
         (
@@ -212,6 +335,20 @@ def test_time_series_takes_a_period_and_filters(census):
         "category_code": "44X72",
         "key": KEY,
     }
+
+
+def test_symbols_of_the_monthly_indicators(census):
+    census[1][0] = json.dumps(
+        [["cell_value", "time"], ["700000", "2025-01"], ["(S)", "2025-02"]]
+    ).encode()
+    result = get(
+        "timeseries/eits/marts",
+        ["cell_value"],
+        time="to 2025-02",
+        filters={"category_code": "44X72"},
+    )
+    assert [row["cell_value"] for row in result.rows] == [700000, "(S)"]
+    assert any(w.startswith("(S) means withheld") for w in result.warnings)
 
 
 def test_search_says_whether_the_figures_can_be_read():

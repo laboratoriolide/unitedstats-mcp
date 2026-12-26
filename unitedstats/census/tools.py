@@ -304,9 +304,11 @@ async def census_get_api_data(
     `dataset` from census_search_datasets and `variables` from census_search_variables.
     `year` defaults to the latest. `geography` is a level and its codes, such as "us",
     "state:06" or "county:*", and `within` the places that hold it, such as "state:06".
+    Every county of the country is too long for one answer: ask by state.
     A time series takes `time` in place of `year`: "2025-01" or "from 2024-01 to
-    2025-06". `filters` keep one category, such as {"NAICS2017": "44-45"}. Margins of
-    error come with the estimates that have them.
+    2025-06". `filters` keep one category, such as {"NAICS2017": "44-45"}. A margin of
+    error comes with its estimate where the dataset pairs them; others hold it as a
+    variable of its own, to ask for by name. A withheld figure is empty, with the reason.
     Keywords: Census API, economic census, any Census table, tract, block group.
     """
     return await api_data.get_data(
