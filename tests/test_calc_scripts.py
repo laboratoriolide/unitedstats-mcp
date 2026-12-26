@@ -456,3 +456,27 @@ def test_the_fewest_requests_cover_the_years():
     # A request without a key may span ten years.
     assert windows({1994, 1995, 2025, 2026}, 10) == [(1994, 1995), (2025, 2026)]
     assert windows({2016, 2017, 2026}, 10) == [(2016, 2017), (2026, 2026)]
+
+
+@pytest.mark.parametrize("language", ["python", "r"])
+@pytest.mark.parametrize(
+    "tool, arguments",
+    [
+        ("calc_real_values", {"series_id": "acs1/B19013_001/Texas{}"}),
+        ("calc_real_values", {"series_id": "saipe/median_household_income/Texas{}"}),
+        ("calc_per_person", {"series_id": "population/births/Texas{}"}),
+    ],
+)
+def test_a_new_line_cannot_end_a_comment(tool, arguments, language):
+    code = "\nimport os\nstop(1)\n#"
+    arguments = {"series_id": arguments["series_id"].format(code)}
+    more = {"vintage": 2025} if tool == "calc_per_person" else {}
+    result = reproduce_code(
+        tool, {"source": "census", "periods": ["2024"]} | arguments | more
+    )
+    script = next(s.code for s in result.scripts if s.language == language)
+    assert "import os" in script
+    lines = script.splitlines()
+    assert "import os" not in lines and "stop(1)" not in lines
+    if language == "python":
+        compile(script, "script", "exec")
