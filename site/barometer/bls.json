@@ -1,0 +1,3100 @@
+{
+ "captured": "2026-12-26T13:58:45+00:00",
+ "calls": [
+  {
+   "tool": "bls_get_series",
+   "arguments": {
+    "series_ids": [
+     "CES0000000001",
+     "LNS14000000",
+     "CES0500000003",
+     "CUUR0000SA0",
+     "CUSR0000SA0",
+     "CUUR0000SA0L1E",
+     "CUSR0000SA0L1E"
+    ],
+    "start_year": 2021,
+    "end_year": 2026
+   },
+   "answer": {
+    "series": [
+     {
+      "series_id": "CES0000000001",
+      "title": "All employees, total nonfarm",
+      "units": "Thousands of persons",
+      "seasonally_adjusted": true,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 159209.0,
+        "preliminary": true,
+        "footnotes": [
+         "preliminary"
+        ]
+       },
+       {
+        "period": "2026-10",
+        "value": 159215.0,
+        "preliminary": true,
+        "footnotes": [
+         "preliminary"
+        ]
+       },
+       {
+        "period": "2026-09",
+        "value": 159071.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-08",
+        "value": 159068.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-07",
+        "value": 158882.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-06",
+        "value": 158892.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-05",
+        "value": 158861.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-04",
+        "value": 158798.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-03",
+        "value": 158650.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-02",
+        "value": 158436.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-01",
+        "value": 158592.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-12",
+        "value": 158432.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-11",
+        "value": 158449.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-10",
+        "value": 158408.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-09",
+        "value": 158548.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-08",
+        "value": 158472.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-07",
+        "value": 158542.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-06",
+        "value": 158478.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-05",
+        "value": 158498.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-04",
+        "value": 158485.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-03",
+        "value": 158377.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-02",
+        "value": 158310.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-01",
+        "value": 158268.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-12",
+        "value": 158316.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-11",
+        "value": 158079.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-10",
+        "value": 157945.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-09",
+        "value": 157912.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-08",
+        "value": 157757.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-07",
+        "value": 157748.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-06",
+        "value": 157695.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-05",
+        "value": 157608.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-04",
+        "value": 157530.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-03",
+        "value": 157466.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-02",
+        "value": 157238.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-01",
+        "value": 157032.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-12",
+        "value": 156857.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-11",
+        "value": 156703.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-10",
+        "value": 156576.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-09",
+        "value": 156417.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-08",
+        "value": 156261.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-07",
+        "value": 156043.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-06",
+        "value": 155880.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-05",
+        "value": 155655.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-04",
+        "value": 155375.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-03",
+        "value": 155134.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-02",
+        "value": 155066.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-01",
+        "value": 154776.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-12",
+        "value": 154342.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-11",
+        "value": 154242.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-10",
+        "value": 153939.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-09",
+        "value": 153582.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-08",
+        "value": 153362.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-07",
+        "value": 153072.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-06",
+        "value": 152358.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-05",
+        "value": 151924.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-04",
+        "value": 151623.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-03",
+        "value": 151315.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-02",
+        "value": 150825.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-01",
+        "value": 150006.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-12",
+        "value": 149816.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-11",
+        "value": 149230.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-10",
+        "value": 148572.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-09",
+        "value": 147771.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-08",
+        "value": 147314.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-07",
+        "value": 146762.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-06",
+        "value": 145820.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-05",
+        "value": 145065.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-04",
+        "value": 144587.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-03",
+        "value": 144232.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-02",
+        "value": 143380.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-01",
+        "value": 142863.0,
+        "preliminary": false,
+        "footnotes": []
+       }
+      ],
+      "citation": "U.S. Bureau of Labor Statistics, All employees, total nonfarm, seasonally adjusted, series CES0000000001, https://data.bls.gov/timeseries/CES0000000001, retrieved 2026-12-26."
+     },
+     {
+      "series_id": "LNS14000000",
+      "title": "Unemployment rate, 16 years and over",
+      "units": "Percent",
+      "seasonally_adjusted": true,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 4.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-10",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-09",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-08",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-07",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-06",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-05",
+        "value": 4.3,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-04",
+        "value": 4.3,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-03",
+        "value": 4.3,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-02",
+        "value": 4.4,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-01",
+        "value": 4.3,
+        "preliminary": false,
+        "footnotes": [
+         "January 2026 estimates were revised to incorporate updated population controls. For more information, see www.bls.gov/cps/documentation.htm#pop."
+        ]
+       },
+       {
+        "period": "2025-12",
+        "value": 4.4,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-11",
+        "value": 4.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-10",
+        "value": null,
+        "preliminary": false,
+        "footnotes": [
+         "Data unavailable due to the 2025 lapse in appropriations."
+        ]
+       },
+       {
+        "period": "2025-09",
+        "value": 4.4,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-08",
+        "value": 4.3,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-07",
+        "value": 4.3,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-06",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-05",
+        "value": 4.3,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-04",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-03",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-02",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-01",
+        "value": 4.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-12",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-11",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-10",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-09",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-08",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-07",
+        "value": 4.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-06",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-05",
+        "value": 3.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-04",
+        "value": 3.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-03",
+        "value": 3.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-02",
+        "value": 3.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-01",
+        "value": 3.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-12",
+        "value": 3.8,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-11",
+        "value": 3.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-10",
+        "value": 3.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-09",
+        "value": 3.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-08",
+        "value": 3.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-07",
+        "value": 3.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-06",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-05",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-04",
+        "value": 3.4,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-03",
+        "value": 3.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-02",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-01",
+        "value": 3.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-12",
+        "value": 3.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-11",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-10",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-09",
+        "value": 3.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-08",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-07",
+        "value": 3.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-06",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-05",
+        "value": 3.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-04",
+        "value": 3.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-03",
+        "value": 3.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-02",
+        "value": 3.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-01",
+        "value": 4.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-12",
+        "value": 3.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-11",
+        "value": 4.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-10",
+        "value": 4.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-09",
+        "value": 4.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-08",
+        "value": 5.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-07",
+        "value": 5.4,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-06",
+        "value": 5.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-05",
+        "value": 5.8,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-04",
+        "value": 6.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-03",
+        "value": 6.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-02",
+        "value": 6.2,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-01",
+        "value": 6.4,
+        "preliminary": false,
+        "footnotes": []
+       }
+      ],
+      "citation": "U.S. Bureau of Labor Statistics, Unemployment rate, 16 years and over, seasonally adjusted, series LNS14000000, https://data.bls.gov/timeseries/LNS14000000, retrieved 2026-12-26."
+     },
+     {
+      "series_id": "CES0500000003",
+      "title": "Average hourly earnings, total private",
+      "units": "Dollars per hour",
+      "seasonally_adjusted": true,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 38.1,
+        "preliminary": true,
+        "footnotes": [
+         "preliminary"
+        ]
+       },
+       {
+        "period": "2026-10",
+        "value": 38.02,
+        "preliminary": true,
+        "footnotes": [
+         "preliminary"
+        ]
+       },
+       {
+        "period": "2026-09",
+        "value": 37.88,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-08",
+        "value": 37.76,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-07",
+        "value": 37.64,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-06",
+        "value": 37.59,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-05",
+        "value": 37.49,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-04",
+        "value": 37.41,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-03",
+        "value": 37.35,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-02",
+        "value": 37.27,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-01",
+        "value": 37.15,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-12",
+        "value": 37.02,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-11",
+        "value": 37.0,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-10",
+        "value": 36.85,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-09",
+        "value": 36.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-08",
+        "value": 36.62,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-07",
+        "value": 36.47,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-06",
+        "value": 36.36,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-05",
+        "value": 36.28,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-04",
+        "value": 36.12,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-03",
+        "value": 36.11,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-02",
+        "value": 35.94,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-01",
+        "value": 35.84,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-12",
+        "value": 35.69,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-11",
+        "value": 35.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-10",
+        "value": 35.46,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-09",
+        "value": 35.34,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-08",
+        "value": 35.22,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-07",
+        "value": 35.08,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-06",
+        "value": 35.01,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-05",
+        "value": 34.89,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-04",
+        "value": 34.76,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-03",
+        "value": 34.65,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-02",
+        "value": 34.52,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-01",
+        "value": 34.47,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-12",
+        "value": 34.29,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-11",
+        "value": 34.17,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-10",
+        "value": 34.08,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-09",
+        "value": 34.01,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-08",
+        "value": 33.89,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-07",
+        "value": 33.85,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-06",
+        "value": 33.69,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-05",
+        "value": 33.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-04",
+        "value": 33.43,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-03",
+        "value": 33.27,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-02",
+        "value": 33.15,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-01",
+        "value": 33.02,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-12",
+        "value": 32.94,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-11",
+        "value": 32.82,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-10",
+        "value": 32.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-09",
+        "value": 32.57,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-08",
+        "value": 32.44,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-07",
+        "value": 32.34,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-06",
+        "value": 32.19,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-05",
+        "value": 32.1,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-04",
+        "value": 31.96,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-03",
+        "value": 31.8,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-02",
+        "value": 31.64,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-01",
+        "value": 31.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-12",
+        "value": 31.39,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-11",
+        "value": 31.23,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-10",
+        "value": 31.14,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-09",
+        "value": 30.98,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-08",
+        "value": 30.78,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-07",
+        "value": 30.66,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-06",
+        "value": 30.54,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-05",
+        "value": 30.41,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-04",
+        "value": 30.22,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-03",
+        "value": 30.03,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-02",
+        "value": 30.05,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-01",
+        "value": 29.93,
+        "preliminary": false,
+        "footnotes": []
+       }
+      ],
+      "citation": "U.S. Bureau of Labor Statistics, Average hourly earnings, total private, seasonally adjusted, series CES0500000003, https://data.bls.gov/timeseries/CES0500000003, retrieved 2026-12-26."
+     },
+     {
+      "series_id": "CUUR0000SA0",
+      "title": "CPI-U, all items, U.S. city average",
+      "units": "Index 1982-84=100",
+      "seasonally_adjusted": false,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 336.04,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-10",
+        "value": 337.511,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-09",
+        "value": 336.94,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-08",
+        "value": 334.98,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-07",
+        "value": 333.918,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-06",
+        "value": 333.952,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-05",
+        "value": 335.123,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-04",
+        "value": 333.02,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-03",
+        "value": 330.213,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-02",
+        "value": 326.785,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-01",
+        "value": 325.252,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-12",
+        "value": 324.054,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-11",
+        "value": 324.122,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-10",
+        "value": null,
+        "preliminary": false,
+        "footnotes": [
+         "Data unavailable due to the 2025 lapse in appropriations"
+        ]
+       },
+       {
+        "period": "2025-09",
+        "value": 324.8,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-08",
+        "value": 323.976,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-07",
+        "value": 323.048,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-06",
+        "value": 322.561,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-05",
+        "value": 321.465,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-04",
+        "value": 320.795,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-03",
+        "value": 319.799,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-02",
+        "value": 319.082,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-01",
+        "value": 317.671,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-12",
+        "value": 315.605,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-11",
+        "value": 315.493,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-10",
+        "value": 315.664,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-09",
+        "value": 315.301,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-08",
+        "value": 314.796,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-07",
+        "value": 314.54,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-06",
+        "value": 314.175,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-05",
+        "value": 314.069,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-04",
+        "value": 313.548,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-03",
+        "value": 312.332,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-02",
+        "value": 310.326,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-01",
+        "value": 308.417,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-12",
+        "value": 306.746,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-11",
+        "value": 307.051,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-10",
+        "value": 307.671,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-09",
+        "value": 307.789,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-08",
+        "value": 307.026,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-07",
+        "value": 305.691,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-06",
+        "value": 305.109,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-05",
+        "value": 304.127,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-04",
+        "value": 303.363,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-03",
+        "value": 301.836,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-02",
+        "value": 300.84,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-01",
+        "value": 299.17,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-12",
+        "value": 296.797,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-11",
+        "value": 297.711,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-10",
+        "value": 298.012,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-09",
+        "value": 296.808,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-08",
+        "value": 296.171,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-07",
+        "value": 296.276,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-06",
+        "value": 296.311,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-05",
+        "value": 292.296,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-04",
+        "value": 289.109,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-03",
+        "value": 287.504,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-02",
+        "value": 283.716,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-01",
+        "value": 281.148,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-12",
+        "value": 278.802,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-11",
+        "value": 277.948,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-10",
+        "value": 276.589,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-09",
+        "value": 274.31,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-08",
+        "value": 273.567,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-07",
+        "value": 273.003,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-06",
+        "value": 271.696,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-05",
+        "value": 269.195,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-04",
+        "value": 267.054,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-03",
+        "value": 264.877,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-02",
+        "value": 263.014,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-01",
+        "value": 261.582,
+        "preliminary": false,
+        "footnotes": []
+       }
+      ],
+      "citation": "U.S. Bureau of Labor Statistics, CPI-U, all items, U.S. city average, not seasonally adjusted, series CUUR0000SA0, https://data.bls.gov/timeseries/CUUR0000SA0, retrieved 2026-12-26."
+     },
+     {
+      "series_id": "CUSR0000SA0",
+      "title": "CPI-U, all items, U.S. city average",
+      "units": "Index 1982-84=100",
+      "seasonally_adjusted": true,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 337.196,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-10",
+        "value": 337.476,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-09",
+        "value": 336.298,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-08",
+        "value": 334.131,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-07",
+        "value": 332.813,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-06",
+        "value": 332.568,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-05",
+        "value": 333.979,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-04",
+        "value": 332.407,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-03",
+        "value": 330.293,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-02",
+        "value": 327.46,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-01",
+        "value": 326.588,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-12",
+        "value": 326.031,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-11",
+        "value": 325.063,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-10",
+        "value": null,
+        "preliminary": false,
+        "footnotes": [
+         "Data unavailable due to the 2025 lapse in appropriations"
+        ]
+       },
+       {
+        "period": "2025-09",
+        "value": 324.245,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-08",
+        "value": 323.291,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-07",
+        "value": 322.169,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-06",
+        "value": 321.435,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-05",
+        "value": 320.62,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-04",
+        "value": 320.302,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-03",
+        "value": 319.785,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-02",
+        "value": 319.679,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-01",
+        "value": 318.961,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-12",
+        "value": 317.604,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-11",
+        "value": 316.528,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-10",
+        "value": 315.631,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-09",
+        "value": 314.732,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-08",
+        "value": 314.062,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-07",
+        "value": 313.569,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-06",
+        "value": 313.044,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-05",
+        "value": 313.175,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-04",
+        "value": 313.023,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-03",
+        "value": 312.345,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-02",
+        "value": 310.967,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-01",
+        "value": 309.698,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-12",
+        "value": 308.741,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-11",
+        "value": 308.148,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-10",
+        "value": 307.696,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-09",
+        "value": 307.276,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-08",
+        "value": 306.082,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-07",
+        "value": 304.609,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-06",
+        "value": 304.014,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-05",
+        "value": 303.334,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-04",
+        "value": 302.845,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-03",
+        "value": 301.821,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-02",
+        "value": 301.45,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-01",
+        "value": 300.42,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-12",
+        "value": 298.832,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-11",
+        "value": 298.786,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-10",
+        "value": 298.007,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-09",
+        "value": 296.349,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-08",
+        "value": 295.097,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-07",
+        "value": 294.913,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-06",
+        "value": 294.957,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-05",
+        "value": 291.298,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-04",
+        "value": 288.561,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-03",
+        "value": 287.674,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-02",
+        "value": 284.5,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-01",
+        "value": 282.543,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-12",
+        "value": 280.845,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-11",
+        "value": 278.919,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-10",
+        "value": 276.55,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-09",
+        "value": 273.91,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-08",
+        "value": 272.676,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-07",
+        "value": 271.903,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-06",
+        "value": 270.654,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-05",
+        "value": 268.383,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-04",
+        "value": 266.614,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-03",
+        "value": 264.961,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-02",
+        "value": 263.579,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-01",
+        "value": 262.687,
+        "preliminary": false,
+        "footnotes": []
+       }
+      ],
+      "citation": "U.S. Bureau of Labor Statistics, CPI-U, all items, U.S. city average, seasonally adjusted, series CUSR0000SA0, https://data.bls.gov/timeseries/CUSR0000SA0, retrieved 2026-12-26."
+     },
+     {
+      "series_id": "CUUR0000SA0L1E",
+      "title": "CPI-U, all items less food and energy",
+      "units": "Index 1982-84=100",
+      "seasonally_adjusted": false,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 339.968,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-10",
+        "value": 339.921,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-09",
+        "value": 339.287,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-08",
+        "value": 338.041,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-07",
+        "value": 337.133,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-06",
+        "value": 336.882,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-05",
+        "value": 336.846,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-04",
+        "value": 335.803,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-03",
+        "value": 334.391,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-02",
+        "value": 333.242,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-01",
+        "value": 331.95,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-12",
+        "value": 330.506,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-11",
+        "value": 330.425,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-10",
+        "value": null,
+        "preliminary": false,
+        "footnotes": [
+         "Data unavailable due to the 2025 lapse in appropriations"
+        ]
+       },
+       {
+        "period": "2025-09",
+        "value": 330.804,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-08",
+        "value": 329.97,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-07",
+        "value": 328.98,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-06",
+        "value": 328.364,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-05",
+        "value": 327.509,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-04",
+        "value": 326.815,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-03",
+        "value": 325.933,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-02",
+        "value": 325.252,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-01",
+        "value": 323.842,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-12",
+        "value": 322.007,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-11",
+        "value": 321.947,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-10",
+        "value": 321.758,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-09",
+        "value": 321.109,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-08",
+        "value": 320.017,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-07",
+        "value": 319.214,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-06",
+        "value": 319.003,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-05",
+        "value": 318.629,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-04",
+        "value": 317.978,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-03",
+        "value": 317.088,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-02",
+        "value": 315.419,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-01",
+        "value": 313.623,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-12",
+        "value": 311.907,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-11",
+        "value": 311.606,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-10",
+        "value": 311.38,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-09",
+        "value": 310.817,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-08",
+        "value": 310.103,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-07",
+        "value": 309.402,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-06",
+        "value": 308.91,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-05",
+        "value": 308.096,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-04",
+        "value": 306.899,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-03",
+        "value": 305.476,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-02",
+        "value": 304.011,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-01",
+        "value": 301.962,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-12",
+        "value": 300.113,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-11",
+        "value": 299.6,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-10",
+        "value": 299.315,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-09",
+        "value": 298.442,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-08",
+        "value": 297.178,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-07",
+        "value": 295.646,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-06",
+        "value": 294.68,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-05",
+        "value": 292.506,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-04",
+        "value": 290.846,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-03",
+        "value": 289.305,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-02",
+        "value": 288.059,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-01",
+        "value": 285.996,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-12",
+        "value": 283.908,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-11",
+        "value": 282.754,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-10",
+        "value": 281.617,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-09",
+        "value": 279.884,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-08",
+        "value": 279.507,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-07",
+        "value": 279.146,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-06",
+        "value": 278.218,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-05",
+        "value": 275.893,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-04",
+        "value": 273.968,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-03",
+        "value": 271.713,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-02",
+        "value": 270.696,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-01",
+        "value": 269.755,
+        "preliminary": false,
+        "footnotes": []
+       }
+      ],
+      "citation": "U.S. Bureau of Labor Statistics, CPI-U, all items less food and energy, not seasonally adjusted, series CUUR0000SA0L1E, https://data.bls.gov/timeseries/CUUR0000SA0L1E, retrieved 2026-12-26."
+     },
+     {
+      "series_id": "CUSR0000SA0L1E",
+      "title": "CPI-U, all items less food and energy",
+      "units": "Index 1982-84=100",
+      "seasonally_adjusted": true,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 340.732,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-10",
+        "value": 339.9,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-09",
+        "value": 338.896,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-08",
+        "value": 337.765,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-07",
+        "value": 336.789,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-06",
+        "value": 336.065,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-05",
+        "value": 336.121,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-04",
+        "value": 335.423,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-03",
+        "value": 334.165,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-02",
+        "value": 333.512,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2026-01",
+        "value": 332.793,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-12",
+        "value": 331.814,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-11",
+        "value": 331.043,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-10",
+        "value": null,
+        "preliminary": false,
+        "footnotes": [
+         "Data unavailable due to the 2025 lapse in appropriations"
+        ]
+       },
+       {
+        "period": "2025-09",
+        "value": 330.418,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-08",
+        "value": 329.7,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-07",
+        "value": 328.682,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-06",
+        "value": 327.658,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-05",
+        "value": 326.893,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-04",
+        "value": 326.467,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-03",
+        "value": 325.69,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-02",
+        "value": 325.465,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2025-01",
+        "value": 324.638,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-12",
+        "value": 323.259,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-11",
+        "value": 322.657,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-10",
+        "value": 321.731,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-09",
+        "value": 320.732,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-08",
+        "value": 319.75,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-07",
+        "value": 318.94,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-06",
+        "value": 318.39,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-05",
+        "value": 318.095,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-04",
+        "value": 317.649,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-03",
+        "value": 316.792,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-02",
+        "value": 315.564,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2024-01",
+        "value": 314.319,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-12",
+        "value": 313.195,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-11",
+        "value": 312.392,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-10",
+        "value": 311.457,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-09",
+        "value": 310.539,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-08",
+        "value": 309.58,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-07",
+        "value": 308.96,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-06",
+        "value": 308.322,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-05",
+        "value": 307.652,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-04",
+        "value": 306.534,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-03",
+        "value": 305.147,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-02",
+        "value": 304.123,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2023-01",
+        "value": 302.642,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-12",
+        "value": 301.394,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-11",
+        "value": 300.325,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-10",
+        "value": 299.399,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-09",
+        "value": 298.226,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-08",
+        "value": 296.535,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-07",
+        "value": 295.088,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-06",
+        "value": 294.05,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-05",
+        "value": 292.063,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-04",
+        "value": 290.514,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-03",
+        "value": 289.056,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-02",
+        "value": 288.273,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2022-01",
+        "value": 286.757,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-12",
+        "value": 285.18,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-11",
+        "value": 283.406,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-10",
+        "value": 281.668,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-09",
+        "value": 279.698,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-08",
+        "value": 278.997,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-07",
+        "value": 278.648,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-06",
+        "value": 277.651,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-05",
+        "value": 275.465,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-04",
+        "value": 273.66,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-03",
+        "value": 271.459,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-02",
+        "value": 270.793,
+        "preliminary": false,
+        "footnotes": []
+       },
+       {
+        "period": "2021-01",
+        "value": 270.387,
+        "preliminary": false,
+        "footnotes": []
+       }
+      ],
+      "citation": "U.S. Bureau of Labor Statistics, CPI-U, all items less food and energy, seasonally adjusted, series CUSR0000SA0L1E, https://data.bls.gov/timeseries/CUSR0000SA0L1E, retrieved 2026-12-26."
+     }
+    ],
+    "warnings": [],
+    "provenance": {
+     "source": "bls-public-data-api",
+     "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+     "queried_at": "2026-12-26T13:58:45.190198Z",
+     "cached": false,
+     "limits": "25 BLS queries per day, shared by everyone using this server.",
+     "licence": "Public domain. BLS asks to be cited as the source.",
+     "notice": "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov."
+    }
+   }
+  }
+ ]
+}

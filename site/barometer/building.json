@@ -1,0 +1,770 @@
+{
+ "captured": "2026-12-26T13:58:51+00:00",
+ "calls": [
+  {
+   "tool": "census_get_indicators",
+   "arguments": {
+    "indicators": [
+     "RESCONST/APERMITS/TOTAL/US/SA",
+     "RESCONST/ASTARTS/TOTAL/US/SA"
+    ],
+    "start_year": 2021
+   },
+   "answer": {
+    "series": [
+     {
+      "indicator": "RESCONST/APERMITS/TOTAL/US/SA",
+      "title": "Annual Rate for Housing Units Authorized in Permit-Issuing Places: Total Units",
+      "program": "New Residential Construction",
+      "units": "Thousands of units, annual rate",
+      "frequency": "monthly",
+      "seasonally_adjusted": true,
+      "first_period": "1960-01",
+      "last_period": "2026-11",
+      "sampling_error_is": null,
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 1214.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-10",
+        "value": 1297.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-09",
+        "value": 1398.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-08",
+        "value": 1403.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-07",
+        "value": 1433.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-06",
+        "value": 1374.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-05",
+        "value": 1410.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-04",
+        "value": 1423.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-03",
+        "value": 1363.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-02",
+        "value": 1540.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2026-01",
+        "value": 1393.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-12",
+        "value": 1482.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-11",
+        "value": 1414.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-10",
+        "value": 1418.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-09",
+        "value": 1444.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-08",
+        "value": 1347.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-07",
+        "value": 1400.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-06",
+        "value": 1399.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-05",
+        "value": 1416.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-04",
+        "value": 1445.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-03",
+        "value": 1492.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-02",
+        "value": 1446.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2025-01",
+        "value": 1463.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-12",
+        "value": 1467.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-11",
+        "value": 1512.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-10",
+        "value": 1435.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-09",
+        "value": 1421.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-08",
+        "value": 1492.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-07",
+        "value": 1448.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-06",
+        "value": 1459.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-05",
+        "value": 1405.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-04",
+        "value": 1456.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-03",
+        "value": 1477.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-02",
+        "value": 1570.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2024-01",
+        "value": 1548.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-12",
+        "value": 1501.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-11",
+        "value": 1513.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-10",
+        "value": 1524.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-09",
+        "value": 1530.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-08",
+        "value": 1596.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-07",
+        "value": 1530.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-06",
+        "value": 1447.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-05",
+        "value": 1579.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-04",
+        "value": 1482.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-03",
+        "value": 1472.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-02",
+        "value": 1605.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2023-01",
+        "value": 1418.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-12",
+        "value": 1398.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-11",
+        "value": 1424.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-10",
+        "value": 1583.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-09",
+        "value": 1586.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-08",
+        "value": 1565.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-07",
+        "value": 1707.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-06",
+        "value": 1726.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-05",
+        "value": 1711.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-04",
+        "value": 1849.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-03",
+        "value": 1899.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-02",
+        "value": 1846.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2022-01",
+        "value": 1923.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-12",
+        "value": 1886.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-11",
+        "value": 1770.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-10",
+        "value": 1699.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-09",
+        "value": 1649.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-08",
+        "value": 1740.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-07",
+        "value": 1666.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-06",
+        "value": 1662.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-05",
+        "value": 1705.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-04",
+        "value": 1710.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-03",
+        "value": 1756.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-02",
+        "value": 1703.0,
+        "sampling_error": null
+       },
+       {
+        "period": "2021-01",
+        "value": 1856.0,
+        "sampling_error": null
+       }
+      ],
+      "citation": "U.S. Census Bureau, New Residential Construction, Annual Rate for Housing Units Authorized in Permit-Issuing Places: Total Units, seasonally adjusted, series RESCONST/APERMITS/TOTAL/US/SA, updated 2026-12-23, https://www.census.gov/construction/nrc, retrieved 2026-12-26."
+     },
+     {
+      "indicator": "RESCONST/ASTARTS/TOTAL/US/SA",
+      "title": "Annual Rate for Housing Units Started: Total Units",
+      "program": "New Residential Construction",
+      "units": "Thousands of units, annual rate",
+      "frequency": "monthly",
+      "seasonally_adjusted": true,
+      "first_period": "1959-01",
+      "last_period": "2026-11",
+      "sampling_error_is": "Relative Standard Error for Total Units",
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 1191.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-10",
+        "value": 1282.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-09",
+        "value": 1197.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-08",
+        "value": 1280.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-07",
+        "value": 1369.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-06",
+        "value": 1439.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-05",
+        "value": 1182.0,
+        "sampling_error": 7.0
+       },
+       {
+        "period": "2026-04",
+        "value": 1414.0,
+        "sampling_error": 7.0
+       },
+       {
+        "period": "2026-03",
+        "value": 1522.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-02",
+        "value": 1346.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2026-01",
+        "value": 1385.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2025-12",
+        "value": 1378.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2025-11",
+        "value": 1319.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2025-10",
+        "value": 1273.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2025-09",
+        "value": 1319.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2025-08",
+        "value": 1291.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2025-07",
+        "value": 1432.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2025-06",
+        "value": 1379.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2025-05",
+        "value": 1289.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2025-04",
+        "value": 1400.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2025-03",
+        "value": 1346.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2025-02",
+        "value": 1491.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2025-01",
+        "value": 1353.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2024-12",
+        "value": 1494.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2024-11",
+        "value": 1300.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2024-10",
+        "value": 1370.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2024-09",
+        "value": 1357.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2024-08",
+        "value": 1394.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2024-07",
+        "value": 1269.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2024-06",
+        "value": 1318.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2024-05",
+        "value": 1329.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2024-04",
+        "value": 1379.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2024-03",
+        "value": 1297.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2024-02",
+        "value": 1555.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2024-01",
+        "value": 1378.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-12",
+        "value": 1504.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-11",
+        "value": 1522.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-10",
+        "value": 1380.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-09",
+        "value": 1369.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-08",
+        "value": 1321.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-07",
+        "value": 1464.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-06",
+        "value": 1420.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2023-05",
+        "value": 1609.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-04",
+        "value": 1343.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-03",
+        "value": 1366.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-02",
+        "value": 1395.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2023-01",
+        "value": 1358.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-12",
+        "value": 1296.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-11",
+        "value": 1434.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-10",
+        "value": 1446.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-09",
+        "value": 1481.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-08",
+        "value": 1532.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2022-07",
+        "value": 1382.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-06",
+        "value": 1556.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-05",
+        "value": 1546.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-04",
+        "value": 1807.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-03",
+        "value": 1700.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-02",
+        "value": 1730.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2022-01",
+        "value": 1693.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2021-12",
+        "value": 1711.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2021-11",
+        "value": 1707.0,
+        "sampling_error": 6.0
+       },
+       {
+        "period": "2021-10",
+        "value": 1587.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-09",
+        "value": 1576.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-08",
+        "value": 1596.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-07",
+        "value": 1600.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-06",
+        "value": 1664.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-05",
+        "value": 1600.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-04",
+        "value": 1489.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-03",
+        "value": 1688.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-02",
+        "value": 1398.0,
+        "sampling_error": 5.0
+       },
+       {
+        "period": "2021-01",
+        "value": 1624.0,
+        "sampling_error": 5.0
+       }
+      ],
+      "citation": "U.S. Census Bureau, New Residential Construction, Annual Rate for Housing Units Started: Total Units, seasonally adjusted, series RESCONST/ASTARTS/TOTAL/US/SA, updated 2026-12-23, https://www.census.gov/construction/nrc, retrieved 2026-12-26."
+     }
+    ],
+    "warnings": [
+     "RESCONST/APERMITS/TOTAL/US/SA: 2026-11 is preliminary. Census revises it in its next release, and building permits some days before it.",
+     "RESCONST/ASTARTS/TOTAL/US/SA: 2026-11 is preliminary. Census revises it in its next release, and building permits some days before it."
+    ],
+    "provenance": {
+     "source": "census-economic-indicators",
+     "url": "https://www.census.gov/econ_getzippedfile/?programCode=RESCONST",
+     "queried_at": "2026-12-26T13:58:51.177381Z",
+     "cached": false,
+     "limits": "At most 25 indicators and 1,200 values per call.",
+     "licence": "Products made with these files must name the U.S. Census Bureau and the program as the source, and must not change the precision of the values.",
+     "notice": "The Census Bureau is the source of the original data only. Calculations made from them are not the Census Bureau's."
+    }
+   }
+  }
+ ]
+}
