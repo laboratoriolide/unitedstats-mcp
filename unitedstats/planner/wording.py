@@ -95,7 +95,7 @@ TAXPAYERS_WHO_MOVED = (
     r"|\b(?:los(?:e|es|t|ing)|gain\w*|attract\w*) (?:\w+ )?taxpayers?\b"
 )
 HOW_LONG_WE_LIVE = (
-    rf"\bhow (?:long|old|many years)\b{NEAR}\b(?:liv(?:e|es|ing)|get to be)\b"
+    r"\bhow (?:long|old|many years)\b[^.?!]{0,80}?\b(?:liv(?:e|es|ing)|get to be)\b"
     rf"|\bhow old do\b{NEAR}\bget\b|\blife ?spans?\b|\boutliv\w+"
     r"|\bliv(?:e|es|ing) (?:the )?(?:long(?:er|est)?|short(?:er|est))\b(?! hours)"
     r"|\b(?:long|short)(?:er|est) (?:lives|life)\b"
@@ -440,7 +440,7 @@ OWN_A_HOME = (
 )
 UNINSURED = (
     rf"\b(?:no|without|lack\w*)\b{NEAR}\b(?:medical |health )(?:insurance|coverage)\b"
-    r"|\buninsured\b"
+    r"|\buninsured\b|\bcovered by (?:medicare|medicaid|medi-cal|(?:health )?insurance)\b"
 )
 UNINSURED_DEPOSITS = (
     rf"\buninsured (?:\w+ )?deposit(?:or)?s?\b|\bdeposit(?:or)?s?\b{NEAR}\buninsured\b"

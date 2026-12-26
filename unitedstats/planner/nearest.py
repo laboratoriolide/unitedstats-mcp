@@ -241,4 +241,7 @@ def nearest(question: str) -> tuple[Topic | Gap, list[str]] | None:
     if scores[first] < ENOUGH or scores[first] < SHARE * scores[second]:
         return None
     shared = [w for w in query_words(question) if _INDEX.counts[first][w]]
+    # One word in common, such as "rate" or "permit", says too little.
+    if len(set(shared)) < 2:
+        return None
     return ENTRIES[first], shared

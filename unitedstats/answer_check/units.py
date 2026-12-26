@@ -6,9 +6,9 @@ from unitedstats.answer_check.schemas import CitedFigure, Measure
 
 SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 SHORT_SCALES = {"mn": 1e6, "mln": 1e6, "bn": 1e9, "bln": 1e9, "tn": 1e12, "trn": 1e12}
-# In Spanish "miles de millones" is a billion, and "billones" are trillions.
+# "Miles" alone is a distance. In Spanish "miles de millones" is a billion, and "billones" are trillions.
 SPANISH_SCALES = {
-    "mil": 1e3, "miles": 1e3, "millon": 1e6, "millón": 1e6, "millones": 1e6,
+    "mil": 1e3, "miles de": 1e3, "millon": 1e6, "millón": 1e6, "millones": 1e6,
     "billon": 1e12, "billón": 1e12, "billones": 1e12,
 }  # fmt: skip
 # "Per 100 million miles" is a rate, not a scale.

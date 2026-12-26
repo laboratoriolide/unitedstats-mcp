@@ -39,7 +39,10 @@ def named_places(question: str) -> list[Place]:
             Place(city.name, "city", (city.name, *city.acs_names))
             for city in questions.cities(question)
         ),
-        *(Place(name, "country", (name,)) for name in questions.countries(question)),
+        *(
+            Place(name, "country", (name,))
+            for name in (*questions.countries(question), *questions.abroad(question))
+        ),
     ]
 
 
@@ -90,7 +93,7 @@ def _place_note(kind: str, places: str, steps: list[PlanStep], topics: str) -> s
     if kind == "country":
         return (
             f"The figures of {topics} are for the United States, not for {places}. If "
-            "the question asks about that country itself, say that this server covers "
+            "the question asks about that place itself, say that this server covers "
             "only the United States."
         )
     if kind == "state":

@@ -68,9 +68,9 @@ def check_span(start: str | None, end: str | None) -> tuple[str | None, str | No
 
 
 def default_count(first: str | None, names: list[str]) -> int:
-    """How many quarters to read, the newest ones."""
+    """How many quarters a script reads, the newest ones. With a start, all of them."""
     if first:
-        return constants.MAX_QUARTERS
+        return 1_000
     return constants.DEFAULT_QUARTERS if len(names) <= constants.FEW_PLACES else 1
 
 

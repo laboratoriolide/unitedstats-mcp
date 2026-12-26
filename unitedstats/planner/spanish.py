@@ -28,6 +28,7 @@ que condados | which counties
 que (?:pais) | which country
 que paises | which countries
 que agencia | which agency
+que bancos quebraron | which banks failed
 que bancos | which banks
 (?:estado) | state
 estados | states
@@ -544,6 +545,7 @@ calidad del aire | air quality
 contaminacion (?:del aire|atmosferica) | air pollution
 aire (?:mas )?contaminado | polluted air
 aire (?:mas )?limpio | clean air
+limpio (?:esta|es) el aire | clean is the air
 esmog | smog
 (?:emision(?:es)? de )?gases de efecto invernadero | greenhouse gas emissions
 emision(?:es)? de carbono | carbon emissions

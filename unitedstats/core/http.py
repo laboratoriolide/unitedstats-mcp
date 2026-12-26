@@ -109,7 +109,8 @@ async def _send(
     host.check(name)
     try:
         response = await _attempt(method, url, timeout, past_end, **kwargs)
-    except httpx.TransportError as exc:
+    # Also an answer that cannot be unpacked, and a site that redirects for ever.
+    except httpx.RequestError as exc:
         host.failed()
         # A timeout has no text of its own.
         why = str(exc) or type(exc).__name__

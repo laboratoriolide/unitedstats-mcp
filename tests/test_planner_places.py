@@ -427,3 +427,52 @@ def test_every_planned_call_is_accepted(monkeypatch):
 def test_house_prices_of_a_city_start_from_its_metro():
     [topic] = plan_query("House prices in Austin since 2020").topics
     assert topic.steps[0].arguments["places"] == ["Austin"]
+
+
+@pytest.mark.parametrize(
+    "question, place",
+    [
+        ("What is the inflation rate in the UK?", "UK"),
+        ("Unemployment rate in Ontario", "Ontario"),
+        ("Unemployment rate in Tokyo", "Tokyo"),
+    ],
+)
+def test_places_abroad_are_not_answered_with_us_figures(question, place):
+    guidance = " ".join(plan_query(question).guidance)
+    assert f"not for {place}" in guidance and "only the United States" in guidance
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Unemployment in Ontario, California",
+        "Rent in New England",
+        "Jobs in Paris, Texas",
+        "Population of American Samoa",
+        "Trade with Papua New Guinea",
+        "Population of London, KY",
+    ],
+)
+def test_places_that_only_sound_foreign(text):
+    assert questions.abroad(text) == []
+
+
+def test_now_against_an_earlier_year_reaches_today():
+    assert questions.period("Is the deficit bigger now than in 2019?") == (
+        2019,
+        None,
+        (),
+    )
+    assert questions.period("Prices now compared with 2019") == (2019, None, ())
+    # Two years are compared with each other.
+    assert questions.period("Was 2023 worse than 2019?") == (2019, 2023, (2019, 2023))
+
+
+@pytest.mark.parametrize("question", ["Divorce rate in Nevada", "Gun permits in Ohio"])
+def test_one_shared_word_is_not_a_guess(question):
+    assert plan_query(question).topics == []
+
+
+def test_poverty_in_puerto_rico_skips_a_table_without_it():
+    steps = [s for t in plan_query("Poverty in Puerto Rico").topics for s in t.steps]
+    assert "census_get_report_table" not in [s.tool for s in steps]

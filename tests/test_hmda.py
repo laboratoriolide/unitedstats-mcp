@@ -315,3 +315,10 @@ def test_scripts_match_the_tool(tmp_path, site, language):
                 assert other["denial_rate"] == "NA"
             else:
                 assert float(other["denial_rate"]) == pytest.approx(row.denial_rate)
+
+
+def test_a_city_read_as_a_county_says_so():
+    warned = client.city_warnings(["Houston, Texas", "Harris County, Texas", "48201"])
+    assert len(warned) == 1
+    assert "read as Houston County, Texas" in warned[0]
+    assert client.city_warnings(["Texas", "all states"]) == []

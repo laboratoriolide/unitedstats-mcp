@@ -614,7 +614,8 @@ def _poverty(question: str) -> tuple[PlanStep, ...]:
             question,
             places[0] if len(places) == 1 and places != ["all states"] else None,
         )
-        if not {*places} <= {*STATE_FIPS, "all states"}:
+        # That table has no Puerto Rico.
+        if not {*places} <= {*STATE_FIPS, "all states"} - {"Puerto Rico"}:
             return _with_small_areas(small, rates)
         if supplemental:
             return (average, *rates)
@@ -4002,6 +4003,9 @@ TOPICS = (
             "mortgage approval",
             "mortgage origination",
             "mortgage borrower",
+            "denial rate",
+            "homebuyer",
+            "home buyer",
             "home loan",
             "home lending",
             "redlining",
@@ -4075,6 +4079,11 @@ TOPICS = (
             (
                 "A forecast is not a published price. Give its interval, and do not "
                 "mix the 12-month change with the change in the yearly average."
+            ),
+            (
+                "These are changes in percent. For what a dozen eggs or a gallon of milk "
+                "costs in dollars, say that this server has no figure: BLS publishes "
+                "average prices."
             ),
         ),
         _food_prices,

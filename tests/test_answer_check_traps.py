@@ -3,6 +3,9 @@
 import pytest
 from test_answer_check import DATA, bls, check, kinds, monthly, one  # noqa: F401
 
+from unitedstats.answer_check.compare import Cited, agrees
+from unitedstats.answer_check.units import scale_word
+
 RATE, JOBS, CPI = "LNS14000000", "CES0000000001", "CUUR0000SA0"
 TEXAS, DC = "LASST480000000000003", "LASST110000000000003"
 STATE_JOBS, TEENS = "SMS48000000000000001", "LNS14000006"
@@ -320,3 +323,53 @@ def test_other_problems_of_a_first_release_are_reported():
     # "First" alone does not ask for one.
     quarter = "Was the rate reported in the first quarter of 2026 or November 2025?"
     assert kinds(one(RATE, "4.6", period="2025-11", question=quarter)) == ["value"]
+
+
+# Periods and rates
+
+
+@pytest.mark.parametrize(
+    "question, period, value",
+    [
+        ("What was the average unemployment rate in 2019?", "2021", "5.4"),
+        ("What was unemployment in 2021?", "2026-11", "4.0"),
+    ],
+)
+def test_a_figure_for_another_year_is_reported(question, period, value):
+    result = one(RATE, value, period=period, question=question)
+    assert "period" in kinds(result), result
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was unemployment in 2021?",
+        "Has unemployment ever been above 5 percent since 1990?",
+        "How did unemployment after the 2020 recession compare?",
+    ],
+)
+def test_the_year_asked_for_is_not_a_problem(question):
+    result = one(RATE, "5.4", period="2021", question=question)
+    assert "period" not in kinds(result), result
+
+
+@pytest.mark.parametrize(
+    "unit, word",
+    [
+        ("deaths per 100 million vehicle miles", None),
+        ("per hundred thousand people", None),
+        ("deaths per million", None),
+        ("million dollars", 1e6),
+        ("dollars, in billions", 1e9),
+        ("miles de millones de dólares", 1e9),
+        ("billones de dólares", 1e12),
+    ],
+)
+def test_scale_words(unit, word):
+    assert scale_word(unit) == word
+
+
+def test_a_rounded_decimal_agrees():
+    assert agrees(Cited(0.3, 0.1, 1e12), 320e9)
+    # "2 million" is not 2.4 million.
+    assert not agrees(Cited(2, 1, 1e6), 2.4e6)

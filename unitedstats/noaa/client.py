@@ -22,6 +22,7 @@ from unitedstats.core.errors import (
 )
 from unitedstats.core.http import get_file
 from unitedstats.core.models import Provenance
+from unitedstats.core.shared import large_file
 from unitedstats.noaa import constants, places
 from unitedstats.noaa.constants import MEASURES, SEASONS, Level, MeasureName, Span
 from unitedstats.noaa.places import Place
@@ -138,6 +139,12 @@ async def load(measure: MeasureName, counties: bool) -> File:
     url = file_url(measure, counties, await current_date())
 
     async def read() -> File:
+        if counties:
+            async with large_file():
+                return await fetch()
+        return await fetch()
+
+    async def fetch() -> File:
         try:
             download = await get_file(url)
         except NotFound as exc:

@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import Callable, Coroutine, Sequence
 from contextvars import ContextVar
 from typing import Any
+from weakref import WeakKeyDictionary
 
 # Downloads one call runs at the same time. More would burden the agency.
 PARALLEL = 4
@@ -12,6 +13,20 @@ PARALLEL = 4
 tool_limit: ContextVar[asyncio.Timeout | None] = ContextVar("tool_limit", default=None)
 # Work under way, by loop and key, with how many callers wait for each.
 _running: dict[tuple[Any, ...], tuple[asyncio.Task[Any], list[None]]] = {}
+
+
+# One gate for each loop: a semaphore belongs to the loop that first waits for it.
+_gates: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
+    WeakKeyDictionary()
+)
+
+
+def large_file() -> asyncio.Semaphore:
+    """Hold it while a file of tens of megabytes is downloaded and read.
+
+    One at a time for the whole server, which could run out of memory with several.
+    """
+    return _gates.setdefault(asyncio.get_running_loop(), asyncio.Semaphore(1))
 
 
 def spent_limit(error: asyncio.CancelledError) -> asyncio.Timeout | None:

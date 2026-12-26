@@ -20,6 +20,7 @@ PATH = "/mcp"
 # Longer than a proxy keeps an idle connection, so that the proxy closes it first. The
 # other way round, the proxy can send a request into a closed connection.
 KEEP_ALIVE_SECONDS = 130
+EXPORTS = files.ROUTE.partition("{")[0]
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -37,6 +38,13 @@ class NoArguments(logging.Filter):
             record.args = ()
             record.exc_info = record.exc_text = None
         return True
+
+
+class NoExportLinks(logging.Filter):
+    """Keeps the links to Excel files out of the access log: anyone can open them."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return EXPORTS not in record.getMessage()
 
 
 async def health(_: Request) -> JSONResponse:
@@ -74,6 +82,7 @@ def serve(mcp: FastMCP, settings: Settings) -> None:
             "No UNITEDSTATS_AUTH_TOKEN: anyone who can reach this may use it."
         )
     logging.getLogger("fastmcp.server.server").addFilter(NoArguments())
+    logging.getLogger("uvicorn.access").addFilter(NoExportLinks())
     uvicorn.run(
         build(mcp, settings),
         host=settings.host,

@@ -265,7 +265,12 @@ async def get_medicare(
         raise NotFound(f"CMS has no figure for those places and dates.{why}")
     if len(found) > constants.MAX_ROWS:
         raise InvalidInput(_too_many(len(found)))
-    warnings = static_warnings(selection, frequency, rank_by)
+    warnings = [
+        f"'{text}, {state}' was read as a county, not as a city: CMS has no cities here."
+        for text, state in selection.counties
+        if not _KIND.search(text)
+    ]
+    warnings += static_warnings(selection, frequency, rank_by)
     warnings += _gaps(selection, codes, rows, found, periods, bool(rank_by))
     return MedicareResult(
         rows=found,
