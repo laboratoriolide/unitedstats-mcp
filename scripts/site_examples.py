@@ -214,6 +214,7 @@ def greencards(lang: Language) -> Drawn:
 def moves(lang: Language) -> Drawn:
     found = answer("moves")
     ranked = sorted(found["rows"], key=lambda row: -row["net"]["people"])
+    hold(ranked[0]["period"] == "2023-2024", "tax returns filed in 2023 and 2024")
     rows = []
     for row in [*ranked[:5], *ranked[-5:]]:
         net = row["net"]["people"]
@@ -320,6 +321,7 @@ def houses(lang: Language) -> Drawn:
         ranked[-1]["change_five_years"] < 0 < ranked[-2]["change_five_years"],
         "prices fell only in the last place",
     )
+    hold(found["period"] == "2026-Q3", "changes to the third quarter of 2026")
     us = lang.say("United States", "Estados Unidos")
     rows = [
         (

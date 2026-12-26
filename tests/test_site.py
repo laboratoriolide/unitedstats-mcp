@@ -9,8 +9,9 @@ import tomllib
 
 import pytest
 
-from scripts.build_site import SITE, build
+from scripts.build_site import REPO, SERVER_URL, SITE, build
 from unitedstats.core import search
+from unitedstats.planner.tools import plan_query
 from unitedstats.server import mcp
 
 PAGES = [
@@ -81,3 +82,50 @@ def test_every_source_is_described():
         if (folder / "constants.py").exists() and (folder / "tools.py").exists()
     }
     assert agencies == described
+
+
+CONTENT = tomllib.loads((SITE / "content.toml").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("ask", CONTENT["asks"], ids=lambda ask: ask["name"])
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_the_server_can_plan_each_question_to_copy(ask, lang):
+    """The home page tells people to paste these, so each must lead to its tool."""
+    steps = [
+        step.tool for topic in plan_query(ask[lang]).topics for step in topic.steps
+    ]
+    assert ask["tool"] in steps
+
+
+def test_public_server_address_is_the_one_in_the_readme():
+    readme = (SITE.parent / "README.md").read_text(encoding="utf-8")
+    assert SERVER_URL in readme
+
+
+@pytest.mark.parametrize("folder", ["", "es/"])
+def test_install_page_has_the_commands(site, folder):
+    page = (site / folder / "install.html").read_text(encoding="utf-8")
+    assert SERVER_URL in page
+    # The programs that take a command, and those that take a settings file.
+    assert f"-- uvx --from git+{REPO} unitedstats-mcp" in page
+    assert f'"git+{REPO}"' in page
+    assert not re.search(r"\{(command|json)\}", page)
+    for client in CONTENT["clients"]:
+        assert (
+            f'data-tab="{client.get("name_es", client["name"]) if folder else client["name"]}"'
+            in page
+        )
+
+
+@pytest.mark.parametrize("folder", ["", "es/"])
+def test_no_page_denies_the_public_server(site, folder):
+    page = (site / folder / "index.html").read_text(encoding="utf-8")
+    assert SERVER_URL in page
+    assert "no hosted version" not in page
+    assert "no hay una versión en línea" not in page
+
+
+def test_footer_has_every_notice_the_agencies_ask_for(site):
+    page = (site / "index.html").read_text(encoding="utf-8")
+    assert "uses the Census Bureau Data API" in page
+    assert "National Center for Chronic Disease Prevention" in page

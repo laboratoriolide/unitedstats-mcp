@@ -27,6 +27,7 @@ from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
 from unitedstats.bls import client as bls
 from unitedstats.calc.tools import calc_difference_test
+from unitedstats.cdc import health_measures
 from unitedstats.census.tools import census_get_acs
 from unitedstats.core import search
 from unitedstats.planner.tools import plan_query
@@ -39,6 +40,10 @@ SITE = ROOT / "site"
 OUT = ROOT / "build" / "site"
 REPO = "https://github.com/laboratoriolide/unitedstats-mcp"
 SITE_URL = "https://laboratoriolide.github.io/unitedstats-mcp/"
+# The public server, as in the README and docs/azure.md.
+SERVER_URL = (
+    "https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp"
+)
 COMMAND = "uvx"
 ARGS = ["--from", f"git+{REPO}", "unitedstats-mcp"]
 LANGUAGES = ("en", "es")
@@ -56,7 +61,11 @@ def notices(content: Any) -> list[str]:
         if notice := getattr(constants, "NOTICE", None):
             # Only the New York Fed's has a blank, for the rates in the result.
             found.append(notice.replace("{names}", "reference rate"))
-    return found
+        # Census has a second one, for its data API.
+        if notice := getattr(constants, "API_NOTICE", None):
+            found.append(notice)
+    # Another CDC center publishes the health of adults.
+    return [*found, health_measures.NOTICE]
 
 
 async def facts() -> dict[str, Any]:
@@ -246,8 +255,8 @@ def client_panels(content: Any, lang: str) -> str:
     codes = {
         "{command}": " ".join([COMMAND, *ARGS]),
         "{json}": json.dumps({"mcpServers": entry}, indent=2),
-        "{vscode}": json.dumps({"servers": entry}, indent=2),
     }
+    check = {"en": "To check", "es": "Para comprobarlo"}[lang]
     panels = []
     for client in content["clients"]:
         code = client["code"]
@@ -256,10 +265,33 @@ def client_panels(content: Any, lang: str) -> str:
         name = client.get(f"name_{lang}", client["name"])
         panels.append(
             f'<article class="panel" id="{client["name"].lower().replace(" ", "-")}" '
-            f'data-tab="{name}"><h3>{name}</h3><p>{client[lang]}</p>'
-            f"{code_block(code)}</article>"
+            f'data-tab="{name}"><h4>{name}</h4><p>{client[lang]}</p>'
+            f"{code_block(code)}"
+            f'<p class="worked"><strong>{check}:</strong> {client[f"ok_{lang}"]}</p>'
+            "</article>"
         )
     return "\n".join(panels)
+
+
+def system_panels(content: Any, lang: str) -> str:
+    """The commands that install uv and Git, one tab per system."""
+    return "\n".join(
+        f'<article class="panel" id="{system["name"].lower()}" '
+        f'data-tab="{system["name"]}"><h4>{system["name"]}</h4>'
+        f"{code_block(system['uv'])}{code_block(system['git'])}"
+        + (f"<p>{system[lang]}</p>" if lang in system else "")
+        + "</article>"
+        for system in content["systems"]
+    )
+
+
+def ask_items(asks: list[Any], lang: str) -> str:
+    """Questions to try. site.js adds a copy button to each data-ask."""
+    return "\n".join(
+        f"<li><h3>{escape(ask['name'] if lang == 'en' else ask['name_es'])}</h3>"
+        f"<p data-ask>{escape(ask[lang])}</p></li>"
+        for ask in asks
+    )
 
 
 def benchmark_rows(content: Any, benchmark: list[tuple[Any, str]], lang: str) -> str:
@@ -321,7 +353,6 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "noviembre",
         "diciembre",
     ]
-    examples = content["examples"].values()
     return {
         "lang": lang,
         "alt_lang": "es" if lang == "en" else "en",
@@ -346,6 +377,13 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "tool_groups": tool_groups(content, found["tools"], lang),
         "search_index": search_index(found["tools"]),
         "clients": client_panels(content, lang),
+        "systems": system_panels(content, lang),
+        "server_code": code_block(SERVER_URL),
+        # Importing the server proves that it and all it needs were downloaded.
+        "check_code": code_block(
+            f"{COMMAND} {' '.join(ARGS[:-1])} python -c "
+            "\"import unitedstats.server; print('UnitedStats is ready')\""
+        ),
         "install_code": code_block(
             f"claude mcp add --scope user unitedstats -- {' '.join([COMMAND, *ARGS])}"
         ),
@@ -353,7 +391,8 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "update_code": code_block(
             f"{COMMAND} --refresh {' '.join(ARGS[:-1])} python -c \"print('Updated')\""
         ),
-        "asks": "\n".join(f"<li>{escape(e[lang]['question'])}</li>" for e in examples),
+        "asks": ask_items(content["asks"], lang),
+        "first_asks": ask_items(content["asks"][:6], lang),
         "gaps": "".join(
             f'<li>{escape(gap.label)}: <a href="{gap.url}">{escape(gap.agency)}</a></li>'
             for gap in NOT_COVERED

@@ -135,3 +135,27 @@ if (field) {
     });
   }
 }
+
+// Home and install: a copy button beside each question to try.
+for (const asked of document.querySelectorAll("[data-ask]")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ask-copy";
+  button.textContent = say("Copy", "Copiar");
+  button.setAttribute("aria-label", `${button.textContent}: ${asked.textContent}`);
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(asked.textContent);
+      button.textContent = say("Copied", "Copiado");
+    } catch {
+      getSelection().selectAllChildren(asked);
+      button.textContent = say("Selected", "Seleccionado");
+    }
+    setTimeout(() => (button.textContent = say("Copy", "Copiar")), 2000);
+  });
+  asked.after(button);
+}
+
+// Install: open the commands of the visitor's own system.
+if (/Mac/.test(navigator.userAgent)) document.getElementById("tab-mac")?.click();
+else if (/X11|Linux x86/.test(navigator.userAgent)) document.getElementById("tab-linux")?.click();
