@@ -330,8 +330,8 @@ ok_en = "open Antigravity and type <code>/mcp</code>. There is a ✓ next to <co
 ok_es = "abre Antigravity y escribe <code>/mcp</code>. Hay un ✓ junto a <code>unitedstats</code>."
 [[clients]]
 name = "Gemini CLI"
-en = "In June 2026 Google replaced it with Antigravity CLI for free and Google One accounts. If yours still works, run this once in the terminal."
-es = "En junio de 2026 Google lo reemplazó por Antigravity CLI para las cuentas gratuitas y de Google One. Si el tuyo todavía funciona, ejecuta esto una vez en la terminal."
+en = "In June 2026 Google replaced it with Antigravity CLI for personal accounts, free or paid. If yours still works, run this once in the terminal."
+es = "En junio de 2026 Google lo reemplazó por Antigravity CLI para las cuentas personales, gratuitas o de pago. Si el tuyo todavía funciona, ejecuta esto una vez en la terminal."
 code = "gemini mcp add -s user --timeout 60000 unitedstats {command}"
 ok_en = "run <code>gemini mcp list</code>. The line of <code>unitedstats</code> says Connected."
 ok_es = "ejecuta <code>gemini mcp list</code>. La línea de <code>unitedstats</code> dice <span lang=\"en\">Connected</span>."
