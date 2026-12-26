@@ -23,6 +23,7 @@ from typing import NamedTuple
 from unitedstats.archive import store
 from unitedstats.archive.files import BY_ID
 from unitedstats.archive.pins import Pins
+from unitedstats.frb.wealth import LABELS
 from unitedstats.reproduce.tools import reproduce_code
 
 SAVE = {
@@ -149,6 +150,21 @@ CASES = [
         "frb-g19",
         lambda r: r["series"],
         _month,
+    ),
+    Case(
+        "frb_get_series",
+        {"series_names": ["M2.M"], "latest": 3},
+        "frb-h6",
+        lambda r: r["series"],
+        _month,
+    ),
+    Case(
+        "frb_get_wealth_distribution",
+        {"by": "age", "latest": 2},
+        "frb-dfa",
+        lambda r: f"age/net_worth/level/{LABELS[r['group']]}",
+        lambda r: r["period"],
+        "level",
     ),
     *(
         Case(

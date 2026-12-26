@@ -90,6 +90,7 @@ mcp = FastMCP(
         "trade, retail sales, construction, homeownership), the New York Fed "
         "(overnight interest rates, household debt and late payments), the "
         "Federal Reserve Board (industrial production, consumer credit, "
+        "household wealth by group, the money stock, exchange rates, "
         "Treasury yields and other market interest rates), the Treasury "
         "(federal debt and budget), the Federal Housing Finance Agency (house "
         "prices), the CDC (births, deaths, life expectancy, and the health of adults "
@@ -208,6 +209,7 @@ for function in (
     fec.fec_get_committee_money,
     frb.frb_search_series,
     frb.frb_get_series,
+    frb.frb_get_wealth_distribution,
     dhs.dhs_get_immigration,
     dhs.dhs_get_green_card_classes,
     dhs.dhs_get_border_encounters,

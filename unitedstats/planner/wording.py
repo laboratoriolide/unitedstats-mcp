@@ -958,3 +958,26 @@ def adult_health(text: str) -> str:
 def health_measures(text: str) -> list[str]:
     """As the CDC tools name them, in the order of HEALTH_WORDS."""
     return [name for pattern, name in HEALTH_WORDS if re.search(pattern, text)]
+
+
+# Household wealth, money and exchange rates
+WHO_OWNS = (
+    r"\b(?:top|bottom|richest|wealthiest|the rich|billionaires?)\b"
+    rf"{NEAR}\b(?:own|hold|control)s?\b"
+    rf"|\bown\w*\b{NEAR}\bstocks?\b"
+)
+# The net worth of farms and banks, and the wealth that moves between states.
+OTHER_WEALTH = (
+    rf"\b(?:farm\w*|banks?|credit unions?)\b{NEAR}\b(?:net worth|wealth)\b"
+    rf"|\b(?:net worth|wealth)\b{NEAR}\b(?:farm\w*|banks?|credit unions?"
+    r"|leaving|left|moved|moving)\b"
+)
+MONEY_PRINTED = (
+    r"\b(?:money|cash)\b(?: \w+){0,3} (?:in circulation|print\w*)\b"
+    r"|\bprint\w*\b(?: \w+){0,3} money\b"
+)
+SQUARE_METERS = r"\b(?:\d+|per|por|price|precio) m2\b"
+STRONG_DOLLAR = (
+    r"\b(?:strong|weak)\w*(?: \w+){0,2} dollar\b"
+    r"|\bdollar\b(?: \w+){0,3} (?:strong|weak|against)\w*"
+)

@@ -17,11 +17,14 @@ FREQUENCY = {
     "D": "8",
     "BW": "67",
     "WR": "20",
+    "WM": "17",
 }
 
 
-def series(name, frequency, unit, multiplier, title, values, sa="SA", long=None):
-    adjusted = f'SA="{sa}" ' if sa else ""
+def series(
+    name, frequency, unit, multiplier, title, values, sa="SA", long=None, key="SA"
+):
+    adjusted = f'{key}="{sa}" ' if sa else ""
     rows = "".join(
         f'<frb:Obs OBS_STATUS="{"ND" if value == "-9999" else "A"}" '
         f'OBS_VALUE="{value}" TIME_PERIOD="{day}" />'
@@ -217,6 +220,154 @@ H15 = release(
         "discontinued": [
             rate("RIFLGFOLD_N.M", "M", "Old", "Old", {"2016-09-30": "3.41"}),
             rate("RIBLGNG20_N.WR", "WR", "Old", "Old", {"2016-10-06": "3.35"}),
+        ],
+    },
+)
+
+
+def money(name, title, sa, values, frequency="M"):
+    return series(
+        name, frequency, "Currency", "1e+09", title, values, sa, None, "ADJUSTED"
+    )
+
+
+H6 = release(
+    "H6",
+    {
+        "H6_M1": [
+            money(
+                "M1.M",
+                "M1; Seasonally adjusted",
+                "SA",
+                {
+                    "2020-04-30": "4856.4",
+                    "2020-05-31": "16312.5",
+                    "2026-10-31": "20167.2",
+                    "2026-11-30": "20243.7",
+                },
+            ),
+            money(
+                "M1.WM",
+                "M1; Seasonally adjusted",
+                "SA",
+                {"2021-02-01": "18115.8"},
+                "WM",
+            ),
+        ],
+        "H6_M2": [
+            money(
+                "M2.M",
+                "M2; Seasonally adjusted",
+                "SA",
+                {
+                    "2020-04-30": "17064.0",
+                    "2020-05-31": "17931.9",
+                    "2025-11-30": "22253.2",
+                    "2026-10-31": "23532.1",
+                    "2026-11-30": "23623.4",
+                },
+            ),
+            money(
+                "M2_N.M",
+                "M2; Not seasonally adjusted",
+                "NSA",
+                {"2026-11-30": "23602.6"},
+            ),
+        ],
+    },
+)
+
+
+def exchange(name, frequency, unit, title, values, multiplier="1"):
+    return series(name, frequency, unit, multiplier, title, values, None)
+
+
+EURO = "EMU Members Euro (USD per EUR)"
+# The file has the wrong base for the broad index, and the wrong units and multiplier
+# for some rates.
+BROAD = ("Index:_1997_Jan_100", "Nominal Broad Dollar Index")
+H10 = release(
+    "H10",
+    {
+        "H10": [
+            exchange(
+                "RXI$US_N.B.EU",
+                "B",
+                "Currency",
+                EURO,
+                {
+                    "2026-11-25": "1.0979",
+                    "2026-11-26": "-9999",
+                    "2026-12-17": "1.0713",
+                    "2026-12-18": "1.0693",
+                },
+            ),
+            exchange(
+                "RXI$US_N.M.EU",
+                "M",
+                "Currency:_Per_EUR",
+                EURO,
+                {"2026-11-30": "1.1055"},
+            ),
+            exchange(
+                "RXI$US_N.A.EU",
+                "A",
+                "Currency:_Per_EUR",
+                EURO,
+                {"2025-12-31": "1.1306"},
+            ),
+            exchange(
+                "RXI$US_N.M.UK",
+                "M",
+                "Currency:_Per_GBP",
+                "United Kingdom Pound (USD per GBP)",
+                {"2026-11-30": "1.3236"},
+                "0.00999999978",
+            ),
+            exchange(
+                "RXI_N.B.JA",
+                "B",
+                "Currency",
+                "Japan Yen",
+                {"2026-12-17": "161.6400", "2026-12-18": "161.6700"},
+            ),
+            exchange(
+                "RXI_N.B.VES",
+                "B",
+                "Currency",
+                "Venezuela Bolivar",
+                {"2026-12-18": "938.4185"},
+            ),
+            exchange(
+                "RXI_N.M.VE",
+                "M",
+                "Currency:_Per_USD",
+                "Venezuela Bolivar",
+                {
+                    "2018-08-31": "2495016.1501",
+                    "2018-09-30": "61.4953",
+                    "2026-11-30": "907.0376",
+                },
+            ),
+            exchange(
+                "JRXWTFB_N.B",
+                "B",
+                *BROAD,
+                {"2026-12-17": "125.7824", "2026-12-18": "125.8799"},
+            ),
+            exchange(
+                "JRXWTFB_N.M",
+                "M",
+                *BROAD,
+                {"2006-01-31": "100.0000", "2026-11-30": "122.7964"},
+            ),
+            exchange(
+                "V0.JRXWTFN_N.M",
+                "M",
+                "Index:_1973_Mar_100",
+                "Nominal Major Currencies Dollar Index (Goods Only)",
+                {"2019-12-31": "91.8702"},
+            ),
         ],
     },
 )

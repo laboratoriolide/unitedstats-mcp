@@ -209,11 +209,12 @@ def series_scripts(
         notes=[
             (
                 "Units: each row has its own in the column `unit`. Multiply `value` by "
-                "`multiplier` to get single dollars or units."
+                "`multiplier` to get single dollars or units. Ignore both for exchange "
+                "rates and dollar indexes (H.10), where the file is wrong for some."
             ),
             (
                 "In G.17 names, .S is seasonally adjusted and .N is not. In G.19 and "
-                "H.15 names, _N is not."
+                "H.15 names, _N is not, nor in H.6 names."
             ),
             *static_warnings(names),
             "The scripts date each value on the last day of its period.",

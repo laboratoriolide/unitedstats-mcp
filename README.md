@@ -79,8 +79,9 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `fec_get_candidate_money` | Returns what candidates for president, Senate or House raised, spent, have left and owe over two years, for one person or a race |
 | `fec_get_committee_money` | Returns the same for party committees, PACs and super PACs, by name or the largest |
 | `ncua_search_credit_unions` | Finds a credit union by name, or lists the largest of the country or a state, with its figures |
-| `frb_search_series` | Finds a Federal Reserve Board series on industrial production, capacity utilization, consumer credit, Treasury yields or other interest rates |
+| `frb_search_series` | Finds a Federal Reserve Board series on industrial production, capacity utilization, consumer credit, Treasury yields or other interest rates, the money stock, or exchange rates |
 | `frb_get_series` | Returns observations for those series, with a citation |
+| `frb_get_wealth_distribution` | Wealth, assets and debts of households by wealth, income, age, generation, education or race: the level and share of each group, by quarter |
 | `dhs_get_immigration` | Returns new green cards or naturalizations by country of birth and fiscal year |
 | `dhs_get_green_card_classes` | Returns how people got their green cards, by country of birth |
 | `dhs_get_border_encounters` | Returns border encounters by citizenship, by month or fiscal year |
@@ -539,10 +540,22 @@ The FEC forbids [commercial use](https://github.com/fecgov/FEC/blob/master/ACCEP
 | [G.17](https://www.federalreserve.gov/releases/g17/current/) | Industrial production, capacity utilization and vehicle assemblies | Monthly |
 | [G.19](https://www.federalreserve.gov/releases/g19/current/) | Consumer credit, and rates on credit cards and loans | Monthly |
 | [H.15](https://www.federalreserve.gov/releases/h15/) | Treasury yields, Treasury bills, prime rate, discount rate, federal funds and commercial paper. The 10-year yield starts in 1953 by month and in 1962 by day | Each business day |
+| [H.6](https://www.federalreserve.gov/releases/h6/current/default.htm) | Money stock (M1 and M2), their parts, and the monetary base, adjusted for season or not. Monthly averages, from 1959 | Monthly |
+| [H.10](https://www.federalreserve.gov/releases/h10/current/) | Exchange rates of 23 currencies, from 1971, and the nominal dollar indexes, from 2006. By day, month and year | Weekly |
 
 - The first call for G.17 downloads about 9 MB, and for H.15 about 4 MB. Results are cached for six hours, or until the release is due.
 - Series the Board stopped are left out: electric power use in G.17, and the H.15 rates that ended by 2016. Some of those, such as mortgage rates and Moody's bond yields, belong to other companies.
-- The archive below does not keep H.15, because market rates are not revised.
+- The archive below does not keep H.15, because market rates are not revised. It does not keep H.10 either, although its dollar indexes are revised.
+- M1 counts savings deposits since May 2020, so it cannot be compared across that month. M2 can.
+- Exchange rates are noon buying rates in New York, not a rate anyone is offered. The euro, the pound and the Australian and New Zealand dollars are in U.S. dollars per unit; all others are units per U.S. dollar. A holiday has no rate and is left out.
+- Not covered: the weekly money stock, M3 (which the Board stopped), and exchange rates or dollar indexes adjusted for inflation.
+
+`frb_get_wealth_distribution` reads the [Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html), by quarter from the third of 1989.
+
+- They are estimates: the Board splits the totals of its Financial Accounts with the Survey of Consumer Finances, taken every three years. Each new survey revises past quarters, and there is no margin of error.
+- Dollars are of the time, not adjusted for inflation. A group's average is not what a typical household has.
+- The top 1%, the top 10% and all households are added up from the Board's groups, and marked `combined`.
+- Not covered: the median household, which is in the Survey of Consumer Finances, wealth by state, and the finest components of the detail files.
 - The Board's information is in the [public domain](https://www.federalreserve.gov/disclaimer.htm) and it asks to be cited as the source.
 
 ## Energy
@@ -584,7 +597,7 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 | `nyfed` | `SOFR`, `EFFR/target_high`, `hhdc/balance/mortgage`, `hhdc-state/debt_per_person/Texas` |
 | `treasury` | `debt/total`, `budget/deficit`, `breakdown/outlays/Net Interest`, `rates/Treasury Bills`, `interest/total` |
 | `fhfa` | `purchase-only/TX`, or `purchase-only-nsa/TX` if not seasonally adjusted |
-| `frb` | The series name: `IP.B50001.S`, `RIFLGFCY10_N.B` |
+| `frb` | The series name: `IP.B50001.S`, `RIFLGFCY10_N.B`, `M2.M`, `RXI_N.B.JA`; `wealth/net_worth/share/Top 1%` |
 | `dhs` | `permanent_residents/Ecuador`, `naturalizations/Ecuador`, `green-card-class/Refugees and asylees/Ecuador`, `encounters/southwest/Ecuador`, `refugee_arrivals/Syria`, `asylum_grants/Venezuela`, `removals/Mexico` |
 | `cms` | `medicare/beneficiaries/Texas`, `medicare/medicare_advantage/Harris County, Texas`, `medicaid-updated/total/Texas`, `medicaid-preliminary/children/Texas` |
 | `cdc` | `deaths/Texas`, `births/Texas`, `death-rate/Suicide`, `birth-rate/Teen Birth Rates/15-19 years`, `infant-mortality/Infant mortality`, `state-death-rate/Suicide/Texas`, `final-deaths/Cancer/Texas`, `life-expectancy/Texas/Female`, `health/obesity/Texas`, `county-health/obesity/Harris County, Texas` (`health-age-adjusted` and `county-health-age-adjusted` for those rates) |
@@ -990,7 +1003,7 @@ Agencies replace old figures when they revise them. The `Archive` workflow downl
 
 To repeat the figures of a paper after the agency revises them, pass `as_of` to `reproduce_code`, with a date such as `2026-12-23`. The script then downloads the copy that was current that day, compares its checksum, and gives the same figures every time. It needs neither this server nor a key.
 
-- It works for `bls_get_series` and `bls_get_latest` (headline series), `census_get_trade`, `census_get_indicators`, the two FHFA price tools, `frb_get_series` (G.17 and G.19), the two NOAA tools (states, average temperature and precipitation), and `calc_real_values` with any of BLS, Census trade and FHFA.
+- It works for `bls_get_series` and `bls_get_latest` (headline series), `census_get_trade`, `census_get_indicators`, the two FHFA price tools, `frb_get_series` (G.17, G.19 and H.6), `frb_get_wealth_distribution`, the two NOAA tools (states, average temperature and precipitation), and `calc_real_values` with any of BLS, Census trade and FHFA.
 - Anything else is refused with the reason, so a script never mixes a dated copy with current figures.
 - It needs the public copies on GitHub, so it is off when `UNITEDSTATS_ARCHIVE_DIR` is set.
 

@@ -931,3 +931,51 @@ def test_a_question_without_a_known_phrase_goes_to_the_nearest_topic(question, t
 
 def test_today_is_not_a_question_about_the_weather():
     assert not plan_query("How did the stock market do today?").not_covered
+
+
+def rates(question):
+    """The series of the first step on exchange rates, with its note."""
+    topics = plan_query(question).topics
+    topic = next(t for t in topics if t.label.startswith("Exchange rates"))
+    return topic.steps[0].arguments["series_names"], topic.steps[0].note
+
+
+@pytest.mark.parametrize(
+    "question, series",
+    [
+        ("What is the euro worth in dollars?", "RXI$US_N.B.EU"),
+        ("What was the exchange rate with Mexico in 2024?", "RXI_N.A.MX"),
+        ("How strong is the dollar?", "JRXWTFB_N.B"),
+        ("How many bolivars per dollar?", "RXI_N.B.VES"),
+    ],
+)
+def test_the_currency_of_the_question(question, series):
+    assert rates(question)[0] == [series]
+
+
+def test_a_currency_the_board_leaves_out():
+    series, note = rates("What is the exchange rate of the Argentine peso?")
+    assert "argentine peso" in note
+    assert "RXI_N.B.MX" not in series
+    # The index starts in 2006.
+    assert "1995" in rates("How strong was the dollar in 1995?")[1]
+
+
+@pytest.mark.parametrize(
+    "question, by, component",
+    [
+        ("Who owns stocks?", "wealth", "stocks_and_mutual_funds"),
+        ("Real estate wealth by race", "race", "real_estate"),
+        ("How much wealth do millennials have?", "generation", "net_worth"),
+    ],
+)
+def test_how_wealth_is_divided(question, by, component):
+    topics = plan_query(question).topics
+    topic = next(t for t in topics if t.label.startswith("Household wealth"))
+    arguments = topic.steps[0].arguments
+    assert (arguments["by"], arguments["component"]) == (by, component)
+
+
+def test_the_wealth_of_farms_is_another_topic():
+    labels = [t.label for t in plan_query("What is the net worth of farmers?").topics]
+    assert not any(label.startswith("Household wealth") for label in labels)

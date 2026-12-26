@@ -73,6 +73,8 @@ def _gives(planned: Planned, place: Place) -> bool:
     if place.kind == "state" and any(
         questions.CODES.get(c) == place.name for c in codes
     ):
+    # An exchange rate is of both countries.
+    if place.kind == "country" and any(text.startswith("RXI") for text in texts):
         return True
     if place.kind == "state" and (
         "all states" in texts or f"all counties in {place.name}" in texts

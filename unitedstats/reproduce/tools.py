@@ -39,6 +39,7 @@ from unitedstats.fema import scripts as fema
 from unitedstats.fhfa import scripts as fhfa
 from unitedstats.fna import scripts as fna
 from unitedstats.frb import scripts as frb
+from unitedstats.frb.wealth_scripts import wealth_scripts
 from unitedstats.hmda import scripts as hmda
 from unitedstats.irs import scripts as irs
 from unitedstats.nces import graduation_scripts as graduation
@@ -104,6 +105,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "fec_get_committee_money": fec.committee_scripts,
     "ncua_get_credit_union_totals": ncua.totals_scripts,
     "frb_get_series": frb.series_scripts,
+    "frb_get_wealth_distribution": wealth_scripts,
     "dhs_get_immigration": dhs.immigration_scripts,
     "dhs_get_green_card_classes": dhs.class_scripts,
     "dhs_get_border_encounters": dhs.encounter_scripts,
@@ -312,7 +314,7 @@ async def reproduce_code_tool(
     must stay the same, as in a paper, add as_of, a date such as 2026-12-23: the script
     then reads the copy this project kept of the file as it was public that day. It
     works for BLS headline series, Census trade and indicators, FHFA prices, Federal
-    Reserve G.17 and G.19, NOAA state climate, and calc_real_values with those.
+    Reserve G.17, G.19, H.6 and household wealth, NOAA state climate, and calc_real_values with those.
     us_list_archive says since when.
     """
     pins = None

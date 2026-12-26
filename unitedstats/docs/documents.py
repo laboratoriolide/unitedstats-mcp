@@ -154,6 +154,31 @@ DOCUMENTS: tuple[Document, ...] = (
         ),
         NYFED_LICENCE,
         DEBT_NOTICE,
+        "frb-h6-money-stock",
+        "frb",
+        "Money Stock Measures (H.6): About and Technical Questions and Answers",
+        (
+            "https://www.federalreserve.gov/releases/h6/about.htm",
+            "https://www.federalreserve.gov/releases/h6/h6_technical_qa.htm",
+        ),
+        FRB_LICENCE,
+    ),
+    Document(
+        "frb-h10-exchange-rates",
+        "frb",
+        "Foreign Exchange Rates (H.10): About and Technical Questions and Answers",
+        (
+            "https://www.federalreserve.gov/releases/h10/about.htm",
+            "https://www.federalreserve.gov/releases/h10/h10_technical_qa.htm",
+        ),
+        FRB_LICENCE,
+    ),
+    Document(
+        "frb-dfa-overview",
+        "frb",
+        "Distributional Financial Accounts: Overview",
+        ("https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html",),
+        FRB_LICENCE,
     ),
     Document(
         "fhfa-hpi-faq",

@@ -351,6 +351,29 @@ notas? del tesoro | Treasury note
 bonos? corporativos? | corporate bond
 bonos? de empresas? | corporate bond
 papel comercial | commercial paper
+tipos? de cambio | exchange rate
+tasas? de cambio | exchange rate
+indice (?:del )?dolar | dollar index
+dolar | dollar
+peso mexicano | Mexican peso
+libras? esterlinas? | sterling
+franco suizo | Swiss franc
+dolar canadiense | Canadian dollar
+fuerte | strong
+debil | weak
+oferta monetaria | money supply
+masa monetaria | money supply
+cantidad de dinero | money supply
+base monetaria | monetary base
+dinero | money
+efectivo | cash
+en circulacion | in circulation
+riqueza | wealth
+(?:riqueza|patrimonio neto) median[oa] | median net worth
+patrimonio | net worth
+patrimonio neto | net worth
+acciones | stocks
+mitad mas pobre | bottom half
 tasa de descuento | discount rate
 rendimientos? de(?:l| los) (?:bonos? del )?tesoro | Treasury yield
 bonos? del tesoro | Treasury bond

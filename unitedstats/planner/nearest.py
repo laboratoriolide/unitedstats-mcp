@@ -101,6 +101,16 @@ HINTS: dict[str, str] = {
         "lockheed supplier foreign aid funding money recipient federal"
     ),
     "Interest on the national debt": "interest debt paying servicing cost national",
+    "Household wealth by group": (
+        "wealth wealthy rich richest billionaire fortune own asset stock share "
+        "inequality gap millennial boomer generation half top"
+    ),
+    "Money stock: M1, M2 and the monetary base": (
+        "money supply cash currency circulation printed printing print m1 m2 deposit"
+    ),
+    "Exchange rates and the dollar index": (
+        "exchange dollar euro yen peso yuan pound currency convert strong weak abroad"
+    ),
     "Retail sales": (
         "retail store shop shopping shopper mall buying spend sale restaurant online "
         "consumer"

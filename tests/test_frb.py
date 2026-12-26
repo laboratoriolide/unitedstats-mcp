@@ -9,16 +9,31 @@ import pytest
 from frb_files import G17, G19, H15
 from script_runner import script_rows
 
+from unitedstats.answer_check.schemas import Wanted
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.core.http import Download
-from unitedstats.frb import client
+from unitedstats.frb import checks, client, wealth
 from unitedstats.frb.archive import ARCHIVED
 from unitedstats.frb.constants import RELEASES
 from unitedstats.frb.parse import parse
 from unitedstats.reproduce.tools import reproduce_code
 
-FILES = {RELEASES["G17"].url: G17, RELEASES["G19"].url: G19, RELEASES["H15"].url: H15}
+FILES = {
+    RELEASES["G17"].url: G17,
+    RELEASES["G19"].url: G19,
+    RELEASES["H15"].url: H15,
+    RELEASES["H6"].url: H6,
+    RELEASES["H10"].url: H10,
+    wealth.URL: DFA,
+}
+
+EURO = "Exchange rate, EMU Members Euro (USD per EUR)"
+POUND = "Exchange rate, United Kingdom Pound (USD per GBP)"
+YEN = "Exchange rate, Japan Yen"
+BOLIVAR = "Exchange rate, Venezuela Bolivar"
+BROAD = "Nominal Broad Dollar Index"
+OLD = "Nominal Major Currencies Dollar Index (Goods Only), discontinued after 2019"
 
 
 @pytest.fixture(autouse=True)
@@ -32,6 +47,7 @@ def downloads(monkeypatch):
         return Download(FILES[url], day, day.replace(day=16))
 
     monkeypatch.setattr(client, "get_file", get_file)
+    monkeypatch.setattr(wealth, "get_file", get_file)
     yield urls
     cache.clear()
 
@@ -166,10 +182,13 @@ def test_changed_layout():
 
 
 def test_archive_reads_one_series():
-    g17, g19 = ARCHIVED
+    g17, g19, h6, dfa = ARCHIVED
     assert g17.read(G17, g17.example_series).values["2026-11"] == 102.2902
     assert g19.read(G19, "dtctlvena_n.m").values["2026-07"] is None
     assert g19.read(G19, "NOPE") is None
+    assert h6.read(H6, h6.example_series).values["2026-11"] == 23623.4
+    assert dfa.read(DFA, dfa.example_series).values["2026-Q3"] == 29.0
+    assert dfa.read(DFA, "wealth/net_worth/share/Nobody") is None
 
 
 @pytest.fixture
@@ -206,6 +225,29 @@ def test_script_runs(language, fake_server, tmp_path):
         ("IP.B50001.S", "2026-11-30"): 102.2902,
         ("DTCTL_@%A_BA.M", "2026-10-31"): 1.42,
         ("DTCTLVENA_N.M", "2026-09-30"): 42734.14,
+        ("M2.M", "2026-11-30"): 23623.4,
+        ("RXI$US_N.B.EU", "2026-12-18"): 1.0693,
+    }
+
+
+@pytest.mark.parametrize("language", ["python", "r"])
+@pytest.mark.parametrize("by", ["wealth", "race"])
+def test_wealth_script_runs(by, language, fake_server, tmp_path):
+    arguments = {"by": by, "component": "real_estate", "latest": 2}
+    rows = run_script(
+        "frb_get_wealth_distribution", arguments, language, fake_server, tmp_path
+    )
+    words = {label: word for word, label in wealth.LABELS.items()}
+    # The top 1% is a word of the file only by income.
+    words["Top 1%"] = "Top 1%"
+    result = asyncio.run(wealth.get_distribution(**arguments))
+    assert {
+        (r["period"], r["group"]): (float(r["level"]), float(r["share"])) for r in rows
+    } == {
+        (o.period, words.get(g.group, g.group)): (o.level, o.share)
+        for g in result.groups
+        if g.group != wealth.EVERYONE
+        for o in g.observations
     }
 
 
@@ -245,3 +287,156 @@ def test_a_series_that_stopped_says_so():
             "none since, in a file that runs to 2026-12-22."
         )
     ]
+
+
+def test_money_and_exchange_rates():
+    found = parse(H6) | parse(H10)
+    assert {
+        n: (s.title, s.units, s.frequency, s.seasonally_adjusted)
+        for n, s in found.items()
+    } == {
+        "M1.M": ("M1, seasonally adjusted", "Billions of dollars", "monthly", True),
+        "M2.M": ("M2, seasonally adjusted", "Billions of dollars", "monthly", True),
+        "M2_N.M": (
+            "M2, not seasonally adjusted",
+            "Billions of dollars",
+            "monthly",
+            False,
+        ),
+    } | {
+        name: (title, units, often, None)
+        for name, title, units, often in (
+            ("RXI$US_N.B.EU", EURO, "U.S. dollars per EUR", "business days"),
+            ("RXI$US_N.M.EU", EURO, "U.S. dollars per EUR", "monthly"),
+            ("RXI$US_N.A.EU", EURO, "U.S. dollars per EUR", "annual"),
+            ("RXI$US_N.M.UK", POUND, "U.S. dollars per GBP", "monthly"),
+            ("RXI_N.B.JA", YEN, "Japan Yen per U.S. dollar", "business days"),
+            (
+                "RXI_N.B.VES",
+                BOLIVAR,
+                "Venezuela Bolivar per U.S. dollar",
+                "business days",
+            ),
+            ("RXI_N.M.VE", BOLIVAR, "Venezuela Bolivar per U.S. dollar", "monthly"),
+            ("JRXWTFB_N.B", BROAD, "Index, January 2006=100", "business days"),
+            ("JRXWTFB_N.M", BROAD, "Index, January 2006=100", "monthly"),
+            ("V0.JRXWTFN_N.M", OLD, "Index, March 1973=100", "monthly"),
+        )
+    }
+
+
+def test_m1_is_not_compared_across_its_break():
+    result = get(["M1.M", "M2.M"], 2020, 2020)
+    assert [o.value for o in result.series[0].observations] == [16312.5, 4856.4]
+    assert client.M1_BREAK in result.warnings and client.MONEY in result.warnings
+    assert client.M1_BREAK not in get(["M2.M"], 2020, 2020).warnings
+    assert client.has_m1_break("MDL_N.M") and not client.has_m1_break("MCU.M")
+
+
+def test_an_exchange_rate_says_its_direction_and_leaves_out_holidays():
+    result = get(["RXI$US_N.B.EU"], 2026)
+    observations = result.series[0].observations
+    assert [o.period for o in observations if o.period < "2026-12"] == ["2026-11-25"]
+    assert all(o.value > 0 for o in observations)
+    assert "1 of the 4 periods" in result.warnings[0]
+    assert client.RATES in result.warnings and client.DIRECTION in result.warnings
+    assert "H.10" in result.series[0].citation
+    assert client.BOLIVAR in get(["RXI_N.M.VE"], 2018).warnings
+    assert client.OLD_INDEXES in get(["V0.JRXWTFN_N.M"], 2019).warnings
+    assert client.DOLLAR_INDEX in get(["JRXWTFB_N.B"], None, None, 1).warnings
+
+
+def test_search_finds_money_and_exchange_rates():
+    assert set(search("money supply")[:2]) == {"M1.M", "M2.M"}
+    assert search("dollar to euro exchange rate")[0].startswith("RXI$US_N")
+    assert search("dollar index")[0].startswith("JRXWTFB_N")
+
+
+def test_a_rate_cited_for_a_month_or_a_year_is_the_average_of_the_board():
+    def values(series_id):
+        wanted = {series_id: Wanted({"2026-11"}, False)}
+        reading = asyncio.run(checks.read_series(wanted))
+        assert not reading.errors, reading.errors
+        return {p: o.value for p, o in reading.series[series_id].observations.items()}
+
+    euro = values("RXI$US_N.B.EU")
+    assert (euro["2026-12-18"], euro["2026-11"], euro["2025"]) == (
+        1.0693,
+        1.1055,
+        1.1306,
+    )
+    assert "2026-11-26" not in euro
+    assert values("RXI_N.B.VES")["2026-11"] == 907.0376
+
+
+def distribution(*args, **kwargs):
+    return asyncio.run(wealth.get_distribution(*args, **kwargs))
+
+
+def test_wealth_by_group():
+    result = distribution(latest=2)
+    groups = {g.group: g for g in result.groups}
+    assert list(groups) == [
+        "Top 0.1%",
+        "Next 0.9%",
+        "Next 9%",
+        "Next 40%",
+        "Bottom 50%",
+        "All households",
+        "Top 1%",
+        "Top 10%",
+    ]
+    bottom = groups["Bottom 50%"]
+    assert [(o.period, o.level, o.share) for o in bottom.observations] == [
+        ("2026-Q3", 4666605, 2.5),
+        ("2026-Q2", 4575975, 2.4),
+    ]
+    assert not bottom.combined and bottom.minimum_wealth is None
+    top = groups["Top 1%"]
+    assert top.combined and top.observations[0].level == 23961593 + 29977452
+    assert top.observations[0].share == 29.0
+    assert (top.minimum_wealth, top.minimum_wealth_period) == (13887521, "2025-Q3")
+    assert groups["All households"].observations[0].level == 185996211
+    assert groups["All households"].households == 134486431
+    text = " ".join(result.warnings)
+    for words in ("estimates", "revises", "inflation", "typical household"):
+        assert words in text
+    assert "file of 2026-12-16" in result.citation
+
+
+def test_wealth_by_race_and_generation():
+    race = distribution("race", "home_mortgages")
+    assert {g.group for g in race.groups} == {
+        "White",
+        "Black",
+        "Hispanic",
+        "Other",
+        "All households",
+    }
+    assert race.component == "Home mortgages"
+    assert wealth.RACE in race.warnings and wealth.RANKED not in race.warnings
+    groups = [g.group for g in distribution("generation").groups]
+    assert "Gen X (born 1965-1980)" in groups
+
+
+@pytest.mark.parametrize("by", ["wealth", "income", "age", "education", "race"])
+def test_the_shares_are_those_the_levels_give(by):
+    table = wealth.parse(DFA)[by]
+    everyone = table.levels[wealth.EVERYONE]
+    for group, periods in table.levels.items():
+        for period, row in periods.items():
+            for column, level in row.items():
+                share = round(100 * level / everyone[period][column], 1)
+                assert table.shares[group][period][column] == share
+
+
+def test_wrong_requests_for_wealth():
+    with pytest.raises(NotFound, match="from 2025-Q3 to 2026-Q3"):
+        distribution(start_year=1970, end_year=1971)
+    with pytest.raises(InvalidInput, match="quarters"):
+        distribution(latest=0)
+    changed = {
+        name: text.replace("Net worth", "Worth") for name, text in WEALTH_FILES.items()
+    }
+    with pytest.raises(UpstreamError, match="layout"):
+        wealth.parse(pack(changed))

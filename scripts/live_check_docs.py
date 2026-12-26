@@ -38,6 +38,9 @@ CASES = (
     ("capacity utilization methodology", "frb-g17-methods", "Capacity Utilization"),
     ("securitized loans", "frb-g19-about", "Securitized Loans"),
     ("severely derogatory loans", "nyfed-household-debt", "Household Debt"),
+    ("savings deposits series break M1", "frb-h6-money-stock", "savings deposits"),
+    ("old dollar indexes", "frb-h10-exchange-rates", "old indexes"),
+    ("distribution of wealth", "frb-dfa-overview", "Wealth"),
     ("Is the HPI adjusted for inflation?", "fhfa-hpi-faq", "adjusted for inflation"),
 )
 

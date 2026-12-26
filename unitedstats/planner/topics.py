@@ -54,7 +54,7 @@ from unitedstats.ncua.constants import FIRST_YEAR as CREDIT_UNIONS_FIRST_YEAR
 from unitedstats.nyfed import debt_constants
 from unitedstats.phillyfed.constants import MAX_MONTHS as MAX_REVISED_MONTHS
 from unitedstats.phillyfed.constants import MAX_QUARTERS as MAX_REVISED_QUARTERS
-from unitedstats.planner import wording
+from unitedstats.planner import currencies, wording
 from unitedstats.planner.dates import Source, write
 from unitedstats.planner.wording import said
 from unitedstats.usaspending import places
@@ -189,6 +189,9 @@ DEBT_RATES = Source("treasury_get_interest_rates", 2001)
 FED = Source("The New York Fed tools", 2000)
 HOUSEHOLD_DEBT = Source("The report on household debt", debt_constants.FIRST_YEAR)
 MARKET_RATES = Source("frb_get_series", 1919)
+EXCHANGE_RATES = Source("The exchange rates", 1971)
+DOLLAR_INDEX = Source("The dollar index", 2006)
+WEALTH = Source("frb_get_wealth_distribution", 1989)
 POVERTY_REPORT = Source("The poverty report", 1959, REPORT_YEAR)
 SUPPLEMENTAL_REPORT = Source("The supplemental measure", 2009, REPORT_YEAR)
 INSURANCE_REPORT = Source("The health insurance report", 2013, REPORT_YEAR)
@@ -3150,16 +3153,24 @@ OTHER_RATES = (
 
 
 def _rates_when(
-    title: str, names: list[str], daily: str, question: str
+    title: str,
+    names: list[str],
+    daily: str,
+    question: str,
+    source: Source = MARKET_RATES,
 ) -> list[PlanStep]:
-    """Rates now, or as averages of the months or years asked for."""
+    """Rates now, or as averages of the months or years asked for.
+
+    The letter of how often goes at the end of a name, or in place of its *.
+    """
 
     def step(purpose: str, frequency: str, more: dict[str, Any], note: str) -> PlanStep:
-        series = {"series_names": [f"{name}.{frequency}" for name in names]}
+        full = [name if "*" in name else f"{name}.*" for name in names]
+        series = {"series_names": [name.replace("*", frequency) for name in full]}
         return PlanStep("frb_get_series", purpose, series | more, note)
 
     asked = questions.dates(question)
-    when, note = MARKET_RATES.span(question)
+    when, note = source.span(question)
     if not asked or not when:
         history = "The same by month, for its history. Write .A for .M to get years"
         return [
@@ -3174,6 +3185,70 @@ def _rates_when(
         return [step(purpose, "A", when, note)]
     purpose = f"{title}, as averages of the month. Write .{daily} for days"
     return [step(purpose, "M", when, note)]
+
+
+def _exchange_rates(question: str) -> tuple[PlanStep, ...]:
+    names, absent = currencies.named(question, _countries)
+    source = DOLLAR_INDEX if names == [currencies.BROAD_INDEX] else EXCHANGE_RATES
+    steps = _rates_when(
+        "Exchange rates or the dollar index. `units` says which currency is the unit",
+        names or currencies.USUAL,
+        "B",
+        question,
+        source,
+    )
+    # The bolivar has another name in the daily series.
+    for step in steps:
+        series = step.arguments["series_names"]
+        series[:] = [name.replace(".B.VE", ".B.VES") for name in series]
+        if any("nothing for" in step.note for step in steps):
+            # Not the years of the question, which the series does not have.
+            step.arguments.setdefault("start_year", source.first)
+    if absent:
+        steps[0] = steps[0]._replace(
+            note=(
+                f"The Board publishes no exchange rate for: {', '.join(absent)}. Say "
+                f"so, and do not give another currency in its place. {steps[0].note}"
+            ).strip()
+        )
+    return tuple(steps)
+
+
+# What a question about wealth says -> an argument of the tool. The first that fits.
+WEALTH_BY = (
+    (r"\b(?:race|racial|black|white|hispanics?|latin[oax]s?)\b", "race"),
+    (r"\b(?:generations?|millennials?|boomers?|gen (?:x|z))\b", "generation"),
+    (r"\b(?:age|old|older|elderly|retirees|young|younger|under 40)\b", "age"),
+    (r"\b(?:education|college|degrees?|graduates?)\b", "education"),
+    (r"\bby income\b|\b(?:high|low|middle)\w*[- ]income\b|\bincome gr", "income"),
+)
+WEALTH_COMPONENTS = (
+    (r"\bmortgages?\b", "home_mortgages"),
+    (r"\bstocks?\b|(?<!home )\bequit(?:y|ies)\b", "stocks_and_mutual_funds"),
+    (r"\bpensions?\b", "defined_benefit_pensions"),
+    (r"\b(?:real estate|homes?|houses?|housing)\b", "real_estate"),
+    (r"\b(?:debts?|liabilit(?:y|ies)|owe)\b", "liabilities"),
+)
+
+
+def _wealth(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    arguments: dict[str, Any] = {
+        name: next((value for words, value in options if re.search(words, text)), usual)
+        for name, options, usual in (
+            ("by", WEALTH_BY, "wealth"),
+            ("component", WEALTH_COMPONENTS, "net_worth"),
+        )
+    }
+    when, note = WEALTH.span(question)
+    return (
+        PlanStep(
+            "frb_get_wealth_distribution",
+            "The level and share of each group of households, at the end of quarters",
+            arguments | (when or {"latest": 5}),
+            note,
+        ),
+    )
 
 
 def _revised_jobs(question: str) -> tuple[PlanStep, ...]:
@@ -3932,6 +4007,118 @@ TOPICS = (
         ),
         asks=said(wording.COMPANIES_HIRE),
         unless=wording.VACANT_HOMES,
+    ),
+    Topic(
+        "Household wealth by group",
+        (
+            "wealth",
+            "net worth",
+            "distributional financial accounts",
+        ),
+        (),
+        (
+            (
+                "These are the Board's estimates from a survey taken every three years "
+                "and the Financial Accounts. They are revised, and have no published "
+                "margin of error. Give the quarter and the date of the release."
+            ),
+            (
+                "Wealth is what people own minus what they owe, and not income. Say "
+                "which one the figure is."
+            ),
+            (
+                "A group's wealth divided by its households is an average, not what a "
+                "typical household has. The median is in the Survey of Consumer "
+                "Finances (https://www.federalreserve.gov/econres/scfindex.htm), which "
+                "this server does not have."
+            ),
+        ),
+        _wealth,
+        asks=said(wording.WHO_OWNS),
+        unless=wording.OTHER_WEALTH,
+    ),
+    Topic(
+        "Money stock: M1, M2 and the monetary base",
+        (
+            "money supply",
+            "money stock",
+            "monetary base",
+            "monetary aggregate",
+            "currency in circulation",
+            "cash in circulation",
+            "m1",
+            "m2",
+            "h.6",
+        ),
+        (
+            PlanStep(
+                "frb_get_series",
+                "The money stock, M2 and M1, adjusted for season, by month",
+                {"series_names": ["M2.M", "M1.M"]},
+            ),
+            PlanStep(
+                "frb_get_series",
+                "Only if the question asks about them: currency held by the public, "
+                "adjusted, and the monetary base, not adjusted",
+                {"series_names": ["MCU.M", "RESMO14A_N.M"]},
+            ),
+        ),
+        (
+            (
+                "M1 has counted savings deposits since May 2020, which raised it by "
+                "trillions. Never compare M1 across that month. Use M2."
+            ),
+            (
+                "These are averages of each month, in billions of current dollars. For "
+                "growth, compute the percent change from the adjusted series, and say it "
+                "is computed: the Board stopped publishing growth rates in 2021."
+            ),
+        ),
+        asks=said(wording.MONEY_PRINTED),
+        unless=wording.SQUARE_METERS,
+    ),
+    Topic(
+        "Exchange rates and the dollar index",
+        (
+            "exchange rate",
+            "foreign exchange",
+            "dollar index",
+            "euro",
+            "yen",
+            "peso",
+            "yuan",
+            "renminbi",
+            "rupee",
+            "sterling",
+            "british pound",
+            "canadian dollar",
+            "australian dollar",
+            "swiss franc",
+            "korean won",
+            "brazilian real",
+            "bolivar",
+            "ruble",
+            "bitcoin",
+            "h.10",
+        ),
+        (),
+        (
+            (
+                "Read `units` first. The euro, the pound and the Australian and New "
+                "Zealand dollars are in U.S. dollars per unit. All others are in units "
+                "per U.S. dollar, so for them a higher rate is a stronger dollar."
+            ),
+            (
+                "They are noon buying rates in New York, a reference. Nobody is offered "
+                "them: a bank or a card gives another rate."
+            ),
+            (
+                "Say whether a rate is for one day or an average of a month or year. "
+                "Holidays have no rate, and the newest one is not today's."
+            ),
+        ),
+        _exchange_rates,
+        asks=said(wording.STRONG_DOLLAR),
     ),
     Topic(
         "Treasury yields and other market interest rates",
@@ -6063,6 +6250,12 @@ NOT_COVERED = (
         "U.S. International Trade Commission",
         "https://hts.usitc.gov/",
         unless=wording.TARIFFS_COLLECTED,
+    ),
+    Gap(
+        "The wealth of a typical family, from the Survey of Consumer Finances",
+        ("median net worth", "median wealth", "survey of consumer finances"),
+        "Federal Reserve Board",
+        "https://www.federalreserve.gov/econres/scfindex.htm",
     ),
     Gap(
         "Corporate bond yields",

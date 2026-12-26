@@ -6,7 +6,8 @@ from datetime import UTC, date, datetime, timedelta
 import census_files
 import pytest
 import treasury_api
-from frb_files import G17, G19, H15
+from frb_files import G17, G19, H6, H10, H15
+from frb_wealth_files import DFA
 from test_fhfa import CONTENT
 from test_population import COUNTIES_2025, STATES_2025, STATES_2026
 
@@ -23,6 +24,7 @@ from unitedstats.core.errors import NotFound, UpstreamUnavailable
 from unitedstats.core.http import Download
 from unitedstats.fhfa import client as fhfa
 from unitedstats.frb import client as frb
+from unitedstats.frb import wealth
 from unitedstats.nyfed import client as nyfed
 from unitedstats.treasury import client as treasury
 from unitedstats.treasury.constants import BASE
@@ -74,7 +76,8 @@ def agencies(monkeypatch):
         return Download(CONTENT, NOW)
 
     async def frb_file(url):
-        return Download({"g17": G17, "g19": G19, "h15": H15}[url.split("/")[4]], NOW)
+        files = {"g17": G17, "g19": G19, "h15": H15, "h6": H6, "h10": H10, "z1": DFA}
+        return Download(files[url.split("/")[4]], NOW)
 
     async def treasury_json(url, params):
         return treasury_api.answer(url.removeprefix(BASE), params)
@@ -98,6 +101,7 @@ def agencies(monkeypatch):
     monkeypatch.setattr(files, "get_lines", first_lines)
     monkeypatch.setattr(fhfa, "get_file", fhfa_file)
     monkeypatch.setattr(frb, "get_file", frb_file)
+    monkeypatch.setattr(wealth, "get_file", frb_file)
     monkeypatch.setattr(treasury, "get_json", treasury_json)
     monkeypatch.setattr(nyfed, "get_json", nyfed_json)
     yield
@@ -190,6 +194,10 @@ YEARLY = {"measure": "percent_change_12_months"}
         ("frb", "RIFLGFCY10_N.B", "0.04", "2026-12-21", CHANGE),
         ("frb", "RIFLGFCY10_N.B", "4.97", "2026-11", {}),
         ("frb", "RIFLGFCY10_N.B", "4.29", "2025", {}),
+        ("frb", "M2.M", "23.6", "2026-11", {"unit": "trillion dollars"}),
+        ("frb", "RXI$US_N.B.EU", "1.0693", "2026-12-18", {}),
+        ("frb", "wealth/net_worth/share/Top 1%", "29", "2026-Q3", {"unit": "percent"}),
+        ("frb", "wealth/net_worth/level/Bottom 50%", "4.67", "2026-Q3", {"unit": "trillion dollars"}),
     ],
 )  # fmt: skip
 def test_right_figures_are_confirmed(source, series_id, value, period, more):
@@ -234,6 +242,9 @@ def test_right_figures_are_confirmed(source, series_id, value, period, more):
         ("frb", "DTCTL.M", "5,224,398", "2026", {}, "period", "2026-10"),
         ("frb", "RIFLGFCY10_N.B", "4.90", "2026-12-22", {}, "value", "5.02"),
         ("frb", "RIFLGFCY10_N.B", "5.02", "2026-12-20", {}, "not_published", "weekends"),
+        ("frb", "RXI$US_N.B.EU", "1.09", "2026-11-26", {}, "not_published", "weekends"),
+        ("frb", "wealth/net_worth/share/Top 1%", "31", "2026-Q3", {}, "value", "29"),
+        ("frb", "wealth/net_worth/share/Top 5%", "50", "2026-Q3", {}, "series", "Top 10%"),
         ("frb", "NOPE.M", "1", "2026-10", {}, "series", "NOPE.M"),
         ("frb", "CAPUTL.B50001.S", "76.7", "2026-11", {"question": "Factories in Ohio?"}, "geography", "Ohio"),
     ],

@@ -77,6 +77,12 @@ FIRST = (
     Fresh("What percentage of Americans own their home?", (*INDICATORS, *ACS)),
     Fresh("How many Americans go without health coverage?", REPORT, ("health",)),
     Fresh("What does a 10-year Treasury note yield?", ("frb_get_series",)),
+    Fresh(
+        "Who holds more of the country's wealth, boomers or millennials?",
+        ("frb_get_wealth_distribution",),
+        ("generation",),
+    ),
+    Fresh("How many yen does a dollar buy?", ("frb_get_series",), ("JA",)),
     Fresh("When is the next jobs report?", ("us_get_release_calendar",)),
     Fresh("How does the Census Bureau decide who is poor?", ("us_search_docs",)),
     Fresh("How much do we buy from Vietnam?", ("census_get_trade",), ("Vietnam",)),
@@ -269,6 +275,11 @@ SECOND = (
         ("frb_get_series",),
         ("DTCTLR",),
     ),
+    Fresh(
+        "¿Qué parte de la riqueza tiene la mitad más pobre?",
+        ("frb_get_wealth_distribution",),
+    ),
+    Fresh("¿Cuánto efectivo hay en circulación?", ("frb_get_series",), ("MCU",)),
     Fresh(
         "¿Cuántos nacimientos hubo en Florida?",
         ("cdc_get_birth_death_counts", "census_get_population"),
