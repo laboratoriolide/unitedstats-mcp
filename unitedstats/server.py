@@ -17,6 +17,7 @@ from unitedstats.bjs import tools as bjs
 from unitedstats.bls import tools as bls
 from unitedstats.bts import tools as bts
 from unitedstats.calc.adjust import calc_per_person, calc_real_values
+from unitedstats.calc.change import calc_change
 from unitedstats.calc.survey import calc_acs_total
 from unitedstats.calc.tools import calc_difference_test
 from unitedstats.calendar import tools as calendar
@@ -102,8 +103,9 @@ mcp = FastMCP(
         "reference period, and say when it is preliminary. Give survey estimates with "
         "their margin of error, and say one rose or fell only if "
         "calc_difference_test finds it significant. Leave arithmetic to the calc_ "
-        "tools: real values, amounts per person, and sums or shares of ACS "
-        "estimates. Before replying, run "
+        "tools: real values, amounts per person, sums or shares of ACS "
+        "estimates, and with calc_change how much a figure changed (in units, percent, "
+        "percentage points or per year) and rankings. Before replying, run "
         "check_answer on every figure and correct what it reports. Then offer "
         "reproduce_code, which writes a Python or R script for the same data, with "
         "as_of if later revisions must not change it, or "
@@ -154,6 +156,7 @@ for function in (
     cms.cms_get_medicare_enrollment,
     cms.cms_get_medicaid_enrollment,
     calc_difference_test,
+    calc_change,
     calc_acs_total,
     calc_real_values,
     calc_per_person,

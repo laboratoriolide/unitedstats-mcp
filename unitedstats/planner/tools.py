@@ -37,6 +37,12 @@ GUIDANCE = (
     ),
 )
 
+CHANGES = re.compile(
+    r"\b(?:chang(?:e|es|ed|ing)|grow(?:s|n|ing|th)?|grew|increas(?:e|es|ed|ing)"
+    r"|decreas(?:e|es|ed|ing)|r[io]se|risen|rising|fell|fallen|falling|drop(?:s|ped)?"
+    r"|declin(?:e|es|ed|ing)|(?:gone|went) (?:up|down))\b(?<!climate change)"
+)
+
 
 def _hits(entry: Topic | Gap, text: str) -> list[str]:
     """The words of the question that belong to the entry."""
@@ -111,6 +117,12 @@ def plan_query(question: str) -> QueryPlan:
             "Each BLS call counts against a daily allowance shared by everyone. Skip "
             "the steps you do not need, and join the series of the others in one call, "
             "up to 25 IDs."
+        )
+    if topics and CHANGES.search(text):
+        guidance.append(
+            "If no tool gives the change itself, pass the two figures to calc_change, "
+            "not to your own arithmetic. It gives the change in units, percent or "
+            "percentage points and per year, and can rank up to 60 places by it."
         )
     guidance += notes(question, plan)
     if gaps:

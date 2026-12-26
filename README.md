@@ -50,6 +50,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `cms_get_medicare_enrollment` | Returns people enrolled in Medicare, in Original Medicare and in Medicare Advantage, for the nation, states and counties, by month or year |
 | `cms_get_medicaid_enrollment` | Returns people enrolled in Medicaid and CHIP, and the children among them, for the nation and each state, by month |
 | `calc_difference_test` | Says whether two survey estimates really differ, given their margins of error |
+| `calc_change` | Works out how much figures changed, in units, percent, percentage points and per year, and ranks up to 60 of them |
 | `calc_acs_total` | Adds up ACS estimates over places or lines, or divides them, with the margin of error of the result |
 | `calc_real_values` | Puts dollar figures of any agency in the prices of one period, and gives the change before and after inflation |
 | `calc_per_person` | Divides a total of any agency by the population of its year, for the nation, a state or a county |
@@ -489,10 +490,11 @@ For the result of a `calc_` tool, `calculation` takes the place of `source` and 
 
 ## Calculations
 
-The `calc_` tools read their inputs from the agencies again, so no number is copied by hand. Each result has the formula and a citation for every input. `calc_difference_test` is the exception: it takes the numbers you give it.
+The `calc_` tools read their inputs from the agencies again, so no number is copied by hand. Each result has the formula and a citation for every input. `calc_difference_test` and `calc_change` are the exceptions: they take the numbers you give them, so the citations are those of the figures.
 
 | Tool | Formula | Limits |
 |---|---|---|
+| `calc_change` | Last - first; 100 × (last - first) / first; and 100 × ((last / first)^(1 / years) - 1) for average annual growth | Up to 60 figures in one unit, for the same two periods. A percent or a share changes in percentage points. No percent change from zero or a negative number |
 | `calc_acs_total` | The Census Bureau's, from [chapter 8 of its ACS handbook](https://www.census.gov/content/dam/Census/library/publications/2018/acs/acs_general_handbook_2018_ch08.pdf). Of several estimates of zero, only the largest margin counts | Refuses medians and averages, places of different levels, and a line together with its own parts |
 | `calc_real_values` | Figure × index of the chosen period / index of its own period, with the CPI-U or the chained C-CPI-U | Dollar figures, house price indexes and employment cost indexes only |
 | `calc_per_person` | Total / population on July 1 of the same year | From 2020. Refuses averages, rates and indexes |
@@ -501,6 +503,7 @@ The `calc_` tools read their inputs from the agencies again, so no number is cop
 - A monthly figure adjusted for season uses the adjusted CPI-U, as BLS does in [Real Earnings](https://www.bls.gov/news.release/realer.tn.htm). The others use the one not adjusted.
 - BLS has no index for October 2025. Averages leave it out, [as BLS's own do](https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm), and a figure for that month alone cannot be adjusted.
 - Series are written as in the table of `check_answer` above.
+- `calc_change` warns when the periods are at different times of the year and the figures are not seasonally adjusted, when dollars include inflation, and when a change is within its margin of error, with the test of `calc_difference_test`. Between months or quarters less than a year apart, its growth per year is an annual rate, and it says so. `check_answer` does not run it again: pass it the two figures.
 - `reproduce_code` writes scripts that read every input again and repeat the calculation. For `calc_real_values` and `calc_per_person` it covers BLS, Census (`acs1`, `acs5`, `trade`, `population`), Treasury (`debt`, `budget`, `interest`), FHFA and USAspending. The scripts need the periods of the result, not `latest`, and an amount per person also needs its `population_vintage`, passed as `vintage`.
 
 ## Immigration data
