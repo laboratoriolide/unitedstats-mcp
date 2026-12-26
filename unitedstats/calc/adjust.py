@@ -63,6 +63,7 @@ AGENCIES = {
     "bea": "U.S. Bureau of Economic Analysis",
     "bjs": "Bureau of Justice Statistics",
     "phillyfed": "Federal Reserve Bank of Philadelphia",
+    "dol": "U.S. Department of Labor",
 }
 LATEST = "latest"
 MAX_PERIODS = 8

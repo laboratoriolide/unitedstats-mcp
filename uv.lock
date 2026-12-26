@@ -1623,6 +1623,7 @@ dependencies = [
     { name = "httpx" },
     { name = "openpyxl" },
     { name = "pydantic" },
+    { name = "pypdf" },
     { name = "starlette" },
     { name = "tzdata" },
     { name = "uvicorn" },
@@ -1633,7 +1634,6 @@ dependencies = [
 dev = [
     { name = "mypy" },
     { name = "polars" },
-    { name = "pypdf" },
     { name = "pytest" },
     { name = "pytest-xdist" },
     { name = "ruff" },
@@ -1648,6 +1648,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pydantic", specifier = ">=2.12" },
+    { name = "pypdf", specifier = ">=6" },
     { name = "starlette", specifier = ">=1.0" },
     { name = "tzdata", specifier = ">=2025.2" },
     { name = "uvicorn", specifier = ">=0.40" },
@@ -1658,7 +1659,6 @@ requires-dist = [
 dev = [
     { name = "mypy", specifier = ">=1.10" },
     { name = "polars", specifier = ">=1.0" },
-    { name = "pypdf", specifier = ">=6" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-xdist", specifier = ">=3.9.0" },
     { name = "ruff", specifier = ">=0.6" },

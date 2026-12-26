@@ -221,6 +221,8 @@ NEWEST = [
     ("usdm", "area_percent/D1/US"),
     ("usdm", "area_percent/D1-only/lower 48"),
     ("usdm", "people/D1/Harris County, Texas"),
+    ("dol", "initial_claims/United States"),
+    ("dol", "insured_unemployment/Texas"),
     ("cdc", "deaths/New York"),
     ("cdc", "births/Texas"),
     ("cdc", "births-12-month/United States"),

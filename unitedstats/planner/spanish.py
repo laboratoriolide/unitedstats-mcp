@@ -250,7 +250,9 @@ negocios | businesses
 empresas | businesses
 establecimientos | establishments
 emplead(?:or|ores|ora|oras) | employers
-solicitud(?:es)? (?:de|por) (?:seguro|subsidio|beneficios?) (?:de|por) desempleo | unemployment insurance claims
+(?:solicitud(?:es)?|peticion(?:es)?) (?:iniciales |semanales |nuevas )?(?:de|por) desempleo | jobless claims
+(?:solicitud(?:es)?|peticion(?:es)?) (?:iniciales|semanales|nuevas) (?:de|por|del) (?:seguro|subsidio|beneficios?) (?:de|por) desempleo | initial jobless claims
+solicitud(?:es)? (?:de|por|del) (?:seguro|subsidio|beneficios?) (?:de|por) desempleo | unemployment insurance claims
 (?:solicit|pid)(?:an|aron|ieron) (?:el |la )?(?:seguro|subsidio|beneficios?|prestacion) (?:de|por) desempleo | filed for unemployment
 (?:seguro|subsidio|beneficios?|prestacion) (?:de|por) desempleo | unemployment benefits
 emplead@ | employed

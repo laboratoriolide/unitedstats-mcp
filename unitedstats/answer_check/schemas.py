@@ -134,6 +134,10 @@ SERIES_IDS = (
     "'city/robbery/Chicago, Illinois' (or city_rate) for a city; with its key, by "
     "month, 'offenses/homicide/US' (or rate, clearances, share_solved), or with a state "
     "or an agency's code such as RI0040900. "
+    "dol: 'initial_claims/United States' (or insured_unemployment, "
+    "insured_unemployment_rate, initial_claims_4_week_average), seasonally adjusted; add "
+    "-nsa to the measure if not; 'initial_claims/Texas', never adjusted. Its periods are "
+    "the Saturdays that weeks end on. "
 )
 
 
@@ -284,6 +288,8 @@ class ReadSeries(NamedTuple):
     # report that first had each period cited.
     release: str | None = None
     first_releases: dict[str, str] | None = None
+    # A figure for each week, by the day it ends on.
+    weekly: bool = False
 
 
 class Wanted(NamedTuple):

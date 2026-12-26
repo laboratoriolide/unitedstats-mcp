@@ -80,6 +80,7 @@ FIRST_TOPIC = {
     "Medicaid and CHIP": "¿Cuántos niños están inscritos en Medicaid?",
     "Crime, from a survey": "¿Cuántos robos de autos hubo en 2025?",
     "Crimes known to police": "¿Cuántos crímenes hubo en Chicago?",
+    "Weekly claims": "¿Cuántas personas solicitaron el seguro de desempleo?",
     "Amounts per person": "¿Cuánta deuda pública hay por habitante?",
     "Real values": "¿Los sueldos reales son más altos que en 2019?",
     "Sums and shares": "¿Cuánta gente pobre suman Texas y Ohio?",
@@ -98,7 +99,7 @@ FIRST_TOPIC = {
     "Education, rent and age": "¿Cuántas personas tienen título universitario en Texas?",
 }
 GAPS = {
-    "Weekly claims": "¿Cuántas personas solicitaron el seguro de desempleo?",
+    "Unemployment insurance": "¿Quién recibe el seguro de desempleo?",
     "Recessions": "¿Está la economía en recesión?",
     "Home sales": "¿Cuántas ventas de casas hubo el mes pasado?",
     "Unauthorized immigrant": "¿Cuántos inmigrantes indocumentados hay?",

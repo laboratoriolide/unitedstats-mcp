@@ -166,6 +166,12 @@ en = "Electricity prices and how electricity is generated, natural gas prices an
 es = "Precios de la electricidad y cómo se genera, precios del gas natural y dióxido de carbono de la energía, para el país y cada estado. También gasolina y diésel por región, y precio, producción y existencias de petróleo crudo."
 
 [[sources]]
+prefix = "dol_"
+name = "Department of Labor"
+en = "Weekly claims for unemployment insurance: new claims, continuing claims and the insured unemployment rate, for the nation over the last year and for the states since 1986."
+es = "Solicitudes semanales del seguro de desempleo: nuevas y continuas, y la tasa de desempleo asegurado, del país en el último año y de los estados desde 1986."
+
+[[sources]]
 prefix = "phillyfed_"
 name = "Federal Reserve Bank of Philadelphia"
 en = "Payroll jobs and GDP growth as first published, and every revision since the 1960s."

@@ -404,9 +404,23 @@ TREASURY_YIELDS = (
     r"|\bbond yields?\b|\byield curve\b"
 )
 JOBLESS_CLAIMS = (
-    r"\b(?:jobless|unemployment|initial|continuing)(?: insurance| benefits?)? claims?\b"
+    r"\b(?:jobless|unemployment|initial|continuing|continued|weekly)"
+    r"(?: jobless| unemployment)?(?: insurance| benefits?)? claims?\b"
+    r"|\bclaims? for (?:unemployment|jobless)\b(?: insurance| benefits?)?"
+    r"|\binsured unemployment(?: rate)?\b"
+    r"|\b(?:are|is|people|workers|go|going|went) on unemployment\b(?! rate)"
+    r"|\b(?:collect|receiv|draw|claim)(?:e|s|es|ed|ing)? unemployment\b(?! rate)"
     r"|\bfil(?:e|es|ed|ing) (?:\w+ ){0,3}?(?:unemployment|jobless)\b(?: \w+)?"
-    r"|\bunemployment (?:benefits?|checks?|compensation)\b"
+    r"|\b(?:unemployment|jobless) (?:benefits?|checks?|compensation)\b"
+)
+# The weekly claims say neither who the people are nor what they are paid.
+WHO_GETS_BENEFITS = (
+    r"\b(?:who|eligib\w+|qualif\w+|how long|how much|amounts?|women|men|black|hispanic"
+    rf"|pays?|paid)\b{NEAR}\bunemployment (?:insurance|benefits?|checks?|compensation)\b"
+    r"(?! claims?)"
+    r"|\bunemployment (?:insurance|benefits?|checks?|compensation)\b(?! claims?)"
+    rf"{NEAR}\b(?:pays?|paid|last|run out|by (?:race|age|sex|industry))\b(?! week)"
+    r"|\b(?:eligib\w+|qualif\w+) for unemployment\b"
 )
 THE_ECONOMY_GREW = (
     r"\b(?:grew|shrank|grow|shrink) (?:the |our )?economy\b|"

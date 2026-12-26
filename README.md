@@ -114,6 +114,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `usdm_rank_places` | Ranks states or counties by the share of their area in drought in one week, and counts those with any |
 | `epa_get_air_quality` | Returns the air quality index of counties or metro areas by year: days with good and unhealthy air, the median and the worst day |
 | `epa_rank_air_quality` | Ranks counties or metro areas by air quality in one year, for the nation or a state |
+| `dol_get_weekly_claims` | Returns weekly claims for unemployment insurance (jobless claims): the nation's over the last year, seasonally adjusted, or the states' since 1986, and ranks the states |
 | `phillyfed_get_payroll_revisions` | Returns the jobs added in a month as BLS first published them, and as revised, since 1964 |
 | `phillyfed_get_gdp_revisions` | Returns real GDP growth of a quarter as BEA first estimated it, and as revised, since 1965 |
 | `bea_search_tables`, `bea_get_table`, `bea_get_state_data` | With a [BEA key](#gdp-and-income-with-a-bea-key) only: find and return GDP, personal income, consumer spending, PCE prices and price levels, for the nation or states |
@@ -560,6 +561,7 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
 | `scorecard` | `graduation_rate/204796`, a measure and the college's ID |
 | `fbi` | `yearly/homicide/US`, `yearly_rate/burglary/Texas`, `city/robbery/Chicago, Illinois` or `city_rate/...`, by year. With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |
+| `dol` | `initial_claims/United States`, or `initial_claims-nsa/United States` if not seasonally adjusted; `insured_unemployment/Texas`, `insured_unemployment_rate/Texas`; by the Saturday the week ends on |
 | `usaspending` | `total/all`, `contracts/agency/NASA`, `total/country/Ecuador`, `grants/recipient-state/Texas` |
 
 It also checks the change in a figure from the period before or from a year earlier. It does not check rankings, or shares and sums that no tool gives.
@@ -677,6 +679,30 @@ The `fna_` tools read the [SNAP data tables](https://www.fna.usda.gov/pd/supplem
 - For fiscal 2020 to 2022 the monthly file has 0.3 to 0.8 percent more in benefits than USDA's annual summary. Results say so.
 - Puerto Rico, American Samoa and the Northern Mariana Islands have a separate grant and are not in the file.
 - USDA revises the newest months. The archive below does not keep these files, so an earlier version of a figure is not available.
+
+## Weekly claims for unemployment insurance
+
+`dol_get_weekly_claims` reads two files of the Department of Labor (DOL). They need no key. The figures are in the [public domain](https://www.dol.gov/general/aboutdol/copyright), and DOL asks to be credited. Results are cached for six hours, or until the next release is due.
+
+| Data | File | From | Seasonal adjustment |
+|---|---|---|---|
+| Initial claims, insured unemployment (continuing claims), their 4-week averages and the insured unemployment rate, for the nation | [Weekly news release](https://www.dol.gov/ui/data.pdf), a PDF | The last year, about 53 weeks | Adjusted, as the news reports them |
+| Initial claims, insured unemployment and its rate for the states, the District of Columbia, Puerto Rico and the Virgin Islands | [Report ETA 539](https://oui.doleta.gov/unemploy/csv/ar539.csv), and the release for the newest week | February 1986 | None: DOL adjusts only the nation |
+
+- The newest week is an advance figure, which the next release revises. Insured unemployment comes out a week after initial claims. Results give the date of the release and mark the advance figures.
+- There are no older national weeks. The tool says so, and warns against building them from the states.
+- The release also has a few national weeks without seasonal adjustment. They are in a list of their own.
+- The numbers in the PDF are compared with each other before any is given: dates, changes from week to week, averages, the summary table, the first paragraph, and the sum of the states. If one does not agree, the tool gives an error and no figure. If only the table of the states cannot be read, as in the release of January 8, 2026, states come from their own reports, with a warning.
+- The states do not add up to the national headline, which is adjusted for season. The advance week also counts claims by the state that pays them, and earlier weeks by the state where the person lives. For the week ending December 12, 2026 the reports of the states add up to 207,261 claims. DOL's 208,440 also has its estimate of 1,179 for Mississippi, whose report is missing.
+- State figures add the workshare equivalents to the claims (columns c3 and c7, and c8 and c12), as DOL's release does. The rate is insured unemployment over covered jobs (c18). Column c19 is an average of 13 weeks, not the rate of the week.
+- A zero in the files stands for a report that did not arrive. The tool gives it as missing and names the state. A report can also arrive incomplete: Puerto Rico has 377 weeks claimed for August 22, 2026, and about 17,000 two weeks later.
+- The insured unemployment rate is not the unemployment rate, which is from BLS. The special programs of the pandemic are not in these figures.
+- `reproduce_code` has scripts for the states. There is none for the nation, whose PDF needs all the checks above.
+- `check_answer` compares a week with the same week a year earlier, 364 days before.
+- The archive below does not keep these files.
+- Not covered: who gets the insurance, for how long, and how much it pays.
+
+UnitedStats is not affiliated with or endorsed by the U.S. Department of Labor.
 
 ## Transport
 

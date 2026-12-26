@@ -39,6 +39,7 @@ from unitedstats.dhs import flow_tools as dhs_flows
 from unitedstats.dhs import tools as dhs
 from unitedstats.docs import tools as docs
 from unitedstats.eia import tools as eia
+from unitedstats.dol import tools as dol
 from unitedstats.epa import tools as epa
 from unitedstats.ers import tools as ers
 from unitedstats.export import files
@@ -237,6 +238,7 @@ for function in (
     usdm.usdm_rank_places,
     epa.epa_get_air_quality,
     epa.epa_rank_air_quality,
+    dol.dol_get_weekly_claims,
     phillyfed.phillyfed_get_payroll_revisions,
     phillyfed.phillyfed_get_gdp_revisions,
     archive.us_list_archive,

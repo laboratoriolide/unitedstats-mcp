@@ -28,6 +28,7 @@ from unitedstats.core.messages import find_name
 from unitedstats.dhs import flow_scripts as dhs_flows
 from unitedstats.dhs import scripts as dhs
 from unitedstats.eia import scripts as eia
+from unitedstats.dol import scripts as dol
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
 from unitedstats.fbi import file_scripts as fbi
@@ -130,6 +131,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "epa_get_air_quality": epa.air_quality_scripts,
     "epa_rank_air_quality": epa.ranking_scripts,
     "eia_get_energy": eia.energy_scripts,
+    "dol_get_weekly_claims": dol.claims_scripts,
     "phillyfed_get_payroll_revisions": phillyfed.revisions_scripts,
     "phillyfed_get_gdp_revisions": growth_scripts,
     "bea_get_table": bea.table_scripts,

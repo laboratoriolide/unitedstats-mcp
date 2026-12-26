@@ -36,6 +36,9 @@ HINTS: dict[str, str] = {
         "unemployed unemployment jobless work job find looking working workforce idle "
         "labor market tight slack seeker"
     ),
+    "Weekly claims for unemployment insurance": (
+        "claim claimant filing filed layoff laid off week weekly benefit unemployment"
+    ),
     "Payroll jobs": (
         "job employment employer payroll added created hiring work worker industry staff"
     ),

@@ -5,6 +5,8 @@ import re
 from html.parser import HTMLParser
 from typing import Any
 
+from pypdf import PdfReader
+
 from unitedstats.docs.schemas import Section
 
 # A longer part is cut between paragraphs, so that a passage fits in an answer.
@@ -190,9 +192,6 @@ def _outline(reader: Any) -> dict[int, list[str]]:
 
 
 def parse_pdf(content: bytes, url: str, title: str) -> list[Section]:
-    # Only the job that builds the index reads PDFs, so the server does not need this.
-    from pypdf import PdfReader
-
     reader = PdfReader(io.BytesIO(content))
     titles = _outline(reader)
     sections = []

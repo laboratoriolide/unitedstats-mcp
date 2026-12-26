@@ -120,6 +120,7 @@ REQUIRED = {
     "cms_get_medicaid_enrollment": {"start": "2026-07", "end": "2026-08"},
     "nyfed_get_rates": {"rates": ["SOFR", "SOFRINDEX"]},
     "usaspending_rank_awards": {"by": "state"},
+    "dol_get_weekly_claims": {"states": ["TX"]},
     "bjs_get_victimization_by_group": {"by": "age"},
     "fbi_get_yearly_crime": {"crime": "homicide"},
     "fbi_get_city_crime": {"city": "Chicago", "state": "IL"},

@@ -752,9 +752,9 @@ def test_words_of_transport_that_ask_for_something_else(question):
             ],
         ),
         (
-            "Weekly claims",
+            "Unemployment insurance",
             [
-                "How many people filed for unemployment last week?",
+                "Who receives unemployment benefits?",
             ],
         ),
     ],

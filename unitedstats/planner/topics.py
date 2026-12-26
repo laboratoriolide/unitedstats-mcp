@@ -112,6 +112,7 @@ def _series(purpose: str, *series_ids: str) -> PlanStep:
 
 # The first year of each source, and the last one if a plan has to name it.
 TRADE = Source("census_get_trade", 1985)
+STATE_CLAIMS = Source("dol_get_weekly_claims", 1986)
 IMMIGRATION = Source("dhs_get_immigration", 2015, EDITION)
 ENCOUNTERS = Source("dhs_get_border_encounters", 2021)
 REFUGEES = Source("dhs_get_refugees_and_asylum", 1980, PROTECTION_EDITION)
@@ -2258,6 +2259,34 @@ def _climate(question: str) -> tuple[PlanStep, ...]:
     )
 
 
+def _claims(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    asked = questions.dates(question)
+    unit: Unit = "day" if asked and asked.unit == "day" else "month"
+    places = questions.states(question)
+    leads = not places and questions.asks_which(question, "state")
+    tool = "dol_get_weekly_claims"
+    if not (places or leads or questions.asks_each_state(question)):
+        # The release has about a year of weeks.
+        nation = Source("The national part of dol_get_weekly_claims", today().year - 1)
+        when, note = nation.dates(question, unit)
+        purpose = "Initial and continuing claims of the nation, seasonally adjusted"
+        return (PlanStep(tool, purpose, when, note),)
+    when, note = STATE_CLAIMS.dates(question, unit)
+    arguments: dict[str, Any] = {"states": places or ["all states"]}
+    if leads:
+        by = "initial_claims"
+        if re.search(r"\b(?:rates?|share|percent\w*)\b", text):
+            by = "insured_unemployment_rate"
+        elif re.search(r"\b(?:continu\w+|benefits?|checks?|on unemployment)\b", text):
+            by = "insured_unemployment"
+        arguments = {"rank_by": by} | ({"lowest": True} if LOW.search(text) else {})
+        if when.pop("start", None):
+            note += " A ranking is for one week, the last one of the period."
+    purpose = "Claims by state, not seasonally adjusted"
+    return (PlanStep(tool, purpose, arguments | when, note.strip()),)
+
+
 def _drought(question: str) -> tuple[PlanStep, ...]:
     text = question.lower()
     counties = questions.counties(question)
@@ -3488,7 +3517,31 @@ TOPICS = (
             search.county_unemployment_series,
         ),
         overall=True,
-        unless=wording.JOBLESS_CLAIMS,
+        unless=f"{wording.JOBLESS_CLAIMS}|{wording.WHO_GETS_BENEFITS}",
+    ),
+    Topic(
+        "Weekly claims for unemployment insurance",
+        (),
+        (),
+        (
+            (
+                "The headline is the seasonally adjusted initial claims of the nation. "
+                "Name the week and the date of the release, and say that the newest week "
+                "is an advance figure."
+            ),
+            (
+                "State claims are not seasonally adjusted. Do not add them up for the "
+                "nation, or put them in one series with the national figures."
+            ),
+            (
+                "People who claim insurance are only part of the unemployed. The "
+                "unemployment rate is from BLS."
+            ),
+        ),
+        build=_claims,
+        asks=said(wording.JOBLESS_CLAIMS),
+        unless=wording.WHO_GETS_BENEFITS,
+        takes=("state",),
     ),
     Topic(
         "Payroll jobs",
@@ -5563,11 +5616,11 @@ NOT_COVERED = (
         on_fred=True,
     ),
     Gap(
-        "Weekly claims for unemployment insurance, and who gets it",
+        "Unemployment insurance: who gets it, for how long and how much it pays",
         (),
         "Department of Labor",
-        "https://www.dol.gov/ui/data.pdf",
-        asks=said(wording.JOBLESS_CLAIMS),
+        "https://www.dol.gov/general/topic/unemployment-insurance",
+        asks=said(wording.WHO_GETS_BENEFITS),
         on_fred=True,
     ),
     Gap(

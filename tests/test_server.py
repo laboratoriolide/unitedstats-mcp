@@ -117,6 +117,8 @@ def test_three_entry_tools():
         ("hottest states", "noaa_rank_places"),
         ("drought in Texas", "usdm_get_drought"),
         ("states with the worst drought", "usdm_rank_places"),
+        ("weekly jobless claims", "dol_get_weekly_claims"),
+        ("jobless claims by state", "dol_get_weekly_claims"),
         ("air quality in Los Angeles", "epa_get_air_quality"),
         ("most polluted cities", "epa_rank_air_quality"),
         ("biggest banks", "fdic_search_banks"),
