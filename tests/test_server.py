@@ -52,6 +52,8 @@ def test_three_entry_tools():
         ("find an ACS variable", "census_search_acs"),
         ("retail sales", "census_get_indicators"),
         ("housing starts", "census_get_indicators"),
+        ("new home sales", "census_get_indicators"),
+        ("business applications", "census_get_indicators"),
         ("homeownership rate", "census_get_indicators"),
         ("is the change statistically significant", "calc_difference_test"),
         ("percent change between two years", "calc_change"),

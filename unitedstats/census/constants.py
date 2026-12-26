@@ -6,7 +6,8 @@ CACHE_SECONDS = 6 * 60 * 60
 # Of the trade figures, Eastern time (census.gov/foreign-trade/schedule.html, read
 # 2026-12-25). The page does not say when the file by country follows.
 TRADE_RELEASE = time(8, 30)
-# Of retail sales and housing starts, then of construction spending and homeownership
+# Of retail sales and housing starts, then of construction spending, homeownership, new
+# home sales and business applications
 # (census.gov/economic-indicators/calendar-listview.html, read 2026-12-25).
 INDICATOR_RELEASES = (time(8, 30), time(10))
 

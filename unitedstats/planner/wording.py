@@ -371,6 +371,23 @@ HOMES_STARTED = (
     r"(?: \w+){0,2} (?:homes|houses|apartments|housing)\b"
     r"|\b(?:homes|houses|apartments) (?:\w+ ){0,3}?(?:built|started|constructed)\b"
 )
+_NEW_HOMES = r"new(?:ly built)? (?:single[- ]family )?(?:homes?|houses?)"
+NEW_HOMES_SOLD = (
+    rf"\b(?:sales? of|sell\w*|sold|buy\w*|bought|prices? of|costs? of) (?:an? )?{_NEW_HOMES}\b"
+    rf"|\b{_NEW_HOMES} (?:\w+ ){{0,3}}?(?:sales?|sold|sell\w*|cost\w*|pric\w+|bought"
+    r"|inventory|unsold)\b"
+)
+# "New and existing homes" is a question on both. "Used home equity loans" is on neither.
+OTHER_HOME_SALES = (
+    r"\b(?<!new and )(?:existing|pending|previously owned|resale)[- ](?:homes?|houses?)"
+    r"(?:[- ]sales?)?\b|\bused (?:homes|houses|(?:home|house) (?:sales?|prices?))\b"
+)
+BUSINESSES_STARTED = (
+    r"\b(?:business(?:es)?|compan(?:y|ies)|firms?) (?:\w+ ){0,2}?"
+    r"(?:started|created|formed|founded|registered|opened|launched)\b"
+    r"|\b(?:start\w*|creat(?:e|es|ed|ing)|form(?:ed|ing)?|open(?:ed|ing)?|launch\w*|found(?:ed|ing))"
+    r" (?:an? |their |his |her )?(?:own |new )?(?:business(?:es)?|compan(?:y|ies)|firms?)\b"
+)
 # "In poor health" is not about income.
 _POOR = r"poor\b(?! (?:health|quality|air|service|diets?|at|in (?:health|quality))\b)"
 WHO_IS_POOR = (

@@ -111,6 +111,51 @@ HV = _file(
     "Wednesday, 28-Oct-26 09:02:12 EDT",
     "1,1,3,0,1,0,65.0\n2,1,3,0,1,0,65.3\n2,1,0,1,1,0,0.5\n2,1,4,0,1,1,65.2\n2,1,3,0,2,0,62.0",  # made up
 )
+# From here on, every value is the one in the file of that day.
+RESSALES = _file(
+    '1,SOLD,"New Single-family Houses Sold",0\n'
+    '2,ASOLD,"Annual Rate for New Single-family Houses Sold",0\n'
+    '3,FORSALE,"New Single-family Houses For Sale",0',
+    '1,TOTAL,"All Houses",K\n5,MEDIAN,"Median Sales Price",DOL\n'
+    '6,AVERAG,"Average Sales Price",DOL\n'
+    '7,MONSUP,"Months\' Supply at Current Sales Rate",MO',
+    '1,E_TOTAL,"Relative Standard Error for All Houses",PCT\n'
+    '5,E_MEDIAN,"Relative Standard Error for Median Sales Price",PCT\n'
+    '6,E_AVERAG,"Relative Standard Error for Average Sales Price",PCT',
+    '1,US,"United States"\n4,SO,"South"',
+    "755,Nov-2025\n766,Oct-2026\n767,Nov-2026\n768,Dec-2026",
+    "Wednesday, 23-Dec-26 09:07:46 EST",
+    "755,2,1,0,1,1,757\n766,2,1,0,1,1,632\n767,2,1,0,1,1,562\n767,2,0,1,1,1,8\n"
+    "766,1,1,0,1,0,47\n767,1,1,0,1,0,38\n767,1,0,1,1,0,8\n767,2,1,0,4,1,341\n"
+    "766,1,5,0,1,0,388900\n767,1,5,0,1,0,411800\n767,1,0,5,1,0,4\n"
+    "766,1,6,0,1,0,462300\n767,1,6,0,1,0,525200\n767,1,0,6,1,0,5\n"
+    "766,3,1,0,1,1,470\n767,3,1,0,1,1,471\n767,3,7,0,1,1,10.1",
+)
+# This file has no section of errors and no column for them.
+BFS = (
+    _file(
+        '1,TOTAL,"Total for All NAICS",0\n19,NAICS72,"Accommodation and Food Services",1',
+        '1,BA_BA,"Business Applications",UNITS\n'
+        '3,BA_HBA,"High-Propensity Business Applications",UNITS\n'
+        '5,BF_BF4Q,"Business Formations within Four Quarters",UNITS\n'
+        '6,BF_BF8Q,"Business Formations within Eight Quarters",UNITS\n'
+        '9,BF_SBF4Q,"Spliced Business Formations within Four Quarters",UNITS\n'
+        '11,BF_DUR4Q,"Average Duration (in Quarters) from Business Application to '
+        'Formation within Four Quarters",UNITS',
+        "",
+        '1,US,"U.S. Total"\n6,AK,"Alaska"\n49,TX,"Texas"',
+        "7,Jul-2004\n239,Nov-2023\n240,Dec-2023\n241,Jan-2024\n263,Nov-2025\n"
+        "274,Oct-2026\n275,Nov-2026\n276,Dec-2026",
+        "Friday, 11-Dec-26 09:05:02 EST",
+        "7,1,6,6,1,D\n239,1,5,1,1,24199\n240,1,5,1,1,24413\n240,1,9,1,1,24413\n"
+        "241,1,9,1,1,24323\n275,1,9,1,1,27360\n240,1,11,1,0,1.61\n"
+        "263,1,1,1,1,547644\n274,1,1,1,1,500859\n275,1,1,1,1,513508\n"
+        "275,1,1,1,0,402855\n275,1,1,49,1,49159\n275,1,3,1,1,143993\n"
+        "275,19,1,1,1,25206",
+    )
+    .replace("ERROR TYPES\net_idx,err_code,err_desc,err_unit\n\n\n\n", "")
+    .replace("dt_idx,et_idx,", "dt_idx,")
+)
 FILES = {
     URL + program: _pack(program, text)
     for program, text in {
@@ -119,5 +164,7 @@ FILES = {
         "RESCONST": RESCONST,
         "VIP": VIP,
         "HV": HV,
+        "RESSALES": RESSALES,
+        "BFS": BFS,
     }.items()
 }

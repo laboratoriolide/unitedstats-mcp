@@ -14,7 +14,7 @@ from functools import partial
 from io import BytesIO
 from typing import NamedTuple
 
-from unitedstats.census import constants, files
+from unitedstats.census import constants, files, indicator_notes
 from unitedstats.census.files import Loaded
 from unitedstats.census.indicator_schemas import (
     IndicatorInfo,
@@ -63,6 +63,16 @@ PROGRAMS = {
         "https://www.census.gov/housing/hvs/index.html",
         None,
     ),
+    "RESSALES": Program(
+        "New Home Sales",
+        "https://www.census.gov/construction/nrs/",
+        "preliminary",
+    ),
+    "BFS": Program(
+        "Business Formation Statistics",
+        "https://www.census.gov/econ/bfs/",
+        None,
+    ),
 }
 URL = "https://www.census.gov/econ_getzippedfile/?programCode="
 # From the README inside each file.
@@ -78,6 +88,9 @@ UNITS = {
     "K": "Thousands of units",
     "PCT": "Percent",
     "RATIO": "Ratio",
+    "DOL": "Dollars",
+    "MO": "Months",
+    "UNITS": "Number",
 }
 DEFAULT_YEARS = 3
 MAX_SERIES = 25
@@ -107,6 +120,14 @@ HEADLINES = {
     "HV/RATE/SAHOR/US/SA": "homeowners own home ownership",
     "HV/RATE/RVR/US/NSA": "empty apartments renters",
     "HV/RATE/HVR/US/NSA": "empty houses for sale",
+    "RESSALES/ASOLD/TOTAL/US/SA": "new home sales homes sold buyers",
+    "RESSALES/SOLD/MEDIAN/US/NSA": "new home prices cost",
+    "RESSALES/SOLD/AVERAG/US/NSA": "new home prices cost mean",
+    "RESSALES/FORSALE/TOTAL/US/SA": "new homes for sale inventory unsold",
+    "RESSALES/FORSALE/MONSUP/US/SA": "new homes for sale inventory",
+    "BFS/TOTAL/BA_BA/US/SA": "new businesses companies startups ein tax number",
+    "BFS/TOTAL/BA_HBA/US/SA": "new businesses likely to hire employers",
+    "BFS/TOTAL/BF_SBF4Q/US/SA": "new businesses that opened started employers",
 }
 
 
@@ -159,10 +180,10 @@ def _period(name: str) -> str:
 
 
 def _number(text: str) -> float | None:
-    # The files' notes: Z rounds to zero, NA is not available, (S) is withheld.
+    # The files' notes: Z rounds to zero, NA is not available, (S) and D are withheld.
     if text.upper() in ("Z", "(Z)"):
         return 0.0
-    if text in ("NA", "(NA)", "S", "(S)"):
+    if text in ("NA", "(NA)", "S", "(S)", "D", "(D)"):
         return None
     return float(text)
 
@@ -170,7 +191,7 @@ def _number(text: str) -> float | None:
 def _title(category: str, kind: str, place: str) -> str:
     # "441: Motor Vehicle and Parts Dealers"
     subject = re.sub(r"^[0-9A-Z,]+: ", "", category)
-    title = kind if subject == "Rate" else f"{subject}: {kind}"
+    title = kind if subject in ("Rate", "Total for All NAICS") else f"{subject}: {kind}"
     return title if place == "United States" else f"{title}, {place}"
 
 
@@ -179,7 +200,8 @@ def parse_csv(content: bytes, program: str) -> IndicatorFile:
     categories = _by_index(lines, "CATEGORIES")
     kinds = _by_index(lines, "DATA TYPES")
     # An error code is E_ and the code of the data type it belongs to.
-    errors = _by_index(lines, "ERROR TYPES")
+    # Business Formation Statistics counts records, so it has no errors.
+    errors = _by_index(lines, "ERROR TYPES") if "ERROR TYPES" in lines else {}
     places = _by_index(lines, "GEO LEVELS")
     periods = {
         i: _period(row[0]) for i, row in _by_index(lines, "TIME PERIODS").items()
@@ -193,13 +215,16 @@ def parse_csv(content: bytes, program: str) -> IndicatorFile:
     rows = _section(lines, "DATA")
     heading = next(rows)
     expected = ["per_idx", "cat_idx", "dt_idx", "et_idx", "geo_idx", "is_adj", "val"]
+    if not errors:
+        expected.remove("et_idx")
     if heading != expected:
         raise ValueError(f"the data columns are {heading}")
     # By category, data type, place and adjustment.
     values: dict[tuple[str, str, str, str], dict[str, float | None]] = {}
     margins: dict[tuple[str, str, str, str], dict[str, float | None]] = {}
     numbers: dict[str, float | None] = {}  # each number once, to save memory
-    for period, category, kind, error, place, adjusted, text in rows:
+    for period, category, kind, *error_index, place, adjusted, text in rows:
+        error = error_index[0] if error_index else "0"
         if text not in numbers:
             numbers[text] = _number(text)
         if error == "0":
@@ -220,6 +245,8 @@ def parse_csv(content: bytes, program: str) -> IndicatorFile:
             place_name = "United States"
         _, description, unit = kind_rows[code]
         units = UNITS[unit]
+        if "(in Quarters)" in description:
+            units = "Quarters"  # not the UNITS of its row
         if subject.startswith("Annual Rate for "):
             units += ", annual rate"
         adjustment = "SA" if adjusted == "1" else "NSA"
@@ -250,7 +277,7 @@ def read_names(names: list[str]) -> list[str]:
     if not 1 <= len(clean) <= MAX_SERIES:
         raise InvalidInput(f"Give 1 to {MAX_SERIES} indicators.")
     for name in clean:
-        if not re.fullmatch(r"([A-Z0-9]{1,20}/){4}N?SA", name):
+        if not re.fullmatch(r"([A-Z0-9_]{1,20}/){4}N?SA", name):
             raise InvalidInput(
                 f"{name!r} is not an indicator. Write it as {FORM}. "
                 "census_search_indicators finds them."
@@ -290,6 +317,8 @@ def newest_warning(program: str, period: str) -> str:
     warning = f"{period} is {PROGRAMS[program].newest}. Census revises it in its next "
     if program == "RESCONST":
         return f"{warning}release, and building permits some days before it."
+    if program == "RESSALES":
+        return f"{warning}three releases, total sales by 6.7 percent on average."
     return f"{warning}release."
 
 
@@ -315,6 +344,34 @@ def survey_warnings(programs: Iterable[str], start: int, end: int) -> list[str]:
         *([PANDEMIC] if start <= 2021 and end >= 2020 else []),
         *([SHUTDOWN] if start <= 2025 <= end else []),
     ]
+
+
+def last_real_month(name: str, series: dict[str, Series]) -> str | None:
+    """The last month with formations that were counted, for those that go on after it.
+
+    None if the indicator is not one that ends in projections.
+    """
+    counted = re.sub(r"/BF_[PS](?=BF)", "/BF_", name)
+    if counted == name or counted not in series:
+        return None
+    return max(series[counted].published(), default=None)
+
+
+def sales_interval(name: str, observation: IndicatorObservation) -> str:
+    """The 90 percent interval of a figure of new home sales, which can be wide."""
+    value, error = observation.value, observation.sampling_error
+    if not name.startswith("RESSALES/") or not error:
+        return ""
+    # census.gov/construction/soc/methodology.html, read 2026-12-25.
+    reach = 1.645 * error / 100 * value
+    low, high = (
+        f"{v:,.{0 if value >= 100 else 1}f}" for v in (value - reach, value + reach)
+    )
+    return (
+        f"{name}: the 90 percent interval of {value:,g} in {observation.period} is about "
+        f"{low} to {high}, computed as 1.645 times its relative standard error of "
+        f"{error:g} percent."
+    )
 
 
 def _info(name: str, series: Series) -> IndicatorInfo:
@@ -427,6 +484,13 @@ async def get_indicators(
             )
         if about.newest and observations[0].period == max(series.values):
             warnings.append(f"{name}: {newest_warning(code, observations[0].period)}")
+        if last := last_real_month(name, file.value.series):
+            warnings.append(
+                f"{name}: Census has counted the businesses that came of applications up "
+                f"to {last}. The figures after it are projections."
+            )
+        if interval := sales_interval(name, observations[0]):
+            warnings.append(interval)
         adjusted = "" if series.seasonally_adjusted else "not "
         result.append(
             IndicatorSeries(
@@ -444,6 +508,7 @@ async def get_indicators(
     if not result:
         raise NotFound(" ".join(warnings) + " Find it with census_search_indicators.")
     warnings += survey_warnings({s.indicator[:2] for s in result}, start, end)
+    warnings += indicator_notes.notes((s.indicator for s in result), start, end)
     total = sum(len(s.observations) for s in result)
     if total > MAX_OBSERVATIONS:
         raise InvalidInput(

@@ -763,6 +763,34 @@ def _indicators(purpose: str, *names: str) -> PlanStep:
     return PlanStep("census_get_indicators", purpose, {"indicators": list(names)})
 
 
+def _business_applications(question: str) -> tuple[PlanStep, ...]:
+    codes = {name: code for code, name in questions.CODES.items()} | {
+        "District of Columbia": "DC"
+    }
+    states = [codes[name] for name in questions.states_alone(question)]
+    kinds = ("BA_BA", "BA_HBA", "BF_SBF4Q")
+    names = [f"BFS/TOTAL/{kind}/{place}/SA" for place in states for kind in kinds[:2]]
+    step = _indicators(
+        "Applications for a business tax number (EIN) in the month, adjusted for season: "
+        "all of them, those likely to lead to a business with employees"
+        + (
+            ""
+            if states
+            else ", and the businesses that paid wages within four quarters. TX in place "
+            "of US gives Texas, and NAICS72 in place of TOTAL gives restaurants and "
+            "hotels, for the nation only. census_search_indicators finds the other sectors"
+        ),
+        *(names or [f"BFS/TOTAL/{kind}/US/SA" for kind in kinds]),
+    )
+    if questions.asks_which(question, "state"):
+        step = step._replace(
+            note="census_get_indicators does not rank the states by business "
+            "applications. It takes up to 25 indicators in one call, one per state, and "
+            "a ranking needs all of them: ask for one year at a time."
+        )
+    return (step,)
+
+
 def _homeownership(question: str) -> tuple[PlanStep, ...]:
     owners = _acs_counts(
         "Households, and those that own their home, in the American Community Survey "
@@ -4495,6 +4523,85 @@ TOPICS = (
         asks=said(wording.HOMES_STARTED),
     ),
     Topic(
+        "Sales and prices of new homes",
+        (
+            "new home sale",
+            "new house sale",
+            "new residential sale",
+            "home sale",
+            "house sale",
+            "homes sold",
+            "houses sold",
+            "homes are sold",
+            "homes were sold",
+            "new home inventory",
+            "months' supply",
+            "months supply",
+        ),
+        (
+            _indicators(
+                "New houses sold, at an annual rate and in the month itself (not adjusted), "
+                "and for sale; months' supply; and the median and average price. NO, MW, "
+                "SO or WE in place of US gives a region of the sales",
+                "RESSALES/ASOLD/TOTAL/US/SA",
+                "RESSALES/SOLD/TOTAL/US/NSA",
+                "RESSALES/FORSALE/TOTAL/US/SA",
+                "RESSALES/FORSALE/MONSUP/US/SA",
+                "RESSALES/SOLD/MEDIAN/US/NSA",
+                "RESSALES/SOLD/AVERAG/US/NSA",
+            ),
+        ),
+        (
+            (
+                "These are new houses only. Existing homes, which had an owner before, are "
+                "counted by the National Association of Realtors and are not here: never "
+                "call this figure 'home sales'. Nor are they housing starts, which also "
+                "count homes that are not for sale."
+            ),
+            (
+                "The adjusted sales are an annual rate: the month's pace kept up for a year. "
+                "For the sales of a whole year, add the months of the unadjusted series."
+            ),
+            (
+                "Monthly changes are often within the margin of error, and Census revises "
+                "each month in the next three releases. Say so."
+            ),
+        ),
+        asks=said(wording.NEW_HOMES_SOLD),
+        unless=wording.OTHER_HOME_SALES,
+    ),
+    Topic(
+        "Business applications and formations",
+        (
+            "business application",
+            "business formation",
+            "business creation",
+            "new business",
+            "new company",
+            "new companies",
+            "startup",
+            "start-up",
+            "employer identification number",
+            "entrepreneur",
+            "entrepreneurship",
+        ),
+        (),
+        (
+            (
+                "An application for a tax number (EIN) is not a business that opened, and "
+                "most are not of the high-propensity kind. Say 'applications'."
+            ),
+            (
+                "High-propensity applications are part of all applications: do not add "
+                "them. Business formations are dated in the month of the application, and "
+                "the newest are projections."
+            ),
+            "Business closures are not here.",
+        ),
+        _business_applications,
+        asks=said(wording.BUSINESSES_STARTED),
+    ),
+    Topic(
         "Construction spending",
         (
             "construction spending",
@@ -5885,7 +5992,7 @@ NOT_COVERED = (
         "https://www.weather.gov/",
     ),
     Gap(
-        "Home sales",
+        "Home sales of existing homes, and of new and existing homes together",
         ("home sale", "house sale", "homes sold", "houses sold"),
         "Census Bureau (new homes) and National Association of Realtors (existing)",
         "https://www.census.gov/construction/nrs/",

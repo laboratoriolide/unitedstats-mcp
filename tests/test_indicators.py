@@ -283,7 +283,116 @@ def test_plans_with_a_year_or_a_state():
     [topic] = plan_query("What is the homeownership rate in Texas?").topics
     assert topic.steps[0].tool == "census_get_acs"
     assert topic.steps[0].arguments["geographies"] == ["Texas"]
-    assert plan_query("How many new home sales were there?").not_covered
+
+
+NEW_HOMES = "RESSALES/ASOLD/TOTAL/US/SA"
+APPLICATIONS = "BFS/TOTAL/BA_BA/US/SA"
+
+
+def test_new_home_sales():
+    names = [NEW_HOMES, "RESSALES/SOLD/TOTAL/US/NSA", "RESSALES/SOLD/MEDIAN/US/NSA"]
+    result = get([*names, "RESSALES/FORSALE/MONSUP/US/SA"], 2026)
+    rate, count, price, supply = result.series
+    assert [s.observations[0].value for s in result.series] == [562, 38, 411800, 10.1]
+    assert rate.units == "Thousands of units, annual rate"
+    assert count.units == "Thousands of units" and not count.seasonally_adjusted
+    assert price.units == "Dollars" and price.title.endswith("Median Sales Price")
+    assert supply.units == "Months"
+    warnings = " ".join(result.warnings)
+    assert "next three releases, total sales by 6.7 percent" in warnings
+    # 562 less and plus 1.645 times 8 percent.
+    assert "interval of 562 in 2026-11 is about 488 to 636" in warnings
+    assert "National Association of Realtors" in warnings
+    assert "not adjusted for season" in warnings
+    assert "MONSUP/US/SA: the 90 percent" not in warnings
+
+
+def test_business_applications():
+    result = get([APPLICATIONS, "BFS/TOTAL/BA_BA/TX/SA", "BFS/NAICS72/BA_BA/US/SA"])
+    nation, texas, restaurants = result.series
+    assert (nation.title, nation.units) == ("Business Applications", "Number")
+    assert texas.title == "Business Applications, Texas"
+    assert restaurants.title == "Accommodation and Food Services: Business Applications"
+    assert [s.observations[0].value for s in result.series] == [513508, 49159, 25206]
+    assert nation.sampling_error_is is None
+    warnings = " ".join(result.warnings)
+    assert "not a business that opened" in warnings
+    assert "not an annual rate" in warnings
+    assert "December 30, 2025" in warnings
+    assert "internet" not in warnings and "projection" not in warnings
+    propensity = " ".join(get(["BFS/TOTAL/BA_HBA/US/SA"]).warnings)
+    assert "leave out corporations in internet sales" in propensity
+
+
+def test_formations_say_where_the_projection_starts():
+    result = get(["BFS/TOTAL/BF_SBF4Q/US/SA"], 2023)
+    assert "up to 2023-12. The figures after it are proj" in result.warnings[0]
+    [duration] = get(["BFS/TOTAL/BF_DUR4Q/US/NSA"], 2023).series
+    assert (duration.units, duration.observations[0].value) == ("Quarters", 1.61)
+    with pytest.raises(NotFound, match="no value"):
+        get(["BFS/TOTAL/BF_BF8Q/AK/SA"], 2004, 2004)
+
+
+@pytest.mark.parametrize(
+    "question, best",
+    [
+        ("new home sales", NEW_HOMES),
+        ("median price of new homes", "RESSALES/SOLD/MEDIAN/US/NSA"),
+        ("business applications", APPLICATIONS),
+        ("startups", APPLICATIONS),
+        ("business applications in Texas", "BFS/TOTAL/BA_BA/TX/SA"),
+        ("retail sales", SALES),
+        ("housing starts", STARTS),
+    ],
+)
+def test_search_finds_new_homes_and_businesses(question, best):
+    assert search(question)[0] == best
+
+
+def test_answers_on_new_homes_and_businesses():
+    right = check(NEW_HOMES, "562,000", "2026-11")
+    notes = " ".join(n.note for n in right.notes)
+    assert right.confirmed == [0]
+    assert "preliminary" in notes and "Existing homes are not in them" in notes
+    assert check(NEW_HOMES, "38,000", "2026-11").problems
+    right = check(APPLICATIONS, "513,508", "2026-11")
+    assert right.confirmed == [0]
+    assert "not a business that opened" in right.notes[-1].note
+    wrong = check(APPLICATIONS, "513,508", "2026-11", geography="Texas")
+    assert "geography" in [p.check for p in wrong.problems]
+    notes = check("BFS/TOTAL/BF_SBF4Q/US/SA", "27,360", "2026-11").notes
+    assert any("is a forecast" in n.note for n in notes)
+    notes = check("BFS/TOTAL/BF_SBF4Q/US/SA", "24,413", "2023-12").notes
+    assert not any("is a forecast" in n.note for n in notes)
+
+
+def test_new_existing_and_started_homes_are_not_confused():
+    def labels(question):
+        plan = plan_query(question)
+        return [t.label.split()[0] for t in plan.topics], bool(plan.not_covered)
+
+    assert labels("How many new homes were sold last month?") == (["Sales"], False)
+    assert labels("How many home sales were there?") == (["Sales"], True)
+    assert labels("How many existing homes were sold?") == ([], True)
+    assert labels("Are pending home sales up?") == ([], True)
+    assert labels("Are new and existing home sales up?") == (["Sales"], True)
+    assert labels("How many housing starts were there?") == (["Home"], False)
+    assert labels("How many new homes were built?") == (["Home"], False)
+    [gap] = plan_query("How many existing home sales were there?").not_covered
+    assert "Realtors" in gap.agency
+
+
+def test_plans_on_new_businesses():
+    def step(question):
+        [topic] = plan_query(question).topics
+        return topic.steps[0].arguments["indicators"]
+
+    assert step("How many business applications were filed?")[0] == APPLICATIONS
+    question = "How many people started a business in Texas?"
+    assert step(question) == ["BFS/TOTAL/BA_BA/TX/SA", "BFS/TOTAL/BA_HBA/TX/SA"]
+    assert "are national" not in " ".join(plan_query(question).guidance)
+    asked = plan_query("Which state has the most new businesses?")
+    assert "does not rank the states" in " ".join(asked.guidance)
 
 
 @pytest.fixture
@@ -311,6 +420,8 @@ def test_script_runs(language, fake_server, tmp_path):
             "MARTS/44X72/MPCSM/US/SA",
             "MRTS/454/SM/US/NSA",
             "HV/RATE/HOR/US/NSA",
+            "RESSALES/ASOLD/TOTAL/US/SA",
+            "BFS/TOTAL/BA_BA/US/SA",
         ],
         "start_year": 2025,
         "end_year": 2026,
@@ -322,9 +433,15 @@ def test_script_runs(language, fake_server, tmp_path):
         for r in script_rows(code, language, tmp_path)
     ]
     assert rows == [
+        ("BFS/TOTAL/BA_BA/US/SA", "2026-11-01", 513508.0),
+        ("BFS/TOTAL/BA_BA/US/SA", "2026-10-01", 500859.0),
+        ("BFS/TOTAL/BA_BA/US/SA", "2025-11-01", 547644.0),
         ("HV/RATE/HOR/US/NSA", "2026-07-01", 65.3),
         ("HV/RATE/HOR/US/NSA", "2026-04-01", 65.0),
         ("MARTS/44X72/MPCSM/US/SA", "2026-11-01", 0.0),
         ("MARTS/44X72/MPCSM/US/SA", "2026-10-01", 0.3),
         ("MRTS/454/SM/US/NSA", "2025-11-01", 120000.0),
+        ("RESSALES/ASOLD/TOTAL/US/SA", "2026-11-01", 562.0),
+        ("RESSALES/ASOLD/TOTAL/US/SA", "2026-10-01", 632.0),
+        ("RESSALES/ASOLD/TOTAL/US/SA", "2025-11-01", 757.0),
     ]

@@ -99,6 +99,20 @@ DOCUMENTS: tuple[Document, ...] = (
         CENSUS_LICENCE,
     ),
     Document(
+        "census-business-formation-definitions",
+        "census",
+        "Business Formation Statistics Definitions",
+        ("https://www.census.gov/econ/bfs/definitions.html",),
+        CENSUS_LICENCE,
+    ),
+    Document(
+        "census-construction-methods",
+        "census",
+        "Survey of Construction Methodology (housing starts and new home sales)",
+        ("https://www.census.gov/construction/soc/methodology.html",),
+        CENSUS_LICENCE,
+    ),
+    Document(
         "bea-glossary",
         "bea",
         "BEA Glossary",

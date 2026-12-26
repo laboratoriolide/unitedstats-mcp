@@ -45,8 +45,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `census_get_population` | Returns the population each July 1, with births, deaths and migration, for the nation, states and counties |
 | `census_get_small_areas` | Returns the poverty rate and median household income of any county, state or the nation, by year (SAIPE), and ranks them |
 | `census_get_county_business` | Returns the jobs, payroll, pay per job and workplaces of any county, for all industries or one, by year (CBP), and ranks all the counties |
-| `census_search_indicators` | Finds a Census indicator on retail sales, construction or homeownership |
-| `census_get_indicators` | Returns monthly or quarterly retail sales, housing starts, building permits, construction spending, homeownership or vacancy rates |
+| `census_search_indicators` | Finds a Census indicator on retail sales, construction, homeownership, new home sales or business applications |
+| `census_get_indicators` | Returns monthly or quarterly retail sales, housing starts, building permits, construction spending, homeownership or vacancy rates, new home sales and prices, or business applications |
 | `cms_get_medicare_enrollment` | Returns people enrolled in Medicare, in Original Medicare and in Medicare Advantage, for the nation, states and counties, by month or year |
 | `cms_get_medicaid_enrollment` | Returns people enrolled in Medicaid and CHIP, and the children among them, for the nation and each state, by month |
 | `calc_difference_test` | Says whether two survey estimates really differ, given their margins of error |
@@ -371,6 +371,8 @@ This product uses the Census Bureau Data API but is not endorsed or certified by
 | `RESCONST` | Building permits, housing starts, homes under construction and completed, for the nation and four regions | From 1959, monthly |
 | `VIP` | Construction spending, private and public, by type | From 2002, monthly |
 | `HV` | Homeownership and vacancy rates, and the number of homes, for the nation and four regions | From 1956, quarterly |
+| `RESSALES` | New single-family houses sold and for sale, months' supply, and their median and average price. The nation and four regions; prices and supply for the nation only | From 1963, monthly |
+| `BFS` | Applications for a business tax number (EIN) and the businesses with employees that came of them. The nation, regions, states and Puerto Rico, or 20 sectors for the nation | From July 2004, monthly |
 
 - A name such as `MARTS/44X72/SM/US/SA` holds Census's codes for the program, category, type of figure and place. It ends in `SA` if the series is seasonally adjusted and in `NSA` if it is not, so the two are never mixed.
 - Adjusted housing and construction figures are annual rates: the month's pace kept up for a year. The units say so.
@@ -378,6 +380,21 @@ This product uses the Census Bureau Data API but is not endorsed or certified by
 - The files ask whoever uses them to name the U.S. Census Bureau and the program, and not to change the precision of the values.
 - Census revises building permits a few days after the monthly release, so the newest figure can differ from the press release.
 - State homeownership rates are not in these files. For a state, the plan uses the American Community Survey.
+
+New home sales:
+
+- They are contracts signed, or deposits taken, for new houses built for sale. Census does not subtract the ones cancelled later.
+- Existing homes are not covered. Their sales are published by the National Association of Realtors, and `plan_query` says so.
+- The sample is small, so the result computes the 90 percent interval of the newest figure from Census's relative standard error. The margin of a monthly change is in the release and not in the file.
+- Census revises each month in the next three releases, total sales by 6.7 percent on average. The release for January 2027 starts a new sample, and Census expects no break in the series.
+- Prices by region, sales by price range and by type of financing are not in the file.
+
+Business applications:
+
+- An application for an EIN is not a business that opened. High-propensity applications are the part more likely to lead to a business with employees.
+- The adjusted figures are the month's own count, not an annual rate. The total of the nation leaves out Puerto Rico.
+- A formation is dated in the month of the application. Census has counted those up to December 2023 (within four quarters) or 2022 (within eight), and the figures after that are projections. The result gives the month.
+- Counties, the weekly figures, a ranking of the states, and business closures are not covered.
 
 ## New York Fed rates
 
@@ -1047,7 +1064,7 @@ Each November, copy the next year there from the [BLS](https://www.bls.gov/sched
 
 | Agency | Documents |
 |---|---|
-| Census Bureau | ACS subject definitions and accuracy of the data, CPS subject definitions, population estimates methods, foreign trade definitions |
+| Census Bureau | ACS subject definitions and accuracy of the data, CPS subject definitions, population estimates methods, foreign trade definitions, business formation definitions, methods of housing starts and new home sales |
 | Bureau of Economic Analysis | Glossary, and the 14 chapters of the NIPA Handbook on the national accounts |
 | Federal Reserve Board | Methods of industrial production (G.17) and consumer credit (G.19) |
 | New York Fed | Data dictionary and technical notes of the household debt report |

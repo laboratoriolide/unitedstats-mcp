@@ -224,13 +224,15 @@ async def census_get_county_business(
 
 @tool(annotations=READ_ONLY)
 async def census_search_indicators(query: str = "") -> IndicatorSearchResult:
-    """Find a Census indicator on retail sales, construction or homeownership.
+    """Find a Census indicator on retail sales, housing or business applications.
 
-    Covers five programs: advance and monthly retail sales by kind of store, new
+    Covers seven programs: advance and monthly retail sales by kind of store, new
     residential construction (housing starts, building permits, completions) by region,
-    construction spending by type, and homeownership and vacancy rates by region. An
-    empty query lists the headline series.
-    Keywords: retail trade, store inventories, home building, vacant homes.
+    construction spending by type, homeownership and vacancy rates by region, new home
+    sales and prices by region, and applications to start a business by state or sector.
+    An empty query lists the headline series.
+    Keywords: retail trade, store inventories, home building, vacant homes, new homes
+    for sale, business formation, startups by state.
     """
     return await economic.search(query)
 
@@ -241,16 +243,19 @@ async def census_get_indicators(
     start_year: int | None = None,
     end_year: int | None = None,
 ) -> IndicatorResult:
-    """Get retail sales, housing starts, construction spending or homeownership.
+    """Get retail sales, housing starts, new home sales or business applications.
 
     Returns monthly or quarterly national figures from the Census Bureau, newest first,
     with a citation. Defaults to the last three calendar years. Names come from
     census_search_indicators: MARTS/44X72/SM/US/SA (retail sales),
     RESCONST/ASTARTS/TOTAL/US/SA (housing starts), RESCONST/APERMITS/TOTAL/US/SA
     (building permits), VIP/AXXXX/T/US/SA (construction spending), HV/RATE/HOR/US/NSA
-    (homeownership rate). SA is seasonally adjusted and NSA is not.
+    (homeownership rate), RESSALES/ASOLD/TOTAL/US/SA (new home sales; existing homes are
+    not here), BFS/TOTAL/BA_BA/US/SA (business applications; TX in place of US for
+    Texas). SA is seasonally adjusted and NSA is not.
     Keywords: store sales, online sales, restaurant sales, new homes built, building
-    permits, homeowners, rental vacancy rate, home ownership.
+    permits, construction spending, homeowners, rental vacancy rate, home ownership, new
+    houses sold, median price of a new home, new businesses, startups, EIN.
     """
     return await economic.get_indicators(indicators, start_year, end_year)
 

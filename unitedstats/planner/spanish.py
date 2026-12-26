@@ -893,6 +893,18 @@ ventas? (?:minoristas?|al por menor|al detalle) | retail sales
 ventas? (?:de|en) (?:las |los )?(?:tiendas?|comercios?|minoristas?) | retail sales
 las ventas(?! de) | retail sales
 ventas? de (?:casas?|viviendas?) | home sales
+ventas? de (?:casas?|viviendas?) nuevas? | new home sales
+(?:casas?|viviendas?) nuevas? vendidas? | new homes sold
+(?:casa|vivienda) nueva | new home
+(?:cuestan?|vale) (?:una )?(?:casa|vivienda) nueva | price of a new home
+(?:creando|abriendo) (?:mas )?(?:empresas?|negocios?) | starting businesses
+(?:casas?|viviendas?) (?:usadas?|existentes?) | existing homes
+ventas? de (?:casas?|viviendas?) (?:usadas?|existentes?) | existing home sales
+(?:solicitud(?:es)? (?:de|para) )(?:crear |abrir )?(?:nuev@s )?(?:empresas?|negocios?) | business applications
+(?:nuev@s (?:empresas|negocios)|(?:empresas|negocios) nuev@s) | new businesses
+(?:empresas|negocios) (?:que )?(?:se )?(?:crearon|abrieron) | businesses started
+(?:crearon|abrieron) (?:las |los )?(?:empresas|negocios) | started businesses
+emprendimientos? | startups
 (?:ventas?|se vende|vende|comercio) (?:por internet|en linea|electronic[oa]s?) | e-commerce sales
 venta | sales
 permisos? de construccion | building permits

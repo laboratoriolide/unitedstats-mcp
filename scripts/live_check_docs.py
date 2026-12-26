@@ -24,6 +24,12 @@ CASES = (
     ("margins of error", "census-acs-accuracy", "Margins of Error"),
     ("net international migration", "census-population-methods", "Net International"),
     ("general imports", "census-trade-definitions", "General Imports"),
+    (
+        "What is a business formation?",
+        "census-business-formation-definitions",
+        "> Business Formation",
+    ),
+    ("new home sales revision", "census-construction-methods", "Revision Schedule"),
     ("What is gross domestic product?", "bea-glossary", "Gross domestic product"),
     ("personal income", "bea-glossary", "Personal income"),
     ("change in private inventories", "bea-nipa-handbook", "PRIVATE INVENTORIES"),

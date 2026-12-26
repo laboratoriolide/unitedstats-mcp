@@ -219,7 +219,13 @@ HINTS: dict[str, str] = {
         "education school college degree rent age commute language speak spanish english "
         "travel time disability veteran internet married divorced"
     ),
-    "Home sales": "home house sold selling sale realtor existing",
+    "Home sales of existing homes, and of new and existing homes together": (
+        "home house sold selling sale realtor existing"
+    ),
+    "Sales and prices of new homes": "new home house builder sold sale buyer unsold",
+    "Business applications and formations": (
+        "business company startup start open launch founder entrepreneur ein"
+    ),
     "Greenhouse gas emissions": "greenhouse gas carbon dioxide emission methane co2",
     "Weather forecasts, daily or city weather, and snowfall": (
         "forecast tomorrow snow snowy snowiest blizzard"

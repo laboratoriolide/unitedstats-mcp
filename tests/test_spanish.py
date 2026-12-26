@@ -23,6 +23,8 @@ FIRST_TOPIC = {
     "Consumer prices": "¿Cuánto subieron los precios al consumidor?",
     "Retail sales": "¿Cuánto crecieron las ventas el mes pasado?",
     "Home building": "¿Cuántas viviendas iniciadas hubo en noviembre?",
+    "Sales and prices of new homes": "¿Cuántas casas nuevas se vendieron en noviembre?",
+    "Business applications": "¿Cuántas empresas nuevas hubo en Texas?",
     "Construction spending": "¿De cuánto es el gasto en construcción?",
     "Homeownership": "¿Qué porcentaje de familias tiene casa propia?",
     "Producer prices": "¿Cómo van los precios al productor?",

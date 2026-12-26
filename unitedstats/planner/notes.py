@@ -68,6 +68,12 @@ def _gives(planned: Planned, place: Place) -> bool:
     texts = _texts([step.arguments for step in planned.steps])
     if texts & set(place.forms):
         return True
+    # A business indicator holds the postal code: BFS/TOTAL/BA_BA/TX/SA.
+    codes = {text.split("/")[3] for text in texts if text.startswith("BFS/")}
+    if place.kind == "state" and any(
+        questions.CODES.get(c) == place.name for c in codes
+    ):
+        return True
     if place.kind == "state" and (
         "all states" in texts or f"all counties in {place.name}" in texts
     ):
