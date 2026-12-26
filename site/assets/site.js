@@ -135,3 +135,18 @@ if (field) {
     });
   }
 }
+
+// Charts: one stop for the Tab key, and the arrows go from figure to figure.
+for (const chart of document.querySelectorAll(".columns")) {
+  const points = [...chart.children];
+  points.forEach((point, i) => (point.tabIndex = i === points.length - 1 ? 0 : -1));
+  chart.addEventListener("keydown", (event) => {
+    const now = points.indexOf(document.activeElement);
+    const next = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: points.length - 1 }[event.key];
+    if (!points[next]) return;
+    event.preventDefault();
+    points[now].tabIndex = -1;
+    points[next].tabIndex = 0;
+    points[next].focus();
+  });
+}

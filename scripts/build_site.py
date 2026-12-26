@@ -22,6 +22,7 @@ from typing import Any
 from benchmark import wide
 from benchmark.questions import QUESTIONS, percent_change
 from benchmark.run import question_status, run, saved_replies
+from scripts import site_files
 from scripts.site_examples import EXAMPLES, Language, partners
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -389,6 +390,7 @@ def build(out: Path = OUT) -> None:
     shutil.copytree(SITE / "assets", out / "assets")
     for logo in ("logo.svg", "logo.png"):
         shutil.copy(ROOT / "unitedstats" / logo, out / "assets")
+    pages = []  # In English, for llms.txt.
     for lang in LANGUAGES:
         values = page_values(found, content, lang)
         folder = out if lang == "en" else out / lang
@@ -402,10 +404,52 @@ def build(out: Path = OUT) -> None:
                 "title": render(title, lang, values),
                 "description": render(description, lang, values),
                 "main": render(main, lang, values),
+                "folder": "" if lang == "en" else f"{lang}/",
+                "robots": "",
+                "structured_data": "",
             }
+            if source.stem == "index":
+                page["structured_data"] = site_files.structured_data(
+                    page["description"], lang, SITE_URL, REPO
+                )
+            if lang == "en":
+                pages.append((source.name, page["title"], page["description"]))
+            html = site_files.describe_charts(render(layout, lang, values | page), lang)
             (folder / source.name).write_text(
-                render(layout, lang, values | page), encoding="utf-8"
+                site_files.mark_current(html, source.name), encoding="utf-8"
             )
+    write_files(out, layout, page_values(found, content, "en"), pages, found, content)
+
+
+def write_files(
+    out: Path,
+    layout: str,
+    values: dict[str, str],
+    pages: list[tuple[str, str, str]],
+    found: dict[str, Any],
+    content: Any,
+) -> None:
+    """What is not a page of the menu: the error page, the sitemap and llms.txt."""
+    title, description, main = (
+        (SITE / "404.html").read_text(encoding="utf-8").split("\n", 2)
+    )
+    page = {
+        "file": "",
+        "folder": "",
+        "alt_href": "es/index.html",
+        "title": title,
+        "description": description,
+        "main": main,
+        "robots": '<meta name="robots" content="noindex">',
+        "structured_data": "",
+    }
+    html = site_files.not_found(render(layout, "en", values | page), SITE_URL)
+    (out / "404.html").write_text(html, encoding="utf-8")
+    sitemap = site_files.sitemap([file for file, _, _ in pages], SITE_URL)
+    (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    command = " ".join([COMMAND, *ARGS])
+    text = site_files.llms(content, found["tools"], pages, command, SITE_URL, REPO)
+    (out / "llms.txt").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
