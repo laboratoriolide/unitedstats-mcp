@@ -458,6 +458,31 @@ NOT_MORTGAGE_RATES = (
     r"|\bmortgage (?:lend\w+|borrowers?|applica\w+|denials?|approvals?|originations?)\b)"
 )
 
+# What people owe on their homes, not what a new mortgage costs them.
+_LATE = r"\b(?:delinquent|delinquenc(?:y|ies)|behind|past due|overdue|default\w*)\b"
+MORTGAGE_DEBT = (
+    r"\bmortgage (?:debts?|balances?|delinquenc(?:y|ies)|defaults?)\b"
+    r"|\bmortgages? (?:rates? of delinquency|delinquency rates?)\b"
+    rf"|\bow(?:e|es|ed|ing)\b{NEAR}\bmortgages?\b(?! rates?\b)"
+    rf"|{_LATE}{NEAR}\bmortgages?\b(?! rates?\b)|\bmortgages?\b(?! rates?\b){NEAR}{_LATE}"
+)
+# "Behind on their car payments", and "how many loans are past due?".
+_OWED = r"\b(?:loans?|debts?|bills?|payments?|mortgages?|credit cards?|heloc)\b(?! rates?\b)"
+LATE_PAYMENTS = (
+    r"\b(?:behind on|miss(?:ed|es|ing)?|late) (?:\w+ ){0,4}?"
+    r"(?:loans?|debts?|payments?|mortgages?|credit cards?)\b"
+    rf"|{_LATE}{NEAR}{_OWED}|{_OWED}{NEAR}{_LATE}"
+)
+HOUSEHOLD_DEBT = (
+    rf"{LATE_PAYMENTS}|{MORTGAGE_DEBT}"
+    r"|\b(?:households?|famil(?:y|ies)|consumers?)\b[^.?!]{0,20}?\b(?:owe|debts?|indebted)\b"
+)
+# Of young people, and of what is owed to the government.
+NOT_LATE_PAYMENTS = (
+    r"\b(?:juvenile|youth|tax) delinquen\w+|\bdelinquent (?:tax\w*|youths?|minors?)\b"
+    r"|\b(?:national|federal|public|government) (?:debt|default)\b"
+)
+
 COMPANIES_HIRE = (
     r"\b(?:compan(?:y|ies)|business(?:es)?|employers?|firms?) (?:\w+ )?hir(?:e|ing)\b"
 )

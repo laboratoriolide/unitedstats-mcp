@@ -51,6 +51,7 @@ from unitedstats.irs.constants import (
 from unitedstats.nces.constants import NATION, SCALES, Grade, Subject
 from unitedstats.nces.graduation_table import Group
 from unitedstats.ncua.constants import FIRST_YEAR as CREDIT_UNIONS_FIRST_YEAR
+from unitedstats.nyfed import debt_constants
 from unitedstats.phillyfed.constants import MAX_MONTHS as MAX_REVISED_MONTHS
 from unitedstats.phillyfed.constants import MAX_QUARTERS as MAX_REVISED_QUARTERS
 from unitedstats.planner import wording
@@ -183,6 +184,7 @@ STATEMENTS = Source("treasury_get_budget_breakdown", 2015)
 INTEREST_PAID = Source("treasury_get_interest_expense", 2011)
 DEBT_RATES = Source("treasury_get_interest_rates", 2001)
 FED = Source("The New York Fed tools", 2000)
+HOUSEHOLD_DEBT = Source("The report on household debt", debt_constants.FIRST_YEAR)
 MARKET_RATES = Source("frb_get_series", 1919)
 POVERTY_REPORT = Source("The poverty report", 1959, REPORT_YEAR)
 SUPPLEMENTAL_REPORT = Source("The supplemental measure", 2009, REPORT_YEAR)
@@ -1229,6 +1231,50 @@ def _campaign_money(question: str) -> tuple[PlanStep, ...]:
             note,
         ),
     )
+def _household_debt(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    when, note = HOUSEHOLD_DEBT.dates(question, "quarter")
+    late = re.search(wording.LATE_PAYMENTS, text) or "delinquen" in text
+    named = questions.states_alone(question)
+    covered = [s for s in named if s in debt_constants.STATES.values()]
+    each = questions.asks_which(question, "state") or questions.asks_each_state(
+        question
+    )
+    steps = []
+    if covered or each:
+        measures = ["seriously_delinquent", "new_seriously_delinquent"]
+        if "mortgage" in text:
+            measures = ["mortgage_seriously_delinquent"]
+        for measure in measures if late else ["debt_per_person"]:
+            steps.append(
+                PlanStep(
+                    "nyfed_get_state_debt",
+                    "Only eleven large states, so it cannot rank the country's: all "
+                    "loans together unless `measure` names mortgages",
+                    {"measure": measure}
+                    | ({"states": covered} if covered else {})
+                    | when,
+                    note,
+                )
+            )
+    purposes = {
+        "balance": "What people owe, by kind of loan, in trillions of dollars",
+        "seriously_delinquent": "Share of each kind of loan 90+ days late now",
+        "new_seriously_delinquent": (
+            "Share of each kind that became 90+ days late in the last four quarters"
+        ),
+        "delinquent": "Share of all loans together 30+ days late now",
+    }
+    for measure in list(purposes)[1:] if late else ["balance"]:
+        steps.append(
+            PlanStep(
+                "nyfed_get_household_debt",
+                purposes[measure],
+                {"measure": measure} | when,
+                note,
+            )
+        )
+    return tuple(steps)
 
 
 def _credit_unions(question: str) -> tuple[PlanStep, ...]:
@@ -2895,7 +2941,9 @@ TOTALS = (
     (r"\b(spend\w*|spent|outlays?)\b", "treasury", "budget/outlays"),
     (r"\b(receipts|revenue)\b", "treasury", "budget/receipts"),
 )
-CONSUMER_DEBT = re.compile(r"\b(consumer|household|credit card|student|loans?)\b")
+CONSUMER_DEBT = re.compile(
+    r"\b(consumer|household|credit card|student|loans?|mortgages?)\b"
+)
 
 
 def _per_person(question: str) -> tuple[PlanStep, ...]:
@@ -3478,11 +3526,42 @@ TOPICS = (
         asks=said(wording.FACTORIES_MADE),
     ),
     Topic(
+        "Household debt and late payments",
+        (
+            "household debt",
+            "mortgage debt",
+            "delinquency",
+            "delinquencies",
+            "delinquent",
+            "heloc",
+            "home equity line",
+        ),
+        (),
+        (
+            (
+                "The dollars are not adjusted for inflation. For a comparison across "
+                "years use calc_real_values, or say so."
+            ),
+            (
+                "The figures come from credit reports. G.19 of the Federal Reserve Board "
+                "(frb_get_series) measures consumer credit from other sources and "
+                "without mortgages. Do not mix the two in a sum or a change."
+            ),
+            (
+                "The share that is late now and the share that became late during a year "
+                "are different measures. Say which one it is."
+            ),
+            debt_constants.PAUSED,
+        ),
+        _household_debt,
+        asks=said(wording.HOUSEHOLD_DEBT),
+        unless=wording.NOT_LATE_PAYMENTS,
+    ),
+    Topic(
         "Consumer credit",
         (
             "consumer credit",
             "consumer debt",
-            "household debt",
             "consumer borrowing",
             "credit card",
             "revolving credit",
@@ -3531,7 +3610,9 @@ TOPICS = (
         (
             (
                 "Consumer credit leaves out mortgages and other loans secured by real "
-                "estate, so it is not total household debt."
+                "estate, so it is not total household debt: nyfed_get_household_debt has "
+                "that, and late payments, from credit reports. Do not mix the two "
+                "sources in a sum or a change."
             ),
             (
                 "For growth, use the Board's own percent-change series. It removes breaks "

@@ -57,6 +57,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `check_answer` | Reads the figures a draft answer cites again and reports the wrong ones, each with a fix |
 | `nyfed_get_rates` | Returns the effective federal funds rate with its target range, SOFR and related overnight rates, by day |
 | `nyfed_get_target_changes` | Lists every change in the federal funds target since July 2000 |
+| `nyfed_get_household_debt` | Returns household debt by kind of loan and the share that is late, by quarter since 2003 |
+| `nyfed_get_state_debt` | Returns household debt per person and the share that is late in eleven states, by quarter |
 | `treasury_get_debt` | Returns the national debt by day, month end or fiscal year |
 | `treasury_get_budget` | Returns federal receipts, outlays and the deficit, by month or fiscal year |
 | `treasury_get_budget_breakdown` | Returns receipts by source and outlays by function |
@@ -384,6 +386,25 @@ UnitedStats is not affiliated with the New York Fed. The New York Fed does not s
 
 SOFR and BGCR are calculated with data licensed to the New York Fed by DTCC Solutions LLC. DTCC Solutions, its affiliates and the third parties it obtained data from have no liability for the content of this material.
 
+## Household debt
+
+The figures are those of the New York Fed's [Quarterly Report on Household Debt and Credit](https://www.newyorkfed.org/microeconomics/hhdc). Each quarter has its own data file, so the server finds the newest one on that page. Results are cached for six hours.
+
+| Data | From |
+|---|---|
+| Balances of mortgages, home equity lines, auto loans, credit cards, student loans and other debt | 2003, quarterly |
+| Share of each balance 90 or more days late, and what became 30 or 90 days late in the last four quarters | 2003, quarterly. New late payments on student loans, 2004 |
+| Debt per person and late payments in Arizona, California, Florida, Illinois, Michigan, Nevada, New Jersey, New York, Ohio, Pennsylvania and Texas | 2003, quarterly |
+
+- The source is a sample of Equifax credit reports. It leaves out people without a credit report, and the report gives no margin of error. The dollars are not adjusted for inflation.
+- Lenders did not report missed payments on federal student loans from the second quarter of 2020 to the fourth of 2024. They appear from the first quarter of 2025, so delinquency jumps there because of the reporting. The results say so when their quarters include that time.
+- Consumer credit (G.19) of the Federal Reserve Board comes from other sources and leaves out mortgages. The two do not add up, and a change must not mix them.
+- The file has two figures for the share of all loans 90 or more days late, on different sheets. They are usually close, but for the third quarter of 2026 one is 3.26 percent and the other 3.43. The result gives both when they differ.
+- Not covered: the other states, figures by age, new loans, credit scores and limits, foreclosures, bankruptcies, collections, and the years 1999 to 2002, which are in another file.
+- A quarter's file stays at its address after the next one comes out, so the archive below does not keep copies.
+
+The [Terms of Use](https://www.newyorkfed.org/privacy/termsofuse) allow redistribution and ask for this source: New York Fed Consumer Credit Panel / Equifax. Every result carries it. Equifax is a registered trademark of Equifax Inc.
+
 ## Treasury data
 
 The Treasury tools read the [Fiscal Data](https://fiscaldata.treasury.gov/) API, which needs no key and may be reused freely. Results are cached for one hour.
@@ -540,7 +561,7 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 |---|---|
 | `bls` | The BLS ID: `LNS14000000`, or `ENU4820110010` for the jobs of Harris County, Texas |
 | `census` | `acs1/B19013_001/Texas`, `acs5/B19013_001/Texas`, `trade/balance/Ecuador`, `population/births/Texas`, `saipe/poverty_rate/Harris County, Texas`, `report/1/Median income/All households`, `indicator/MARTS/44X72/SM/US/SA` |
-| `nyfed` | `SOFR`, `EFFR/target_high` |
+| `nyfed` | `SOFR`, `EFFR/target_high`, `hhdc/balance/mortgage`, `hhdc-state/debt_per_person/Texas` |
 | `treasury` | `debt/total`, `budget/deficit`, `breakdown/outlays/Net Interest`, `rates/Treasury Bills`, `interest/total` |
 | `fhfa` | `purchase-only/TX`, or `purchase-only-nsa/TX` if not seasonally adjusted |
 | `frb` | The series name: `IP.B50001.S`, `RIFLGFCY10_N.B` |
@@ -1006,6 +1027,7 @@ Each November, copy the next year there from the [BLS](https://www.bls.gov/sched
 | Census Bureau | ACS subject definitions and accuracy of the data, CPS subject definitions, population estimates methods, foreign trade definitions |
 | Bureau of Economic Analysis | Glossary, and the 14 chapters of the NIPA Handbook on the national accounts |
 | Federal Reserve Board | Methods of industrial production (G.17) and consumer credit (G.19) |
+| New York Fed | Data dictionary and technical notes of the household debt report |
 | FHFA | House price index questions and answers |
 
 - BLS refuses cloud machines on its website, so its Handbook of Methods is not copied. The search names the chapter to open.

@@ -206,6 +206,10 @@ deudas? (?:estudiantil|estudiantiles) | student debt
 deudas? (?:en|de|con)(?: las?)? tarjetas? de credito | credit card debt
 tarjeta de credito | credit card
 deudas? de (?:los )?(?:hogares|hogar|consumidores|familias) | household debt
+deudas? hipotecarias? | mortgage debt
+(?:tasas? de )?morosidad | delinquency
+en mora | delinquent
+moros@ | delinquent
 prestamos? (?:para|de) (?:autos|automoviles|carros|coches|vehiculos) | auto loans
 prestamos? personal(?:es)? | personal loans
 credito | credit

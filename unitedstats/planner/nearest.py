@@ -28,6 +28,10 @@ HINTS: dict[str, str] = {
         "factory plant manufacturing industry industrial output production busy produce "
         "capacity mining utility idle assembly"
     ),
+    "Household debt and late payments": (
+        "household debt owe behind late missed payment default overdue delinquent "
+        "mortgage bill borrower"
+    ),
     "Consumer credit": (
         "credit card loan borrow owe balance debt student auto car consumer household "
         "revolving"

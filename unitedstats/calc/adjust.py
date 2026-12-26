@@ -119,6 +119,8 @@ def _is_stock(source: str, series_id: str) -> bool:
     """Whether the series is an amount on the last day of its period."""
     if source == "treasury":
         return series_id.lower().startswith("debt/")
+    if source == "nyfed":
+        return series_id.lower().startswith("hhdc")
     return source in ("fdic", "ncua") and not re.search(
         r"net_income|failures", series_id, re.IGNORECASE
     )
@@ -532,7 +534,9 @@ def _vintage(provenance: list[Provenance]) -> int | None:
 def scale(units: str | None) -> tuple[float, str]:
     """'Thousands of U.S. dollars' -> 1000 and 'U.S. dollars'."""
     text = units or "units"
-    match = re.match(r"(thousand|million|billion)s?( of)?\b\s*", text, re.IGNORECASE)
+    match = re.match(
+        r"(thousand|million|billion|trillion)s?( of)?\b\s*", text, re.IGNORECASE
+    )
     if not match:
         return 1, text
     return SCALES[match[1].lower()], text[match.end() :] or "units"

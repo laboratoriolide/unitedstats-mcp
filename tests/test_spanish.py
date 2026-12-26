@@ -30,6 +30,7 @@ FIRST_TOPIC = {
     "Health insurance": "¿Cuánta gente no tiene seguro de salud?",
     "Industrial production": "¿Está creciendo la producción industrial?",
     "Consumer credit": "¿Cuánta deuda de tarjetas de crédito hay?",
+    "Household debt": "¿Cuál es la tasa de morosidad de las hipotecas?",
     "Unemployment": "¿Cuál es la tasa de desempleo en Texas?",
     "Rents over time": "¿Cuánto subió el alquiler?",
     "Payroll jobs": "¿Cuántos empleos se crearon en septiembre?",

@@ -31,6 +31,7 @@ CASES = (
     ("industrial production weighting", "frb-g17-methods", "Weighting"),
     ("capacity utilization methodology", "frb-g17-methods", "Capacity Utilization"),
     ("securitized loans", "frb-g19-about", "Securitized Loans"),
+    ("severely derogatory loans", "nyfed-household-debt", "Household Debt"),
     ("Is the HPI adjusted for inflation?", "fhfa-hpi-faq", "adjusted for inflation"),
 )
 

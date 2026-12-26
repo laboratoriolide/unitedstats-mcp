@@ -45,6 +45,7 @@ from unitedstats.nces import graduation_scripts as graduation
 from unitedstats.nces import scripts as nces
 from unitedstats.ncua import scripts as ncua
 from unitedstats.noaa import scripts as noaa
+from unitedstats.nyfed import debt_scripts
 from unitedstats.nyfed import scripts as nyfed
 from unitedstats.phillyfed import scripts as phillyfed
 from unitedstats.phillyfed.gdp_scripts import growth_scripts
@@ -82,6 +83,8 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "cms_get_medicare_enrollment": cms.medicare_scripts,
     "cms_get_medicaid_enrollment": cms.medicaid_scripts,
     "nyfed_get_rates": nyfed.rates_scripts,
+    "nyfed_get_household_debt": debt_scripts.household_scripts,
+    "nyfed_get_state_debt": debt_scripts.state_scripts,
     "treasury_get_debt": treasury.debt_scripts,
     "treasury_get_budget": treasury.budget_scripts,
     "treasury_get_budget_breakdown": treasury.breakdown_scripts,

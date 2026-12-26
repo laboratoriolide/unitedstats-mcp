@@ -57,6 +57,7 @@ from unitedstats.irs import tools as irs
 from unitedstats.nces import tools as nces
 from unitedstats.ncua import tools as ncua
 from unitedstats.noaa import tools as noaa
+from unitedstats.nyfed import debt_tools
 from unitedstats.nyfed import tools as nyfed
 from unitedstats.phillyfed import tools as phillyfed
 from unitedstats.planner.tools import plan_query
@@ -86,7 +87,7 @@ mcp = FastMCP(
         "US official statistics from the Bureau of Labor Statistics (jobs, wages, "
         "prices), the Census Bureau (population, income, poverty, health insurance, "
         "trade, retail sales, construction, homeownership), the New York Fed "
-        "(overnight interest rates), the "
+        "(overnight interest rates, household debt and late payments), the "
         "Federal Reserve Board (industrial production, consumer credit, "
         "Treasury yields and other market interest rates), the Treasury "
         "(federal debt and budget), the Federal Housing Finance Agency (house "
@@ -182,6 +183,8 @@ for function in (
     calc_per_person,
     nyfed.nyfed_get_rates,
     nyfed.nyfed_get_target_changes,
+    debt_tools.nyfed_get_household_debt,
+    debt_tools.nyfed_get_state_debt,
     treasury.treasury_get_debt,
     treasury.treasury_get_budget,
     treasury.treasury_get_budget_breakdown,
