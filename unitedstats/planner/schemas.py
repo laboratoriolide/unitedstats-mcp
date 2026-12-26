@@ -26,6 +26,10 @@ class NotCovered(BaseModel):
     on_fred: bool = Field(
         description="Whether FRED, of the St. Louis Fed, also has figures on it."
     )
+    key: str | None = Field(
+        default=None,
+        description="The free key that would let this server answer it, in local use.",
+    )
 
 
 class ClosestTool(BaseModel):

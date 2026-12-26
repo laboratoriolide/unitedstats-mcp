@@ -28,7 +28,7 @@ from unitedstats.census.variables import (
     find_edition,
     variables_of,
 )
-from unitedstats.core import cache
+from unitedstats.core import cache, keys
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.core.http import get_page
 from unitedstats.core.models import Provenance
@@ -71,8 +71,7 @@ SYMBOLS = {
     "(Z)": "less than half of the unit shown",
 }
 
-# Set when the server starts.
-key: str | None = None
+KEY = "CENSUS_API_KEY"
 
 
 class Level(NamedTuple):
@@ -312,8 +311,7 @@ async def _levels(address: str) -> list[Level]:
 
 async def _ask(address: str, query: dict[str, str]) -> tuple[Answer, bool]:
     async def read() -> Answer:
-        assert key is not None
-        page = await get_page(address, {**query, "key": key})
+        page = await get_page(address, {**query, "key": keys.get(KEY)})
         return Answer(parse_answer(page.content), page.retrieved_at)
 
     # The key is not part of the name, so it is never kept with the data.
@@ -330,11 +328,7 @@ async def get_data(
     time: str | None,
     filters: dict[str, str],
 ) -> ApiDataResult:
-    if key is None:
-        raise InvalidInput(
-            "This needs a free Census key, in CENSUS_API_KEY, on the computer that runs "
-            "the server: https://api.census.gov/data/key_signup.html"
-        )
+    keys.get(KEY)
     if not 1 <= len(names) <= MAX_VARIABLES or len(filters) > MAX_FILTERS:
         raise InvalidInput(
             f"Give 1 to {MAX_VARIABLES} variables and up to {MAX_FILTERS} filters."

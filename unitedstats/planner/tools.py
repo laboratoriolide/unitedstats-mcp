@@ -2,6 +2,7 @@ import re
 
 from fastmcp.tools import tool
 
+from unitedstats.core import keys
 from unitedstats.core.search import closest
 from unitedstats.planner.everyday import plain
 from unitedstats.planner.nearest import nearest
@@ -85,6 +86,9 @@ def plan_query(question: str) -> QueryPlan:
             matched.append((shared, Planned(entry, steps_for(entry, named))))
         else:
             found_gaps.append(entry)
+    # The tools of some agencies are there only with the person's own key.
+    locked = [p.topic for _, p in matched if p.topic.key and not keys.has(p.topic.key)]
+    matched = [match for match in matched if match[1].topic not in locked]
     # A longer phrase says more: "job openings" outranks the "job" inside it.
     matched.sort(key=lambda match: -len(" ".join(match[0]).split()))
     plan = [planned for _, planned in matched]
@@ -104,6 +108,16 @@ def plan_query(question: str) -> QueryPlan:
         NotCovered(label=gap.label, agency=gap.agency, url=gap.url, on_fred=gap.on_fred)
         for gap in found_gaps
     ]
+    gaps += [
+        NotCovered(
+            label=topic.label,
+            agency=keys.KEYS[topic.key].agency,
+            url=keys.KEYS[topic.key].signup,
+            on_fred=topic.on_fred,
+            key=topic.key,
+        )
+        for topic in locked
+    ]
 
     guidance = list(GUIDANCE) if topics else []
     if sum(step.tool.startswith("bls_") for t in topics for step in t.steps) > 1:
@@ -118,7 +132,16 @@ def plan_query(question: str) -> QueryPlan:
             "For what is listed in not_covered, say this server does not have it and "
             "name the agency. Do not fill it in from memory."
         )
-    if elsewhere := [gap.label for gap in found_gaps if gap.on_fred]:
+    for name in dict.fromkeys(gap.key for gap in gaps if gap.key):
+        key = keys.KEYS[name]
+        subjects = "; ".join(gap.label for gap in gaps if gap.key == name)
+        guidance.append(
+            f"This server can answer on {subjects} for a person who runs it on their own "
+            f"computer with their own free key from the {key.agency}: they get it at "
+            f"{key.signup}, set it as {name} in the server's settings in their AI "
+            "program, and restart it. Never ask them to paste a key in the conversation."
+        )
+    if elsewhere := [gap.label for gap in gaps if gap.on_fred]:
         guidance.append(
             f"FRED, of the Federal Reserve Bank of St. Louis, has series on: "
             f"{'; '.join(elsewhere)}. If you have FRED's own connector, use it for them "

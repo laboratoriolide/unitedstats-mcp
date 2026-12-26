@@ -9,12 +9,13 @@ import os
 import sys
 
 from unitedstats.census import acs, api_data
+from unitedstats.core import keys
 
 INCOME = "B19013_001"
 
 
 async def main() -> None:
-    api_data.key = os.environ["CENSUS_API_KEY"].strip()
+    keys.hold({api_data.KEY: os.environ[api_data.KEY].strip()})
     asked = await api_data.get_data(
         "acs/acs1", [f"{INCOME}E"], None, "state:06,48", None, None, {}
     )

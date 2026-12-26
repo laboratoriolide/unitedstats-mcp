@@ -35,6 +35,7 @@ from unitedstats.census.schemas import (
     TradeResult,
     VariableSearchResult,
 )
+from unitedstats.core import keys
 
 READ_ONLY = {"readOnlyHint": True}
 
@@ -284,7 +285,7 @@ async def census_search_variables(
     survey weight, microdata, what does this variable mean.
     """
     return await variables.search_variables(
-        query, dataset, year, has_key=api_data.key is not None
+        query, dataset, year, has_key=keys.has(api_data.KEY)
     )
 
 

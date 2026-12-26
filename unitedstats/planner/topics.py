@@ -81,6 +81,10 @@ class Topic(NamedTuple):
     takes: tuple[str, ...] = ()
     # The steps give one total, even if the question names a group or an industry.
     overall: bool = False
+    # The key of `core/keys.py` that its tools need. Without it, the plan says so.
+    key: str = ""
+    # As in Gap, for when there is no key.
+    on_fred: bool = False
 
 
 class Gap(NamedTuple):

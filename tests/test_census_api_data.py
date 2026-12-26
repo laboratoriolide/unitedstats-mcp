@@ -9,7 +9,7 @@ from fastmcp import Client
 
 from unitedstats import server
 from unitedstats.census import api_data, files, variables
-from unitedstats.core import cache, http
+from unitedstats.core import cache, http, keys
 from unitedstats.core.errors import InvalidInput, NotFound
 from unitedstats.core.http import Download
 from unitedstats.core.search import closest
@@ -144,7 +144,7 @@ def census(monkeypatch):
 
     monkeypatch.setattr(files, "get_file", get_file)
     monkeypatch.setattr(api_data, "get_page", get_page)
-    monkeypatch.setattr(api_data, "key", KEY)
+    monkeypatch.setattr(keys, "_held", {api_data.KEY: KEY})
     cache.clear()
     yield asked, answer
     cache.clear()
@@ -272,6 +272,12 @@ def test_no_figures_is_not_a_failure(monkeypatch):
         asyncio.run(http.get_page("https://example.org", {"key": KEY}))
 
 
+def test_every_key_turns_on_tools_and_says_where_to_get_it():
+    assert keys.KEYS.keys() == server.WITH_KEY.keys()
+    assert all(key.signup.startswith("https://") for key in keys.KEYS.values())
+    assert keys.hide(f"https://example.org/?key={KEY}").endswith("=<CENSUS_API_KEY>")
+
+
 def test_a_refused_key_is_explained(census):
     census[1][0] = b"<!DOCTYPE html><html><head><title>Invalid Key</title>"
     with pytest.raises(InvalidInput, match="did not accept the key"):
@@ -286,7 +292,7 @@ def test_a_refused_key_is_explained(census):
     [
         ({"names": ["B19013"]}, "no variable 'B19013'"),
         ({"names": []}, "1 to 20 variables"),
-        ({"geography": "block"}, "no geography 'block'"),
+        ({"geography": "zip"}, "no geography 'zip'"),
         ({"geography": "tract"}, "needs its state"),
         ({"geography": "tract", "within": "state:*"}, "needs its state"),
         ({"geography": "tract:400100", "within": "state:06"}, "needs its county"),
@@ -371,7 +377,7 @@ def test_the_tool_is_there_only_with_a_key(monkeypatch):
     assert "census_get_api_data" not in asyncio.run(names())
     monkeypatch.setattr(closest, "tools", list(closest.tools))
     monkeypatch.setattr(server.clear_errors, "names", list(server.clear_errors.names))
-    server.offer_census_api(KEY)
+    server.offer_with_keys({api_data.KEY: KEY})
     try:
         assert "census_get_api_data" in asyncio.run(names())
     finally:
@@ -380,7 +386,7 @@ def test_the_tool_is_there_only_with_a_key(monkeypatch):
 
 def test_a_web_server_refuses_a_census_key():
     chosen = settings.read({"CENSUS_API_KEY": KEY})
-    assert chosen.census_key == KEY and KEY not in repr(chosen)
+    assert chosen.keys == {api_data.KEY: KEY} and KEY not in repr(chosen)
     with pytest.raises(ValueError, match="local use") as refused:
         settings.read({"CENSUS_API_KEY": KEY, "UNITEDSTATS_TRANSPORT": "http"})
     assert KEY not in str(refused.value)
