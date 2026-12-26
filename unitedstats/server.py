@@ -52,6 +52,7 @@ from unitedstats.noaa import tools as noaa
 from unitedstats.nyfed import tools as nyfed
 from unitedstats.phillyfed import tools as phillyfed
 from unitedstats.planner.tools import plan_query
+from unitedstats.prompts.prompts import PROMPTS
 from unitedstats.reproduce.tools import reproduce_code_tool
 from unitedstats.treasury import tools as treasury
 from unitedstats.usaspending import tools as usaspending
@@ -216,6 +217,8 @@ for function in (
     names.append(added.name)
     if function not in (plan_query, check_answer, reproduce_code_tool, export_excel):
         closest.tools.append(added)
+for ready_made in PROMPTS:
+    mcp.add_prompt(ready_made)
 clear_errors = ClearErrorsMiddleware(names)
 mcp.add_middleware(clear_errors)
 mcp.add_transform(

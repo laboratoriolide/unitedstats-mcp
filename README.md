@@ -115,6 +115,20 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
 | `export_excel` | Puts the result of a data tool in an Excel workbook, with a sheet for its sources |
 
+## Prompts
+
+Some clients, such as Claude Desktop, show the prompts of a server as ready-made actions. Pick one and fill in its fields. It writes a request that takes the assistant through the right tools, in order. This server has five:
+
+| Prompt | What you give | What you get |
+|---|---|---|
+| `check_text` | A text, up to 10,000 characters | Each US figure in it next to the official one: right, wrong, revised since, or not checked |
+| `profile_place` | A state or county, and a focus if you want one | Its population, income, poverty, unemployment, housing and health, next to the nation's |
+| `compare_places` | Two places, and a topic if you want one | Which differences are statistically significant |
+| `explain_release` | An indicator, such as inflation | Its newest figure, how it compares, what was revised, and the next date |
+| `prepare_data` | The data you need for a paper or story | The figures, a script, a workbook, and a dated copy where one is kept |
+
+Each also takes `language`: `en` (the default) or `es`, for an answer in Spanish. What you type is marked as material, and the assistant is told not to follow instructions inside it. That lowers the risk with a text you do not trust, but does not remove it.
+
 ## Run it
 
 It needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
