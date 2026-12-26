@@ -3270,7 +3270,7 @@ TOPICS = (
         ),
         _deaths,
         asks=said(wording.KILLED),
-        unless=wording.DIED_IN_TRAFFIC,
+        unless=f"{wording.DIED_IN_TRAFFIC}|{wording.SINCE_COVID}",
     ),
     Topic(
         "Population and origin",
@@ -3481,6 +3481,10 @@ TOPICS = (
                 "total or by function, use treasury_get_budget."
             ),
             (
+                "No tool here ranks companies. usaspending_rank_awards orders agencies, "
+                "places and industries: do not present that as the largest contractors."
+            ),
+            (
                 "Say whether a place is where the money is used or where the recipient "
                 "is: the two totals can differ widely."
             ),
@@ -3679,7 +3683,10 @@ TOPICS = (
         ),
         _house_prices,
         takes=("state", "city"),
-        asks=said(wording.HOME_COSTS),
+        # "Denied a loan to buy a house" is about the loan.
+        asks=lambda text: (
+            "" if re.search(wording.A_LOAN, text) else said(wording.HOME_COSTS)(text)
+        ),
     ),
     Topic(
         "Infant and maternal mortality",
@@ -4604,6 +4611,7 @@ NOT_COVERED = (
         ("home sale", "house sale", "homes sold", "houses sold"),
         "Census Bureau (new homes) and National Association of Realtors (existing)",
         "https://www.census.gov/construction/nrs/",
+        on_fred=True,
     ),
     Gap(
         "Weekly claims for unemployment insurance, and who gets it",
@@ -4611,6 +4619,7 @@ NOT_COVERED = (
         "Department of Labor",
         "https://www.dol.gov/ui/data.pdf",
         asks=said(wording.JOBLESS_CLAIMS),
+        on_fred=True,
     ),
     Gap(
         "Unauthorized immigrant population (an estimate, not a count)",
@@ -4628,6 +4637,7 @@ NOT_COVERED = (
         ("minimum wage",),
         "Department of Labor",
         "https://www.dol.gov/agencies/whd/minimum-wage",
+        on_fred=True,
     ),
     Gap(
         "GDP and national accounts, as they stand now",
@@ -4637,6 +4647,8 @@ NOT_COVERED = (
             "economic growth",
             "pce",
             "consumer spending",
+            "saving rate",
+            "savings rate",
         ),
         "Bureau of Economic Analysis",
         "https://www.bea.gov/",
@@ -4655,6 +4667,27 @@ NOT_COVERED = (
         ("personal income", "price level", "price parity", "price parities"),
         "Bureau of Economic Analysis",
         "https://www.bea.gov/",
+        on_fred=True,
+    ),
+    Gap(
+        "Stock market indexes",
+        ("s&p 500", "sp500", "dow jones", "nasdaq", "vix"),
+        "the companies that own the indexes, not a government agency",
+        "https://fred.stlouisfed.org/categories/32255",
+        on_fred=True,
+    ),
+    Gap(
+        "Money supply and exchange rates",
+        ("money supply", "money stock", "m2", "exchange rate"),
+        "Federal Reserve Board",
+        "https://www.federalreserve.gov/data.htm",
+        on_fred=True,
+    ),
+    Gap(
+        "Oil prices and production",
+        ("oil price", "price of oil", "crude oil", "barrel of oil", "barrels of oil"),
+        "Energy Information Administration",
+        "https://www.eia.gov/petroleum/",
         on_fred=True,
     ),
     Gap(

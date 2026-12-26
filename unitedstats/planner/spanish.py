@@ -327,6 +327,15 @@ politica monetaria | monetary policy
 (?:sub|aument)(?:o|e|a|io|ieron|aron|ir|ar) (?:las tasas|los tipos|la tasa)(?! hipotec) | raised rates
 (?:alza|aumento|subida) (?:de|en) (?:las? )?tasas? | rate hike
 tasa preferencial | prime rate
+(?:tasas?|tipos?) de cambio | exchange rate
+(?:oferta|masa) monetaria | money supply
+tasa de ahorro | saving rate
+bolsa de valores | nasdaq
+indices? bursatil(?:es)? | nasdaq
+precios? del petroleo | oil price
+petroleo crudo | crude oil
+barril de petroleo | barrel of oil
+barriles de petroleo | barrels of oil
 curva de rendimientos? | yield curve
 letras? del tesoro | Treasury bill
 notas? del tesoro | Treasury note

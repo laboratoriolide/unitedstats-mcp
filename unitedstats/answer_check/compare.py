@@ -619,10 +619,16 @@ def _check_margin(
             problem(
                 "margin_of_error",
                 f"The published margin of error is ±{shown}, not "
-                f"±{figure.margin_of_error}.",
+                f"±{figure.margin_of_error}"
+                + (", which is read in the unit of the value." if cited.word else "."),
                 f"Use ±{shown}.",
             )
         return
+    if figure.margin_of_error is not None:
+        note(
+            "The margin of error of the change was not checked. Take it from "
+            "calc_difference_test."
+        )
     if not series.separate_samples:
         return
     before = series.observations.get(base_period(series, figure.period, measure))

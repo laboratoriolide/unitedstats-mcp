@@ -304,7 +304,11 @@ THE_ECONOMY_GREW = (
     rf"|\b(?:big|size|large)\b{NEAR}\beconomy\b"
 )
 
-MORTGAGES = r"\b(?:mortgages?|home (?:equity )?loans?|house loans?)\b(?! (?:interest )?rates?\b)"
+MORTGAGES = (
+    r"\b(?:mortgages?|home (?:equity )?loans?|house loans?"
+    r"|loans? (?:to buy|for) (?:a |an |the |their )?(?:homes?|houses?))\b"
+    r"(?! (?:interest )?rates?\b)"
+)
 LENDING = (
     r"\b(?:deni\w+|deny\w*|reject\w*|turned down|refused|approv\w+|appl(?:y|ied|ying)"
     r"|applica\w+|originat\w+|get|got|getting|(?:take|taken|taking|took) out|lend\w*"
@@ -319,7 +323,9 @@ HOME_LOANS = (
 )
 # A question that also says "interest" is about both.
 NOT_MORTGAGE_RATES = (
-    rf"(?s)^(?!.*\binterest\b).*(?:{HOME_LOANS}|\bhome mortgage disclosure act\b"
+    # Who has one and what it costs a month, which the ACS asks.
+    r"\bwith (?:a |an |no )?mortgages?\b|\bmortgage payments?\b|"
+    rf"^(?![\s\S]*\binterest\b)[\s\S]*(?:{HOME_LOANS}|\bhome mortgage disclosure act\b"
     r"|\bmortgage (?:lend\w+|borrowers?|applica\w+|denials?|approvals?|originations?)\b)"
 )
 
@@ -352,6 +358,12 @@ HOME_COSTS = (
     r"\b(?:homes?|houses?|housing)\b[^.?!]{0,25}?"
     r"\b(?:cheap\w*|expensive|costs?|affordab\w+|pric\w+|worth)\b"
     r"|\b(?:cost|buy|cheap\w*|expensive) (?:of )?(?:a |an |the )?(?:homes?|houses?|housing)\b"
+)
+A_LOAN = r"\b(?:loans?|mortgages?)\b"
+# "Since COVID" gives a date, not a cause of death.
+SINCE_COVID = (
+    r"\b(?:since|before|during|after|until|pre-?|post-?)[ -]?(?:the )?"
+    r"(?:covid(?:-19)?|coronavirus)\b(?: pandemic)?(?! deaths?\b)"
 )
 FOOD_STAMPS = r"\b(?:snap|food stamps?|ebt)\b"
 # The program's own figures answer this, and the whole budget does not.

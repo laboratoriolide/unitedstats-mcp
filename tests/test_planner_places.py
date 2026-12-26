@@ -476,3 +476,63 @@ def test_one_shared_word_is_not_a_guess(question):
 def test_poverty_in_puerto_rico_skips_a_table_without_it():
     steps = [s for t in plan_query("Poverty in Puerto Rico").topics for s in t.steps]
     assert "census_get_report_table" not in [s.tool for s in steps]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How did the S&P 500 do this year?",
+        "How fast is M2 growing?",
+        "What is the exchange rate of the peso?",
+        "What is the price of oil?",
+        "What is the personal saving rate?",
+        "How many weekly jobless claims were there?",
+        "What is the minimum wage in Texas?",
+        "How many new homes sold in November?",
+    ],
+)
+def test_what_only_fred_has_points_to_it(question):
+    plan = plan_query(question)
+    assert [gap for gap in plan.not_covered if gap.on_fred], plan
+    assert "FRED's own connector" in " ".join(plan.guidance)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many households have a mortgage payment over $2,000 in Ohio?",
+        "Average mortgage payment by county",
+        "Households with a mortgage in Ohio",
+    ],
+)
+def test_who_has_a_mortgage_is_not_a_question_about_its_rate(question):
+    assert "Mortgage rates" not in [g.label for g in plan_query(question).not_covered]
+
+
+def test_mortgage_rates_still_point_to_freddie_mac():
+    for question in ("What are mortgage rates now?", "30-year mortgage"):
+        labels = [gap.label for gap in plan_query(question).not_covered]
+        assert "Mortgage rates" in labels
+
+
+def test_words_that_name_another_subject():
+    def labels(question):
+        return [topic.label for topic in plan_query(question).topics]
+
+    loan = labels("Who was denied a loan to buy a house?")
+    assert "House prices" not in loan and any("loan" in name.lower() for name in loan)
+    assert "House prices" in labels("How much does a house cost in Ohio?")
+    assert "Deaths and causes of death" not in labels("Unemployment since COVID")
+    assert "Deaths and causes of death" in labels("How many people died of COVID?")
+    assert "Deaths and causes of death" in labels("Deaths since COVID")
+
+
+def test_a_topic_with_no_call_does_not_come_first():
+    question = "How many households get food stamps, and how much per person?"
+    first = plan_query(question).topics[0]
+    assert first.steps, first.label
+
+
+def test_companies_are_not_ranked():
+    topics = plan_query("Who are the largest defense contractors?").topics
+    assert "No tool here ranks companies" in " ".join(topics[0].caveats)

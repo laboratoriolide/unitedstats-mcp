@@ -91,6 +91,8 @@ def plan_query(question: str) -> QueryPlan:
     matched = [match for match in matched if match[1].topic not in locked]
     # A longer phrase says more: "job openings" outranks the "job" inside it.
     matched.sort(key=lambda match: -len(" ".join(match[0]).split()))
+    # Advice without a call to run comes after the calls.
+    matched.sort(key=lambda match: not match[1].steps)
     plan = [planned for _, planned in matched]
     topics = [
         TopicMatch(
