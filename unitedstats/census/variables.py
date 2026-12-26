@@ -1,7 +1,8 @@
 """What every Census survey asks and publishes, from the list its data API keeps.
 
 Census opens this list to everyone, but asks for a key to read the figures behind it.
-So these tools name the dataset and the variable, and only census_get_* return data.
+So these tools name the dataset and the variable. api_data.py reads the figures, for a
+person who gave their own key.
 """
 
 import json
@@ -28,8 +29,10 @@ API_WORDS = frozenset({"for", "in", "ucgid"})
 KEY_NOTE = (
     "Census asks for a free key to read the figures of these variables, and this "
     "server has none. Give the figures only with a census_get_ tool, or say that "
-    "they come from the address in api_url with the person's own key."
+    "they come from the address in api_url with the person's own key. A person who "
+    "runs this server on their own computer can give it that key in CENSUS_API_KEY."
 )
+WITH_KEY_NOTE = "census_get_api_data returns the figures of these variables."
 MICRODATA_NOTE = (
     "This dataset has one record per person or household, not totals. An estimate "
     "from it needs the survey weight in `weight`, and is the person's own "
@@ -55,6 +58,11 @@ class Variable(NamedTuple):
     group: str | None
     weight: str | None
     codes: dict[str, str]
+    # Whether its values are numbers, and whether every request must name it.
+    number: bool = False
+    required: bool = False
+    # Variables that go with it and are not in the list, such as its margin of error.
+    attributes: tuple[str, ...] = ()
 
 
 class Catalogue(NamedTuple):
@@ -119,6 +127,9 @@ def parse_variables(content: bytes) -> VariableList:
                 None if group == "N/A" else group,
                 entry.get("suggested-weight"),
                 {str(code): str(text) for code, text in codes.items()},
+                entry.get("predicateType") in ("int", "float"),
+                entry.get("required") == "true",
+                tuple(a for a in (entry.get("attributes") or "").split(",") if a),
             )
         )
     if not variables:
@@ -158,13 +169,20 @@ async def search_datasets(query: str, year: int | None) -> DatasetSearchResult:
             )
             for f in found[:MAX_DATASETS]
         ],
-        provenance=loaded.provenance("census-api-datasets"),
+        provenance=loaded.provenance(
+            "census-api-datasets", notice=constants.API_NOTICE
+        ),
     )
 
 
-async def search_variables(
-    query: str, dataset: str, year: int | None
-) -> VariableSearchResult:
+class Edition(NamedTuple):
+    family: Family
+    year: int | None
+    address: str
+
+
+async def find_edition(dataset: str, year: int | None) -> Edition:
+    """The dataset in that year, or in its latest."""
     path = dataset.strip().strip("/").lower()
     if not DATASET.fullmatch(path):
         raise InvalidInput(
@@ -186,14 +204,24 @@ async def search_variables(
         raise NotFound(
             f"{path} has no {year}. Its years: {', '.join(map(str, years))}."
         )
-    address = family.addresses[year]
-    loaded = await files.load(f"{address}/variables.json", parse_variables)
+    return Edition(family, year, family.addresses[year])
+
+
+async def variables_of(address: str) -> files.Loaded[VariableList]:
+    return await files.load(f"{address}/variables.json", parse_variables)
+
+
+async def search_variables(
+    query: str, dataset: str, year: int | None, has_key: bool = False
+) -> VariableSearchResult:
+    family, year, address = await find_edition(dataset, year)
+    loaded = await variables_of(address)
     variables, ranking = loaded.value
     named = [v for v in variables if v.name.lower() == query.strip().lower()]
     chosen = named or [variables[i] for i in ranking.best(query, MAX_VARIABLES)]
     when = f"{year} " if year else ""
     return VariableSearchResult(
-        dataset=path,
+        dataset=family.dataset,
         title=family.title,
         year=year,
         matches=[
@@ -210,6 +238,11 @@ async def search_variables(
         ],
         api_url=address,
         citation=f"U.S. Census Bureau, {when}{family.title}, {address}/variables.html.",
-        warnings=[KEY_NOTE, *([MICRODATA_NOTE] if family.microdata else [])],
-        provenance=loaded.provenance("census-api-variables"),
+        warnings=[
+            WITH_KEY_NOTE if has_key else KEY_NOTE,
+            *([MICRODATA_NOTE] if family.microdata else []),
+        ],
+        provenance=loaded.provenance(
+            "census-api-variables", notice=constants.API_NOTICE
+        ),
     )

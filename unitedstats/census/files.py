@@ -20,7 +20,9 @@ class Loaded[T](NamedTuple):
     last_modified: datetime | None
     cached: bool = False
 
-    def provenance(self, source: str, limits: str | None = None) -> Provenance:
+    def provenance(
+        self, source: str, limits: str | None = None, notice: str = constants.NOTICE
+    ) -> Provenance:
         changed = (
             f"File last changed {self.last_modified:%Y-%m-%d}."
             if self.last_modified
@@ -33,7 +35,7 @@ class Loaded[T](NamedTuple):
             cached=self.cached,
             limits=" ".join(part for part in (changed, limits) if part) or None,
             licence=constants.LICENCE,
-            notice=constants.NOTICE,
+            notice=notice,
         )
 
 

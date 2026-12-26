@@ -370,3 +370,12 @@ def test_farm_plan_uses_the_places_of_the_question():
     assert steps[0].arguments["places"] == ["Iowa"]
     ranking = plan_query("Which states have the most food insecurity?").topics[0]
     assert ranking.steps[0].arguments == {"places": ["all states"]}
+
+
+def test_a_gap_that_fred_fills_names_its_connector():
+    plan = plan_query("What are mortgage rates now?")
+    assert plan.not_covered[0].on_fred
+    assert any("FRED-MCP-Connector" in line for line in plan.guidance)
+    plan = plan_query("What is the tariff on steel?")
+    assert not plan.not_covered[0].on_fred
+    assert not any("FRED" in line for line in plan.guidance)

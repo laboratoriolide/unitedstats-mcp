@@ -16,7 +16,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 
 | Tool | What it does |
 |---|---|
-| `plan_query` | Names the calls that answer a question, the mistakes to avoid, and what this server cannot answer yet. Takes English or Spanish. When it recognizes nothing, it lists the tools whose descriptions come closest |
+| `plan_query` | Names the calls that answer a question, the mistakes to avoid, and what this server cannot answer yet. For some of that, such as mortgage rates, it points to [FRED's own connector](https://fred.stlouisfed.org/help/data/connecting-fred-to-ai-services/FRED-MCP-Connector), and copies nothing from FRED. Takes English or Spanish. When it recognizes nothing, it lists the tools whose descriptions come closest |
 | `search_tools` | Finds a tool from a plain description |
 | `call_tool` | Runs a tool |
 
@@ -177,6 +177,7 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `UNITEDSTATS_PUBLIC_URL` | the address called | Start of the download links for Excel files. Set it behind a proxy, as in `https://stats.example.org` |
 | `UNITEDSTATS_EXPORT_DIR` | none | Local use only: the folder where `export_excel` saves its files. Without it the tool is off |
 | `BLS_API_KEY` | none | A free BLS key, for 500 queries a day in place of 25. Applies to local use too |
+| `CENSUS_API_KEY` | none | Local use only: your own free Census key. It turns on [`census_get_api_data`](#any-census-dataset-with-your-own-key) |
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
 
@@ -269,7 +270,7 @@ Two CDC projects give the percent of adults with a health condition or habit, al
 
 ## Census files
 
-The Census tools read public files and need no key.
+The Census tools read public files and need no key, except [one that is off without yours](#any-census-dataset-with-your-own-key).
 
 | Source | Reach |
 |---|---|
@@ -299,11 +300,29 @@ The official poverty rate, the Supplemental Poverty Measure and the ACS poverty 
 - `pay_per_job` is the payroll of the year divided by the jobs of mid-March, computed by this server. A ranking by it leaves out counties with fewer than 10,000 jobs, or 1,000 in one industry, unless `min_jobs` says otherwise, and the result says how many were left out.
 - Census changes each figure slightly to protect employers. The result carries its flag for how much: under 2 percent, 2 to 5, or more.
 
-`census_search_datasets` and `census_search_variables` read the lists of the [Census data API](https://api.census.gov/data.html), which are open. The figures behind them need a key, so those two tools return definitions only.
+`census_search_datasets` and `census_search_variables` read the lists of the [Census data API](https://api.census.gov/data.html), which are open. The figures behind them need a key, so those two tools return definitions only. [With your own key](#any-census-dataset-with-your-own-key), a third tool reads the figures.
 
 Census publishes each new year of state population in December or January, and of counties in March. The server finds the newest files by itself.
 
 Each September, when Census publishes the new reports, update the `REPORT_`, `POVERTY_` and `INSURANCE_` lines in `unitedstats/census/constants.py`.
+
+### Any Census dataset, with your own key
+
+Since 2026 Census asks for a key in every request for figures to its data API. The key is free and belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
+
+1. Ask for a key at <https://api.census.gov/data/key_signup.html>, and open the link in the email that brings it.
+2. Set it as `CENSUS_API_KEY` in the settings of your AI program, and restart the server.
+
+`census_get_api_data` then reads any dataset that `census_search_datasets` finds, such as the economic census, or census tracts in the ACS. Four things to know:
+
+- It gives the figures as the API does, with fewer checks and warnings than the other `census_get_` tools. Use those when they have the figure.
+- It adds the margin of error of each ACS estimate. A code that Census writes in place of a figure becomes an empty value with its meaning.
+- Datasets with one record per person or household are refused, because an estimate from them needs survey weights.
+- `reproduce_code` and `check_answer` do not cover it. The address in the citation repeats the request once you add your key.
+
+The key is never in a result, an error or a log. A web server refuses to start with one. `scripts/live_check_census_key.py` checks the tool with your key.
+
+This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
 
 ### Census economic indicators
 

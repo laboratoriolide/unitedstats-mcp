@@ -19,6 +19,12 @@ from unitedstats.planner.topics import NOT_COVERED, TOPICS, Gap, Topic, steps_fo
 # A question is a sentence or two. Longer text is cut, so it cannot stall the server.
 MAX_QUESTION_CHARS = 2_000
 
+# Its terms bar other services from storing its data, so this server only points to it.
+FRED_CONNECTOR = (
+    "https://fred.stlouisfed.org/help/data/connecting-fred-to-ai-services/"
+    "FRED-MCP-Connector"
+)
+
 GUIDANCE = (
     (
         "Run the steps with call_tool. Report each figure with its units, reference "
@@ -95,7 +101,7 @@ def plan_query(question: str) -> QueryPlan:
         for hits, (topic, steps) in matched
     ]
     gaps = [
-        NotCovered(label=gap.label, agency=gap.agency, url=gap.url)
+        NotCovered(label=gap.label, agency=gap.agency, url=gap.url, on_fred=gap.on_fred)
         for gap in found_gaps
     ]
 
@@ -111,6 +117,13 @@ def plan_query(question: str) -> QueryPlan:
         guidance.append(
             "For what is listed in not_covered, say this server does not have it and "
             "name the agency. Do not fill it in from memory."
+        )
+    if elsewhere := [gap.label for gap in found_gaps if gap.on_fred]:
+        guidance.append(
+            f"FRED, of the Federal Reserve Bank of St. Louis, has series on: "
+            f"{'; '.join(elsewhere)}. If you have FRED's own connector, use it for them "
+            "and cite FRED and the original source. If not, tell the person it is free "
+            f"and separate from this server: {FRED_CONNECTOR}"
         )
     near = []
     if guessed:

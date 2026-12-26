@@ -6,7 +6,7 @@ server its operator meant to close.
 
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
@@ -38,6 +38,8 @@ class Settings:
     export_dir: Path | None = None
     # Address that callers use, for those links. Without it, the one they called.
     public_url: str | None = None
+    # A person's own Census key. Local use only: on a web server strangers would use it.
+    census_key: str | None = field(default=None, repr=False)
 
 
 def _number(
@@ -70,6 +72,12 @@ def read(env: Mapping[str, str] = os.environ) -> Settings:
             "UNITEDSTATS_EXPORT_DIR is for local use. A web server gives download "
             "links, so callers cannot fill its disk."
         )
+    census_key = env.get("CENSUS_API_KEY", "").strip()
+    if transport == "http" and census_key:
+        raise ValueError(
+            "CENSUS_API_KEY is for local use. Census gives a key to one person, and a "
+            "web server would use it for everyone who calls."
+        )
     public_url = env.get("UNITEDSTATS_PUBLIC_URL", "").strip().rstrip("/")
     if public_url and not public_url.startswith(("https://", "http://")):
         raise ValueError(f"UNITEDSTATS_PUBLIC_URL={public_url!r} is not a web address.")
@@ -99,4 +107,5 @@ def read(env: Mapping[str, str] = os.environ) -> Settings:
         ),
         export_dir=Path(export_dir).expanduser() if export_dir else None,
         public_url=public_url or None,
+        census_key=census_key or None,
     )

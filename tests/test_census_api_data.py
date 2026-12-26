@@ -1,0 +1,249 @@
+import asyncio
+import json
+import logging
+from datetime import UTC, datetime
+
+import httpx
+import pytest
+from fastmcp import Client
+
+from unitedstats import server
+from unitedstats.census import api_data, files, variables
+from unitedstats.core import cache, http
+from unitedstats.core.errors import InvalidInput, NotFound
+from unitedstats.core.http import Download
+from unitedstats.core.search import closest
+from unitedstats.hosting import settings
+
+API = "http://api.census.gov/data"
+KEY = "a-secret-key"
+INCOME = "B19013_001E"
+
+
+def dataset(path, year, **more):
+    address = f"{API}/{year}/{path}" if year else f"{API}/{path}"
+    return {
+        "c_dataset": path.split("/"),
+        "c_variablesLink": f"{address}/variables.json",
+        "title": f"{path} title",
+        "description": "A survey.",
+        **({"c_vintage": year} if year else {}),
+        **more,
+    }
+
+
+LISTS = {
+    "data.json": {
+        "dataset": [
+            dataset("acs/acs5", 2024),
+            dataset("cps/voting/nov", 2024, c_isMicrodata=True),
+            dataset("timeseries/eits/marts", None),
+        ]
+    },
+    "acs5/variables.json": {
+        "variables": {
+            "for": {"label": "Census API FIPS 'for' clause"},
+            "NAME": {"label": "Geographic Area Name", "predicateType": "string"},
+            INCOME: {
+                "label": "Estimate!!Median household income",
+                "predicateType": "int",
+                "attributes": "B19013_001EA,B19013_001M,B19013_001MA",
+            },
+        }
+    },
+    "acs5/geography.json": {
+        "fips": [
+            {"name": "us"},
+            {"name": "county", "requires": ["state"], "wildcard": ["state"]},
+            {
+                "name": "tract",
+                "requires": ["state", "county"],
+                "wildcard": ["county"],
+            },
+        ]
+    },
+    "nov/variables.json": {"variables": {"PES1": {"label": "Voted"}}},
+    "marts/variables.json": {
+        "variables": {
+            "time": {"label": "ISO-8601 Date/Time value", "required": "true"},
+            "cell_value": {"label": "Value", "predicateType": "string"},
+            "category_code": {"label": "Industry", "required": "true"},
+        }
+    },
+    "marts/geography.json": {"default": [{"isDefault": "true"}]},
+}
+# Laid out as in Census's guide to the API. No real answer was read: that needs a key.
+TRACTS = [
+    ["NAME", INCOME, "B19013_001M", "state", "county", "tract"],
+    ["Tract 1", "81250", "9100", "06", "001", "400100"],
+    ["Tract 2", "-666666666", "-222222222", "06", "001", "400200"],
+]
+
+
+@pytest.fixture(autouse=True)
+def census(monkeypatch):
+    asked = []
+    answer = [json.dumps(TRACTS).encode()]
+
+    async def get_file(url):
+        content = next(v for k, v in LISTS.items() if url.endswith(k))
+        return Download(json.dumps(content).encode(), datetime.now(UTC))
+
+    async def get_page(url, params):
+        asked.append((url, params))
+        return Download(answer[0], datetime.now(UTC))
+
+    monkeypatch.setattr(files, "get_file", get_file)
+    monkeypatch.setattr(api_data, "get_page", get_page)
+    monkeypatch.setattr(api_data, "key", KEY)
+    cache.clear()
+    yield asked, answer
+    cache.clear()
+
+
+def get(dataset="acs/acs5", names=(INCOME,), **more):
+    given = dict.fromkeys(("year", "geography", "within", "time")) | {"filters": {}}
+    return asyncio.run(api_data.get_data(dataset, list(names), **(given | more)))
+
+
+def test_figures_come_with_their_margin_of_error(census):
+    result = get(geography="tract", within="state:06  county:001")
+    url, params = census[0][0]
+    assert url == "https://api.census.gov/data/2024/acs/acs5"
+    assert params == {
+        "get": f"NAME,{INCOME},B19013_001M",
+        "for": "tract:*",
+        "in": "state:06 county:001",
+        "key": KEY,
+    }
+    assert [c.name for c in result.columns] == [INCOME, "B19013_001M"]
+    assert result.rows[0][INCOME] == 81250 and result.rows[0]["B19013_001M"] == 9100
+    # A code is not a number, although this one looks like it.
+    assert result.rows[0]["state"] == "06"
+
+
+def test_census_codes_are_not_figures():
+    result = get(geography="tract", within="state:06")
+    assert result.rows[1][INCOME] is None and result.rows[1]["B19013_001M"] is None
+    assert any("too few sample observations" in w for w in result.warnings)
+
+
+def test_the_key_is_never_shown(census, monkeypatch):
+    kept = []
+    load = cache.load
+
+    async def watched(name, *rest):
+        kept.append(name)
+        return await load(name, *rest)
+
+    monkeypatch.setattr(cache, "load", watched)
+    result = get()
+    assert KEY not in result.model_dump_json()
+    assert "not endorsed or certified" in result.provenance.notice
+    # The same request is answered from memory, whose names do not hold the key either.
+    assert get().provenance.cached and len(census[0]) == 1
+    assert kept and not any(KEY in name for name in kept)
+
+
+def test_the_web_client_does_not_log_a_key(caplog):
+    caplog.set_level(logging.INFO)
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, text="ok"))
+
+    async def ask():
+        async with httpx.AsyncClient(transport=transport) as client:
+            await client.get("https://example.org", params={"key": KEY})
+
+    asyncio.run(ask())
+    assert KEY not in caplog.text
+
+
+def test_no_figures_is_not_a_failure(monkeypatch):
+    async def attempt(*arguments, **more):
+        return httpx.Response(204)
+
+    monkeypatch.setattr(http, "_attempt", attempt)
+    with pytest.raises(NotFound, match="no figures"):
+        asyncio.run(http.get_page("https://example.org", {"key": KEY}))
+
+
+def test_a_refused_key_is_explained(census):
+    census[1][0] = b"<!DOCTYPE html><html><head><title>Invalid Key</title>"
+    with pytest.raises(InvalidInput, match="did not accept the key"):
+        get()
+    # The refusal is not kept: the next call asks again.
+    census[1][0] = json.dumps(TRACTS).encode()
+    assert get().rows
+
+
+@pytest.mark.parametrize(
+    ("arguments", "says"),
+    [
+        ({"names": ["B19013"]}, "no variable 'B19013'"),
+        ({"names": []}, "1 to 20 variables"),
+        ({"geography": "block"}, "no geography 'block'"),
+        ({"geography": "tract"}, "needs its state"),
+        ({"geography": "state=06&x"}, "Not a geography"),
+        ({"time": "2025-01"}, "not a `time`"),
+        ({"time": "last month"}, "Not a period"),
+        ({"filters": {"SEX": "1"}}, "'SEX' to filter by"),
+        ({"dataset": "cps/voting/nov", "names": ["PES1"]}, "survey weight"),
+        (
+            {"dataset": "timeseries/eits/marts", "names": ["cell_value"]},
+            "time, category_code",
+        ),
+    ],
+)
+def test_what_census_would_refuse_is_explained_first(census, arguments, says):
+    with pytest.raises((InvalidInput, NotFound), match=says):
+        get(**arguments)
+    assert not census[0]
+
+
+def test_time_series_takes_a_period_and_filters(census):
+    get(
+        "timeseries/eits/marts",
+        ["cell_value"],
+        time="from 2025-01 to 2025-06",
+        filters={"category_code": "44X72"},
+    )
+    assert census[0][0][1] == {
+        "get": "cell_value",
+        "time": "from 2025-01 to 2025-06",
+        "category_code": "44X72",
+        "key": KEY,
+    }
+
+
+def test_search_says_whether_the_figures_can_be_read():
+    def note(has_key):
+        found = variables.search_variables("income", "acs/acs5", None, has_key)
+        return asyncio.run(found).warnings[0]
+
+    assert "CENSUS_API_KEY" in note(False)
+    assert "census_get_api_data" in note(True)
+
+
+def test_the_tool_is_there_only_with_a_key(monkeypatch):
+    async def names():
+        async with Client(server.mcp) as client:
+            found = await client.call_tool(
+                "search_tools", {"query": "census_get_api_data"}
+            )
+            return found.content[0].text
+
+    assert "census_get_api_data" not in asyncio.run(names())
+    monkeypatch.setattr(closest, "tools", list(closest.tools))
+    monkeypatch.setattr(server.clear_errors, "names", list(server.clear_errors.names))
+    server.offer_census_api(KEY)
+    try:
+        assert "census_get_api_data" in asyncio.run(names())
+    finally:
+        server.mcp.local_provider.remove_tool("census_get_api_data")
+
+
+def test_a_web_server_refuses_a_census_key():
+    chosen = settings.read({"CENSUS_API_KEY": KEY})
+    assert chosen.census_key == KEY and KEY not in repr(chosen)
+    with pytest.raises(ValueError, match="local use") as refused:
+        settings.read({"CENSUS_API_KEY": KEY, "UNITEDSTATS_TRANSPORT": "http"})
+    assert KEY not in str(refused.value)

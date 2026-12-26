@@ -23,6 +23,9 @@ class NotCovered(BaseModel):
     label: str
     agency: str
     url: str
+    on_fred: bool = Field(
+        description="Whether FRED, of the St. Louis Fed, also has figures on it."
+    )
 
 
 class ClosestTool(BaseModel):

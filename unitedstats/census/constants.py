@@ -76,6 +76,11 @@ NOTICE = (
     "The Census Bureau is the source of the original data only. Calculations made "
     "from them are not the Census Bureau's."
 )
+# The terms of the data API ask for this sentence (read 2026-12-25).
+API_NOTICE = (
+    "This product uses the Census Bureau Data API but is not endorsed or certified by "
+    "the Census Bureau."
+)
 
 # Two-digit codes that start every state and county identifier.
 STATE_FIPS = {

@@ -91,6 +91,8 @@ class Gap(NamedTuple):
     # As in Topic.
     asks: Callable[[str], str] | None = None
     unless: str = ""
+    # FRED has series on it, seen on its site.
+    on_fred: bool = False
 
 
 def _series(purpose: str, *series_ids: str) -> PlanStep:
@@ -4626,18 +4628,21 @@ NOT_COVERED = (
         "Bureau of Economic Analysis",
         "https://www.bea.gov/",
         asks=said(wording.THE_ECONOMY_GREW),
+        on_fred=True,
     ),
     Gap(
         "Recessions: when they start and end",
         ("recession",),
         "National Bureau of Economic Research, which is not a government agency",
         "https://www.nber.org/research/business-cycle-dating",
+        on_fred=True,
     ),
     Gap(
         "Personal income and price levels by state",
         ("personal income", "price level", "price parity", "price parities"),
         "Bureau of Economic Analysis",
         "https://www.bea.gov/",
+        on_fred=True,
     ),
     Gap(
         "Trade in services",
@@ -4663,6 +4668,7 @@ NOT_COVERED = (
         ("corporate bond",),
         "Department of the Treasury",
         "https://home.treasury.gov/data/treasury-coupon-issues-and-corporate-bond-yield-curve/corporate-bond-yield-curve",
+        on_fred=True,
     ),
     Gap(
         "Mortgage rates",
@@ -4670,5 +4676,6 @@ NOT_COVERED = (
         "Freddie Mac",
         "https://www.freddiemac.com/pmms",
         unless=wording.NOT_MORTGAGE_RATES,
+        on_fred=True,
     ),
 )

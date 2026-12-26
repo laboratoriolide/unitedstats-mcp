@@ -26,7 +26,7 @@ For people and AI agents who change this repository. The [README](README.md) say
 - **Refuse an answer that is too large; never cut it without saying so.** `core/size.py` refuses any answer over 100 KB. Give each tool an argument that narrows it.
 - **Take field names from a real answer, not from documentation.** Tests with made-up answers repeat the mistakes of whoever wrote them. Add a script to `scripts/` and run it with a "Live" workflow, because some agencies block cloud machines.
 - **Check the terms of use before adding a source,** and carry any notice the agency requires in `Provenance.notice`.
-- **No API keys,** except the free one for BEA.
+- **No API keys,** except the free one for BEA. A person may add their own for BLS (`BLS_API_KEY`) and, in local use only, for Census (`CENSUS_API_KEY`). Every other tool must work without them.
 
 ## Checks
 

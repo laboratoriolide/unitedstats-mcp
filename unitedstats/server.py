@@ -22,6 +22,7 @@ from unitedstats.calc.tools import calc_difference_test
 from unitedstats.calendar import tools as calendar
 from unitedstats.cdc import health_tools as cdc_health
 from unitedstats.cdc import tools as cdc
+from unitedstats.census import api_data
 from unitedstats.census import tools as census
 from unitedstats.cms import tools as cms
 from unitedstats.core import cache
@@ -215,7 +216,8 @@ for function in (
     names.append(added.name)
     if function not in (plan_query, check_answer, reproduce_code_tool, export_excel):
         closest.tools.append(added)
-mcp.add_middleware(ClearErrorsMiddleware(names))
+clear_errors = ClearErrorsMiddleware(names)
+mcp.add_middleware(clear_errors)
 mcp.add_transform(
     ToolSearch(
         always_visible=["plan_query"],
@@ -224,8 +226,18 @@ mcp.add_transform(
 )
 
 
+def offer_census_api(key: str) -> None:
+    """Add the tool that needs a person's own Census key."""
+    api_data.key = key
+    added = mcp.add_tool(census.census_get_api_data)
+    clear_errors.names.append(added.name)
+    closest.tools.append(added)
+
+
 def main() -> None:
     chosen = settings.read()
+    if chosen.census_key:
+        offer_census_api(chosen.census_key)
     cache.set_limit(chosen.cache_mb)
     files.folder, files.public_url = chosen.export_dir, chosen.public_url
     can_export = chosen.transport == "http" or chosen.export_dir is not None
