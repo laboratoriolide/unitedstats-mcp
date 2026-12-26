@@ -207,10 +207,10 @@ def _places(text: str, levels: Sequence[Level], within: str | None) -> dict[str,
 
 
 def _column(name: str, label: str, number: bool, goes_with: Collection[str]) -> Column:
-    margins = (f"{name}_M", re.sub(r"_[A-Z]+$", "_MOE", name))
+    margins = [f"{name}_M", re.sub(r"_[A-Z]+$", "_MOE", name)]
     if name.endswith("E"):
         # "B19013_001E" has its margin of error in "B19013_001M".
-        margins = (f"{name[:-1]}M", *margins)
+        margins.insert(0, f"{name[:-1]}M")
     return Column(
         label,
         # The codes of places and categories are sometimes listed as numbers.
