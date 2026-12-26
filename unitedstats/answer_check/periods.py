@@ -104,7 +104,7 @@ NAMES = {name: n for n, name in enumerate(calendar.month_name) if name}
 SHORT = {name: n for n, name in enumerate(calendar.month_abbr) if name} | {"Sept": 9}
 # "may" and "march" are verbs, and "May I ask" is not the month.
 MONTH = re.compile(
-    r"\b(?:(May(?! (?:I|we|you)\b)|March)|(?i:("
+    r"\b(?:(May(?! (?:I|we|you)\b)|March|(?i:may|march)(?=,? (?:19|20)\d\d\b))|(?i:("
     + "|".join(n for n in NAMES if n not in ("May", "March"))
     + r"))|("
     + "|".join(sorted(SHORT.keys() - {"May"}, key=len, reverse=True))
@@ -134,6 +134,21 @@ def _year_after(text: str) -> int | None:
         else:
             break
     return None
+
+
+# A year that names something else: "2020 dollars", "the Act of 2022".
+NOT_A_PERIOD = re.compile(
+    r"\b(?:19|20)\d\d (?:dollars|prices|census|naics|recession|pandemic|act|election)\b"
+    r"|\b(?:act|law|class) of (?:19|20)\d\d\b"
+    r"|\bin constant (?:19|20)\d\d\b",
+    re.IGNORECASE,
+)
+
+
+def asked_years(question: str) -> set[int]:
+    """The years a question names as periods."""
+    text = NOT_A_PERIOD.sub(" ", question)
+    return {int(year) for year in re.findall(r"\b(?:19|20)\d\d\b", text)}
 
 
 def asked(question: str, kind: str) -> set[tuple[int | None, int]]:

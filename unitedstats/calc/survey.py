@@ -168,6 +168,14 @@ async def calc_acs_total(
         bottom, divisor = await _side(
             of_variables, of_geographies or geographies, year, dataset
         )
+        if is_share:
+            for line in [*result.variables, *divisor.variables]:
+                if NOT_ADDITIVE.search(f"{line.title} {line.label}"):
+                    raise InvalidInput(
+                        f"{line.variable} is a median, an average or a share "
+                        f"({line.title}), so one is not a part of the other. Set "
+                        "is_share to false, which gives the margin of a ratio."
+                    )
         if len(bottom.inputs) > 1 and SUM not in formulas:
             formulas.append(SUM)
         ratio, share = divide(top.total, bottom.total, is_share)
