@@ -61,6 +61,7 @@ FIRST_TOPIC = {
     "Bank failures": "¿Cuántos bancos quebraron en 2009?",
     "Banks: number": "¿Cuáles son los bancos más grandes?",
     "Bank deposits": "¿Quién tiene más depósitos bancarios en Texas?",
+    "Election campaigns": "¿Quién recaudó más dinero para el Senado en Ohio?",
     "Credit unions": "¿Cuántas cooperativas de crédito hay?",
     "Temperature": "¿Cuál fue el año más caluroso?",
     "Drought": "¿Dónde hay sequía?",

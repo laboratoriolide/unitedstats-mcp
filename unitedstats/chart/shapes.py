@@ -847,6 +847,14 @@ NOT_DRAWN = {
     ),
     "phillyfed_get_payroll_revisions": _VERSIONS,
     "phillyfed_get_gdp_revisions": _VERSIONS,
+    "fec_get_candidate_money": (
+        "Part of the money can be in `linked_pacs`, and bars of `candidates` alone would "
+        "hide it. Write both."
+    ),
+    "fec_get_committee_money": (
+        "Committees pass money on to each other, so bars side by side would count it "
+        "twice. Write the figures."
+    ),
     "fema_search_disasters": (
         "It returns a list. fema_get_disaster_totals gives figures by year or state."
     ),

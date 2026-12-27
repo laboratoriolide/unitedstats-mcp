@@ -446,6 +446,20 @@ ingresos? del gobierno(?: federal)? | government revenue
 (?:recaudacion|recaud(?:a|o|aron)|ingresos?) (?:por |de |con |en )?(?:los )?aranceles | tariff revenue
 derechos de aduana | customs duties
 recaudacion | tax revenue
+recaud(?:a|o|aron) (?:mas |menos )?(?:dinero|fondos) | raised money
+(?:dinero|fondos) recaud(?:a|o|aron) | money raised
+recaud(?:a|o|aron) (?:el |la |los |las )?candidat@ | raised by candidate
+recaud(?:a|o|aron) (?:el |la |los |las )?candidat[oa]s? (?:a la presidencia|a presidente|presidencial(?:es)?) | raised by presidential candidates
+recaudacion de fondos | fundraising
+financiamiento (?:de (?:la |las )?campanas?|electoral|politico) | campaign finance
+campanas? (?:electoral|electorales|politicas?) | election campaign
+donaciones politicas | political donations
+candidat@ | candidate
+senado | Senate
+camara de representantes | House of Representatives
+partido democrata | Democratic Party
+partido republicano | Republican Party
+elecciones | elections
 recaud(?:a|o|aron) | tax revenue
 impuestos? (?:sobre|a) (?:la renta|el ingreso|los ingresos) | income tax
 impuestos? (?:corporativos?|de sociedades|a las (?:empresas|corporaciones)) | corporate tax

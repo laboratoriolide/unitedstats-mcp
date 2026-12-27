@@ -119,6 +119,38 @@ DIED_IN_TRAFFIC = (
     rf"|{TRAFFIC_DEATHS}"
 )
 DEATHS_PER_MILE = r"\b(?:rate|per (?:\w+ ){0,2}miles?|safer|deadlier|more dangerous)\b"
+_RAISED = (
+    r"\b(?:rais(?:e|es|ed|ing)(?! (?:the |its |their )?(?:minimum|debt|tax\w*|rates?"
+    r"|interest|tariffs?|wages?|prices?|ceiling|limit)\b)|fund-?rais\w+|spen[dt]\w*"
+    r"|donat\w+|contribut\w+|cash on hand)\b"
+)
+_RUNNING = (
+    r"\b(?:candidates?|(?:election|political|senate|presidential|house|re-?election)"
+    r" campaigns?|senate|senators?|congress(?:wom[ae]n|m[ae]n)"
+    r"|congressional (?:race|district|campaign|candidate)s?|presidential"
+    r"|elections?(?! year)|house races?"
+    r"|democrats?|republicans?|gop|(?:democratic|republican) party)\b"
+)
+# "How much did Jane Doe raise?" names nothing else.
+_SOMEBODY = (
+    r"\bhow much (?:money )?(?:did|has|have) "
+    rf"(?!(?:the|{US}|{STATES}|congress|\w+ (?:taxes|tariffs|prices|wages|rents))\b)"
+    r"(?:[\w.'-]+ ){2,4}raised?"
+    r"(?= (?:in (?:the )?(?:\d{4}|last)|for|and|so far)\b|\s*(?:\?|$))"
+    # In the order of a question in Spanish.
+    r"|\bhow much money raised (?!the\b)\w+"
+)
+CAMPAIGN_MONEY = rf"{_RAISED}{NEAR}{_RUNNING}|{_RUNNING}{NEAR}{_RAISED}|{_SOMEBODY}"
+_NAME = r"[A-Z][\w.-]*(?:['\u2019][A-Z][\w-]+)?"
+# Reads the question as written, with its capitals.
+NAMED_CANDIDATE = (
+    r"\b(?:did|has|have|does|by|for|candidate) (?:(?:Vice )?President |Senator |Sen\. "
+    r"|Rep\. |Representative |Congress(?:wo)?man )?"
+    r"((?!US\b|Democrat|Republican|Senate|House|President)"
+    rf"{_NAME}(?: {_NAME}){{0,3}})"
+    r"(?=(?:['\u2019]s? campaign)? (?:raised?|spen[dt]|have|received?|collect(?:ed)?)\b)"
+    rf"|\bmoney raised ({_NAME}(?: {_NAME}){{0,3}})"
+)
 PEOPLE_FLY = (
     r"\bair (?:passengers?|travel(?:ers?)?|traffic(?! control\w*))\b"
     r"|\bairline (?:passengers?|travel(?:ers?)?|traffic)\b|\b(?:passengers|people) on flights\b"

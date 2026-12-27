@@ -39,6 +39,8 @@ from unitedstats.eia.constants import KEY as EIA_KEY
 from unitedstats.eia.constants import MEASURES, MeasureName
 from unitedstats.fbi import constants as fbi
 from unitedstats.fdic.constants import FIRST_YEAR as BANKS_FIRST_YEAR
+from unitedstats.fec.constants import FIRST_YEAR as CAMPAIGNS_FIRST_YEAR
+from unitedstats.fec.constants import Office
 from unitedstats.hmda.constants import FIRST_YEAR as HOME_LOANS_FIRST_YEAR
 from unitedstats.irs.constants import (
     INCOME_FIRST_YEAR,
@@ -128,6 +130,7 @@ COUNTY_BUSINESS = Source(
 DISASTERS = Source("The FEMA tools", 1953)
 TAX_RETURNS = Source("irs_get_state_income", INCOME_FIRST_YEAR, INCOME_KNOWN_YEAR)
 MOVES = Source("The IRS migration tools", MIGRATION_FIRST_YEAR, MIGRATION_KNOWN_YEAR)
+CAMPAIGNS = Source("The FEC tools", CAMPAIGNS_FIRST_YEAR - 1)
 BANK_FAILURES = Source("fdic_get_failures", BANKS_FIRST_YEAR)
 BANKS = Source("fdic_get_industry", BANKS_FIRST_YEAR)
 LOCAL_DEPOSITS = Source("fdic_get_local_deposits", 1994)
@@ -1139,6 +1142,83 @@ def _home_loans(question: str) -> tuple[PlanStep, ...]:
                 note,
             )
             for by in groups[:3] or [""]
+        ),
+    )
+
+
+OFFICES: dict[Office, str] = {
+    "president": r"\b(?:president|presidential|white house)\b",
+    "senate": r"\bsenat(?:e|ors?)\b",
+    "house": r"\bhouse (?:of representatives|races?|seats?|candidates?|elections?"
+    r"|campaigns?|districts?)\b|\bcongress(?:ional|m[ae]n|wom[ae]n)\b|\bdistrict \d"
+    r"|\b\d{1,2}(?:st|nd|rd|th) district\b",
+}
+DISTRICT = (
+    r"\b(\d{1,2})(?:st|nd|rd|th) (?:congressional )?district\b|\bdistrict (\d{1,2})\b"
+)
+# How a question names the committees of fec_get_committee_money.
+COMMITTEES = {
+    r"\b(?:dnc|democratic national committee)\b": {"name": "DNC"},
+    r"\b(?:rnc|republican national committee)\b": {"name": "RNC"},
+    r"\bdccc\b": {"name": "DCCC"},
+    r"\bnrcc\b": {"name": "NRCC"},
+    r"\bdscc\b": {"name": "DSCC"},
+    r"\bnrsc\b": {"name": "NRSC"},
+    r"\bsuper pacs?\b": {"kind": "super_pac"},
+    r"(?<!super )\bpacs?\b|\bpolitical action committees?\b": {"kind": "pac"},
+    r"\b(?:democrats?|republicans?|gop|part(?:y|ies))\b": {"kind": "party"},
+}
+
+
+def _campaign_money(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    when, note = CAMPAIGNS.one_year(question)
+    year = {"year": when["years"][0]} if when else {}
+    offices = [office for office, words in OFFICES.items() if re.search(words, text)]
+    office = offices[0] if offices else None
+    # Totals for president are for the whole country.
+    state = {} if office == "president" else _in_state(question)
+    if named := re.search(wording.NAMED_CANDIDATE, question):
+        return (
+            PlanStep(
+                "fec_get_candidate_money",
+                "Money raised, spent and left over two years, and any PAC that may have "
+                "part of it",
+                {"candidate": named[1] or named[2]}
+                | ({"office": office} if office else {})
+                | state
+                | year,
+                note,
+            ),
+        )
+    groups = [asked for words, asked in COMMITTEES.items() if re.search(words, text)]
+    if groups and (office is None or "name" in groups[0]):
+        return tuple(
+            PlanStep(
+                "fec_get_committee_money",
+                "Money raised, spent and left over two years. For another committee, "
+                "give its `name` in place of `kind`",
+                asked | year,
+                note,
+            )
+            for asked in groups[:2]
+        )
+    office = office or "president"
+    purpose = "Candidates of the race, most raised first, over two years"
+    district = {}
+    if office != "president" and not state:
+        purpose += ". Add `state` for one state"
+    if office == "house" and state:
+        found = re.search(DISTRICT, text)
+        district = {"district": int(found[1] or found[2])} if found else {}
+        if not found:
+            purpose += ". Add `district` for one seat: 7, or 0 if the state has one"
+    return (
+        PlanStep(
+            "fec_get_candidate_money",
+            purpose,
+            {"office": office} | state | district | year,
+            note,
         ),
     )
 
@@ -4521,6 +4601,51 @@ TOPICS = (
         ),
         build=_home_loans,
         asks=said(wording.HOME_LOANS),
+        takes=("state",),
+    ),
+    Topic(
+        "Election campaigns: money raised, spent and left",
+        (
+            "campaign finance",
+            "campaign fund",
+            "campaign money",
+            "campaign contribution",
+            "campaign donation",
+            "campaign spending",
+            "political contribution",
+            "political donation",
+            "political action committee",
+            "super pac",
+            "fec",
+            "federal election commission",
+            "democratic national committee",
+            "republican national committee",
+            "dnc",
+            "rnc",
+            "dccc",
+            "nrcc",
+            "dscc",
+            "nrsc",
+        ),
+        (),
+        (
+            (
+                "Say that the figures cover two years, and the day they run to. A "
+                "campaign for president lasts up to four years and one for the Senate "
+                "six: for all of it, ask for each two years."
+            ),
+            (
+                "Money of a campaign whose committee became a PAC is in `linked_pacs`, "
+                "not in `candidates`. Give both, and do not rank without it. Spending by "
+                "super PACs and other outside groups is in neither."
+            ),
+            (
+                "There is no total here for a whole party or election, and nothing on "
+                "who the donors are. Report the figures without comment on anyone."
+            ),
+        ),
+        build=_campaign_money,
+        asks=said(wording.CAMPAIGN_MONEY),
         takes=("state",),
     ),
     Topic(

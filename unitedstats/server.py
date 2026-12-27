@@ -45,6 +45,7 @@ from unitedstats.export import files
 from unitedstats.export.tools import export_excel
 from unitedstats.fbi import tools as fbi
 from unitedstats.fdic import tools as fdic
+from unitedstats.fec import tools as fec
 from unitedstats.fema import tools as fema
 from unitedstats.fhfa import tools as fhfa
 from unitedstats.fna import tools as fna
@@ -96,7 +97,8 @@ mcp = FastMCP(
         "moves between states, from tax returns), the FDIC (banks and bank failures), "
         "the National Credit Union Administration (credit unions), the FFIEC and CFPB "
         "(home loan applications, loans made and denial rates), USAspending.gov (federal "
-        "contracts, grants and other awards), NOAA (temperature and "
+        "contracts, grants and other awards), the Federal Election Commission "
+        "(money raised and spent by candidates, parties and PACs), NOAA (temperature and "
         "precipitation), the U.S. Drought Monitor (drought levels), "
         "the Environmental Protection Agency (air quality by county "
         "and metro area), the USDA Economic Research Service (food prices, farm "
@@ -193,6 +195,8 @@ for function in (
     hmda.hmda_get_home_loans,
     ncua.ncua_get_credit_union_totals,
     ncua.ncua_search_credit_unions,
+    fec.fec_get_candidate_money,
+    fec.fec_get_committee_money,
     frb.frb_search_series,
     frb.frb_get_series,
     dhs.dhs_get_immigration,

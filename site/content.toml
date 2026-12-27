@@ -88,6 +88,12 @@ en = "How many credit unions there are, and their members, assets, deposits, loa
 es = "Cuántas cooperativas de crédito hay, y sus socios, activos, depósitos, préstamos y ganancias, por estado y por cooperativa."
 
 [[sources]]
+prefix = "fec_"
+name = "Federal Election Commission"
+en = "Money raised, spent and left by candidates for president, Senate and House since 1979, and by parties and PACs since 1995, two years at a time. Totals only, never who the donors are."
+es = "Dinero que recaudaron, gastaron y tienen los candidatos a la presidencia, el Senado y la Cámara de Representantes desde 1979, y los partidos y comités de acción política (PAC) desde 1995, por periodos de dos años. Solo totales, nunca quiénes son los donantes."
+
+[[sources]]
 prefix = "fema_"
 name = "Federal Emergency Management Agency"
 en = "Disasters declared since 1953, by state and type, and the aid that followed."
