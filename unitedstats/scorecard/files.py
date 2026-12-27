@@ -12,10 +12,10 @@ from typing import NamedTuple
 from openpyxl import load_workbook
 
 from unitedstats.core import cache
-from unitedstats.core.errors import UpstreamError
+from unitedstats.core.errors import Refused, UpstreamError
 from unitedstats.core.http import get_file
 from unitedstats.core.models import Provenance
-from unitedstats.scorecard import constants
+from unitedstats.scorecard import constants, known
 from unitedstats.scorecard.constants import ABOUT, VARIABLES
 
 
@@ -45,6 +45,8 @@ class Edition(NamedTuple):
     url: str
     retrieved_at: datetime
     cached: bool
+    # What a reader has to know about this edition.
+    warnings: tuple[str, ...] = ()
 
     @property
     def provenance(self) -> Provenance:
@@ -115,7 +117,11 @@ def read_cohorts(content: bytes) -> dict[str, str]:
 
 async def load() -> Edition:
     async def read() -> Edition:
-        page = (await get_file(constants.PAGE, page=True)).content
+        warnings: tuple[str, ...] = ()
+        try:
+            page = (await get_file(constants.PAGE, page=True)).content
+        except Refused:
+            page, warnings = known.URL.encode(), (known.WARNING,)
         link = re.search(constants.LINK, page.decode("utf-8", "replace"))
         if link is None:
             raise UpstreamError(
@@ -124,10 +130,12 @@ async def load() -> Edition:
             )
         month, day, year = link.groups()
         file = await get_file(link[0])
-        dictionary = await get_file(constants.DICTIONARY)
+        cohorts = known.COHORTS
         try:
             colleges = await asyncio.to_thread(read_colleges, file.content)
-            cohorts = await asyncio.to_thread(read_cohorts, dictionary.content)
+            if not warnings:
+                dictionary = await get_file(constants.DICTIONARY)
+                cohorts = await asyncio.to_thread(read_cohorts, dictionary.content)
         except (zipfile.BadZipFile, LookupError, StopIteration, ValueError) as exc:
             raise UpstreamError(
                 f"The College Scorecard file or its dictionary has an unexpected "
@@ -135,7 +143,13 @@ async def load() -> Edition:
             ) from exc
         published = f"{year}-{month}-{day}"
         return Edition(
-            colleges, cohorts, published, link[0], file.retrieved_at, cached=False
+            colleges,
+            cohorts,
+            published,
+            link[0],
+            file.retrieved_at,
+            cached=False,
+            warnings=warnings,
         )
 
     edition, cached = await cache.load(constants.PAGE, read, constants.CACHE_SECONDS)
