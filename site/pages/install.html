@@ -1,32 +1,65 @@
 {en}Install UnitedStats{es}Instalar UnitedStats{/}
-{en}Add UnitedStats to Claude Code, Claude Desktop, Cursor, VS Code, Codex or Gemini CLI.{es}Agrega UnitedStats a Claude Code, Claude Desktop, Cursor, VS Code, Codex o Gemini CLI.{/}
+{en}Add UnitedStats to Claude with one web address, or run it on your computer with Claude Code, VS Code, Codex and others.{es}Agrega UnitedStats a Claude con una dirección web, o úsalo en tu computadora con Claude Code, VS Code, Codex y otros.{/}
 <section class="top field">
   <h1>{en}Install UnitedStats{es}Instalar UnitedStats{/}</h1>
-  <p class="intro">{en}It runs on your computer, inside the AI program you already use. You need no account and no key.{es}Funciona en tu computadora, dentro del programa de IA que ya usas. No necesitas cuenta ni clave.{/}</p>
+  <p class="intro">{en}There are two ways. <a href="#public">Our public server</a> needs nothing installed: you paste an address into Claude. <a href="#computer">Your own copy</a> needs a terminal, and does not share its daily limit on jobs and prices. Neither needs a key or an account with us.{es}Hay dos formas. <a href="#public">Nuestro servidor público</a> no requiere instalar nada: pegas una dirección en Claude. <a href="#computer">Tu propia copia</a> requiere una terminal, y no comparte su límite diario en empleo y precios. Ninguna necesita clave ni una cuenta con nosotros.{/}</p>
 </section>
-<section>
-  <h2>{en}First, two free programs{es}Primero, dos programas gratuitos{/}</h2>
-  <ul class="plain">
-    <li>{en}<a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> downloads UnitedStats and runs it.{es}<a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> descarga UnitedStats y lo ejecuta.{/}</li>
-    <li>{en}<a href="https://git-scm.com/downloads">Git</a> lets uv read the code from GitHub.{es}<a href="https://git-scm.com/downloads">Git</a> permite que uv lea el código desde GitHub.{/}</li>
-  </ul>
-  <h2>{en}Then, add it to your program{es}Después, agrégalo a tu programa{/}</h2>
+<section id="public">
+  <div class="split">
+    <div>
+      <h2>{en}The simplest way: our public server{es}La forma más simple: nuestro servidor público{/}</h2>
+      <ol class="steps">
+        <li>{en}Sign in to Claude and open <a href="https://claude.ai/customize/connectors">its connectors page</a>.{es}Entra a Claude y abre <a href="https://claude.ai/customize/connectors">su página de conectores</a>.{/}</li>
+        <li>{en}Click Add, then Add custom connector.{es}Haz clic en <span lang="en">Add</span> y luego en <span lang="en">Add custom connector</span>. Los menús pueden aparecer en español.{/}</li>
+        <li>{en}Paste this address and continue.{es}Pega esta dirección y continúa.{/}{{server_code}}</li>
+        <li>{en}Choose No sign-in, and click Add.{es}Elige <span lang="en">No sign-in</span> y haz clic en <span lang="en">Add</span>.{/}</li>
+        <li>{en}In a chat, click the + button, then Connectors, and turn UnitedStats on. <a href="#try">Now ask it something</a>.{es}En un chat, haz clic en el botón +, luego en <span lang="en">Connectors</span>, y activa UnitedStats. <a href="#try">Ahora pregúntale algo</a>.{/}</li>
+      </ol>
+    </div>
+    <div class="aside">
+      <h3>{en}Your Claude plan{es}Tu plan de Claude{/}</h3>
+      <p>{en}The free plan allows one connector like this. On Team and Enterprise plans, an owner of the organization adds it.{es}El plan gratuito permite un conector como este. En los planes Team y Enterprise, lo agrega un propietario de la organización.{/}</p>
+      <h3>ChatGPT</h3>
+      <p>{en}On its website, OpenAI offers this for Business, Enterprise and Edu plans, and an administrator may have to do it. Open Plugins, click the plus button, choose to add a custom MCP server and paste the same address. With other plans, run <a href="#computer">your own copy</a> with Codex.{es}En su página web, OpenAI lo ofrece en los planes Business, Enterprise y Edu, y quizás deba hacerlo un administrador. Abre <span lang="en">Plugins</span>, haz clic en el botón +, elige agregar un servidor MCP propio y pega la misma dirección. Con otros planes, usa <a href="#computer">tu propia copia</a> con Codex.{/}</p>
+      <h3>{en}Its limits{es}Sus límites{/}</h3>
+      <p>{en}It is in early development. All its users share 25 queries a day for jobs, wages and prices, so those figures can run out. Your assistant's requests go through our server: <a href="faq.html#privacy">what we see</a>.{es}Está en una etapa inicial. Todos sus usuarios comparten 25 consultas al día sobre empleo, salarios y precios, así que esas cifras pueden agotarse. Las consultas de tu asistente pasan por nuestro servidor: <a href="faq.html#privacy">qué vemos</a>.{/}</p>
+    </div>
+  </div>
+</section>
+<section id="computer" class="own">
+  <h2>{en}Your own copy: three steps in a terminal{es}Tu propia copia: tres pasos en una terminal{/}</h2>
+  <p class="intro">{en}The terminal is a window where you type commands. Here you only paste them, one at a time, and press Enter. On Windows, open the Start menu, type PowerShell and open it. On a Mac, press Command and the space bar, type Terminal and press Enter.{es}La terminal es una ventana donde se escriben comandos. Aquí solo los pegas, uno a la vez, y presionas Enter. En Windows, abre el menú Inicio, escribe PowerShell y ábrelo. En Mac, presiona Comando y la barra espaciadora, escribe Terminal y presiona Enter.{/}</p>
+  <h3>{en}1. Install uv and Git, two free programs{es}1. Instala uv y Git, dos programas gratuitos{/}</h3>
+  <p>{en}<a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> downloads UnitedStats and runs it. <a href="https://git-scm.com/downloads">Git</a> lets uv read the code from GitHub. Skip the ones you have.{es}<a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> descarga UnitedStats y lo ejecuta. <a href="https://git-scm.com/downloads">Git</a> permite que uv lea el código desde GitHub. Omite los que ya tienes.{/}</p>
+  <div class="tabs systems">
+{{systems}}
+  </div>
+  <p>{en}When both finish, close the terminal and open a new one, so that it finds them.{es}Cuando terminen, cierra la terminal y abre una nueva, para que los encuentre.{/}</p>
+  <h3>{en}2. Download UnitedStats{es}2. Descarga UnitedStats{/}</h3>
+  <p>{en}The first time can take a few minutes. It worked if the last line says <code>UnitedStats is ready</code>.{es}La primera vez puede tardar unos minutos. Funcionó si la última línea dice <code>UnitedStats is ready</code>.{/}</p>
+  {{check_code}}
+  <h3>{en}3. Add it to your AI program{es}3. Agrégalo a tu programa de IA{/}</h3>
+  <p>{en}Choose yours. From then on, the program starts UnitedStats by itself.{es}Elige el tuyo. Desde entonces, el programa inicia UnitedStats por su cuenta.{/}</p>
   <div class="tabs">
 {{clients}}
   </div>
-  <p class="intro">{en}The first start takes longer, because it downloads the server. The chat websites of Claude and ChatGPT need the address of a public server: <code>https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp</code>. Everyone who uses it shares the daily limit on jobs and prices.{es}La primera vez tarda más, porque descarga el servidor. Las páginas web de Claude y ChatGPT necesitan la dirección de un servidor público: <code>https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp</code>. Todos los que lo usan comparten el límite diario en empleo y precios.{/}</p>
 </section>
-<section class="tint">
-  <h2>{en}Try these questions{es}Prueba estas preguntas{/}</h2>
-  <ul class="asks">
-{{asks}}
+<section id="try" class="tint">
+  <h2>{en}Now ask it something{es}Ahora pregúntale algo{/}</h2>
+  <p class="intro">{en}Your assistant may ask for permission to use UnitedStats. A good answer names the agency and gives its citation. If it answers without using UnitedStats, add “use UnitedStats” to your question.{es}Tu asistente puede pedirte permiso para usar UnitedStats. Una buena respuesta nombra a la agencia y da su cita. Si responde sin usar UnitedStats, agrega «usa UnitedStats» a tu pregunta.{/}</p>
+  <ul class="ask-list">
+{{first_asks}}
   </ul>
+  <p class="more"><a href="index.html#ask">{en}More questions, by subject{es}Más preguntas, por tema{/}</a></p>
 </section>
 <section>
-  <h2>{en}Good to know{es}Conviene saber{/}</h2>
+  <h2>{en}Good to know about your own copy{es}Conviene saber sobre tu propia copia{/}</h2>
   <div class="features">
-    <div><h3>{en}Daily limit on jobs and prices{es}Límite diario en empleo y precios{/}</h3><p>{en}The Bureau of Labor Statistics allows 25 queries a day without a key. With its <a href="https://data.bls.gov/registrationEngine/">free key</a>, set as <code>BLS_API_KEY</code>, it allows 500.{es}El Bureau of Labor Statistics permite 25 consultas al día sin clave. Con su <a href="https://data.bls.gov/registrationEngine/">clave gratuita</a>, guardada como <code>BLS_API_KEY</code>, permite 500.{/}</p></div>
+    <div><h3>{en}If something fails{es}Si algo falla{/}</h3><p>{en}If a message says that “uvx” or “git” is not found, open a new terminal, or close your AI program completely and open it again. If the program stops waiting for UnitedStats, repeat step 2 and restart the program. Still stuck? <a href="{{repo}}/issues">Tell us on GitHub</a>.{es}Si un mensaje dice que no encuentra «uvx» o «git», abre una terminal nueva, o cierra por completo tu programa de IA y vuelve a abrirlo. Si el programa deja de esperar a UnitedStats, repite el paso 2 y reinicia el programa. ¿Sigue fallando? <a href="{{repo}}/issues">Cuéntanos en GitHub</a>.{/}</p></div>
     <div><h3>{en}Update it{es}Actualizarlo{/}</h3><p>{en}Run this in a terminal, then restart your AI program.{es}Ejecuta esto en una terminal y reinicia tu programa de IA.{/}</p>{{update_code}}</div>
-    <div><h3>{en}Run your own web server{es}Tener tu propio servidor web{/}</h3><p>{en}The repository has a Docker image and <a href="{{repo}}#run-it-as-a-web-server">the steps to run it</a>.{es}El repositorio incluye una imagen de Docker y <a href="{{repo}}#run-it-as-a-web-server">los pasos para usarla</a> (en inglés).{/}</p></div>
+    <div><h3>{en}Daily limit on jobs and prices{es}Límite diario en empleo y precios{/}</h3><p>{en}The Bureau of Labor Statistics allows 25 queries a day without a key. With its <a href="https://data.bls.gov/registrationEngine/">free key</a>, set as <code>BLS_API_KEY</code> in the server's settings in your AI program, it allows 500.{es}El Bureau of Labor Statistics permite 25 consultas al día sin clave. Con su <a href="https://data.bls.gov/registrationEngine/">clave gratuita</a>, guardada como <code>BLS_API_KEY</code> en la configuración del servidor en tu programa de IA, permite 500.{/}</p></div>
+    <div id="excel"><h3>{en}Excel files{es}Archivos de Excel{/}</h3><p>{en}Set <code>UNITEDSTATS_EXPORT_DIR</code>, in those same settings, to the folder where the server may save them. Without it, this is off.{es}Indica en <code>UNITEDSTATS_EXPORT_DIR</code>, en esa misma configuración, la carpeta donde el servidor puede guardarlos. Sin ella, esta función está apagada.{/}</p></div>
+    <div><h3>{en}More Census datasets{es}Más datos del Census Bureau{/}</h3><p>{en}With your own <a href="https://api.census.gov/data/key_signup.html">free Census key</a>, set as <code>CENSUS_API_KEY</code>, one more tool reads other Census datasets, such as the economic census. It works only on your computer.{es}Con tu propia <a href="https://api.census.gov/data/key_signup.html">clave gratuita del Census Bureau</a>, guardada como <code>CENSUS_API_KEY</code>, una herramienta más lee otros conjuntos de datos, como el censo económico. Solo funciona en tu computadora.{/}</p></div>
+    <div><h3>{en}Run your own web server{es}Montar tu propio servidor web{/}</h3><p>{en}The repository has a Docker image and <a href="{{repo}}#run-it-as-a-web-server">the steps to run it</a>.{es}El repositorio incluye una imagen de Docker y <a href="{{repo}}#run-it-as-a-web-server">los pasos para usarla</a> (en inglés).{/}</p></div>
   </div>
 </section>
