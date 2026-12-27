@@ -866,6 +866,7 @@ Each agency is a folder like `unitedstats/bls/`: `client.py` fetches and checks,
 7. In `benchmark/questions.py`, replace `waiting_for` with `compute` in the checks the agency can now answer.
 8. Describe it in English and Spanish in `site/content.toml`, for the website. Its tools and its `NOTICE` appear there by themselves.
 9. Say how its answers are drawn in `unitedstats/chart/shapes.py`.
+10. Give each new topic a block in `site/coverage.toml`: its name in Spanish, a question to ask, its places and its years. The website is not built without it. If a gap is new, add its Spanish name to `[gaps]` in `site/content.toml`; if one is gone, remove it there.
 
 Every result with figures carries a `Provenance` block and a citation. Searches, which only name series, places or datasets, need not. The weekly workflow runs every `scripts/live_check*.py`, so a new one needs no other setup. Errors are raised, never returned.
 
@@ -887,7 +888,7 @@ uv run python -m benchmark --live FILE    # asks the four BLS questions now, sav
 | REVISED | The live figure differs by no more than a revision could explain, after a date on which the agency announced one |
 | PENDING | The server has no data for it yet |
 
-`benchmark/wide.py` adds questions 11 to 66, over every agency the server reads, worded as a person would ask them. Each one is judged on two things: the plan (does `plan_query` name the right tool, give the warning, or say it has no data?) and the figures. If the plan's own calls do not return a figure, the run asks the right tool directly, so a bad plan is not mistaken for a wrong figure.
+`benchmark/wide.py` adds questions 11 to 66, over the agencies added first, worded as a person would ask them. Each one is judged on two things: the plan (does `plan_query` name the right tool, give the warning, or say it has no data?) and the figures. If the plan's own calls do not return a figure, the run asks the right tool directly, so a bad plan is not mistaken for a wrong figure.
 
 ```bash
 uv run python -m benchmark --wide plan    # only the plans, no network
@@ -902,7 +903,9 @@ CI runs the saved version of the first ten, and the plans of the rest, in `tests
 
 ## Website
 
-`site/pages/` holds the text in English and Spanish, and `site/layout.html` what every page shares. The logo is `unitedstats/logo.svg`, which the server also sends to its clients. The tools, counts and benchmark results come from the code, so they follow it.
+`site/pages/` holds the text in English and Spanish, and `site/layout.html` what every page shares. The logo is `unitedstats/logo.svg`, which the server also sends to its clients. The tools, counts and benchmark results come from the code, so they follow it. `site/coverage.toml` says for which places and years each topic of the planner has figures, and `scripts/site_coverage.py` compares it with the code: the build stops, and lists what to change, if a topic is missing or a year is not the one in the code.
+
+A link can open the tools page already filtered: `tools.html?q=rent`, `?subject=health` or `?place=county`, or several together.
 
 ```bash
 uv run python -m scripts.build_site      # writes build/site, no network

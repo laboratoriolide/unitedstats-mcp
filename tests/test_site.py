@@ -6,12 +6,17 @@ import re
 import shutil
 import subprocess
 import tomllib
+from html import escape
+from types import SimpleNamespace
 
 import pytest
 
+from scripts import site_coverage
 from scripts.build_site import REPO, SERVER_URL, SITE, build
+from unitedstats.cdc.life import FIRST_NATION, LAST_NATION
 from unitedstats.core import search
 from unitedstats.planner.tools import plan_query
+from unitedstats.planner.topics import NOT_COVERED
 from unitedstats.server import mcp
 
 PAGES = [
@@ -39,15 +44,23 @@ def test_page_is_complete(site, name):
     assert len(ids) == len(set(ids))
     for link in re.findall(r'(?:href|src)="([^":]*)"', page):
         file, _, anchor = link.partition("#")
+        file = file.partition("?")[0]
         target = path.parent / file if file else path
         assert target.exists(), link
         if anchor:
             assert f'id="{anchor}"' in target.read_text(encoding="utf-8"), link
 
 
+@pytest.fixture(scope="module")
+def coverage():
+    content = tomllib.loads((SITE / "content.toml").read_text(encoding="utf-8"))
+    tools = list(asyncio.run(mcp._list_tools()))
+    return *site_coverage.read(), tools, content["gaps"]
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
-def test_search_box_finds_what_search_tools_finds(site):
-    """site.js repeats the ranking of core/search.py."""
+def test_search_box_ranks_as_the_server_does(site, coverage, monkeypatch):
+    """site.js repeats the ranking of core/search.py, over the rows of the page."""
     page = (site / "tools.html").read_text(encoding="utf-8")
     data = page.split('id="index">')[1].split("</script>")[0]
     script = (SITE / "assets" / "site.js").read_text(encoding="utf-8")
@@ -56,16 +69,115 @@ def test_search_box_finds_what_search_tools_finds(site):
     code = (
         f"{ranking}\nconst index = {data};\n"
         f"const asked = {json.dumps(questions)};\n"
-        "console.log(JSON.stringify(asked.map((q) => best(index, q).slice(0, 5))));"
+        "console.log(JSON.stringify(asked.map((q) => best(index, q))));"
     )
     done = subprocess.run(
         ["node", "-"], check=False, input=code, capture_output=True, encoding="utf-8"
     )
     assert done.returncode == 0, done.stderr
-    tools = list(asyncio.run(mcp._list_tools()))
-    ranked = search.Index([search.searchable(tool) for tool in tools])
-    expected = [[tools[i].name for i in ranked.best(q, 5)] for q in questions]
+    _, rows, _, gaps = coverage
+    ranked = site_coverage.index(rows, gaps)
+    monkeypatch.setattr(search, "SPANISH", site_coverage.everyday_words())
+    expected = []
+    for question in questions:
+        scores = ranked.scores(question)
+        least = site_coverage.CLOSE * max(scores)
+        expected.append([i for i in ranked.best(question, 99) if scores[i] >= least])
     assert json.loads(done.stdout) == expected
+
+
+@pytest.mark.parametrize(
+    ("asked", "label"),
+    [
+        ("rent", "Rents over time"),
+        ("arriendo", "Rents over time"),
+        ("sueldos", "Wages and hours"),
+        ("county unemployment", "Unemployment and participation"),
+        ("desempleo por condado", "Unemployment and participation"),
+        ("hurricane aid", "Disasters and federal disaster aid"),
+        ("China", "Trade in goods"),
+        ("Alemania", "Trade in goods"),
+        ("salario mínimo", "Minimum wage"),
+        ("mortgage rates", "Mortgage rates"),
+        ("snow", "Weather forecasts"),
+        ("PIB", "GDP and national accounts"),
+        ("inflation", "Consumer prices"),
+        ("pobres", "Poverty"),
+    ],
+)
+def test_everyday_words_find_the_topic_or_the_gap(coverage, monkeypatch, asked, label):
+    _, rows, _, gaps = coverage
+    index = site_coverage.index(rows, gaps)
+    monkeypatch.setattr(search, "SPANISH", site_coverage.everyday_words())
+    labels = [*(row.label for row in rows), *(gap.label for gap in NOT_COVERED)]
+    assert labels[index.best(asked, 1)[0]].startswith(label)
+
+
+def test_each_example_question_gets_its_topic(coverage):
+    _, rows, _, _ = coverage
+    asked = [
+        (row.label, row.block[f"ask_{lang}"])
+        for row in rows
+        if "tools" not in row.block
+        for lang in ("en", "es")
+    ]
+    wrong = [
+        question
+        for label, question in asked
+        if plan_query(question).topics[0].label != label
+    ]
+    assert not wrong
+
+
+def test_the_tools_page_agrees_with_the_code(coverage):
+    """A new topic needs a block in site/coverage.toml, and a new gap a Spanish name."""
+    assert site_coverage.check(*coverage) == []
+
+
+def test_what_is_out_of_date_is_named(coverage):
+    subjects, rows, tools, gaps = coverage
+    mute = SimpleNamespace(name="new_tool", description=" ", parameters={})
+    life = next(row for row in rows if row.label == "Life expectancy")
+    wrong = {**life.block, "nation": 1776, "metro": "ACS", "state": "NO_SOURCE"}
+    others = [row for row in rows if row.label not in (life.label, "Poverty")]
+    found = "\n".join(
+        site_coverage.check(
+            subjects,
+            [*others, life._replace(block=wrong)],
+            [*tools, mute],
+            {k: v for k, v in gaps.items() if k != "Home sales"}
+            | {"Closed": "Cerrado"},
+        )
+    )
+    for part in (
+        "new_tool has no description",
+        '["Poverty"]',
+        'no Spanish name for "Home sales"',
+        'names "Closed"',
+        "do not mention 1776",
+        "do not mention metro",
+        "no Source NO_SOURCE",
+    ):
+        assert part in found
+    assert len(found.splitlines()) == 7
+
+
+def test_the_tools_page_says_places_years_and_gaps(site):
+    page = (site / "tools.html").read_text(encoding="utf-8")
+    assert f"<li>Nation: {FIRST_NATION} to {LAST_NATION}</li>" in page
+    spanish = (site / "es" / "tools.html").read_text(encoding="utf-8")
+    assert f"<li>País: de {FIRST_NATION} a {LAST_NATION}</li>" in spanish
+    for gap in NOT_COVERED:
+        assert escape(gap.label) in page
+        assert escape(gap.label) not in spanish
+
+
+def test_the_tests_page_repeats_the_score_of_the_readme():
+    """60 questions the planner had not seen: written by hand, so both can differ."""
+    readme = (SITE.parent / "README.md").read_text(encoding="utf-8")
+    page = (SITE / "pages" / "tests.html").read_text(encoding="utf-8")
+    assert "Another 60 new questions scored 43" in readme
+    assert "right data for 43" in page
 
 
 def test_the_server_sends_the_logo():
