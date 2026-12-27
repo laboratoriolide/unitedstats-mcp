@@ -197,7 +197,8 @@ NEWER = "A later run can return other figures: FEMA adds disasters and updates a
 def _address(dataset: Dataset) -> str:
     # Written out, because `$` and commas are safe in this address.
     return (
-        f"{dataset.url}?" + "&".join(f"{k}={v}" for k, v in params(dataset).items())
+        f"{dataset.url}?"
+        + "&".join(f"{k}={v}" for k, v in params(dataset).items()).replace(" ", "%20")
     ).replace("$", "%24")
 
 
