@@ -29,7 +29,7 @@ from unitedstats.cdc import tools as cdc
 from unitedstats.census import tools as census
 from unitedstats.chart.tools import make_chart
 from unitedstats.cms import tools as cms
-from unitedstats.core import cache, keys
+from unitedstats.core import cache, keys, local
 from unitedstats.core.describe import describe_tools
 from unitedstats.core.messages import ClearErrorsMiddleware
 from unitedstats.core.search import ToolSearch, closest
@@ -108,7 +108,8 @@ mcp = FastMCP(
         "Information Administration (electricity, oil, natural gas, fuel prices by "
         "region and carbon dioxide from energy), the National "
         "Center for Education Statistics (school test scores), the College Scorecard "
-        "(costs, admission and results of each college) and the Bureau of "
+        "(costs, admission and results of each college, only where UnitedStats runs on "
+        "a person's own computer) and the Bureau of "
         "Justice Statistics (crime, from a survey of victims). Start with "
         "plan_query: it names the calls that answer a question. search_tools finds a "
         "single tool. Run either's tools with call_tool; calling them by "
@@ -288,8 +289,26 @@ def offer_with_keys(given: Mapping[str, str]) -> None:
             closest.tools.append(added)
 
 
+# The College Scorecard's site answers HTTP 403 to some cloud machines, ours among them.
+LOCAL_ONLY = {
+    "scorecard_search_colleges",
+    "scorecard_get_colleges",
+    "scorecard_compare_state",
+}
+
+
+def leave_out_local_only() -> None:
+    """Take out the tools that work only on a person's own computer."""
+    local.web_server = True
+    mcp.disable(names=LOCAL_ONLY)
+    clear_errors.names[:] = [n for n in clear_errors.names if n not in LOCAL_ONLY]
+    closest.tools[:] = [tool for tool in closest.tools if tool.name not in LOCAL_ONLY]
+
+
 def main() -> None:
     chosen = settings.read()
+    if chosen.transport == "http":
+        leave_out_local_only()
     offer_with_keys(chosen.keys)
     cache.set_limit(chosen.cache_mb)
     files.folder, files.public_url = chosen.export_dir, chosen.public_url

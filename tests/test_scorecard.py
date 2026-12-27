@@ -129,6 +129,37 @@ def test_a_page_without_the_link_is_an_error(published):
         get(HARVARD)
 
 
+ON_THE_WEB = """
+import asyncio
+from fastmcp import Client
+from unitedstats.server import leave_out_local_only, mcp
+
+async def main():
+    leave_out_local_only()
+    async with Client(mcp) as client:
+        question = "What is the graduation rate of Ohio State University?"
+        plan = await client.call_tool("plan_query", {"question": question})
+        gap = plan.structured_content["not_covered"][0]
+        assert gap["agency"] == "Department of Education", plan
+        assert "own computer" in str(plan.structured_content["guidance"])
+        found = await client.call_tool("search_tools", {"query": "college admission rate"})
+        assert "scorecard_" not in str(found), found
+        call = {"name": "scorecard_get_colleges", "arguments": {"colleges": ["1"]}}
+        answer = await client.call_tool("call_tool", call, raise_on_error=False)
+        assert answer.is_error and "There is no tool" in str(answer), answer
+
+asyncio.run(main())
+"""
+
+
+def test_a_web_server_leaves_the_college_tools_out_and_says_why():
+    # In a process of its own, because it changes the server for good.
+    run = subprocess.run(
+        [sys.executable, "-c", ON_THE_WEB], check=False, capture_output=True, text=True
+    )
+    assert run.returncode == 0, run.stderr
+
+
 def test_check_answer_reads_the_figures():
     cited = [
         CitedFigure(
