@@ -125,7 +125,7 @@ SERIES_IDS = (
     "2025; 'victimization/rate/Robbery' (or number, percent_reported) for the reports up "
     "to 2024; 'violent-crime/all' (or reported) since 1993; 'victimization-by/age/Total "
     "violent crime/18-24'. "
-    "scorecard, with its key: 'graduation_rate/204796', a measure of "
+    "scorecard: 'graduation_rate/204796', a measure of "
     "scorecard_get_colleges and the college's ID, by the `period` of the figure. "
     "fbi: 'offenses/homicide/US' (or rate, clearances, share_solved), with a state or "
     "an agency's code such as RI0040900 in place of US, by month. "

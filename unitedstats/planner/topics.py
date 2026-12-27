@@ -4856,7 +4856,6 @@ TOPICS = (
         asks=said(wording.COLLEGE_FACTS),
         unless=wording.NOT_ONE_COLLEGE,
         takes=("state", "city"),
-        key="DATA_GOV_API_KEY",
     ),
     Topic(
         "Medicare enrollment",
@@ -5346,6 +5345,14 @@ NOT_COVERED = (
         "https://nces.ed.gov/",
         asks=said(wording.HOW_MANY_STUDENTS),
         unless=f"{wording.ENROLLED}|{wording.OF_ONE_COLLEGE}",
+    ),
+    Gap(
+        "College tuition and costs in past years (here, only the newest of each college)",
+        (),
+        "National Center for Education Statistics",
+        "https://nces.ed.gov/programs/digest/d24/tables/dt24_330.10.asp",
+        asks=said(wording.COLLEGE_COSTS_OVER_TIME),
+        on_fred=True,
     ),
     Gap(
         "Weather forecasts, daily or city weather, and snowfall",

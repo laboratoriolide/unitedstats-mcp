@@ -519,6 +519,17 @@ nation = "TEST_SCORES"
 state = "TEST_SCORES"
 also = ["nces_compare_states"]
 
+["Colleges: costs, admission, graduation, debt and later earnings"]
+subject = "safety"
+es = "Universidades: costos, admisión, graduación, deuda e ingresos posteriores"
+words = "tuition university scholarship matrícula colegiatura"
+ask_en = "What is the graduation rate of Ohio State University?"
+ask_es = "¿Cuánto cuesta la matrícula en la Universidad de Harvard?"
+state = "newest"
+also = ["scorecard_search_colleges", "scorecard_get_colleges", "scorecard_compare_state"]
+note_en = "Each college by itself. There are no national totals."
+note_es = "Cada universidad por separado. No hay totales del país."
+
 ["Crime, from a survey of victims"]
 subject = "safety"
 es = "Delitos, según una encuesta a hogares"

@@ -136,6 +136,12 @@ en = "Average scores and achievement levels in reading and mathematics (NAEP, th
 es = "Puntajes promedio y niveles de logro en lectura y matemáticas (NAEP, la Libreta de Calificaciones de la Nación), para el país y los estados."
 
 [[sources]]
+prefix = "scorecard_"
+name = "Department of Education, College Scorecard"
+en = "What each college costs, whom it admits, how many of its students graduate, what they borrow and what they earn later. Compare up to 10 colleges, or those of a state."
+es = "Cuánto cuesta cada universidad, a quién admite, cuántos de sus estudiantes se gradúan, cuánto se endeudan y cuánto ganan después. Compara hasta 10 universidades, o las de un estado."
+
+[[sources]]
 prefix = "bjs_"
 name = "Bureau of Justice Statistics"
 en = "Violent and property crime in the whole country, from a survey that asks households about the crimes they suffered, by kind of crime and group of victims, with margins of error."
@@ -448,6 +454,7 @@ tool = "ncua_get_credit_union_totals"
 "Health of children, and health measured by examination" = "Salud infantil y salud medida con exámenes médicos"
 "Hate crimes, identity theft, police and prisons" = "Delitos de odio, robo de identidad, policía y prisiones"
 "Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula, tasas de graduación y otras pruebas (SAT, ACT, PISA)"
+"College tuition and costs in past years (here, only the newest of each college)" = "Matrícula y costos universitarios de años pasados (aquí, solo lo más reciente de cada universidad)"
 "Weather forecasts, daily or city weather, and snowfall" = "Pronóstico del tiempo, clima diario o por ciudad, y nevadas"
 "Home sales" = "Ventas de casas"
 "Weekly claims for unemployment insurance, and who gets it" = "Solicitudes semanales del seguro de desempleo y quiénes lo reciben"

@@ -1,7 +1,7 @@
 """Python and R scripts for the College Scorecard tools.
 
-They read the key from the environment and send it as the tools do, in a header. The
-address holds only what passed the tool's checks.
+They find the newest file on the department's page, as the tools do. The page has no
+other edition, so a script run later can read a newer one.
 """
 
 import json
@@ -10,13 +10,11 @@ from datetime import UTC, datetime
 
 from pydantic import ConfigDict, validate_call
 
-from unitedstats.core import keys
 from unitedstats.reproduce.schemas import ReproductionCode, Script
-from unitedstats.scorecard import client, colleges, constants
+from unitedstats.scorecard import colleges, constants
 from unitedstats.scorecard.constants import (
     ABOUT,
     FEW_STUDENTS,
-    KEY,
     Control,
     Degree,
     Measure,
@@ -29,81 +27,76 @@ PYTHON = """\
 {header}
 # 0. Setup ----
 
-import json
-import os
+import re
 import urllib.request
+import zipfile
 from pathlib import Path
 
 import openpyxl
 import polars as pl
 
-KEY = os.environ.get("{key}", "").strip()
-if not KEY:
-    raise SystemExit("Set {key} to your own free key: {signup}")
-URL = "{url}"
+PAGE = "{page}"
+LINK = r"{link}"
 DICTIONARY = "{dictionary}"
-# Measure, field with its value, field with its number of students, name in the
-# dictionary, and what to multiply by. Some have a second field, for other colleges.
+# Measure, column with its value, column with its number of students, and what to
+# multiply by. Some have a second column, for other colleges.
 MEASURES = [
 {python_measures}
 ]
 
-# 1. Fetch, keeping the raw replies ----
+# 1. Fetch ----
 
 raw_dir = Path("data/raw")
 raw_dir.mkdir(parents=True, exist_ok=True)
 
 
-def fetch(url, name, headers):
-    headers = {{"User-Agent": "unitedstats-script", **headers}}
-    request = urllib.request.Request(url, headers=headers)
+def download(url):
+    request = urllib.request.Request(url, headers={{"User-Agent": "unitedstats-script"}})
     with urllib.request.urlopen(request, timeout=120) as response:
-        (raw_dir / name).write_bytes(response.read())
-    return raw_dir / name
+        return response.read()
 
 
-# The API gives up to 100 colleges in each page.
-colleges, page, total = [], 0, 1
-while len(colleges) < total and page < {max_pages}:
-    path = fetch(f"{{URL}}&page={{page}}", f"page-{{page}}.json", {{"X-Api-Key": KEY}})
-    reply = json.loads(path.read_text(encoding="utf-8"))
-    colleges, page = colleges + reply["results"], page + 1
-    total = reply["metadata"]["total"]
+# The name of the file has the date of its edition.
+link = re.search(LINK, download(PAGE).decode("utf-8", "replace"))
+if link is None:
+    raise SystemExit(f"{{PAGE}} no longer links to the file")
+path = raw_dir / link[0].rsplit("/", 1)[1]
+path.write_bytes(download(link[0]))
+print("Edition:", path.name)
+with zipfile.ZipFile(path) as archive:
+    member = next(n for n in archive.namelist() if re.fullmatch(r"[^/]+[.]csv", n))
+    columns = ["UNITID", "INSTNM", "STABBR", "PREDDEG", "CONTROL", "CURROPER"]
+    columns += [column for m in MEASURES for column in m[1:3] if column]
+    table = pl.read_csv(
+        archive.read(member), columns=columns, infer_schema=False, encoding="utf8-lossy"
+    )
 
 # The dictionary says the students and years behind each measure.
-path = fetch(DICTIONARY, "dictionary.xlsx", {{}})
+path = raw_dir / "CollegeScorecardDataDictionary.xlsx"
+path.write_bytes(download(DICTIONARY))
 sheet = openpyxl.load_workbook(path, read_only=True)["{sheet}"]
 groups = {{row[0]: row[1] for row in sheet.iter_rows(values_only=True)}}
 
-# 2. Prepare. An empty value is withheld or not reported, never a zero ----
+# 2. Prepare. PS is withheld for privacy and NA not reported: neither is a zero ----
 
-rows = []
-for college in colleges:
-    for measure, field, students, variable, times in MEASURES:
-        value = college[field]
-        rows.append(
-            {{
-                "id": college["id"],
-                "name": college["school.name"],
-                "measure": measure,
-                "value": None if value is None else round(value * times, 2),
-                "students": college.get(students),
-                "group": None if value is None else groups[variable],
-            }}
-        )
-data = pl.DataFrame(
-    rows,
-    schema={{
-        "id": pl.Int64,
-        "name": pl.String,
-        "measure": pl.String,
-        "value": pl.Float64,
-        "students": pl.Int64,
-        "group": pl.String,
-    }},
-    strict=False,
+
+def number(column):
+    return pl.col(column).cast(pl.Float64, strict=False)
+
+
+{choose}
+data = pl.concat(
+    table.select(
+        id=pl.col("UNITID").cast(pl.Int64),
+        name="INSTNM",
+        measure=pl.lit(measure),
+        value=(number(column) * times).round(2),
+        students=(number(students) if students else pl.lit(None)).cast(pl.Int64),
+        group=pl.when(number(column).is_not_null()).then(pl.lit(groups[column])),
+    )
+    for measure, column, students, times in MEASURES
 )
-# Of the two fields that some measures have, keep the one with a value.
+# Of the two columns that some measures have, keep the one with a value.
 data = data.sort(pl.col("value").is_null(), maintain_order=True).unique(
     ["id", "measure"], keep="first", maintain_order=True
 )
@@ -117,71 +110,74 @@ R = """\
 
 library(dplyr)
 library(httr2)
-library(jsonlite)
 library(readxl)
 
-key <- trimws(Sys.getenv("{key}"))
-if (key == "") {{
-  stop("Set {key} to your own free key: {signup}")
-}}
-url <- "{url}"
+page <- "{page}"
+link <- "{r_link}"
 dictionary <- "{dictionary}"
-# Measure, field with its value, field with its number of students, name in the
-# dictionary, and what to multiply by. Some have a second field, for other colleges.
+# Measure, column with its value, column with its number of students, and what to
+# multiply by. Some have a second column, for other colleges.
 measures <- tribble(
-  ~measure, ~field, ~students, ~variable, ~times,
+  ~measure, ~column, ~students, ~times,
 {r_measures}
 )
 
-# 1. Fetch, keeping the raw replies ----
+# 1. Fetch ----
 
 dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
 
-# The API gives up to 100 colleges in each page.
-colleges <- tibble()
-page <- 0
-total <- 1
-while (nrow(colleges) < total && page < {max_pages}) {{
-  path <- paste0("data/raw/page-", page, ".json")
-  request(paste0(url, "&page=", page)) |>
+download <- function(url, path) {{
+  request(url) |>
     req_user_agent("unitedstats-script") |>
-    req_headers("X-Api-Key" = key, .redact = "X-Api-Key") |>
-    req_perform() |>
-    resp_body_raw() |>
-    writeBin(path)
-  reply <- fromJSON(path)
-  colleges <- bind_rows(colleges, reply$results)
-  total <- reply$metadata$total
-  page <- page + 1
+    req_perform(path = path)
+  path
 }}
 
+# The name of the file has the date of its edition.
+html <- paste(readLines(download(page, tempfile()), warn = FALSE), collapse = " ")
+url <- regmatches(html, regexpr(link, html))
+if (length(url) == 0) stop(page, " no longer links to the file")
+message("Edition: ", basename(url))
+path <- download(url, file.path("data/raw", basename(url)))
+member <- grep("^[^/]+[.]csv$", unzip(path, list = TRUE)$Name, value = TRUE)
+file <- unzip(path, member, exdir = tempdir())
+
+# The file has over 3,000 columns. "NULL" skips those that are not needed.
+header <- scan(
+  file, "", sep = ",", nlines = 1, quiet = TRUE, fileEncoding = "UTF-8-BOM"
+)
+columns <- c(
+  "UNITID", "INSTNM", "STABBR", "PREDDEG", "CONTROL", "CURROPER",
+  measures$column, measures$students
+)
+table <- read.csv(
+  file, header = FALSE, skip = 1, col.names = header, check.names = FALSE,
+  colClasses = if_else(header %in% columns, "character", "NULL"),
+  na.strings = c("NA", "PS"), encoding = "UTF-8"
+)
+
 # The dictionary says the students and years behind each measure.
-request(dictionary) |>
-  req_user_agent("unitedstats-script") |>
-  req_perform(path = "data/raw/dictionary.xlsx")
 groups <- read_excel(
-  "data/raw/dictionary.xlsx",
+  download(dictionary, "data/raw/CollegeScorecardDataDictionary.xlsx"),
   sheet = "{sheet}", col_types = "text"
 )
 
-# 2. Prepare. An empty value is withheld or not reported, never a zero ----
+# 2. Prepare. PS is withheld for privacy and NA not reported: neither is a zero ----
 
+{r_choose}
 data <- lapply(seq_len(nrow(measures)), \\(i) {{
   one <- measures[i, ]
-  students <- if (one$students == "") NA else colleges[[one$students]]
   tibble(
-    id = colleges$id,
-    name = colleges$school.name,
+    id = as.integer(table$UNITID),
+    name = table$INSTNM,
     measure = one$measure,
-    value = round(as.numeric(colleges[[one$field]]) * one$times, 2),
-    students = as.integer(students),
-    group = if_else(
-      is.na(value), NA, groups[[2]][match(one$variable, groups[[1]])]
-    )
+    value = round(as.numeric(table[[one$column]]) * one$times, 2),
+    students = as.integer(if (one$students == "") NA else table[[one$students]]),
+    group = if_else(is.na(value), NA, groups[[2]][match(one$column, groups[[1]])])
   )
 }}) |>
   bind_rows() |>
-  # Of the two fields that some measures have, keep the one with a value.
+  # Of the two columns that some measures have, keep the one with a value.
   arrange(is.na(value)) |>
   distinct(id, measure, .keep_all = TRUE)
 {prepare}
@@ -189,69 +185,55 @@ print(data)
 """
 
 
-def _measures(chosen: Sequence[Measure]) -> list[tuple[str, str, str, str, int]]:
-    return [
-        (m, s.field, s.students, s.variable, 100 if ABOUT[m].unit == "Percent" else 1)
-        for m in chosen
-        for s in ABOUT[m].sources
-    ]
-
-
 def _code(
     tool: str,
     title: str,
-    query: dict[str, str],
     measures: Sequence[Measure],
+    choose: tuple[str, str],
     prepare: tuple[str, str],
     notes: list[str],
 ) -> ReproductionCode:
-    fields = ["id", "school.name"]
-    lines = _measures(measures)
-    fields += [field for line in lines for field in line[1:3] if field]
-    url = client.address(
-        {**query, "fields": ",".join(fields), "per_page": str(constants.PER_PAGE)}
-    )
-    signup = keys.KEYS[KEY].signup
     header = (
         f"# {title}\n"
         f"# Written by UnitedStats ({tool}) on {datetime.now(UTC):%Y-%m-%d}\n"
-        f"# Source: {constants.AGENCY}\n"
+        f"# {constants.NOTICE}\n"
         f"# {constants.PAGE}\n"
-        f"# It needs your own free key, in the environment variable {KEY}:\n"
-        f"# {signup}\n"
-        "# Output: `data`, and the raw replies in data/raw/\n"
+        "# Output: `data`, and the files in data/raw/\n"
     )
+    listed = [
+        ", ".join(
+            map(json.dumps, (m, *s, 100 if ABOUT[m].unit == "Percent" else 1)),
+        )
+        for m in measures
+        for s in ABOUT[m].sources
+    ]
     common = {
         "header": header,
-        "key": KEY,
-        "signup": signup,
-        "url": url,
+        "page": constants.PAGE,
         "dictionary": constants.DICTIONARY,
         "sheet": constants.DICTIONARY_SHEET,
-        "max_pages": constants.MAX_PAGES,
     }
-    listed = [", ".join(map(json.dumps, line)) for line in lines]
     python = PYTHON.format(
         **common,
+        link=constants.LINK,
         python_measures="\n".join(f"    ({line})," for line in listed),
+        choose=choose[0],
         prepare=prepare[0].strip("\n"),
     )
     r = R.format(
         **common,
+        r_link=constants.LINK.replace("\\d", "[0-9]").replace("\\.", "[.]"),
         r_measures=",\n".join(f"  {line}" for line in listed),
+        r_choose=choose[1],
         prepare=prepare[1].strip("\n"),
     )
     units = "; ".join(f"{m}, {ABOUT[m].unit.lower()}" for m in measures)
     return ReproductionCode(
         tool=tool,
-        source_url=url,
+        source_url=constants.PAGE,
         scripts=[
             Script(language="python", code=python, packages=["openpyxl", "polars"]),
-            Script(
-                language="r",
-                code=r,
-                packages=["dplyr", "httr2", "jsonlite", "readxl"],
-            ),
+            Script(language="r", code=r, packages=["dplyr", "httr2", "readxl"]),
         ],
         notes=[
             f"Units: {units}.",
@@ -259,8 +241,8 @@ def _code(
             colleges.YEARS,
             *notes,
             (
-                "A later run can return other figures: the department updates them a few "
-                "times a year."
+                "It reads the newest edition, and prints its file, whose name ends in "
+                "the month, day and year. A later one can have other figures."
             ),
         ],
     )
@@ -304,8 +286,11 @@ def colleges_scripts(
     return _code(
         "scorecard_get_colleges",
         "Costs, admission and results of US colleges",
-        client.ids_query(ids),
         chosen,
+        (
+            f'table = table.filter(pl.col("UNITID").cast(pl.Int64).is_in([{text}]))',
+            f"table <- table |> filter(UNITID %in% c({text}))",
+        ),
         (COLLEGES_PY.format(ids=f"[{text}]"), COLLEGES_R.format(ids=text)),
         _warnings(chosen),
     )
@@ -334,13 +319,27 @@ def state_scripts(
     order: Order = "highest",
     limit: int = 25,
 ) -> ReproductionCode:
-    query, code = colleges.compare_query(state, degree, control)
+    asked = colleges.kind(state, degree, control)
+    # Open colleges of the state, by the undergraduate award that they give most.
+    codes = {
+        "STABBR": asked.state,
+        "PREDDEG": asked.main_degree,
+        "CURROPER": 1,
+        **({} if asked.control is None else {"CONTROL": asked.control}),
+    }
     highest = order == "highest"
     return _code(
         "scorecard_compare_state",
-        f"Colleges of {code}: {measure}",
-        query,
+        f"Colleges of {asked.state}: {measure}",
         [measure],
+        (
+            "table = table.filter("
+            + ", ".join(f'pl.col("{c}") == "{v}"' for c, v in codes.items())
+            + ")",
+            "table <- table |> filter("
+            + ", ".join(f'{c} == "{v}"' for c, v in codes.items())
+            + ")",
+        ),
         (
             STATE_PY.format(few=FEW_STUDENTS, descending=highest),
             STATE_R.format(

@@ -842,6 +842,10 @@ NOT_DRAWN = {
     "census_get_api_data": "It does not say the unit of each variable.",
     "calc_acs_total": "It returns one figure. Write it with its margin of error.",
     "calc_difference_test": "It returns the result of a test, not a series.",
+    "scorecard_get_colleges": "Its measures have different units and years.",
+    "scorecard_compare_state": (
+        "One figure does not rank colleges by quality, and a chart would look like it."
+    ),
     "nyfed_get_target_changes": (
         "It lists only the days of a change. nyfed_get_rates with EFFR gives a series."
     ),
