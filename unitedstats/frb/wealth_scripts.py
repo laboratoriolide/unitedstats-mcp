@@ -92,7 +92,6 @@ R = """\
 
 library(dplyr)
 library(httr2)
-library(readr)
 
 url <- "{url}"
 file <- "dfa-{word}"
@@ -111,7 +110,7 @@ path <- "data/raw/dfa.zip"
 request(url) |>
   req_user_agent("unitedstats-script") |>
   req_perform(path = path)
-levels <- read_csv(unz(path, paste0(file, "-levels.csv")), show_col_types = FALSE)
+levels <- read.csv(unz(path, paste0(file, "-levels.csv")), check.names = FALSE)
 
 # 2. Prepare ----
 
@@ -198,7 +197,7 @@ def wealth_scripts(
                         for name, parts in combined.items()
                     ),
                 ),
-                packages=["dplyr", "httr2", "readr"],
+                packages=["dplyr", "httr2"],
             ),
         ],
         notes=[
