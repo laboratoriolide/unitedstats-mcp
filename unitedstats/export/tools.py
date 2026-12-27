@@ -5,6 +5,7 @@ from fastmcp import Context
 from fastmcp.tools import tool
 
 from unitedstats.core.errors import InvalidInput
+from unitedstats.core.messages import find_name
 from unitedstats.export import files, workbook
 from unitedstats.export.schemas import ExportResult, Sheet
 
@@ -23,6 +24,9 @@ async def export_excel(
     link that lasts one hour, and anyone who has the link can open it.
     """
     files.check()
+    # Exports inside exports would run many calls for the price of one.
+    if find_name(tool_name, ["export_excel"]):
+        raise InvalidInput("export_excel needs the name of a data tool, not its own.")
     # Through call_tool, so that names and arguments get the usual clear errors.
     result = await ctx.fastmcp.call_tool(
         "call_tool", {"name": tool_name, "arguments": arguments}
