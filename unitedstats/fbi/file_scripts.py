@@ -196,10 +196,12 @@ dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
 
 # 1. Fetch, keeping the raw files ----
 
-# The site does not answer at times, so try up to three times.
+# The site does not answer at times, so try up to three times. It can take longer to
+# connect than the 10 seconds that R allows.
 ask <- function(url) {{
   request(url) |>
     req_user_agent("unitedstats-script") |>
+    req_options(connecttimeout = 60) |>
     req_retry(
       max_tries = 3,
       retry_on_failure = TRUE,
