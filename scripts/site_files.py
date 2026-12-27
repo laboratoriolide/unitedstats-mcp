@@ -10,7 +10,7 @@ from html import escape
 from typing import Any
 from urllib.parse import urlsplit
 
-from unitedstats.planner.topics import NOT_COVERED
+from scripts.site_coverage import LACKS
 
 PUBLIC_SERVER = (
     "https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp"
@@ -153,9 +153,7 @@ def llms(
         ),
         sources="\n\n".join(sources),
         shared=tool_lines(rest),
-        gaps="\n".join(
-            f"- {gap.label}: [{gap.agency}]({gap.url})" for gap in NOT_COVERED
-        ),
+        gaps="\n".join(f"- {gap.label}: [{gap.agency}]({gap.url})" for gap in LACKS),
     )
 
 

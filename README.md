@@ -1010,7 +1010,7 @@ Each agency is a folder like `unitedstats/bls/`: `client.py` fetches and checks,
 7. In `benchmark/questions.py`, replace `waiting_for` with `compute` in the checks the agency can now answer.
 8. Describe it in English and Spanish in `site/content.toml`, for the website. Its tools and its `NOTICE` appear there by themselves.
 9. Say how its answers are drawn in `unitedstats/chart/shapes.py`.
-10. Give each new topic a block in `site/coverage.toml`: its name in Spanish, a question to ask, its places and its years. The website is not built without it. If a gap is new, add its Spanish name to `[gaps]` in `site/content.toml`; if one is gone, remove it there.
+10. Give each new topic a block in `site/coverage.toml`: its name in Spanish, a question to ask, its places and its years. The website is not built without it. If a gap is new, or a topic needs a person's own key, add its Spanish name to `[gaps]` in `site/content.toml`; if one is gone, remove it there.
 
 Every result with figures carries a `Provenance` block and a citation. Searches, which only name series, places or datasets, need not. The weekly workflow runs every `scripts/live_check*.py`, so a new one needs no other setup. Errors are raised, never returned.
 

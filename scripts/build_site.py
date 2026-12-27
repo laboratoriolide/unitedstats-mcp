@@ -31,7 +31,6 @@ from unitedstats.calc.tools import calc_difference_test
 from unitedstats.cdc import health_measures
 from unitedstats.census.tools import census_get_acs
 from unitedstats.planner.tools import plan_query
-from unitedstats.planner.topics import NOT_COVERED
 from unitedstats.reproduce.tools import BUILDERS, reproduce_code
 from unitedstats.server import mcp
 
@@ -248,7 +247,7 @@ def coverage_values(found: dict[str, Any], content: Any, lang: str) -> dict[str,
         "place_options": site_coverage.place_options(lang),
         "place_rules": site_coverage.place_rules(),
         "subject_groups": site_coverage.subject_groups(subjects, rows, lang),
-        "gap_count": str(len(NOT_COVERED)),
+        "gap_count": str(len(site_coverage.LACKS)),
         "gap_rows": site_coverage.gap_rows(len(rows), gaps, lang),
         "search_index": site_coverage.search_index(rows, gaps),
     }
@@ -428,7 +427,7 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
             f'<li lang="{lang}">'
             f"{escape(gap.label if lang == 'en' else content['gaps'][gap.label])}: "
             f'<a href="{gap.url}" lang="en">{escape(gap.agency)}</a></li>'
-            for gap in NOT_COVERED
+            for gap in site_coverage.LACKS
         ),
         "tally": "".join(f'<i class="{s.lower()}"></i>' for _, s in found["benchmark"]),
         "range_rows": range_row(before, lang) + range_row(after, lang),

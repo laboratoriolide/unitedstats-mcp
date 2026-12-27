@@ -16,7 +16,7 @@ from typing import Any, NamedTuple
 
 from unitedstats.census import questions
 from unitedstats.census.constants import STATE_FIPS
-from unitedstats.core import search
+from unitedstats.core import keys, search
 from unitedstats.dhs.constants import DEMONYMS
 from unitedstats.planner import nearest, spanish, topics
 from unitedstats.planner.dates import Source
@@ -43,6 +43,19 @@ PLACES = {
         "banks?|credit unions?",
     ),
 }
+# The topics that a person's own key turns on are gaps for everyone else, and point to
+# where to get the key.
+LOCKED = tuple(
+    topics.Gap(
+        topic.label,
+        topic.terms,
+        keys.KEYS[topic.key].agency,
+        keys.KEYS[topic.key].signup,
+    )
+    for topic in topics.TOPICS
+    if topic.key
+)
+LACKS = (*topics.NOT_COVERED, *LOCKED)
 # Shares of the best match under which the others are left out.
 CLOSE = 0.3
 
@@ -114,19 +127,19 @@ def check(
         if not (tool.description or "").strip()
     ]
     named = {row.label for row in rows}
-    known = {topic.label for topic in topics.TOPICS}
+    known = {topic.label for topic in topics.TOPICS if not topic.key}
     problems += [
         f'site/coverage.toml has no block ["{label}"] for this topic of the planner.'
         for label in sorted(known - named)
     ]
     problems += [
         f'site/content.toml has no Spanish name for "{gap.label}" in [gaps].'
-        for gap in topics.NOT_COVERED
+        for gap in LACKS
         if gap.label not in gaps
     ]
-    listed = {gap.label for gap in topics.NOT_COVERED}
+    listed = {gap.label for gap in LACKS}
     problems += [
-        f'site/content.toml names "{label}" in [gaps], and NOT_COVERED does not.'
+        f'site/content.toml names "{label}" in [gaps], and the planner does not.'
         for label in gaps
         if label not in listed
     ]
@@ -251,16 +264,16 @@ def place_rules() -> str:
 
 def gap_rows(start: int, names: dict[str, str], lang: str) -> str:
     """The gaps, numbered after the topics as in the search index."""
-    no, see = {
-        "en": ("Not covered:", "Look at:"),
-        "es": ("Sin datos:", "Mira en:"),
+    lacks, look, locked, get_key = {
+        "en": ("Not covered:", "Look at:", "Needs a key:", "Free key:"),
+        "es": ("Sin datos:", "Mira en:", "Necesita una clave:", "Clave gratuita:"),
     }[lang]
     return "".join(
         f'<li class="gap" data-n="{start + n}"><h3>'
-        f'<span class="no">{no}</span> '
+        f'<span class="no">{locked if gap in LOCKED else lacks}</span> '
         f"{escape(gap.label if lang == 'en' else names[gap.label])}</h3>"
-        f'<p>{see} <a href="{gap.url}" lang="en">{escape(gap.agency)}</a></p></li>'
-        for n, gap in enumerate(topics.NOT_COVERED)
+        f'<p>{get_key if gap in LOCKED else look} <a href="{gap.url}" lang="en">{escape(gap.agency)}</a></p></li>'
+        for n, gap in enumerate(LACKS)
     )
 
 
@@ -312,7 +325,7 @@ def _texts(rows: Sequence[Row], gaps: dict[str, str]) -> list[str]:
             f"{' '.join(place for place in PLACES if place in block)} "
             f"{block.get('words', '')}"
         )
-    for gap in topics.NOT_COVERED:
+    for gap in LACKS:
         names = f"{gap.label} {gaps[gap.label]} " * search.NAME_WEIGHT
         texts.append(f"{names} {words(gap.label)}")
     return texts

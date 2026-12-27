@@ -18,7 +18,6 @@ from scripts.build_site import REPO, SERVER_URL, SITE, SITE_URL, build
 from unitedstats.cdc.life import FIRST_NATION, LAST_NATION
 from unitedstats.core import search
 from unitedstats.planner.tools import plan_query
-from unitedstats.planner.topics import NOT_COVERED
 from unitedstats.server import mcp
 
 PAGES = [
@@ -230,7 +229,7 @@ def test_everyday_words_find_the_topic_or_the_gap(coverage, monkeypatch, asked, 
     _, rows, _, gaps = coverage
     index = site_coverage.index(rows, gaps)
     monkeypatch.setattr(search, "SPANISH", site_coverage.everyday_words())
-    labels = [*(row.label for row in rows), *(gap.label for gap in NOT_COVERED)]
+    labels = [*(row.label for row in rows), *(gap.label for gap in site_coverage.LACKS)]
     assert labels[index.best(asked, 1)[0]].startswith(label)
 
 
@@ -288,7 +287,7 @@ def test_the_tools_page_says_places_years_and_gaps(site):
     assert f"<li>Nation: {FIRST_NATION} to {LAST_NATION}</li>" in page
     spanish = (site / "es" / "tools.html").read_text(encoding="utf-8")
     assert f"<li>País: de {FIRST_NATION} a {LAST_NATION}</li>" in spanish
-    for gap in NOT_COVERED:
+    for gap in site_coverage.LACKS:
         assert escape(gap.label) in page
         assert escape(gap.label) not in spanish
 
