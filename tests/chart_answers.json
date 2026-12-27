@@ -1,0 +1,1094 @@
+{
+ "budget": {
+  "tool": "treasury_get_budget",
+  "arguments": {},
+  "answer": {
+   "units": "U.S. dollars",
+   "citation": "U.S. Department of the Treasury, Fiscal Data, Monthly Treasury Statement, Table 1, https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/summary-of-receipts-and-outlays-of-the-u-s-government, data through 2026-11, retrieved 2026-12-26.",
+   "warnings": [
+    "Dollars of each period, not adjusted for inflation.",
+    "FY2027 is not over: it covers 2 of 12 months. Do not compare it with a full year.",
+    "Later statements revise earlier months, so a total can differ from the one announced at the time. Pass `statement` to see the figures of that time."
+   ],
+   "provenance": {
+    "source": "treasury-fiscal-data-api",
+    "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_1?fields=record_date,src_line_nbr,classification_desc,record_type_cd,sequence_number_cd,current_month_gross_rcpt_amt,current_month_gross_outly_amt,current_month_dfct_sur_amt&sort=record_date,src_line_nbr&page[size]=10000&page[number]=1",
+    "queried_at": "2026-12-26T13:28:55.344168Z",
+    "cached": false,
+    "limits": null,
+    "licence": "Free to copy, adapt, redistribute or otherwise use, for non-commercial and commercial purposes.",
+    "notice": null
+   },
+   "rows": [
+    {
+     "period": "FY2027",
+     "receipts": 726039585848.68,
+     "outlays": 1312680832203.19,
+     "deficit": 586641246354.51,
+     "months": 2,
+     "statement": "2026-11"
+    },
+    {
+     "period": "FY2026",
+     "receipts": 5403327905593.58,
+     "outlays": 7391653677665.93,
+     "deficit": 1988325772072.35,
+     "months": 12,
+     "statement": "2026-11"
+    },
+    {
+     "period": "FY2025",
+     "receipts": 5234616472030.91,
+     "outlays": 7009985661849.26,
+     "deficit": 1775369189818.35,
+     "months": 12,
+     "statement": "2026-09"
+    },
+    {
+     "period": "FY2024",
+     "receipts": 4918105525514.85,
+     "outlays": 6734895725143.06,
+     "deficit": 1816790199628.21,
+     "months": 12,
+     "statement": "2025-09"
+    }
+   ]
+  }
+ },
+ "naep": {
+  "tool": "nces_get_test_scores",
+  "arguments": {
+   "subject": "mathematics",
+   "grade": 8,
+   "places": [
+    "United States",
+    "Massachusetts",
+    "Texas"
+   ],
+   "start_year": 1990
+  },
+  "answer": {
+   "subject": "mathematics",
+   "grade": 8,
+   "measure": "average_score",
+   "units": "Average score on a scale from 0 to 500",
+   "rows": [
+    {
+     "place": "United States",
+     "year": 2024,
+     "value": 273.83,
+     "published_as": 274,
+     "standard_error": 0.34,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2022,
+     "value": 274.27,
+     "published_as": 274,
+     "standard_error": 0.32,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2019,
+     "value": 282.0,
+     "published_as": 282,
+     "standard_error": 0.27,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2017,
+     "value": 282.84,
+     "published_as": 283,
+     "standard_error": 0.26,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2015,
+     "value": 282.22,
+     "published_as": 282,
+     "standard_error": 0.3,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2013,
+     "value": 284.61,
+     "published_as": 285,
+     "standard_error": 0.26,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2011,
+     "value": 283.85,
+     "published_as": 284,
+     "standard_error": 0.2,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2009,
+     "value": 282.91,
+     "published_as": 283,
+     "standard_error": 0.3,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2007,
+     "value": 281.35,
+     "published_as": 281,
+     "standard_error": 0.27,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2005,
+     "value": 278.82,
+     "published_as": 279,
+     "standard_error": 0.18,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2003,
+     "value": 277.56,
+     "published_as": 278,
+     "standard_error": 0.26,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2000,
+     "value": 273.1,
+     "published_as": 273,
+     "standard_error": 0.83,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 2000,
+     "value": 275.47,
+     "published_as": 275,
+     "standard_error": 0.78,
+     "accommodations": false,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 1996,
+     "value": 270.46,
+     "published_as": 270,
+     "standard_error": 0.94,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "United States",
+     "year": 1996,
+     "value": 271.96,
+     "published_as": 272,
+     "standard_error": 1.06,
+     "accommodations": false,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2024,
+     "value": 269.39,
+     "published_as": 269,
+     "standard_error": 1.51,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2022,
+     "value": 272.67,
+     "published_as": 273,
+     "standard_error": 1.28,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2019,
+     "value": 279.65,
+     "published_as": 280,
+     "standard_error": 1.01,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2017,
+     "value": 282.32,
+     "published_as": 282,
+     "standard_error": 1.36,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2015,
+     "value": 283.79,
+     "published_as": 284,
+     "standard_error": 1.21,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2013,
+     "value": 288.2,
+     "published_as": 288,
+     "standard_error": 1.0,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2011,
+     "value": 290.35,
+     "published_as": 290,
+     "standard_error": 0.95,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2009,
+     "value": 286.69,
+     "published_as": 287,
+     "standard_error": 1.26,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2007,
+     "value": 285.87,
+     "published_as": 286,
+     "standard_error": 0.99,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2005,
+     "value": 281.1,
+     "published_as": 281,
+     "standard_error": 0.62,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2003,
+     "value": 277.05,
+     "published_as": 277,
+     "standard_error": 1.13,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2000,
+     "value": 273.44,
+     "published_as": 273,
+     "standard_error": 1.65,
+     "accommodations": true,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 2000,
+     "value": 274.85,
+     "published_as": 275,
+     "standard_error": 1.47,
+     "accommodations": false,
+     "note": null
+    },
+    {
+     "place": "Texas",
+     "year": 1996,
+     "value": 270.2,
+     "published_as": 270,
+     "standard_error": 1.43,
+     "accommodations": false,
+     "note": null
+    }
+   ],
+   "changes": [
+    {
+     "place": "United States",
+     "from_year": 2022,
+     "to_year": 2024,
+     "change": -0.43,
+     "verdict": "not significantly different",
+     "p_value": 0.356
+    },
+    {
+     "place": "Massachusetts",
+     "from_year": 2022,
+     "to_year": 2024,
+     "change": -0.12,
+     "verdict": "not significantly different",
+     "p_value": 0.9535
+    },
+    {
+     "place": "Texas",
+     "from_year": 2022,
+     "to_year": 2024,
+     "change": -3.28,
+     "verdict": "not significantly different",
+     "p_value": 0.1027
+    }
+   ],
+   "no_data": [
+    "Massachusetts: 1990"
+   ],
+   "citation": "U.S. Department of Education, Institute of Education Sciences, National Center for Education Statistics, National Assessment of Educational Progress (NAEP), various years, 1990-2024 Mathematics Assessment, https://www.nationsreportcard.gov/api_documentation.aspx, retrieved 2026-12-26.",
+   "warnings": [
+    "These are samples of students. Say that a figure rose, fell or differs only where `verdict` says higher or lower.",
+    "Each subject and grade has a scale of its own. Do not compare scores between reading and mathematics, or between grades.",
+    "Where `accommodations` is false, students with disabilities or learning English got no accommodations. From 1996 to 2000 some years have both versions: do not mix them.",
+    "Figures of states are for public schools. 'United States' includes private schools, so set states against 'National public'.",
+    "NCES can correct past results, and asks not to keep them in databases: fetch them again before using them later."
+   ],
+   "provenance": {
+    "source": "naep-data-service",
+    "url": "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=mathematics&grade=8&subscale=MRPCM&variable=TOTAL&jurisdiction=NT&stattype=MN:MN&Year=1990R2,1992R2,1996R2,1996R3,2000R2,2000R3,2003R3,2005R3,2007R3,2009R3,2011R3,2013R3,2015R3,2017R3,2019R3,2022R3,2024R3&QCData=true",
+    "queried_at": "2026-12-26T13:29:05.568223Z",
+    "cached": false,
+    "limits": null,
+    "licence": "Public domain. NCES asks to be cited, with the year and name of the assessment (https://www.nationsreportcard.gov/faq.aspx).",
+    "notice": null
+   }
+  }
+ },
+ "medicaid": {
+  "tool": "cms_get_medicaid_enrollment",
+  "arguments": {},
+  "answer": {
+   "rows": [
+    {
+     "place": "United States",
+     "period": "2026-08",
+     "report": "preliminary",
+     "total": 72825749,
+     "medicaid": 65606994,
+     "chip": 7218755,
+     "children": 34818439,
+     "adults": 38007310,
+     "preliminary_total": 72825749
+    },
+    {
+     "place": "United States",
+     "period": "2026-07",
+     "report": "updated",
+     "total": 73451276,
+     "medicaid": 66206158,
+     "chip": 7245118,
+     "children": 35106186,
+     "adults": 38345090,
+     "preliminary_total": 72946510
+    },
+    {
+     "place": "United States",
+     "period": "2026-06",
+     "report": "updated",
+     "total": 73676917,
+     "medicaid": 66439467,
+     "chip": 7237450,
+     "children": 35254259,
+     "adults": 38422658,
+     "preliminary_total": 73167389
+    },
+    {
+     "place": "United States",
+     "period": "2026-05",
+     "report": "updated",
+     "total": 74000499,
+     "medicaid": 66823576,
+     "chip": 7176923,
+     "children": 35413396,
+     "adults": 38587103,
+     "preliminary_total": 73526272
+    }
+   ],
+   "data_as_of": "2026-11-30",
+   "citation": "Centers for Medicare & Medicaid Services, State Medicaid and CHIP Applications, Eligibility Determinations, and Enrollment Data, released 2026-11-30, https://data.medicaid.gov/dataset/6165f45b-ca93-5bb5-9d06-db29c692a360, retrieved 2026-12-26.",
+   "warnings": [
+    "CMS says that preliminary and updated reports are not comparable, because only the updated ones have people covered retroactively. The newest month is always preliminary, so set against the months before it shows a false fall. Compare preliminary_total in both months, or ask for report='preliminary'.",
+    "People with full benefits on the last day of the month. People for whom Medicaid pays only some costs, such as Medicare premiums, are left out in most states. chip includes the children in Medicaid that CHIP money pays for.",
+    "Some of these people are in Medicare too. Never add Medicaid or CHIP to Medicare enrollment (cms_get_medicare_enrollment).",
+    "The national figure is the sum of the 50 states and the District of Columbia, as in CMS's own reports. It has no territories.",
+    "2026-08 is preliminary. Say so.",
+    "From March 2026 California leaves out people with limited benefits, and the earlier months were not corrected. Part of the fall that month, in the state and in the nation, comes from this."
+   ],
+   "provenance": {
+    "source": "medicaid-performance-indicators",
+    "url": "https://download.medicaid.gov/data/pi-dataset-november-2026-release.csv",
+    "queried_at": "2026-12-26T13:29:29.168422Z",
+    "cached": false,
+    "limits": null,
+    "licence": "Public domain, as a work of the US Government. CMS appreciates being credited, and its name must not be used to suggest that it endorses anything (https://www.usa.gov/government-works).",
+    "notice": null
+   }
+  }
+ },
+ "acs_states": {
+  "tool": "census_get_acs",
+  "arguments": {
+   "variables": [
+    "B19013_001"
+   ],
+   "geographies": [
+    "all states"
+   ]
+  },
+  "answer": {
+   "dataset": "1-year",
+   "variables": [
+    {
+     "variable": "B19013_001",
+     "label": "Median household income in the past 12 months (in 2025 inflation-adjusted dollars)",
+     "title": "Median Household Income in the Past 12 Months (in 2025 Inflation-Adjusted Dollars)",
+     "universe": "Households"
+    }
+   ],
+   "observations": [
+    {
+     "variable": "B19013_001",
+     "geography": "Alabama",
+     "geo_id": "0400000US01",
+     "period": "2025",
+     "estimate": 67663.0,
+     "margin_of_error": 1147.0,
+     "note": null
+    },
+    {
+     "variable": "B19013_001",
+     "geography": "Alaska",
+     "geo_id": "0400000US02",
+     "period": "2025",
+     "estimate": 95220.0,
+     "margin_of_error": 4301.0,
+     "note": null
+    },
+    {
+     "variable": "B19013_001",
+     "geography": "Arizona",
+     "geo_id": "0400000US04",
+     "period": "2025",
+     "estimate": 82940.0,
+     "margin_of_error": 1117.0,
+     "note": null
+    },
+    {
+     "variable": "B19013_001",
+     "geography": "Arkansas",
+     "geo_id": "0400000US05",
+     "period": "2025",
+     "estimate": 65588.0,
+     "margin_of_error": 976.0,
+     "note": null
+    },
+    {
+     "variable": "B19013_001",
+     "geography": "California",
+     "geo_id": "0400000US06",
+     "period": "2025",
+     "estimate": 102159.0,
+     "margin_of_error": 390.0,
+     "note": null
+    }
+   ],
+   "citations": [
+    "U.S. Census Bureau, American Community Survey 1-Year Estimates, 2025, Table B19013, https://data.census.gov/table/ACSDT1Y2025.B19013, retrieved 2026-12-26."
+   ],
+   "warnings": [],
+   "provenance": [
+    {
+     "source": "census-acs-summary-file",
+     "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b19013.dat",
+     "queried_at": "2026-12-26T13:28:58.417449Z",
+     "cached": false,
+     "limits": "File last changed 2026-10-29.",
+     "licence": "Census asks to be cited as the source of the original data.",
+     "notice": "The Census Bureau is the source of the original data only. Calculations made from them are not the Census Bureau's."
+    }
+   ]
+  }
+ },
+ "homes": {
+  "tool": "hmda_get_home_loans",
+  "arguments": {
+   "by": "race",
+   "start_year": 2020
+  },
+  "answer": {
+   "rows": [
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "White",
+     "applications": 7469274,
+     "originated": 4592966,
+     "originated_amount": 1343495220000.0,
+     "approved_not_accepted": 255605,
+     "denied": 1227688,
+     "withdrawn": 1012279,
+     "incomplete": 380736,
+     "denial_rate": 20.204668694998023
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "Black or African American",
+     "applications": 1001495,
+     "originated": 462242,
+     "originated_amount": 120825950000.0,
+     "approved_not_accepted": 36040,
+     "denied": 273650,
+     "withdrawn": 155894,
+     "incomplete": 73669,
+     "denial_rate": 35.450013731779485
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "Asian",
+     "applications": 703169,
+     "originated": 411030,
+     "originated_amount": 199728130000.0,
+     "approved_not_accepted": 23628,
+     "denied": 112039,
+     "withdrawn": 112763,
+     "incomplete": 43709,
+     "denial_rate": 20.493801868310964
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "American Indian or Alaska Native",
+     "applications": 88367,
+     "originated": 40526,
+     "originated_amount": 10235080000.0,
+     "approved_not_accepted": 3539,
+     "denied": 23653,
+     "withdrawn": 13087,
+     "incomplete": 7562,
+     "denial_rate": 34.92867479842878
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "Native Hawaiian or Other Pacific Islander",
+     "applications": 27180,
+     "originated": 12753,
+     "originated_amount": 3851085000.0,
+     "approved_not_accepted": 1054,
+     "denied": 7480,
+     "withdrawn": 3976,
+     "incomplete": 1917,
+     "denial_rate": 35.13881711842909
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "2 or more minority races",
+     "applications": 30468,
+     "originated": 14195,
+     "originated_amount": 4580345000.0,
+     "approved_not_accepted": 983,
+     "denied": 8378,
+     "withdrawn": 4790,
+     "incomplete": 2122,
+     "denial_rate": 35.56631006962133
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "Joint",
+     "applications": 254668,
+     "originated": 159620,
+     "originated_amount": 62948670000.0,
+     "approved_not_accepted": 7429,
+     "denied": 36908,
+     "withdrawn": 37526,
+     "incomplete": 13185,
+     "denial_rate": 18.095971209617712
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "Free Form Text Only",
+     "applications": 2835,
+     "originated": 797,
+     "originated_amount": 175545000.0,
+     "approved_not_accepted": 44,
+     "denied": 1157,
+     "withdrawn": 357,
+     "incomplete": 480,
+     "denial_rate": 57.907907907907905
+    },
+    {
+     "place": "United States",
+     "year": 2025,
+     "group": "Race Not Available",
+     "applications": 2189215,
+     "originated": 1133762,
+     "originated_amount": 661332090000.0,
+     "approved_not_accepted": 89639,
+     "denied": 424137,
+     "withdrawn": 370051,
+     "incomplete": 171626,
+     "denial_rate": 25.7436854263756
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "White",
+     "applications": 6779579,
+     "originated": 4120886,
+     "originated_amount": 1137458230000.0,
+     "approved_not_accepted": 219461,
+     "denied": 1210530,
+     "withdrawn": 898215,
+     "incomplete": 330487,
+     "denial_rate": 21.80790530937724
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "Black or African American",
+     "applications": 977528,
+     "originated": 450897,
+     "originated_amount": 114568735000.0,
+     "approved_not_accepted": 32070,
+     "denied": 279494,
+     "withdrawn": 150274,
+     "incomplete": 64793,
+     "denial_rate": 36.656825726168286
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "Asian",
+     "applications": 674237,
+     "originated": 392056,
+     "originated_amount": 180948500000.0,
+     "approved_not_accepted": 21260,
+     "denied": 111668,
+     "withdrawn": 110748,
+     "incomplete": 38505,
+     "denial_rate": 21.27074348932539
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "American Indian or Alaska Native",
+     "applications": 81750,
+     "originated": 36883,
+     "originated_amount": 8889175000.0,
+     "approved_not_accepted": 2885,
+     "denied": 23390,
+     "withdrawn": 11857,
+     "incomplete": 6735,
+     "denial_rate": 37.034104943158425
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "Native Hawaiian or Other Pacific Islander",
+     "applications": 26680,
+     "originated": 12058,
+     "originated_amount": 3687980000.0,
+     "approved_not_accepted": 888,
+     "denied": 8172,
+     "withdrawn": 3722,
+     "incomplete": 1840,
+     "denial_rate": 38.69684629226253
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "2 or more minority races",
+     "applications": 27873,
+     "originated": 12673,
+     "originated_amount": 3916015000.0,
+     "approved_not_accepted": 871,
+     "denied": 8311,
+     "withdrawn": 4187,
+     "incomplete": 1831,
+     "denial_rate": 38.02791123312743
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "Joint",
+     "applications": 232940,
+     "originated": 145735,
+     "originated_amount": 54300845000.0,
+     "approved_not_accepted": 6381,
+     "denied": 36948,
+     "withdrawn": 33286,
+     "incomplete": 10590,
+     "denial_rate": 19.54258875301485
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "Free Form Text Only",
+     "applications": 2976,
+     "originated": 851,
+     "originated_amount": 221825000.0,
+     "approved_not_accepted": 45,
+     "denied": 1288,
+     "withdrawn": 380,
+     "incomplete": 412,
+     "denial_rate": 58.97435897435897
+    },
+    {
+     "place": "United States",
+     "year": 2024,
+     "group": "Race Not Available",
+     "applications": 1978429,
+     "originated": 1025046,
+     "originated_amount": 537228630000.0,
+     "approved_not_accepted": 77371,
+     "denied": 423661,
+     "withdrawn": 325604,
+     "incomplete": 126747,
+     "denial_rate": 27.761425038562905
+    }
+   ],
+   "units": "Applications and loans in units, amounts in U.S. dollars, rates in percent",
+   "citation": "Federal Financial Institutions Examination Council and Consumer Financial Protection Bureau, Home Mortgage Disclosure Act data, HMDA Data Browser, https://ffiec.cfpb.gov/data-browser/, applications of 2020 to 2025, retrieved 2026-12-26.",
+   "warnings": [
+    "denial_rate is denied / (originated + approved_not_accepted + denied), the CFPB's own definition: it leaves out withdrawn and incomplete applications. Say so with the rate, and compute the rate of several rows from their counts, not from their rates.",
+    "Counts cover every home loan reported: first and second mortgages, home equity lines, rentals and apartment buildings. The CFPB's reports often use a narrower group, so their denial rates differ: 9.4 percent for home purchases in 2023, and 15.0 here. Loans bought from other lenders and preapproval requests are left out.",
+    "A gap in denial rates between groups does not show discrimination, nor rule it out: these figures do not account for income, debt, credit score or the kind of loan. The rates here mix home purchases, refinancing and other loans.",
+    "Race and ethnicity are separate questions, so White includes Hispanic white applicants. The API cannot cross the two.",
+    "'Joint' is for co-applicants of different groups. The 'Not Available' row is large (applicants who did not say, and companies): do not drop it without saying so.",
+    "originated_amount adds up loans that the public data round to the middle of a $10,000 band. It is not adjusted for inflation.",
+    "Not every lender reports: the smallest are exempt. The closed-end loans a year that make a lender report went from 25 to 100 in 2020 and back to 25 for 2023, when 653 more lenders reported. Part of a change between years can come from that.",
+    "Not final yet: 2023, 2024, 2025. Lenders can correct a year for three years, and the figures are updated each June."
+   ],
+   "provenance": {
+    "source": "hmda-data-browser-api",
+    "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/nationwide/aggregations?years=2025&actions_taken=1,2,3,4,5&races=White,Black%20or%20African%20American,Asian,American%20Indian%20or%20Alaska%20Native,Native%20Hawaiian%20or%20Other%20Pacific%20Islander,2%20or%20more%20minority%20races,Joint,Free%20Form%20Text%20Only,Race%20Not%20Available",
+    "queried_at": "2026-12-26T13:29:13.615097Z",
+    "cached": false,
+    "limits": "One request per place and year: 6 in all, and `url` is the first.",
+    "licence": "Public domain. The CFPB asks to be cited as the source (https://www.consumerfinance.gov/privacy/website-privacy-policy/).",
+    "notice": null
+   }
+  }
+ },
+ "drought": {
+  "tool": "usdm_get_drought",
+  "arguments": {
+   "places": [
+    "TX",
+    "CA"
+   ],
+   "start_date": "2025-01-01",
+   "end_date": "2026-12-15"
+  },
+  "answer": {
+   "measure": "area_percent",
+   "units": "Percent of the area",
+   "levels": {
+    "D0": "Abnormally dry: going into or coming out of drought, not in drought",
+    "D1": "Moderate drought",
+    "D2": "Severe drought",
+    "D3": "Extreme drought",
+    "D4": "Exceptional drought"
+   },
+   "places": [
+    {
+     "place_id": "TX",
+     "name": "Texas",
+     "weeks": [
+      {
+       "map_date": "2026-12-15",
+       "values": {
+        "none": 40.57,
+        "d0_or_worse": 59.43,
+        "d1_or_worse": 35.73,
+        "d2_or_worse": 11.88,
+        "d3_or_worse": 4.32,
+        "d4": 1.75
+       }
+      },
+      {
+       "map_date": "2026-12-08",
+       "values": {
+        "none": 40.57,
+        "d0_or_worse": 59.43,
+        "d1_or_worse": 35.78,
+        "d2_or_worse": 12.71,
+        "d3_or_worse": 4.35,
+        "d4": 1.78
+       }
+      },
+      {
+       "map_date": "2026-12-01",
+       "values": {
+        "none": 41.21,
+        "d0_or_worse": 58.79,
+        "d1_or_worse": 37.61,
+        "d2_or_worse": 13.69,
+        "d3_or_worse": 5.36,
+        "d4": 1.46
+       }
+      }
+     ]
+    },
+    {
+     "place_id": "CA",
+     "name": "California",
+     "weeks": [
+      {
+       "map_date": "2026-12-15",
+       "values": {
+        "none": 80.35,
+        "d0_or_worse": 19.65,
+        "d1_or_worse": 3.82,
+        "d2_or_worse": 0.0,
+        "d3_or_worse": 0.0,
+        "d4": 0.0
+       }
+      },
+      {
+       "map_date": "2026-12-08",
+       "values": {
+        "none": 80.35,
+        "d0_or_worse": 19.65,
+        "d1_or_worse": 3.82,
+        "d2_or_worse": 0.0,
+        "d3_or_worse": 0.0,
+        "d4": 0.0
+       }
+      },
+      {
+       "map_date": "2026-12-01",
+       "values": {
+        "none": 77.14,
+        "d0_or_worse": 22.86,
+        "d1_or_worse": 3.82,
+        "d2_or_worse": 0.0,
+        "d3_or_worse": 0.0,
+        "d4": 0.0
+       }
+      }
+     ]
+    }
+   ],
+   "warnings": [],
+   "citation": "The U.S. Drought Monitor is jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, the U.S. Department of Agriculture, the National Oceanic and Atmospheric Administration and NASA. Data courtesy of NDMC, via https://droughtmonitor.unl.edu. U.S. Drought Monitor, maps of 2025-01-07 to 2026-12-15, retrieved 2026-12-26.",
+   "provenance": [
+    {
+     "source": "usdm-data-services",
+     "url": "https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=48,06&startdate=1/7/2025&enddate=12/15/2026&statisticsType=1",
+     "queried_at": "2026-12-26T13:29:03.918600Z",
+     "cached": false,
+     "limits": "At most 500 weeks per call, places together.",
+     "licence": "The authors authorize use of the map and its data by third parties, commercial or not, if they are credited in the words of the notice (https://droughtmonitor.unl.edu/About/Permission.aspx).",
+     "notice": "The U.S. Drought Monitor is jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, the U.S. Department of Agriculture, the National Oceanic and Atmospheric Administration and NASA. Data courtesy of NDMC, via https://droughtmonitor.unl.edu."
+    }
+   ]
+  }
+ },
+ "removals": {
+  "tool": "dhs_get_removals_and_returns",
+  "arguments": {
+   "nationalities": [
+    "Total"
+   ]
+  },
+  "answer": {
+   "title": "DHS removals, returns and expulsions",
+   "definitions": {
+    "removals": "Confirmed departures of inadmissible or deportable people based on an order of removal, which has consequences if they come back. Those completed by ICE and by CBP.",
+    "enforcement_returns": "Confirmed departures of inadmissible or deportable people without an order of removal, such as voluntary returns and departures. Until fiscal 2008 it holds every return.",
+    "administrative_returns": "Ship crew kept on board for lack of a visa, from fiscal 2009. In fiscal 2018 to 2023 it also has people let to withdraw their application for admission at a port of entry, so those years do not compare with the others.",
+    "title_42_expulsions": "Expulsions on public health grounds under Title 42, from March 20, 2020 to May 11, 2023. They are neither removals nor returns. The yearbook does not give them by nationality; the monthly figures and dhs_get_border_encounters do.",
+    "all_repatriations": "The sum DHS prints of removals, both kinds of returns and expulsions. The yearbook has it only for all nationalities together."
+   },
+   "nationalities": [
+    {
+     "nationality": "Total",
+     "periods": [
+      {
+       "period": "FY2025",
+       "counts": {
+        "removals": 61630,
+        "enforcement_returns": 35070,
+        "administrative_returns": 14310,
+        "title_42_expulsions": null,
+        "all_repatriations": 111010
+       },
+       "preliminary": true,
+       "months": "2024-10 to 2024-11"
+      },
+      {
+       "period": "FY2024",
+       "counts": {
+        "removals": 329990,
+        "enforcement_returns": 355290,
+        "administrative_returns": 92310,
+        "title_42_expulsions": null,
+        "all_repatriations": 777580
+       },
+       "preliminary": true,
+       "months": null
+      },
+      {
+       "period": "FY2023",
+       "counts": {
+        "removals": 183360,
+        "enforcement_returns": 289070,
+        "administrative_returns": 154480,
+        "title_42_expulsions": 579080,
+        "all_repatriations": 1205990
+       },
+       "preliminary": false,
+       "months": null
+      },
+      {
+       "period": "FY2022",
+       "counts": {
+        "removals": 103840,
+        "enforcement_returns": 80960,
+        "administrative_returns": 179840,
+        "title_42_expulsions": 1103970,
+        "all_repatriations": 1468600
+       },
+       "preliminary": false,
+       "months": null
+      },
+      {
+       "period": "FY2021",
+       "counts": {
+        "removals": 85450,
+        "enforcement_returns": 49700,
+        "administrative_returns": 128020,
+        "title_42_expulsions": 1071070,
+        "all_repatriations": 1334240
+       },
+       "preliminary": false,
+       "months": null
+      }
+     ]
+    }
+   ],
+   "warnings": [
+    "DHS rounds every figure to the nearest 10. So 0 can stand for up to 4, and parts may not add up to the total.",
+    "Fiscal years run from October 1 to September 30, and until 1975 from July 1 to June 30. Nationality is not country of birth or the country people were sent to.",
+    "These count events, not people: someone removed twice in a year counts twice.",
+    "'Deportation' is not a category of these tables. It usually means removals, and some people add enforcement returns: say which one the figure is. ICE and CBP publish counts of their own that differ from these.",
+    "Figures by month, and those after the last yearbook with removals, are preliminary. DHS estimates the part of CBP in them from its records. They have no row for a nationality with no more than 4 in the period, which is null here.",
+    "They were counted at another date than the yearbook, so the two do not match: for fiscal 2023 they have 177,540 removals, and the yearbook 183,360.",
+    "The newest figures that DHS lists end in 2024-11. Later months are not published there: say so, and do not estimate them."
+   ],
+   "files": [
+    "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table39",
+    "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table42",
+    "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table41",
+    "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table40",
+    "https://ohss.dhs.gov/sites/default/files/2025-01/KHSM%20Repatriations%20fy25m11.xlsx"
+   ],
+   "citation": "Source: U.S. Department of Homeland Security, Office of Homeland Security Statistics, 2023 Yearbook of Immigration Statistics, Tables 39, 40, 41, 42, https://ohss.dhs.gov/topics/immigration/yearbook/2023/table39; and Key Homeland Security Metrics, DHS Repatriations, data through 2024-11, https://ohss.dhs.gov/sites/default/files/2025-01/KHSM%20Repatriations%20fy25m11.xlsx, retrieved 2026-12-26.",
+   "provenance": {
+    "source": "dhs-removals-and-returns",
+    "url": "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table39",
+    "queried_at": "2026-12-26T13:29:14.462024Z",
+    "cached": false,
+    "limits": "At most 25 nationalities per call.",
+    "licence": "DHS and CBP describe their websites as public domain (https://www.dhs.gov/linking-policy, https://www.cbp.gov/site-policy-notices/linking-policy). Their seals and names may not be used to suggest endorsement.",
+    "notice": "UnitedStats is not affiliated with or endorsed by DHS or CBP."
+   }
+  }
+ },
+ "small_areas": {
+  "tool": "census_get_small_areas",
+  "arguments": {},
+  "answer": {
+   "source": "Small Area Income and Poverty Estimates (SAIPE)",
+   "units": {
+    "poverty_rate": "Percent: People of all ages in poverty",
+    "people_in_poverty": "People: People of all ages in poverty",
+    "median_household_income": "Dollars: Median household income"
+   },
+   "places": [
+    {
+     "geo_id": "0100000US",
+     "geography": "United States",
+     "estimates": [
+      {
+       "year": 2025,
+       "measure": "poverty_rate",
+       "estimate": 11.8,
+       "low": 11.7,
+       "high": 11.9
+      },
+      {
+       "year": 2025,
+       "measure": "people_in_poverty",
+       "estimate": 39264183.0,
+       "low": 38986818.0,
+       "high": 39541548.0
+      },
+      {
+       "year": 2025,
+       "measure": "median_household_income",
+       "estimate": 84780.0,
+       "low": 84565.0,
+       "high": 84995.0
+      }
+     ]
+    }
+   ],
+   "total_places": 1,
+   "warnings": [
+    "SAIPE poverty figures come from a model. They are not the official poverty rate, the Supplemental Poverty Measure or the ACS rate. Name SAIPE beside each figure, and do not compare it with those.",
+    "SAIPE median income comes from a model. It is not the median of the income report or of the ACS. Name SAIPE beside each figure, and do not compare it with those.",
+    "Census recommends SAIPE for counties. For states it recommends the ACS (census_get_acs), and for the nation the official rate and median of the yearly reports (census_get_report_table)."
+   ],
+   "citations": [
+    "U.S. Census Bureau, Small Area Income and Poverty Estimates (SAIPE), 2025, https://www2.census.gov/programs-surveys/saipe/datasets/2025/2025-state-and-county/est25all.xls, retrieved 2026-12-26."
+   ],
+   "provenance": [
+    {
+     "source": "census-saipe",
+     "url": "https://www2.census.gov/programs-surveys/saipe/datasets/2025/2025-state-and-county/est25all.xls",
+     "queried_at": "2026-12-26T13:29:11.947629Z",
+     "cached": true,
+     "limits": "File last changed 2026-12-10.",
+     "licence": "Census asks to be cited as the source of the original data.",
+     "notice": "The Census Bureau is the source of the original data only. Calculations made from them are not the Census Bureau's."
+    }
+   ]
+  }
+ }
+}

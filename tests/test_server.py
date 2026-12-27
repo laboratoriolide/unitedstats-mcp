@@ -37,6 +37,7 @@ def test_three_entry_tools():
         ("current jobless rate", "bls_get_latest"),
         ("find a series id", "bls_search_series"),
         ("R script to replicate", "reproduce_code"),
+        ("draw a line chart", "make_chart"),
         ("trade deficit with Ecuador", "census_get_trade"),
         ("median household income", "census_get_report_table"),
         ("official poverty rate", "census_get_report_table"),
