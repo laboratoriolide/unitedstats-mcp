@@ -55,8 +55,8 @@ from unitedstats.noaa import tools as noaa
 from unitedstats.nyfed import tools as nyfed
 from unitedstats.phillyfed import tools as phillyfed
 from unitedstats.planner.tools import plan_query
-from unitedstats.prompts.prompts import PROMPTS
 from unitedstats.profile.tools import us_get_place_profile
+from unitedstats.prompts.prompts import PROMPTS
 from unitedstats.reproduce.tools import reproduce_code_tool
 from unitedstats.treasury import tools as treasury
 from unitedstats.usaspending import tools as usaspending
@@ -111,7 +111,8 @@ mcp = FastMCP(
         "estimates, and with calc_change how much a figure changed (in units, percent, "
         "percentage points or per year) and rankings. Before replying, run "
         "check_answer on every figure and correct what it reports. Then offer "
-        "reproduce_code, which writes a Python or R script for the same data, with "
+        "reproduce_code, which writes a Python or R script for the same data, or a "
+        "Stata do-file for some tools, with "
         "as_of if later revisions must not change it, or "
         "export_excel, which puts it in a workbook. For a chart, call make_chart "
         "with the same tool and arguments instead of drawing one from typed figures. "
