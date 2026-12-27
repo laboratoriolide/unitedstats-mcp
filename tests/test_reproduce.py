@@ -133,6 +133,8 @@ def test_python_script_prints_where_windows_saves_output(
 
 
 REQUIRED = {
+    "bea_get_table": {"table": "T10101"},
+    "bea_get_state_data": {"table": "SARPP", "line": 1},
     "bls_get_series": {"series_ids": ["CES0000000001", "XYZ123"]},
     "bls_get_latest": {"series_ids": ["LNU04000000"]},
     "census_get_trade": {"partners": ["Ecuador"]},

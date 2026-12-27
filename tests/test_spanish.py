@@ -9,6 +9,7 @@ from benchmark.questions import QUESTIONS
 from unitedstats.bls.search import named_occupations
 from unitedstats.census.constants import STATE_FIPS
 from unitedstats.census.questions import PARTNERS, counties
+from unitedstats.core import keys
 from unitedstats.planner import spanish
 from unitedstats.planner.spanish import to_english
 from unitedstats.planner.tools import plan_query
@@ -79,6 +80,10 @@ FIRST_TOPIC = {
     "Real values": "¿Los sueldos reales son más altos que en 2019?",
     "Sums and shares": "¿Cuánta gente pobre suman Texas y Ohio?",
     "Revisions": "¿Cómo se publicó originalmente la cifra?",
+    "GDP and economic growth": "¿Cuánto creció el PIB?",
+    "Consumer spending and PCE": "¿Cuánto subió el PCE?",
+    "Personal income": "¿Cuál es el ingreso personal en Iowa?",
+    "Price levels by state": "¿Cuál es el estado más caro para vivir?",
     "Definitions": "¿Cuál es la definición de alquiler bruto?",
     "Education, rent and age": "¿Cuántas personas tienen título universitario en Texas?",
 }
@@ -88,8 +93,6 @@ GAPS = {
     "Home sales": "¿Cuántas ventas de casas hubo el mes pasado?",
     "Unauthorized immigrant": "¿Cuántos inmigrantes indocumentados hay?",
     "Minimum wage": "¿Cuál es el salario mínimo?",
-    "GDP": "¿Cuánto creció el PIB?",
-    "Personal income": "¿Cuál es el ingreso personal en Iowa?",
     "Trade in services": "¿Cuánto suman las exportaciones de servicios?",
     "Tariff rates": "¿Qué arancel paga el acero?",
     "Mortgage rates": "¿Cuánto subió la tasa hipotecaria?",
@@ -104,7 +107,9 @@ GAPS = {
 
 
 @pytest.mark.parametrize("label, question", FIRST_TOPIC.items())
-def test_best_topic(label, question):
+def test_best_topic(label, question, monkeypatch):
+    # Some topics need the key of their agency.
+    monkeypatch.setattr(keys, "_held", dict.fromkeys(keys.KEYS, "made-up"))
     assert plan_query(question).topics[0].label.startswith(label)
 
 

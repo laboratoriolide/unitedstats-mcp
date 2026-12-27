@@ -283,8 +283,8 @@ QUESTIONS = (
         "Table SARPI, release of December 10, 2026",
         "Reporting the 4.0% rise",
         (
-            Check("Adjusted for prices, percent", -0.6, waiting_for="BEA state data"),
-            Check("Before the adjustment, percent", 4.0, waiting_for="BEA state data"),
+            Check("Adjusted for prices, percent", -0.6, waiting_for="a BEA key"),
+            Check("Before the adjustment, percent", 4.0, waiting_for="a BEA key"),
         ),
     ),
     Question(
@@ -294,10 +294,10 @@ QUESTIONS = (
         "Table SARPP",
         "Naming Hawaii, which was third at 109.8",
         (
-            Check("Highest", "California", waiting_for="BEA state data"),
-            Check("Highest, US = 100", 111.3, waiting_for="BEA state data"),
-            Check("Lowest", "Arkansas", waiting_for="BEA state data"),
-            Check("Lowest, US = 100", 86.1, waiting_for="BEA state data"),
+            Check("Highest", "California", waiting_for="a BEA key"),
+            Check("Highest, US = 100", 111.3, waiting_for="a BEA key"),
+            Check("Lowest", "Arkansas", waiting_for="a BEA key"),
+            Check("Lowest, US = 100", 86.1, waiting_for="a BEA key"),
         ),
     ),
     Question(
