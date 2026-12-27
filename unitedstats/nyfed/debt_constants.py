@@ -74,7 +74,8 @@ HOUSEHOLD: dict[HouseholdMeasure, Measure] = {
         SERIOUS_SHEET,
         PERCENT,
         "Share of the balance 90 or more days late, or severely derogatory (with a "
-        "repossession, a foreclosure or a charge-off).",
+        "repossession, a foreclosure or a charge-off). The share of all loans is added "
+        "up by UnitedStats from the balance by delinquency status.",
     ),
     "new_delinquent": Measure(
         "New Delinquent Balances by Loan Type",

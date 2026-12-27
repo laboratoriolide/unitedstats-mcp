@@ -174,7 +174,7 @@ def timing(page: Page) -> str:
     updated, read = page.updated, day(page)
     text = f"The Division updated this page on {updated}; it was read on {read}."
     changes = [date(y, m, 1) for y in (read.year, read.year + 1) for m in (1, 7)]
-    passed = [d for d in changes if updated < f"{d}" <= f"{read}"]
+    passed = [d for d in changes if updated[:7] < f"{d:%Y-%m}" and d <= read]
     coming = [d for d in changes if 0 < (d - read).days <= SOON]
     if passed:
         text += (
@@ -297,7 +297,8 @@ async def get_current(places: list[str] | None) -> CurrentResult:
     yearly = [n.place for n in notes if any(YEARLY.search(t) for t in n.notes)]
     if yearly:
         warnings.append(
-            f"Change every year, or have a change on the calendar: {', '.join(yearly)}."
+            f"The page's notes mention yearly or coming changes for: {', '.join(yearly)}. "
+            "Others change too, so do not call this list complete."
         )
     if any(row.compared_with_federal == "special rates" for row in rows):
         warnings.append(f"American Samoa has rates by industry: see {SAMOA_PAGE}.")

@@ -303,7 +303,8 @@ async def reproduce_code_tool(
     without this server. Pass the name of the data tool and the arguments you called
     it with. The scripts need no API key, unless the tool itself needs yours. Their first
     lines say the packages, the units and the warnings of the figures. There is none for
-    census_get_report_table, nyfed_get_target_changes and us_get_vintage. For
+    census_get_report_table, nyfed_get_target_changes, us_get_vintage and the national
+    figures of dol_get_weekly_claims. For
     us_get_place_profile, pass the tool and arguments of each of its figures.
 
     "all" gives Python and R. Ask for "stata" by name: a do-file with no added command,
@@ -314,7 +315,8 @@ async def reproduce_code_tool(
     must stay the same, as in a paper, add as_of, a date such as 2026-12-23: the script
     then reads the copy this project kept of the file as it was public that day. It
     works for BLS headline series, Census trade and indicators, FHFA prices, Federal
-    Reserve G.17, G.19, H.6 and household wealth, NOAA state climate, and calc_real_values with those.
+    Reserve G.17, G.19, H.6 and household wealth, NOAA state climate, and
+    calc_real_values with those.
     us_list_archive says since when.
     """
     pins = None

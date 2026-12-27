@@ -1,5 +1,6 @@
 """Reads minimum wages again for check_answer and calc_real_values."""
 
+from calendar import monthrange
 from datetime import date, timedelta
 
 from unitedstats.answer_check.periods import parts
@@ -29,7 +30,12 @@ def _in_force(page: Page) -> set[str]:
 
     It says nothing of the time after a New Year that came later than its update.
     """
-    updated, read = date.fromisoformat(page.updated), day(page)
+    read = day(page)
+    if len(page.updated) == 7:  # a month without its day
+        year, month = map(int, page.updated.split("-"))
+        updated = min(read, date(year, month, monthrange(year, month)[1]))
+    else:
+        updated = date.fromisoformat(page.updated)
     last = min(read, date(updated.year, 12, 31))
     days = {updated + timedelta(days=n) for n in range((last - updated).days + 1)}
     return {f"{d:{form}}" for d in days for form in ("%Y-%m-%d", "%Y-%m", "%Y")}

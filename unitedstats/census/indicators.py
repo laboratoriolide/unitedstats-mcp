@@ -369,8 +369,8 @@ def sales_interval(name: str, observation: IndicatorObservation) -> str:
     )
     return (
         f"{name}: the 90 percent interval of {value:,g} in {observation.period} is about "
-        f"{low} to {high}, computed as 1.645 times its relative standard error of "
-        f"{error:g} percent."
+        f"{low} to {high}, computed as 1.645 times a relative standard error of "
+        f"{error:g} percent, which Census gives as an average over the latest six months."
     )
 
 

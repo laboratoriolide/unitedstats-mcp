@@ -208,7 +208,7 @@ def wealth_scripts(
                 "RemainingTop1 the next 0.9%, and pct80to99 the 80th to 99th "
                 f"percentile. The groups are explained at {PAGE}."
             ),
-            *warnings_for(by),
+            *warnings_for(by, component),
             constants.LICENCE,
         ],
     )

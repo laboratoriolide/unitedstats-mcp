@@ -119,8 +119,8 @@ def test_a_missing_figure_is_not_zero():
 
 def test_two_sheets_that_disagree():
     result = national("seriously_delinquent", "2026-Q2", "2026-Q3")
-    assert result.rows[0].total == 3.26
-    assert says(result, "2026-Q3 (3.26 here, 3.43 there)")
+    assert result.rows[0].total == 3.433
+    assert says(result, "2026-Q3 (3.43 here, 3.26 there)")
     assert not says(result, "2026-Q2 (")
     assert not says(national("seriously_delinquent", "2025-Q3", "2025-Q4"), "disagree")
 

@@ -356,6 +356,10 @@ tasas? de cambio | exchange rate
 indice (?:del )?dolar | dollar index
 dolar | dollar
 peso mexicano | Mexican peso
+exceso de peso | overweight
+(?:perder|bajar de|perdida de) peso | lose weight
+control (?:de|del) peso | weight control
+peso (?:promedio|corporal|medio) | average weight
 libras? esterlinas? | sterling
 franco suizo | Swiss franc
 dolar canadiense | Canadian dollar

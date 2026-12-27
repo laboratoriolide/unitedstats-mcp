@@ -510,3 +510,16 @@ def test_what_has_no_script():
         reproduce_code(TOOL, {})
     with pytest.raises(InvalidInput, match="not in DOL's file"):
         reproduce_code(TOOL, {"states": ['Texas"; import os']})
+
+
+def test_states_do_not_need_the_release(monkeypatch):
+    def broken(content, at):
+        raise UpstreamError("the release has a new layout")
+
+    monkeypatch.setattr(release, "read", broken)
+    result = get(["Texas"])
+    assert result.release_date is None
+    assert cells(result)
+    assert says(result, "The news release could not be read")
+    with pytest.raises(UpstreamError):
+        get()

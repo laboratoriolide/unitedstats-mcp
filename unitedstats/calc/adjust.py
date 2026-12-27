@@ -122,6 +122,8 @@ def _is_stock(source: str, series_id: str) -> bool:
         return series_id.lower().startswith("debt/")
     if source == "nyfed":
         return series_id.lower().startswith("hhdc")
+    if source == "frb":
+        return series_id.lower().startswith("wealth/")
     return source in ("fdic", "ncua") and not re.search(
         r"net_income|failures", series_id, re.IGNORECASE
     )

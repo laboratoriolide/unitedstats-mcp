@@ -120,6 +120,7 @@ for section in re.split(r'<div id="(?:[a-z]{2}|wdc|cnmi)">', page)[1:]:
             found.add(place)
 if len(found) != 56:
     raise SystemExit(f"{URL} has another layout: {len(found)} places, not 56")
+print(*re.findall(r"Updated:? *[A-Z][a-z]+ [\\d, ]*\\d{4}", text(page))[:1])
 
 data = pl.DataFrame(
     rows, schema={"place": pl.String, "rate": pl.Float64, "applies_to": pl.String},
@@ -155,6 +156,8 @@ read_place <- function(section) {
 data <- lapply(sections, read_place) |>
   bind_rows()
 if (n_distinct(data$place) != 56) stop(url, " has another layout")
+words <- clean(page)
+message(regmatches(words, regexpr("Updated:? *[A-Z][a-z]+ [0-9, ]*[0-9]{4}", words)))
 data <- data |>
   filter(place %in% places)
 print(data)
@@ -388,6 +391,11 @@ def current_scripts(places: list[str] | None = None) -> ReproductionCode:
             (
                 "These are the states' own rates. Where they are lower than the federal "
                 "one, or there is none, the federal rate applies to most workers."
+            ),
+            (
+                "Many states change their rate on January 1, and some on July 1. If the "
+                "date that the script prints is before the last of those days, the rates "
+                "can be out of date."
             ),
             (
                 "The script does not compare the page with the Division's other table, as "

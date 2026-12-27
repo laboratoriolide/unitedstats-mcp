@@ -8,7 +8,7 @@ UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research
 
 ## Status
 
-Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), crimes known to police from the FBI, the money of campaigns, parties and PACs from the Federal Election Commission (FEC), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
+Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, new home sales and business applications among them, the reference rates and the household debt report of the New York Fed, industrial production (G.17), consumer credit (G.19), market interest rates (H.15), the money stock (H.6), exchange rates (H.10) and the distribution of household wealth from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), weekly claims for unemployment insurance and minimum wages from the Department of Labor, school test scores and high school graduation rates from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), crimes known to police from the FBI, the money of campaigns, parties and PACs from the Federal Election Commission (FEC), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
 
 ## Tools
 
@@ -394,7 +394,7 @@ Business applications:
 
 - An application for an EIN is not a business that opened. High-propensity applications are the part more likely to lead to a business with employees.
 - The adjusted figures are the month's own count, not an annual rate. The total of the nation leaves out Puerto Rico.
-- A formation is dated in the month of the application. Census has counted those up to December 2023 (within four quarters) or 2022 (within eight), and the figures after that are projections. The result gives the month.
+- A formation is dated in the month of the application. Census has counted the older ones, and the newest are projections. The result gives the month.
 - Counties, the weekly figures, a ranking of the states, and business closures are not covered.
 
 ## New York Fed rates
@@ -420,7 +420,7 @@ The figures are those of the New York Fed's [Quarterly Report on Household Debt 
 - The source is a sample of Equifax credit reports. It leaves out people without a credit report, and the report gives no margin of error. The dollars are not adjusted for inflation.
 - Lenders did not report missed payments on federal student loans from the second quarter of 2020 to the fourth of 2024. They appear from the first quarter of 2025, so delinquency jumps there because of the reporting. The results say so when their quarters include that time.
 - Consumer credit (G.19) of the Federal Reserve Board comes from other sources and leaves out mortgages. The two do not add up, and a change must not mix them.
-- The file has two figures for the share of all loans 90 or more days late, on different sheets. They are usually close, but for the third quarter of 2026 one is 3.26 percent and the other 3.43. The result gives both when they differ.
+- The file has two figures for the share of all loans 90 or more days late, on different sheets. They are usually close, but for the third quarter of 2026 one is 3.26 percent and the other 3.43. `total` is the one from the balance by delinquency status, which agrees with the rates of each kind of loan, and the result gives both when they differ.
 - Not covered: the other states, figures by age, new loans, credit scores and limits, foreclosures, bankruptcies, collections, and the years 1999 to 2002, which are in another file.
 - A quarter's file stays at its address after the next one comes out, so the archive below does not keep copies.
 
@@ -819,7 +819,24 @@ The `nces_` tools read the [NAEP Data Service](https://www.nationsreportcard.gov
 - Until 1996 the tests gave no accommodations to students with disabilities or learning English. From 1996 to 2000 some years have both versions. Rows say which one they are.
 - NCES prints whole numbers, rounded from more decimals than it shows. `published_as` has that number.
 - A place that did not take part, a figure below NCES's reporting standards and one that rounds to zero are each marked as such, never given as zero.
-- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment and high school graduation rates are not covered either.
+- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment is not covered either.
+
+## High school graduation rates
+
+`nces_get_graduation_rates` and `nces_compare_graduation_rates` read table 219.46 of the [Digest of Education Statistics](https://nces.ed.gov/programs/digest/), from NCES, with no key. The Digest is in the [public domain](https://nces.ed.gov/pubs2021/2021009.pdf) unless it says otherwise, and the Institute of Education Sciences asks to be [cited](https://nces.ed.gov/help/copyright.asp). The tools look for the newest edition on the Digest's [list of current tables](https://nces.ed.gov/programs/digest/current_tables.asp), at most once a day.
+
+| Data | School years in the 2023 edition, the newest on December 25, 2026 |
+|---|---|
+| All students: the nation, the states, the District of Columbia, Puerto Rico and the Bureau of Indian Education | 2011-12 to 2021-22 |
+| Eight groups by race and ethnicity, students with disabilities, English learners, economically disadvantaged, homeless and in foster care | 2020-21 and 2021-22 |
+
+- The figure is the adjusted cohort graduation rate: the percent of public school students who got a regular diploma within 4 years of starting 9th grade. It is not the averaged freshman graduation rate, the dropout rate, or the share of people who completed high school.
+- States set their own requirements for a diploma and decide whom they count in each group. Since 2017-18 the rate also counts alternate diplomas for students with the most significant cognitive disabilities. Some states changed their requirements during the pandemic.
+- To protect privacy, NCES rounds some rates to a whole number and gives others only as "at least 90 percent". Those come in `bound`, in words. A missing rate says whether it is not available or below the reporting standards. Neither is ever given as a number, and the comparison lists those states apart.
+- NCES prints whole numbers. `published_as` has that number.
+- The table's footnotes come with the figures they are about, such as the states whose data were imputed in the national rate, and NCES's warning about Alabama's rates up to 2013-14.
+- In the 2023 edition, Maine and Hawaii have the same figures for both of the last two years in almost every group. The table does not say why, and results warn of it.
+- Not covered: school districts and single schools, the number of graduates, rates after 5 or 6 years, dropout rates, and graduation from college.
 
 ## Colleges
 
@@ -1079,7 +1096,7 @@ Each November, copy the next year there from the [BLS](https://www.bls.gov/sched
 |---|---|
 | Census Bureau | ACS subject definitions and accuracy of the data, CPS subject definitions, population estimates methods, foreign trade definitions, business formation definitions, methods of housing starts and new home sales |
 | Bureau of Economic Analysis | Glossary, and the 14 chapters of the NIPA Handbook on the national accounts |
-| Federal Reserve Board | Methods of industrial production (G.17) and consumer credit (G.19) |
+| Federal Reserve Board | Methods of industrial production (G.17), consumer credit (G.19), the money stock (H.6), exchange rates (H.10) and the distribution of household wealth |
 | New York Fed | Data dictionary and technical notes of the household debt report |
 | FHFA | House price index questions and answers |
 

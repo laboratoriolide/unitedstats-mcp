@@ -68,7 +68,7 @@ HINTS: dict[str, str] = {
     ),
     "Household income": (
         "income household family median middle class typical earn rich inequality money "
-        "average make afford"
+        "average make afford share top"
     ),
     "Poverty": "poverty needy struggling line below child destitute broke",
     "Health insurance": "insurance insured uninsured coverage health medicaid medicare",
@@ -211,9 +211,7 @@ HINTS: dict[str, str] = {
         "college university campus tuition admission admitted accepted attend degree "
         "undergraduate freshman dorm scholarship ivy harvard yale princeton stanford"
     ),
-    "High school graduation rates": (
-        "graduate graduation diploma finish complete high school senior student"
-    ),
+    "High school graduation rates": ("graduate graduation diploma senior student"),
     "Crime, from a survey of victims": (
         "crime criminal victim steal stolen thief robber burglar rob attack violence "
         "violent mugged assault rape vandal safe dangerous"
@@ -227,7 +225,7 @@ HINTS: dict[str, str] = {
         "dust soot lung clean dirty healthy unhealthy"
     ),
     "Education, rent and age": (
-        "education school college degree rent age commute language speak spanish english "
+        "education school college degree adult finish diploma rent age commute language speak spanish english "
         "travel time disability veteran internet married divorced"
     ),
     "Home sales of existing homes, and of new and existing homes together": (

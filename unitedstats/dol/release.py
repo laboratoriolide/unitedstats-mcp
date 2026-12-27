@@ -269,8 +269,9 @@ def parse(pages: list[str], retrieved_at: datetime) -> Release:
             f"DOL's weekly release ({RELEASE}) has an unexpected layout, so no figure "
             f"was taken from it: {exc}. Read it there."
         ) from exc
-    # The release of 2026-01-08 had this page as a picture of a sheet, whose numbers come
-    # out apart from the states' names.
+    # Some releases, such as those of 2026-01-08 and 2026-11-25, have this page as a
+    # picture of a sheet, whose numbers come out apart from the states' names. It was so
+    # in 2 of 6 releases read, so this is not rare.
     states: dict[str, StateFigures] | None
     try:
         states = _states(

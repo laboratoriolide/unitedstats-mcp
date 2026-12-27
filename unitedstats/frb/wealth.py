@@ -119,6 +119,18 @@ WARNINGS = [
         "rich households raise. It is not what a typical household has."
     ),
 ]
+# The release of 2026-12-18 and FRED's copy of the one of September, read 2026-12-26.
+REVISED = (
+    "The release of December 18, 2026 took in the 2025 survey and lowered past shares of "
+    "the top: the top 1% had 32.5 percent of wealth in 2026-Q2 in the release of "
+    "September, and 29.1 now. Never compare these figures with those of older reports or "
+    "news, because that would show a fall that did not happen."
+)
+STOCKS = (
+    "Stocks and mutual funds leave out those held in 401(k) and similar pensions. They "
+    "include shares of private corporations and, for now, shares of hedge funds and "
+    "private debt funds. So this is not a share of the stock market."
+)
 RANKED = (
     "Households are ranked again each quarter, so a group is not the same households "
     "over time."
@@ -256,9 +268,10 @@ def resolve_years(
     return start, end
 
 
-def warnings_for(by: By) -> list[str]:
+def warnings_for(by: By, component: Component) -> list[str]:
     more = {"wealth": [RANKED], "income": [RANKED], "race": [RACE]}
-    return WARNINGS + more.get(by, [])
+    stocks = [STOCKS] if component == "stocks_and_mutual_funds" else []
+    return [*WARNINGS, REVISED, *stocks, *more.get(by, [])]
 
 
 async def get_distribution(
@@ -307,7 +320,7 @@ async def get_distribution(
         level_units=LEVEL_UNITS,
         share_units=f"Percent of the {column.lower()} of all households",
         groups=groups,
-        warnings=warnings_for(by),
+        warnings=warnings_for(by, component),
         citation=(
             f"{constants.AGENCY}, {TITLE}, {column.lower()} by {by}, {dated}{PAGE}, "
             f"retrieved {loaded.retrieved_at:%Y-%m-%d}."

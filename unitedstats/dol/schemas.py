@@ -49,8 +49,10 @@ class StateClaims(BaseModel):
 
 
 class WeeklyClaimsResult(BaseModel):
-    release_date: str = Field(description="Date of the news release that was read.")
-    newest_week: str = Field(description="The newest week in that release.")
+    release_date: str | None = Field(
+        description="Date of the news release that was read. None if it could not be."
+    )
+    newest_week: str = Field(description="The newest week in the release or the file.")
     nation: list[NationWeek] = Field(
         description="Seasonally adjusted, newest first. Empty when states are asked for."
     )

@@ -267,7 +267,10 @@ async def get_history(
     rows = [row for name in others for row in _rows(name, years, states)]
     used = {c for name in others for y in years for c in states.wages[name][y].codes}
     warnings = [NOMINAL, JANUARY, ONE_RATE, LEGAL]
-    if any(row.highest is None for row in rows):
+    if any(
+        row.highest is None or (row.per == "hour" and row.highest < row.federal_rate)
+        for row in rows
+    ):
         warnings.append(NO_LAW)
     if last > covered[0]:
         warnings.append(

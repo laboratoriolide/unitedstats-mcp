@@ -12,8 +12,8 @@ es = "Precios, desempleo, empleo, salarios, horas, vacantes, contrataciones y re
 [[sources]]
 prefix = "census_"
 name = "Census Bureau"
-en = "Trade in goods with any country, population, income, poverty, jobs and pay down to counties, health insurance, retail sales, construction and homeownership."
-es = "Comercio de bienes con cualquier país, población, ingresos, pobreza, empleo y salarios hasta el nivel de condado, seguro de salud, ventas minoristas, construcción y vivienda propia."
+en = "Trade in goods with any country, population, income, poverty, jobs and pay down to counties, health insurance, retail sales, construction, new home sales, homeownership, and applications to start a business."
+es = "Comercio de bienes con cualquier país, población, ingresos, pobreza, empleo y salarios hasta el nivel de condado, seguro de salud, ventas minoristas, construcción, ventas de casas nuevas, vivienda propia y solicitudes para abrir empresas."
 
 [[sources]]
 prefix = "treasury_"
@@ -24,14 +24,14 @@ es = "La deuda pública desde 1789, el presupuesto federal y lo que el gobierno 
 [[sources]]
 prefix = "nyfed_"
 name = "Federal Reserve Bank of New York"
-en = "The Fed's interest rate and its target range since 2000, and other overnight rates such as SOFR."
-es = "La tasa de interés de la Fed y su rango objetivo desde 2000, y otras tasas a un día, como la SOFR."
+en = "The Fed's interest rate and its target range since 2000, other overnight rates such as SOFR, and household debt and late payments."
+es = "La tasa de interés de la Fed y su rango objetivo desde 2000, otras tasas a un día, como la SOFR, y las deudas de los hogares y sus pagos atrasados."
 
 [[sources]]
 prefix = "frb_"
 name = "Federal Reserve Board"
-en = "Interest rates on Treasury bonds and other market rates, factory and mine output, and consumer debt."
-es = "Tasas de los bonos del Tesoro y otras tasas de mercado, producción de fábricas y minas, y deudas de consumo."
+en = "Interest rates on Treasury bonds and other market rates, factory and mine output, consumer debt, household wealth by group, the money stock and exchange rates."
+es = "Tasas de los bonos del Tesoro y otras tasas de mercado, producción de fábricas y minas, deudas de consumo, riqueza de los hogares por grupo, cantidad de dinero y tipos de cambio."
 
 [[sources]]
 prefix = "fhfa_"
@@ -144,8 +144,8 @@ es = "Para todo el país: muertes en accidentes de tránsito, pasajeros aéreos,
 [[sources]]
 prefix = "nces_"
 name = "National Center for Education Statistics"
-en = "Average scores and achievement levels in reading and mathematics (NAEP, the Nation's Report Card), for the nation and the states."
-es = "Puntajes promedio y niveles de logro en lectura y matemáticas (NAEP, la Libreta de Calificaciones de la Nación), para el país y los estados."
+en = "Average scores and achievement levels in reading and mathematics (NAEP, the Nation's Report Card), and high school graduation rates, for the nation and the states."
+es = "Puntajes promedio y niveles de logro en lectura y matemáticas (NAEP, la Libreta de Calificaciones de la Nación), y tasas de graduación de la secundaria, para el país y los estados."
 
 [[sources]]
 prefix = "scorecard_"
@@ -480,17 +480,20 @@ tool = "ncua_get_credit_union_totals"
 # unitedstats/planner/topics.py, exactly as written there. The build stops if one is
 # missing or no longer there.
 [gaps]
+"Schools: enrollment and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula y otras pruebas (SAT, ACT, PISA)"
+"Dropout rates, and a national graduation rate of colleges" = "Deserción escolar y una tasa nacional de graduación universitaria"
+"Home sales of existing homes, and of new and existing homes together" = "Ventas de casas usadas, y de nuevas y usadas juntas"
+"Unemployment insurance: who gets it, for how long and how much it pays" = "Seguro de desempleo: quién lo recibe, por cuánto tiempo y cuánto paga"
+"Minimum wages of cities and counties" = "Salarios mínimos de ciudades y condados"
+"How many workers earn the minimum wage" = "Cuántas personas ganan el salario mínimo"
+"The wealth of a typical family, from the Survey of Consumer Finances" = "La riqueza de una familia típica, según la Encuesta de Finanzas del Consumidor"
 "Greenhouse gas emissions" = "Emisiones de gases de efecto invernadero"
 "Health of children, and health measured by examination" = "Salud infantil y salud medida con exámenes médicos"
 "Crimes by month or police agency, and the share solved, from the FBI" = "Delitos por mes o por cuerpo de policía, y cuántos se resuelven, según el FBI"
 "Hate crimes, identity theft, police and prisons" = "Delitos de odio, robo de identidad, policía y prisiones"
-"Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula, tasas de graduación y otras pruebas (SAT, ACT, PISA)"
 "College tuition and costs in past years (here, only the newest of each college)" = "Matrícula y costos universitarios de años pasados (aquí, solo lo más reciente de cada universidad)"
 "Weather forecasts, daily or city weather, and snowfall" = "Pronóstico del tiempo, clima diario o por ciudad, y nevadas"
-"Home sales" = "Ventas de casas"
-"Weekly claims for unemployment insurance, and who gets it" = "Solicitudes semanales del seguro de desempleo y quiénes lo reciben"
 "Unauthorized immigrant population (an estimate, not a count)" = "Población inmigrante sin autorización (una estimación, no un conteo)"
-"Minimum wage (the wage series here are averages, not the legal minimum)" = "Salario mínimo (las series de salarios de aquí son promedios, no el mínimo legal)"
 "GDP and economic growth, as they stand now" = "PIB y crecimiento económico, en su versión vigente"
 "Consumer spending and PCE inflation" = "Consumo de los hogares e inflación PCE"
 "Recessions: when they start and end" = "Recesiones: cuándo empiezan y terminan"
@@ -502,4 +505,3 @@ tool = "ncua_get_credit_union_totals"
 "Corporate bond yields" = "Rendimientos de bonos corporativos"
 "Mortgage rates" = "Tasas hipotecarias"
 "Stock market indexes" = "Índices bursátiles"
-"Money supply and exchange rates" = "Oferta monetaria y tipos de cambio"

@@ -979,3 +979,12 @@ def test_how_wealth_is_divided(question, by, component):
 def test_the_wealth_of_farms_is_another_topic():
     labels = [t.label for t in plan_query("What is the net worth of farmers?").topics]
     assert not any(label.startswith("Household wealth") for label in labels)
+
+
+def test_weight_and_other_pesos_are_not_the_mexican_peso():
+    assert not plan_query("¿Cómo perder peso?").topics
+    for question in (
+        "exceso de peso en adultos",
+        "How many pesos is a dollar in Chile?",
+    ):
+        assert "RXI_N.B.MX" not in str(plan_query(question))

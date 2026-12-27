@@ -33,11 +33,13 @@ def _nation(name: str, read: Release) -> dict[date, float | None]:
 
 async def _read(series_id: str, wanted: Wanted) -> tuple[ReadSeries, list[Provenance]]:
     name, place = split_id(series_id, 2, FORM)
-    read, cached = await release.load()
-    sources = [claims.provenance(read, cached)]
     nation = place.lower() in ("us", "usa", "u.s.", NATION.lower())
+    released = await (release.load() if nation else claims.load_release())
+    read = released[0] if released else None
+    sources = [claims.provenance(*released)] if released else []
     values: dict[date, float | None]
     if nation:
+        assert read is not None  # its load raises
         averages = [INITIAL + AVERAGE, INSURED + AVERAGE]
         options = [*UNITS, *averages, *(f"{measure}-nsa" for measure in UNITS)]
         name = pick(name, options, "measure of the national claims")
@@ -53,7 +55,9 @@ async def _read(series_id: str, wanted: Wanted) -> tuple[ReadSeries, list[Proven
         place = names[0]
         filed, filed_cached = await reports.load()
         sources.append(claims.provenance(filed, filed_cached))
-        days = {*filed.states[place], read.newest, read.newest - WEEK}
+        days = set(filed.states[place])
+        if read:
+            days |= {read.newest, read.newest - WEEK}
         rows = {day: claims.state_row(place, day, filed, read) for day in days}
         values = {day: getattr(row, name) for day, row in rows.items()}
         early = {day for day, row in rows.items() if name in row.advance}

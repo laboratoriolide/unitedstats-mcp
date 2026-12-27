@@ -111,6 +111,27 @@ ask_es = "¿Cuánto creció la productividad laboral?"
 nation = "series"
 also = ["bls_search_series"]
 
+["Weekly claims for unemployment insurance"]
+subject = "jobs"
+es = "Solicitudes semanales del seguro de desempleo"
+ask_en = "How many people filed for unemployment last week?"
+ask_es = "¿Cuántas personas solicitaron el seguro de desempleo?"
+nation = "newest"
+state = 1986
+note_en = "For the nation, only the weeks of the current release, about a year."
+note_es = "Para el país, solo las semanas del informe vigente, cerca de un año."
+
+["Minimum wage: federal, by state, past, and of tipped workers"]
+subject = "jobs"
+es = "Salario mínimo: federal, por estado, de años pasados y de quienes reciben propinas"
+ask_en = "What is the minimum wage in Texas?"
+ask_es = "¿Cuál es el salario mínimo en Texas?"
+nation = "FEDERAL_MINIMUM"
+state = 1968
+also = ["whd_get_minimum_wage_history", "whd_get_tipped_wages"]
+note_en = "Not the minimum wages of cities and counties."
+note_es = "No incluye los salarios mínimos de ciudades y condados."
+
 # Income and poverty
 
 ["Household income"]
@@ -146,6 +167,13 @@ ask_en = "Which state has the highest adjusted gross income?"
 ask_es = "¿Cuántos millonarios viven en Nueva York?"
 nation = "TAX_RETURNS"
 state = "TAX_RETURNS"
+
+["Household wealth by group"]
+subject = "income"
+es = "Riqueza de los hogares por grupo"
+ask_en = "How much of the wealth does the top 1% hold?"
+ask_es = "¿Qué parte de la riqueza tiene el 1% más rico?"
+nation = "WEALTH"
 
 # Population
 
@@ -353,6 +381,17 @@ ask_en = "How much is spent on construction?"
 ask_es = "¿De cuánto es el gasto en construcción?"
 nation = "series"
 
+["Sales and prices of new homes"]
+subject = "housing"
+es = "Ventas y precios de casas nuevas"
+ask_en = "How many new homes were sold in November?"
+ask_es = "¿Cuántas casas nuevas se vendieron en noviembre?"
+nation = "series"
+region = "series"
+also = ["census_search_indicators"]
+note_en = "Only new homes, not existing ones."
+note_es = "Solo casas nuevas, no usadas."
+
 # Food and farms
 
 ["Food prices"]
@@ -495,6 +534,31 @@ state = "CREDIT_UNIONS"
 bank = "CREDIT_UNIONS"
 also = ["ncua_search_credit_unions"]
 
+["Household debt and late payments"]
+subject = "banks"
+es = "Deudas de los hogares y pagos atrasados"
+ask_en = "How much debt do households have?"
+ask_es = "¿Cuánta deuda tienen los hogares?"
+nation = "HOUSEHOLD_DEBT"
+state = "HOUSEHOLD_DEBT"
+also = ["nyfed_get_state_debt"]
+note_en = "By state, only 11 large states."
+note_es = "Por estado, solo 11 estados grandes."
+
+["Money stock: M1, M2 and the monetary base"]
+subject = "banks"
+es = "Cantidad de dinero: M1, M2 y la base monetaria"
+ask_en = "How much money is in circulation?"
+ask_es = "¿Cuánto creció la oferta monetaria?"
+nation = "series"
+
+["Exchange rates and the dollar index"]
+subject = "banks"
+es = "Tipos de cambio e índice del dólar"
+ask_en = "How many yen is a dollar?"
+ask_es = "¿A cuánto está el dólar frente al euro?"
+nation = "EXCHANGE_RATES"
+
 # Trade, industry and stores
 
 ["Trade in goods"]
@@ -521,6 +585,16 @@ ask_en = "How much did retail sales grow last month?"
 ask_es = "¿Cuánto crecieron las ventas minoristas el mes pasado?"
 nation = "series"
 
+["Business applications and formations"]
+subject = "trade"
+es = "Solicitudes para abrir empresas y empresas nuevas"
+ask_en = "How many new businesses were started in Texas?"
+ask_es = "¿Cuántas solicitudes para abrir empresas hubo en Texas?"
+nation = "series"
+region = "series"
+state = "series"
+also = ["census_search_indicators"]
+
 # Schools and crime
 
 ["School test scores in reading and mathematics"]
@@ -531,6 +605,16 @@ ask_es = "¿Subieron los puntajes de los exámenes?"
 nation = "TEST_SCORES"
 state = "TEST_SCORES"
 also = ["nces_compare_states"]
+
+["High school graduation rates"]
+subject = "safety"
+es = "Tasas de graduación de la secundaria"
+ask_en = "What is the high school graduation rate in Texas?"
+ask_es = "¿Cuál es la tasa de graduación de la secundaria?"
+nation = "GRADUATION"
+state = "GRADUATION"
+ends = true
+also = ["nces_compare_graduation_rates"]
 
 ["Colleges: costs, admission, graduation, debt and later earnings"]
 subject = "safety"

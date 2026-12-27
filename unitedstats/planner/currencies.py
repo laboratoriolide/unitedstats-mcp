@@ -53,6 +53,9 @@ def named(
     absent = [match[0] for match in ABSENT.finditer(text)]
     text = ABSENT.sub(" ", text)
     places = [] if absent else countries(question) or []
+    if places and "Mexico" not in places:
+        # "How many pesos is a dollar in Chile?" is not about the Mexican one.
+        text = re.sub(r"(?<!mexican )\bpesos?\b", " ", text)
     found = [
         series
         for series, (words, homes) in RATES.items()

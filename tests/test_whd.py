@@ -23,7 +23,7 @@ from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.core.http import USER_AGENT, Download
 from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
-from unitedstats.whd import current, history, pages, tipped
+from unitedstats.whd import checks, current, history, pages, tipped
 from unitedstats.whd.constants import (
     FEDERAL_PAGE,
     HISTORY_PAGE,
@@ -499,3 +499,9 @@ def test_scripts_refuse_what_the_tools_refuse():
     for tool in (NOW, PAST, TIPS):
         with pytest.raises(InvalidInput, match="not in the Division's list"):
             reproduce_code(tool, {"places": ['x"\nimport os']})
+
+
+def test_a_page_dated_by_month_only():
+    page = pages.Page("", [], [], "2027-01", datetime(2027, 1, 20, tzinfo=UTC))
+    assert checks._in_force(page) == {"2027-01-20", "2027-01", "2027"}
+    assert "can be out of date" not in current.timing(page)

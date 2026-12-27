@@ -12,9 +12,8 @@ NEW_HOMES_ONLY = (
 # The release of 2026-12-23 (census.gov/construction/nrs/pdf/newressales.pdf).
 SMALL_SAMPLE = (
     "RESSALES comes from a small sample. A change from one month to the next is often "
-    "within its margin of error, which is in Census's release and not in this file: "
-    "the fall of 11.1 percent in November 2026 had one of 11.5. Census says a trend "
-    "takes 4 months to show."
+    "within its margin of error, which is in Census's release and not in this file. "
+    "Census says a trend takes 4 months to show."
 )
 PRICES = (
     "RESSALES prices are not adjusted for season. They also move with the size and "
@@ -33,8 +32,8 @@ APPLICATIONS = (
 )
 APPLICATIONS_REVISED = (
     "BFS has no sampling error, because it counts tax records. Census revises the "
-    "adjusted figures of the two months before in each release, and all of them once a "
-    "year."
+    "adjusted figures of the two months before in each release, and those of the same "
+    "month and the month before of the prior year. It revises all of them once a year."
 )
 NO_INTERNET_SALES = (
     "BFS: since January 2026, BA_HBA and BA_CBA leave out corporations in internet "

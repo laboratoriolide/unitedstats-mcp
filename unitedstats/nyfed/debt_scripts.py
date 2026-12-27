@@ -162,6 +162,41 @@ R_ADDED = """\
 # Every balance 30 or more days late, or severely derogatory.
 data <- tibble(period = data$period, total = round(rowSums(data[-1]), 4))
 """
+PYTHON_STATUS = """
+# The share of all loans comes from the balance by how late it is, as in the tool.
+for sheet in load_workbook(path, data_only=True).worksheets:
+    title = " ".join(str(sheet["A1"].value or "").replace("*", " ").split())
+    if title.lower() == STATUS_TITLE:
+        rows = list(sheet.iter_rows(values_only=True))
+first = next(i for i, row in enumerate(rows) if quarter(row[0]))
+labels = [str(cell or "").strip().lower() for cell in rows[first - 1]]
+status = pl.DataFrame(
+    [
+        {"period": quarter(row[0])}
+        | {x: number(row[i]) for i, x in enumerate(labels) if x in SERIOUS}
+        for row in rows[first:]
+        if quarter(row[0])
+    ],
+    infer_schema_length=None,
+).select("period", total=pl.sum_horizontal(*SERIOUS, ignore_nulls=False).round(4))
+data = data.drop("total").join(status, on="period", how="left", validate="1:1")
+"""
+R_STATUS = """
+# The share of all loans comes from the balance by how late it is, as in the tool.
+for (sheet in grep("Data", excel_sheets(path), value = TRUE)) {
+  found <- suppressMessages(
+    read_excel(path, sheet = sheet, col_names = FALSE, col_types = "text")
+  )
+  if (length(found) == 0) next
+  title <- tolower(gsub(" +", " ", trimws(gsub("[*]", " ", found[[1]][1]))))
+  if (identical(title, status_title)) raw <- as.matrix(found)
+}
+first <- which(!is.na(quarter(raw[, 1])))[1]
+labels <- tolower(trimws(raw[first - 1, ]))
+raw <- raw[!is.na(quarter(raw[, 1])), ]
+late <- apply(raw[, match(serious, labels)], 2, number)
+data$total <- round(rowSums(late), 4)[match(data$period, quarter(raw[, 1]))]
+"""
 PYTHON_STATES = """
 # One row per place, under a row with the quarters.
 header = next(row for row in rows if sum(quarter(cell) is not None for cell in row) > 1)
@@ -307,13 +342,19 @@ def household_scripts(
             "sort_by": ["period"],
         },
     )
+    serious = measure == "seriously_delinquent"
+    if serious:
+        status = debt.clean_title(names.STATUS_SHEET)
+        settings[0].update({"STATUS_TITLE": status, "SERIOUS": list(names.SERIOUS)})
+        settings[1].update({"status_title": status, "serious": list(names.SERIOUS)})
     return _write(
         "nyfed_get_household_debt",
         f"Household debt in the United States: {measure.replace('_', ' ')}",
         settings,
         (
-            PYTHON_NATION + (PYTHON_ADDED if added else ""),
-            R_NATION + (R_ADDED if added else ""),
+            PYTHON_NATION
+            + (PYTHON_ADDED if added else PYTHON_STATUS if serious else ""),
+            R_NATION + (R_ADDED if added else R_STATUS if serious else ""),
         ),
         [f"Units: {about.units}.", about.definition],
     )

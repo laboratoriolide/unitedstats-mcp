@@ -151,6 +151,11 @@ def household_table(file: DebtFile, measure: HouseholdMeasure) -> Table:
     }
     if missing := [loan for loan in names.LOANS if loan not in table]:
         raise UpstreamError(f"The sheet {title!r} has no {', '.join(missing)} now.")
+    if measure == "seriously_delinquent":
+        # The two sheets can differ. This one agrees with the balance by status, from
+        # which `delinquent` comes, so the serious part is never out of step with it.
+        status = _sheet(file, names.STATUS_SHEET, names.SERIOUS)
+        table["total"] = _added(status, names.SERIOUS)
     return table
 
 
@@ -188,12 +193,19 @@ def resolve_range(start: str | None, end: str | None) -> tuple[str | None, str |
 
 
 def _choose(
-    known: Iterable[str], start: str | None, end: str | None, default: int
+    known: Iterable[str],
+    start: str | None,
+    end: str | None,
+    default: int,
+    newest: str,
 ) -> list[str]:
-    """The quarters asked for, newest first."""
+    """The quarters asked for, newest first. `newest` is the quarter of the file."""
     quarters = sorted(known, reverse=True)
-    if not quarters:
-        raise UpstreamError("The New York Fed's file has a sheet without quarters.")
+    if not quarters or quarters[0] != newest:
+        raise UpstreamError(
+            f"The New York Fed's file for {newest} has a sheet that does not end in "
+            "that quarter, so its figures could be read wrongly."
+        )
     first, last = resolve_range(start, end)
     chosen = [q for q in quarters if (not last or q <= last)]
     chosen = [q for q in chosen if q >= first] if first else chosen[:default]
@@ -253,13 +265,15 @@ def period_warnings(
 
 def _disagreements(file: DebtFile, chosen: list[str]) -> list[str]:
     """Where two sheets differ on the share of all loans 90 or more days late."""
-    status = _sheet(file, names.STATUS_SHEET, names.SERIOUS)
-    added = _added(status, names.SERIOUS)
     given = household_table(file, "seriously_delinquent")["total"]
+    by_loan = {
+        names.LOAN_COLUMNS.get(label): values
+        for label, values in _sheet(file, names.SERIOUS_SHEET, ()).items()
+    }["total"]
     apart = [
-        f"{quarter} ({given[quarter]:.2f} here, {other:.2f} there)"
+        f"{quarter} ({value:.2f} here, {other:.2f} there)"
         for quarter in chosen
-        if (other := added.get(quarter)) is not None
+        if (other := by_loan.get(quarter)) is not None
         and (value := given.get(quarter)) is not None
         and abs(other - value) > APART
     ]
@@ -267,10 +281,10 @@ def _disagreements(file: DebtFile, chosen: list[str]) -> list[str]:
         return []
     return [
         (
-            "Two sheets of the file disagree on the share of all loans 90+ days late: this "
-            "one, and the balance by delinquency status, whose categories UnitedStats added "
-            f"up. In {', '.join(apart)}. Give both, and do not read a rise or a fall in "
-            "`total` from a difference that small."
+            "Two sheets of the file disagree on the share of all loans 90+ days late: the "
+            "balance by delinquency status, whose categories UnitedStats added up for "
+            f"`total`, and the one by kind of loan. In {', '.join(apart)}. Give both, and "
+            "do not read a rise or a fall from a difference that small."
         )
     ]
 
@@ -310,7 +324,7 @@ async def get_household_debt(
     resolve_range(start, end)
     file, cached = await load()
     table = household_table(file, measure)
-    chosen = _choose(table["total"], start, end, names.DEFAULT_QUARTERS)
+    chosen = _choose(table["total"], start, end, names.DEFAULT_QUARTERS, file.quarter)
     about: Measure = names.HOUSEHOLD[measure]
     warnings = period_warnings(measure, chosen[-1], chosen[0])
     if measure == "seriously_delinquent":
@@ -347,7 +361,9 @@ async def get_state_debt(
     table = state_table(file, measure)
     if missing := [place for place in places if place not in table]:
         raise UpstreamError(f"The New York Fed's file has no {', '.join(missing)} now.")
-    chosen = _choose(table[places[0]], start, end, default_quarters(places))
+    chosen = _choose(
+        table[places[0]], start, end, default_quarters(places), file.quarter
+    )
     about = names.BY_STATE[measure]
     rows = [
         StateDebtRow(period=quarter, state=place, value=table[place].get(quarter))

@@ -1557,7 +1557,7 @@ def _minimum_wage(question: str) -> tuple[PlanStep, ...]:
         named,
         "whd_get_minimum_wages takes no year. It has the rates in force and, in its "
         "notes, some of the changes to come: give no rate for a day after them."
-        if asked and (asked.last or today().year) >= today().year
+        if asked and (asked.last or today().year) > (STATE_MINIMUMS.known or 0)
         else "",
     )
     past = asked and (asked.first or 0) < today().year
@@ -1573,7 +1573,7 @@ def _minimum_wage(question: str) -> tuple[PlanStep, ...]:
         note,
     )
     # The history by state stops before today, and the federal one does not.
-    ended = asked and asked.last and asked.last < today().year
+    ended = asked and asked.last and asked.last <= (STATE_MINIMUMS.known or 0)
     steps = (before, now) if places and not ended else (before,)
     # The topic of real values does not know these words.
     worth = re.search(r"\bworth\b|\breal minimum\b", text)
@@ -6172,7 +6172,7 @@ NOT_COVERED = (
         on_fred=True,
     ),
     Gap(
-        "Dropout rates, and graduation rates of colleges",
+        "Dropout rates, and a national graduation rate of colleges",
         ("dropout rate",),
         "National Center for Education Statistics",
         "https://nces.ed.gov/programs/digest/",

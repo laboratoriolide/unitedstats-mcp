@@ -6,7 +6,12 @@ from datetime import date, timedelta
 from typing import Literal, NamedTuple, cast, get_args
 
 from unitedstats.core.arguments import rows_to_keep
-from unitedstats.core.errors import InvalidInput, NotFound
+from unitedstats.core.errors import (
+    InvalidInput,
+    NotFound,
+    UpstreamError,
+    UpstreamUnavailable,
+)
 from unitedstats.core.models import Provenance
 from unitedstats.core.shared import together
 from unitedstats.dol import constants, release, reports
@@ -68,6 +73,11 @@ INCOMPLETE = (
 OWN_RATE = (
     "The states' rates are calculated here as DOL does: insured unemployment over "
     "covered jobs. The release prints them with one decimal."
+)
+NO_RELEASE = (
+    "The news release could not be read now, so these figures are only from the states' "
+    "own reports, which are some weeks behind. For the advance figures of the newest "
+    f"weeks, see {RELEASE}."
 )
 SIZE = (
     "The states with most claims are mostly the largest. The insured unemployment rate "
@@ -274,16 +284,26 @@ async def _nation(asked: Request) -> WeeklyClaimsResult:
     )
 
 
-def state_row(name: str, day: date, filed: Reports, read: Release) -> StateClaims:
+async def load_release() -> tuple[Release, bool] | None:
+    """None when it cannot be read: the states' own reports do not depend on it."""
+    try:
+        return await release.load()
+    except (UpstreamError, UpstreamUnavailable):
+        return None
+
+
+def state_row(
+    name: str, day: date, filed: Reports, read: Release | None
+) -> StateClaims:
     """A week of a state: its report, or the release for the advance figures.
 
     The release also fills in a report that did not arrive, with DOL's estimate.
     """
     week = filed.states[name].get(day, StateWeek())
-    figures = (read.states or {}).get(name)
+    figures = (read.states or {}).get(name) if read else None
     # The advance figures are of the newest week for initial claims, and of the one
     # before for insured unemployment. The release has the week before each too.
-    age = (read.newest - day) // WEEK
+    age = (read.newest - day) // WEEK if read else None
     values: dict[str, int | None] = {}
     advance, estimated = [], []
     for measure, field, reported, newest in (
@@ -291,7 +311,7 @@ def state_row(name: str, day: date, filed: Reports, read: Release) -> StateClaim
         (INSURED, "insured", week.insured, 1),
     ):
         values[measure] = reported
-        if figures and age in (newest, newest + 1):
+        if figures and age is not None and age in (newest, newest + 1):
             field += "_before" if age > newest else ""
             released = getattr(figures, field) or None
             if age == newest:
@@ -334,12 +354,13 @@ def _missing(rows: list[StateClaims], measures: list[str], ranked: bool) -> str:
 async def _states(
     asked: Request, rank_by: RankBy | None, lowest: bool
 ) -> WeeklyClaimsResult:
-    (read, read_cached), (filed, filed_cached) = cast(
-        tuple[tuple[Release, bool], tuple[Reports, bool]],
-        await together([release.load, reports.load]),
+    released, (filed, filed_cached) = cast(
+        tuple[tuple[Release, bool] | None, tuple[Reports, bool]],
+        await together([load_release, reports.load]),
     )
+    read = released[0] if released else None
     known = {day for name in asked.names for day in filed.states[name]}
-    if read.states:
+    if read and read.states:
         known |= {read.newest, read.newest - WEEK}
     weeks = _choose(known, asked)
     if not weeks:
@@ -381,10 +402,13 @@ async def _states(
             _missing(others, [INITIAL, INSURED], ranked=False),
         )
         missing = " ".join(filter(None, texts))
-    recent = given[0] >= read.newest - WEEK
     if missing:
         warnings.insert(0, missing)
-    if recent:
+    recent = None
+    if read is None:
+        warnings.insert(0, NO_RELEASE)
+    elif given[0] >= read.newest - WEEK:
+        recent = read
         warnings.insert(0, _newest(read))
         if read.states is None:
             warnings.insert(
@@ -405,17 +429,20 @@ async def _states(
         constants.REPORTS,
         filed.retrieved_at.date(),
     )
+    sources = [provenance(filed, filed_cached)]
+    if released:
+        sources.append(provenance(*released))
     if recent:
-        citation += f" Newest figures: {_cite_release(read, given[:2])}"
+        citation += f" Newest figures: {_cite_release(recent, given[:2])}"
     return WeeklyClaimsResult(
-        release_date=f"{read.released}",
-        newest_week=f"{read.newest}",
+        release_date=f"{read.released}" if read else None,
+        newest_week=f"{read.newest if read else max(known)}",
         nation=[],
         nation_unadjusted=[],
         states=rows,
         citation=citation,
         warnings=warnings,
-        provenance=[provenance(filed, filed_cached), provenance(read, read_cached)],
+        provenance=sources,
     )
 
 
