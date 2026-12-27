@@ -297,25 +297,17 @@ finding = "En cinco años, los precios de las casas subieron {rise}% en {best} y
 detail = "En todo el país subieron {country}%. Cambio hasta el tercer trimestre de 2026: los cuatro lugares en cada extremo de la lista."
 watch = "Sin ajustar por inflación. El índice sigue las ventas repetidas de las mismas casas y no da precios en dólares."
 
-# The commands that install uv and Git, by system. From docs.astral.sh/uv and
-# git-scm.com, read 2026-12-26.
+# The command that installs uv, by system. From docs.astral.sh/uv, read 2026-12-26.
 
 [[systems]]
 name = "Windows"
 uv = "winget install --id=astral-sh.uv -e"
-git = "winget install --id Git.Git -e --source winget"
 [[systems]]
 name = "Mac"
-en = "The second command opens a window that asks to install Apple's developer tools, which include Git. Accept."
-es = "El segundo comando abre una ventana que pide instalar las herramientas para desarrolladores de Apple, que incluyen Git. Acepta."
 uv = "curl -LsSf https://astral.sh/uv/install.sh | sh"
-git = "xcode-select --install"
 [[systems]]
 name = "Linux"
-en = "The second command is for Debian and Ubuntu."
-es = "El segundo comando es para Debian y Ubuntu."
 uv = "curl -LsSf https://astral.sh/uv/install.sh | sh"
-git = "sudo apt-get install git"
 
 # How each AI program adds the server, and how to see that it worked. {command} and
 # {json} come from scripts/build_site.py. Read in each program's own documentation on

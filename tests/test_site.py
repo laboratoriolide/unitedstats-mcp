@@ -14,7 +14,7 @@ from xml.etree import ElementTree
 import pytest
 
 from scripts import site_coverage, site_files
-from scripts.build_site import REPO, SERVER_URL, SITE, SITE_URL, build
+from scripts.build_site import SERVER_URL, SITE, SITE_URL, build
 from unitedstats.cdc.life import FIRST_NATION, LAST_NATION
 from unitedstats.core import search
 from unitedstats.planner.tools import plan_query
@@ -339,8 +339,8 @@ def test_install_page_has_the_commands(site, folder):
     page = (site / folder / "install.html").read_text(encoding="utf-8")
     assert SERVER_URL in page
     # The programs that take a command, and those that take a settings file.
-    assert f"-- uvx --from git+{REPO} unitedstats-mcp" in page
-    assert f'"git+{REPO}"' in page
+    assert "-- uvx unitedstats-mcp" in page
+    assert '"args": [' in page and "git+" not in page
     assert not re.search(r"\{(command|json)\}", page)
     for client in CONTENT["clients"]:
         assert (
