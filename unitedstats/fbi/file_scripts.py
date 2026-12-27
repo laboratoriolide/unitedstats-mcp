@@ -44,6 +44,8 @@ HEADER = """\
 PYTHON_FETCH = """\
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 {imports}from datetime import date
 from pathlib import Path
@@ -63,8 +65,16 @@ raw_dir.mkdir(parents=True, exist_ok=True)
 
 def get(url):
     request = urllib.request.Request(url, headers={{"User-Agent": "unitedstats-script"}})
-    with urllib.request.urlopen(request, timeout=300) as response:
-        return response.read()
+    # The site does not answer at times, so try up to three times.
+    for wait in (2, 4, None):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                return response.read()
+        except OSError as error:
+            refused = isinstance(error, urllib.error.HTTPError) and error.code < 500
+            if refused or wait is None:
+                raise
+            time.sleep(wait)
 
 
 def fetch(name, years):
@@ -186,23 +196,31 @@ dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
 
 # 1. Fetch, keeping the raw files ----
 
+# The site does not answer at times, so try up to three times.
+ask <- function(url) {{
+  request(url) |>
+    req_user_agent("unitedstats-script") |>
+    req_retry(
+      max_tries = 3,
+      retry_on_failure = TRUE,
+      is_transient = \\(reply) resp_status(reply) %in% c(429, 500:599)
+    )
+}}
+
 # The file of the first of `years` that has one.
 fetch <- function(name, years) {{
   for (year in years) {{
     path <- gsub("{{year}}", year, name, fixed = TRUE)
     path <- gsub("{{first}}", year - 19, path, fixed = TRUE)
     # The FBI answers with the address of the day, or {{}} if there is no such file.
-    address <- request(signer) |>
+    address <- ask(signer) |>
       req_url_query(key = path) |>
-      req_user_agent("unitedstats-script") |>
-      req_retry(max_tries = 3) |>
       req_perform() |>
       resp_body_string() |>
       fromJSON()
     if (length(address) > 0) {{
       raw <- file.path("data/raw", sub("[.]csv$", ".xlsx", basename(path)))
-      request(address[[1]]) |>
-        req_user_agent("unitedstats-script") |>
+      ask(address[[1]]) |>
         req_perform(path = raw)
       return(raw)
     }}
