@@ -845,6 +845,10 @@ cosecha | harvest
 ganado | livestock
 
 # Education
+universidad | university
+universidades | universities
+matricula(?: universitaria)? | tuition
+tasas? de (?:admision|aceptacion) | acceptance rate
 titulos? universitarios? | college degree
 (?:graduad@s?|licenciad@s?) universitari@s? | college graduates
 maestria | master's degree

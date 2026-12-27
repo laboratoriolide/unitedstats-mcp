@@ -1690,6 +1690,93 @@ def _test_scores(question: str) -> tuple[PlanStep, ...]:
     return tuple(steps)
 
 
+# The measure of the College Scorecard that a question means. A ranking goes by the first.
+COLLEGE_MEASURES = (
+    (r"\b(?:admissions?|admit\w*|accept\w*|get into)\b", ("admission_rate",)),
+    (
+        r"\b(?:graduation|graduate|finish\w*|complet\w*)\b",
+        ("graduation_rate", "award_rate_8_years"),
+    ),
+    (r"\btuition\b", ("tuition_in_state", "tuition_out_of_state", "tuition_program")),
+    (
+        r"\b(?:costs?|cheap\w*|expensive|prices?|pay|afford\w*)\b",
+        ("average_net_price", "cost_of_attendance"),
+    ),
+    (
+        r"\b(?:debt|borrow\w*|loans?|owe)\b",
+        ("median_debt_of_graduates", "federal_loan_rate"),
+    ),
+    (
+        r"\b(?:earn\w*|salar(?:y|ies)|make after|income)\b",
+        ("earnings_4_years_after_completing", "earnings_10_years_after_entry"),
+    ),
+    (
+        r"\b(?:enroll\w*|students|undergraduates?|big\w*|large\w*|size)\b",
+        ("undergraduates",),
+    ),
+)
+_CAPITAL = r"[A-Z][\w.'&-]*"
+COLLEGE_NAME = re.compile(
+    rf"(?:University|College) of (?:the )?{_CAPITAL}(?:,? (?:at )?{_CAPITAL})*"
+    rf"|(?:{_CAPITAL} )+(?:University|College|Institute of Technology)\b"
+)
+# How a question starts, before the name of the college.
+FIRST_WORDS = re.compile(
+    r"^(?:(?:What|Which|How|Is|Are|Was|Do|Does|Did|Can|Compare|Will|At|In|The|For|US) )+"
+)
+
+
+def _colleges(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    measures = [m for p, found in COLLEGE_MEASURES if re.search(p, text) for m in found]
+    dated = re.search(r"\b(?:19|20)\d\d\b", text) or "since" in text.split()
+    note = (
+        "The College Scorecard tools give only the newest figure of each measure, not "
+        "past years. Say so if the question asks for others."
+        if dated
+        else ""
+    )
+    names = [FIRST_WORDS.sub("", name) for name in COLLEGE_NAME.findall(question)]
+    names = [name for name in names if name not in ("University", "College", "")]
+    states = questions.states(question)
+    if re.search(wording.SEVERAL_COLLEGES, text) and states and not names:
+        lowest = r"\b(?:cheap\w*|lowest|least|afford\w*|smallest|worst)\b"
+        what: dict[str, Any] = {
+            "measure": measures[0] if measures else "graduation_rate"
+        }
+        if re.search(r"\b(?:community|junior|two-year|2-year) colleges?\b", text):
+            what["degree"] = "associate"
+        elif re.search(r"\btrade schools?\b", text):
+            what["degree"] = "certificate"
+        if re.search(r"\bpublic\b", text):
+            what["control"] = "public"
+        if re.search(lowest, text):
+            what["order"] = "lowest"
+        purpose = (
+            "The colleges of the state in the order of one measure, which is not a "
+            "ranking of quality. Change `measure` and `degree` to fit the question"
+        )
+        return tuple(
+            PlanStep("scorecard_compare_state", purpose, {"state": state} | what, note)
+            for state in states[:3]
+        )
+    purpose = (
+        "The college's ID. Write its official name in full. If several fit, ask the "
+        "person which one they mean"
+    )
+    searches: list[dict[str, Any]] = [{"name": name} for name in names[:3]] or [{}]
+    return (
+        *(PlanStep("scorecard_search_colleges", purpose, one) for one in searches),
+        PlanStep(
+            "scorecard_get_colleges",
+            "The figures of up to 10 colleges side by side. Fill `ids` from the step "
+            "before",
+            {"measures": measures} if measures else {},
+            note,
+        ),
+    )
+
+
 POPULATION_SHARE = re.compile(
     r"\b(?:share|percent\w*|proportion|fraction|per capita)\b"
     r"(?! (?:of|on|in) (?:the )?(?:\w+ )?(?:medicare|medicaid|beneficiar|enrollee))"
@@ -4669,6 +4756,37 @@ TOPICS = (
         takes=("state",),
     ),
     Topic(
+        "Colleges: costs, admission, graduation, debt and later earnings",
+        (
+            "college scorecard",
+            "acceptance rate",
+            "admission rate",
+            "net price",
+            "cost of attendance",
+            "tuition",
+        ),
+        (),
+        (
+            (
+                "Each figure has its own year and group of students. Give both, and do "
+                "not present figures of different years as one year."
+            ),
+            (
+                "Earnings, debt and net price cover only students with federal aid. "
+                "At a public college the net price is for residents of the state."
+            ),
+            (
+                "These are figures of single colleges. There is no total or average "
+                "for the country, and no order of colleges by quality."
+            ),
+        ),
+        build=_colleges,
+        asks=said(wording.COLLEGE_FACTS),
+        unless=wording.NOT_ONE_COLLEGE,
+        takes=("state", "city"),
+        key="DATA_GOV_API_KEY",
+    ),
+    Topic(
         "Medicare enrollment",
         ("medicare", "medicare advantage", "medicare beneficiary", "medicare enrollee"),
         (),
@@ -5124,7 +5242,7 @@ NOT_COVERED = (
         "National Center for Education Statistics",
         "https://nces.ed.gov/",
         asks=said(wording.HOW_MANY_STUDENTS),
-        unless=wording.ENROLLED,
+        unless=f"{wording.ENROLLED}|{wording.OF_ONE_COLLEGE}",
     ),
     Gap(
         "Weather forecasts, daily or city weather, and snowfall",

@@ -164,6 +164,8 @@ REQUIRED = {
     "ers_get_farm_finances": {"series_ids": ["FIANTFI--P"]},
     "nces_get_test_scores": {"subject": "reading", "grade": 4},
     "nces_compare_states": {"subject": "reading", "grade": 4},
+    "scorecard_get_colleges": {"ids": [204796]},
+    "scorecard_compare_state": {"state": "Ohio", "measure": "graduation_rate"},
     "noaa_get_climate": {"places": ["TX"]},
     "epa_get_air_quality": {"places": ["Houston, TX"]},
     "calc_real_values": {

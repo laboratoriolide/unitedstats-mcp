@@ -184,6 +184,10 @@ HINTS: dict[str, str] = {
         "test score exam student pupil kid child school learn learning reading math "
         "mathematics grader grade proficient literacy"
     ),
+    "Colleges: costs, admission, graduation, debt and later earnings": (
+        "college university campus tuition admission admitted accepted attend degree "
+        "undergraduate freshman dorm scholarship ivy harvard yale princeton stanford"
+    ),
     "Crime, from a survey of victims": (
         "crime criminal victim steal stolen thief robber burglar rob attack violence "
         "violent mugged assault rape vandal safe dangerous"

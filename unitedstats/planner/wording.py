@@ -548,6 +548,40 @@ HOW_MANY_STUDENTS = (
     r"\bhow many (?:\w+ ){0,2}(?:students|pupils)\b"
     r"(?!.*\b(?:proficien\w+|basic|read|reading|math|scores?)\b)"
 )
+# Colleges, one by one. What adults studied is in the American Community Survey, and what
+# all college students pay or owe is not here.
+_COLLEGE = (
+    r"\b(?:college(?![- ](?:degree|graduate|educat|diploma|student))|university)\b"
+)
+_COLLEGES = (
+    r"\b(?:colleges?(?![- ](?:degree|graduate|educat|diploma|student))"
+    r"|universit(?:y|ies)|trade schools?)\b"
+)
+_COLLEGE_FACT = (
+    r"\b(?:tuition|costs?|cheap\w*|expensive|prices?|pay|afford\w*|admissions?"
+    r"|admit\w*|accept\w*|get into|graduat\w+|enroll\w*|undergraduates?|how big"
+    r"|students|debt|borrow\w*|loans?|earn\w*|salar(?:y|ies)|compare|best|worst"
+    r"|better)\b"
+)
+COLLEGE_FACTS = rf"{_COLLEGES}{NEAR}{_COLLEGE_FACT}|{_COLLEGE_FACT}{NEAR}{_COLLEGES}"
+# What the topic on schools would take for a high school.
+OF_ONE_COLLEGE = (
+    rf"{_COLLEGE}{NEAR}\b(?:graduation rates?|enroll\w*|students)\b"
+    rf"|\b(?:graduation rates?|enroll\w*|students)\b{NEAR}{_COLLEGE}"
+    rf"|{_COLLEGES}{NEAR}\bgraduation rates?\b|\bgraduation rates?\b{NEAR}{_COLLEGES}"
+)
+# Prices over time, and what is only named after a university.
+NOT_ONE_COLLEGE = (
+    rf"\btuition\b{NEAR}\b(?:r[io]s(?:e|es|en|ing)|gone up|went up|go(?:ing)? up"
+    r"|increas\w*|inflation)\b"
+    r"|\b(?:rise|increase|growth|inflation) (?:in|of) (?:college )?tuition\b"
+    r"|\buniversity of michigan(?:'s)? (?:consumer|survey|index|sentiment)\w*"
+    r"|\buniversity hospitals?\b"
+)
+SEVERAL_COLLEGES = (
+    r"\b(?:colleges|universities|trade schools)\b"
+    r"|\b(?:which|what) (?:\w+ ){0,2}(?:college|university)\b"
+)
 FOURTH_GRADE = r"\b(?:fourth|4th)[- ]grade\w*|\bgrade 4\b|\belementary school"
 EIGHTH_GRADE = r"\b(?:eighth|8th)[- ]grade\w*|\bgrade 8\b|\bmiddle school"
 TWELFTH_GRADE = r"\b(?:twelfth|12th)[- ]grade\w*|\bgrade 12\b|\bhigh school"

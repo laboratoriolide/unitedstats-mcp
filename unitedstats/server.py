@@ -60,6 +60,7 @@ from unitedstats.planner.tools import plan_query
 from unitedstats.profile.tools import us_get_place_profile
 from unitedstats.prompts.prompts import PROMPTS
 from unitedstats.reproduce.tools import reproduce_code_tool
+from unitedstats.scorecard import tools as scorecard
 from unitedstats.treasury import tools as treasury
 from unitedstats.usaspending import tools as usaspending
 from unitedstats.usdm import tools as usdm
@@ -259,7 +260,11 @@ WITH_KEY: dict[str, tuple[Callable[..., Any], ...]] = {
     "EIA_API_KEY": (eia.eia_get_energy, eia.eia_search_routes),
     "NASS_API_KEY": (),
     "HUD_API_TOKEN": (),
-    "DATA_GOV_API_KEY": (),
+    "DATA_GOV_API_KEY": (
+        scorecard.scorecard_search_colleges,
+        scorecard.scorecard_get_colleges,
+        scorecard.scorecard_compare_state,
+    ),
 }
 
 

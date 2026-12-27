@@ -45,6 +45,7 @@ from unitedstats.phillyfed import scripts as phillyfed
 from unitedstats.phillyfed.gdp_scripts import growth_scripts
 from unitedstats.reproduce import stata
 from unitedstats.reproduce.schemas import Language, ReproductionCode, Script
+from unitedstats.scorecard import scripts as scorecard
 from unitedstats.treasury import scripts as treasury
 from unitedstats.usaspending import scripts as usaspending
 from unitedstats.usdm import scripts as usdm
@@ -125,6 +126,8 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "phillyfed_get_gdp_revisions": growth_scripts,
     "bea_get_table": bea.table_scripts,
     "bea_get_state_data": bea.state_scripts,
+    "scorecard_get_colleges": scorecard.colleges_scripts,
+    "scorecard_compare_state": scorecard.state_scripts,
 }
 
 
