@@ -1,12 +1,12 @@
 """Finds colleges, gives their figures, and compares those of a state."""
 
 import re
+import unicodedata
 from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
-from unitedstats.scorecard import client, constants
-from unitedstats.scorecard.client import Reply, Row
+from unitedstats.scorecard import constants, files
 from unitedstats.scorecard.constants import (
     ABOUT,
     CONTROLS,
@@ -18,10 +18,10 @@ from unitedstats.scorecard.constants import (
     Degree,
     Measure,
     Order,
-    Source,
 )
+from unitedstats.scorecard.files import College
+from unitedstats.scorecard.schemas import College as CollegeFacts
 from unitedstats.scorecard.schemas import (
-    College,
     CollegeFigures,
     CollegesFound,
     CollegesResult,
@@ -38,6 +38,10 @@ MAX_LISTED = 100
 ASK_WHICH = (
     "Several colleges fit. Ask the person which one they mean, with its city and "
     "state. Do not guess."
+)
+OTHER_NAME = (
+    "Only another name of the college fits, and not every college lists its nicknames "
+    "or initials. Check with the person that it is the one they mean."
 )
 YEARS = (
     "Each figure has its own year and group of students: give them with it, and do not "
@@ -77,86 +81,70 @@ def period_of(cohort: str) -> str:
     raise UpstreamError(f"The data dictionary has a year in a new form: {cohort!r}.")
 
 
-def _source(measure: Measure, row: Row) -> Source | None:
-    """The field that holds the figure of this college."""
-    return next(
-        (s for s in ABOUT[measure].sources if row.get(s.field) is not None), None
-    )
-
-
-def _missing(measure: Measure, row: Row) -> str:
-    if measure == "admission_rate" and row.get(constants.OPEN_ADMISSION) == 1:
+def _missing(measure: Measure, college: College) -> str:
+    if measure == "admission_rate" and college.open_admission:
         return "Open admission: it takes nearly everyone who applies, and reports none."
-    return constants.NO_FIGURE
+    withheld = any(s.variable in college.figures for s in ABOUT[measure].sources)
+    return constants.WITHHELD if withheld else constants.NOT_REPORTED
 
 
-def _notes(measure: Measure, row: Row, students: int | None) -> str | None:
+def _notes(measure: Measure, college: College, students: int | None) -> str | None:
     notes = []
     if students is not None and students < FEW_STUDENTS:
         notes.append(f"Only {students} students: a few of them change it a lot.")
-    if measure in ("cost_of_attendance", "average_net_price") and row.get(
-        constants.PROGRAM_TUITION
+    if (
+        measure in ("cost_of_attendance", "average_net_price")
+        and constants.PROGRAM_TUITION in college.figures
     ):
         notes.append(BY_PROGRAM)
-    if ABOUT[measure].whole_university and (row.get("school.branches") or 1) > 1:
+    if ABOUT[measure].whole_university and college.campuses > 1:
         notes.append(SHARED)
     return " ".join(notes) or None
 
 
-def figure(measure: Measure, row: Row, cohorts: Mapping[str, str]) -> Figure:
-    source = _source(measure, row)
-    if source is None:
+def figure(measure: Measure, college: College, cohorts: Mapping[str, str]) -> Figure:
+    for source in ABOUT[measure].sources:
+        value = college.figures.get(source.variable)
+        if value is None:
+            continue
+        students = college.figures.get(source.students)
+        students = None if students is None else int(students)
+        group = cohorts[source.variable]
         return Figure(
             measure=measure,
-            value=None,
-            period=None,
-            group=None,
-            note=_missing(measure, row),
+            value=round(100 * value, 2) if ABOUT[measure].unit == "Percent" else value,
+            period=period_of(group),
+            group=group,
+            students=students,
+            note=_notes(measure, college, students),
         )
-    try:
-        value = float(row[source.field])
-        students = row.get(source.students) if source.students else None
-        students = None if students is None else int(students)
-    except (TypeError, ValueError) as exc:
-        raise UpstreamError(f"{source.field} of {row['id']} is not a number.") from exc
-    if ABOUT[measure].unit == "Percent":
-        value = round(100 * value, 2)
-    group = cohorts[source.variable]
     return Figure(
         measure=measure,
-        value=value,
-        period=period_of(group),
-        group=group,
-        students=students,
-        note=_notes(measure, row, students),
+        value=None,
+        period=None,
+        group=None,
+        note=_missing(measure, college),
     )
 
 
-def _college(row: Row) -> College:
-    return College(
-        id=row["id"],
-        name=row["school.name"],
-        city=row["school.city"],
-        state=row["school.state"],
-        control=CONTROLS.get(row["school.ownership"]),
-        main_degree=DEGREES.get(row["school.degrees_awarded.predominant"]),
-        highest_degree=HIGHEST.get(row["school.degrees_awarded.highest"]),
-        main_campus=row["school.main_campus"] == 1,
-        campuses=row["school.branches"],
-        operating=row["school.operating"] == 1,
+def _facts(college: College) -> CollegeFacts:
+    return CollegeFacts(
+        id=college.id,
+        name=college.name,
+        city=college.city,
+        state=college.state,
+        control=CONTROLS.get(college.control),
+        main_degree=DEGREES.get(college.main_degree),
+        highest_degree=HIGHEST.get(college.highest_degree),
+        main_campus=college.main,
+        campuses=college.campuses,
+        operating=college.operating,
     )
 
 
 def _info(measure: Measure) -> MeasureInfo:
     about = ABOUT[measure]
     return MeasureInfo(measure=measure, unit=about.unit, covers=about.covers)
-
-
-def cite(reply: Reply) -> str:
-    return (
-        f"{constants.AGENCY}, most recent data, {reply.url}, retrieved "
-        f"{reply.retrieved_at:%Y-%m-%d}."
-    )
 
 
 def warnings_for(measures: Sequence[Measure]) -> list[str]:
@@ -170,12 +158,12 @@ def warnings_for(measures: Sequence[Measure]) -> list[str]:
 
 
 def _erratum(
-    measures: Sequence[Measure], rows: Sequence[Row], cohorts: Mapping[str, str]
+    measures: Sequence[Measure], colleges: Sequence[College], cohorts: Mapping[str, str]
 ) -> list[str]:
     """The department's own correction, while the figures are those it is about."""
     measure: Measure = "earnings_4_years_after_completing"
     group = cohorts[ABOUT[measure].sources[0].variable]
-    graduate = any(row["school.degrees_awarded.highest"] == 4 for row in rows)
+    graduate = any(HIGHEST.get(c.highest_degree) == "graduate" for c in colleges)
     applies = measure in measures and graduate and constants.ERRATUM_COHORT in group
     return [constants.ERRATUM] if applies else []
 
@@ -188,56 +176,82 @@ def state_code(text: str) -> str:
     raise InvalidInput(f"There is no state {text[:80]!r}. Write it as Ohio or OH.")
 
 
-def search_query(name: str, state: str | None) -> dict[str, str]:
-    # A comma makes a list of names, which the API fails to search.
-    words = " ".join(re.sub(r"[^\w.'&-]", " ", name).split())
-    if not 3 <= len(words) <= 100:
-        raise InvalidInput("Give a name of 3 to 100 characters.")
-    query = {"school.name": words}
-    return query if state is None else {**query, "school.state": state_code(state)}
+def _plain(name: str) -> str:
+    """'St. John's University' and 'Saint Johns University' -> 'st johns university'."""
+    name = unicodedata.normalize("NFKD", name.lower().replace("&", " and "))
+    name = re.sub(r"[^a-z0-9]+", " ", re.sub(r"[.'\u2019\u0300-\u036f]", "", name))
+    return re.sub(r"\bsaint\b", "st", name).strip()
+
+
+def _fit(wanted: str, college: College) -> int | None:
+    """How well a name fits: 0 is best, None is not at all."""
+    name = _plain(college.name)
+    others = [_plain(other) for other in re.split(r"[,;|/]", college.alias)]
+    if wanted == name or wanted in others:
+        return 0
+    if f" {wanted} " in f" {name} ":
+        return 1
+    words = set(wanted.split())
+    if words <= set(name.split()):
+        return 2
+    return 3 if words <= {*name.split(), *" ".join(others).split()} else None
 
 
 async def search_colleges(name: str, state: str | None) -> CollegesFound:
-    reply = await client.fetch(search_query(name, state))
-    if not reply.rows:
+    wanted = _plain(name[:200])
+    if len(wanted) < 3:
+        raise InvalidInput("Give a name of at least 3 letters.")
+    code = None if state is None else state_code(state)
+    edition = await files.load()
+    fits = [
+        (fit, college)
+        for college in edition.colleges.values()
+        if code in (None, college.state) and (fit := _fit(wanted, college)) is not None
+    ]
+    if not fits:
         raise NotFound(
             f"No college has {name[:80]!r} in its name. Write the official name in "
-            "full, without a nickname or initials, such as 'Pennsylvania State "
-            "University', or fewer of its words."
+            "full, such as 'Pennsylvania State University', or fewer of its words."
         )
-    # The main campus first, then the largest number of campuses.
-    rows = sorted(
-        reply.rows,
-        key=lambda r: (
-            r["school.main_campus"] != 1,
-            -(r.get(ABOUT["undergraduates"].sources[0].field) or 0),
+    # Those with the name as it was written, if there are any. Then the open ones, and
+    # the main campuses and largest colleges first.
+    limit = max(1, min(fit for fit, _ in fits))
+    ordered = sorted(
+        ((fit, college) for fit, college in fits if fit <= limit),
+        key=lambda one: (
+            not one[1].operating,
+            one[0],
+            not one[1].main,
+            -(one[1].figures.get("UGDS") or 0),
         ),
     )
-    warnings = [ASK_WHICH] if len(rows) > 1 else []
-    if len(rows) > MAX_FOUND:
+    found = [college for _, college in ordered]
+    warnings = [ASK_WHICH] if len(found) > 1 else []
+    if len(found) > MAX_FOUND:
         warnings.append(
-            f"These are {MAX_FOUND} of {len(rows)}. Add a `state` or more of the name."
+            f"These are {MAX_FOUND} of {len(found)}. Add a `state` or more of the name."
         )
-    if any((row["school.branches"] or 1) > 1 for row in rows):
+    if not any(set(wanted.split()) <= set(_plain(c.name).split()) for c in found):
+        warnings.append(OTHER_NAME)
+    if any(college.campuses > 1 for college in found):
         warnings.append(
             "Campuses of one university are separate colleges here, each with its own "
             "costs and graduation rate, but debt and earnings are one figure for all."
         )
-    if any(row["school.operating"] != 1 for row in rows[:MAX_FOUND]):
+    if not all(college.operating for college in found[:MAX_FOUND]):
         warnings.append("Those with operating false have closed.")
     return CollegesFound(
+        edition=edition.day,
         colleges=[
-            FoundCollege(**_college(row).model_dump(), also_known_as=_alias(row))
-            for row in rows[:MAX_FOUND]
+            FoundCollege(
+                **_facts(college).model_dump(),
+                also_known_as=" ".join(college.alias.split())[:200] or None,
+            )
+            for college in found[:MAX_FOUND]
         ],
         warnings=warnings,
-        provenance=reply.provenance,
+        provenance=edition.provenance,
     )
-
-
-def _alias(row: Row) -> str | None:
-    alias = " ".join((row["school.alias"] or "").split())
-    return alias[:200] or None
 
 
 def check_ids(ids: Sequence[int]) -> list[int]:
@@ -259,17 +273,16 @@ async def get_colleges(
     ids: Sequence[int], measures: Sequence[Measure] | None
 ) -> CollegesResult:
     ids, chosen = check_ids(ids), check_measures(measures)
-    reply = await client.fetch_ids(ids)
-    by_id = {row["id"]: row for row in reply.rows}
-    if absent := [str(i) for i in ids if i not in by_id]:
+    edition = await files.load()
+    if absent := [str(i) for i in ids if i not in edition.colleges]:
         raise NotFound(
             f"There is no college with ID {', '.join(absent)}. "
             "scorecard_search_colleges gives the IDs."
         )
-    cohorts = await client.cohorts()
-    rows = [by_id[i] for i in ids]
-    warnings = [YEARS, *warnings_for(chosen), *_erratum(chosen, rows, cohorts)]
-    owners = {row["school.ownership"] for row in rows}
+    found = [edition.colleges[i] for i in ids]
+    warnings = [YEARS, *warnings_for(chosen)]
+    warnings += _erratum(chosen, found, edition.cohorts)
+    owners = {college.control for college in found}
     prices = {"tuition_in_state", "average_net_price"} & set(chosen)
     if prices and 1 in owners and len(owners) > 1:
         warnings.append(
@@ -278,35 +291,35 @@ async def get_colleges(
             "compare tuition_out_of_state."
         )
     return CollegesResult(
+        edition=edition.day,
         colleges=[
             CollegeFigures(
-                **_college(row).model_dump(),
-                figures=[figure(m, row, cohorts) for m in chosen],
+                **_facts(college).model_dump(),
+                figures=[figure(m, college, edition.cohorts) for m in chosen],
             )
-            for row in rows
+            for college in found
         ],
         measures=[_info(m) for m in chosen],
-        citation=cite(reply),
+        citation=edition.citation,
         warnings=warnings,
-        provenance=reply.provenance,
+        provenance=edition.provenance,
     )
 
 
-class Comparison(NamedTuple):
-    query: dict[str, str]
-    code: str
+class Kind(NamedTuple):
+    """The colleges that a comparison is about, in the codes of the file."""
+
+    state: str
+    main_degree: int
+    control: int | None
 
 
-def compare_query(state: str, degree: Degree, control: Control | None) -> Comparison:
-    code = state_code(state)
-    query = {
-        "school.state": code,
-        "school.degrees_awarded.predominant": str(_number(DEGREES, degree)),
-        "school.operating": "1",
-    }
-    if control is not None:
-        query["school.ownership"] = str(_number(CONTROLS, control))
-    return Comparison(query, code)
+def kind(state: str, degree: Degree, control: Control | None) -> Kind:
+    return Kind(
+        state_code(state),
+        _number(DEGREES, degree),
+        None if control is None else _number(CONTROLS, control),
+    )
 
 
 def _number(names: Mapping[int, str], name: str) -> int:
@@ -323,28 +336,32 @@ async def compare_state(
 ) -> StateResult:
     if not 1 <= limit <= MAX_LISTED:
         raise InvalidInput(f"`limit` goes from 1 to {MAX_LISTED}.")
-    query, code = compare_query(state, degree, control)
-    reply = await client.fetch(query)
-    if not reply.rows:
-        raise NotFound(f"There is no college of this kind in {code}.")
-    cohorts = await client.cohorts()
-    with_figure: list[tuple[Row, Figure]] = []
+    asked = kind(state, degree, control)
+    edition = await files.load()
+    colleges = [
+        college
+        for college in edition.colleges.values()
+        if college.operating
+        and (college.state, college.main_degree) == (asked.state, asked.main_degree)
+        and asked.control in (None, college.control)
+    ]
+    if not colleges:
+        raise NotFound(f"There is no college of this kind in {asked.state}.")
+    with_figure: list[tuple[College, Figure]] = []
     without: list[str] = []
     few: list[str] = []
-    for row in reply.rows:
-        found = figure(measure, row, cohorts)
+    for college in colleges:
+        found = figure(measure, college, edition.cohorts)
         if found.value is None:
-            without.append(row["school.name"])
+            without.append(college.name)
         elif found.students is not None and found.students < FEW_STUDENTS:
-            few.append(row["school.name"])
+            few.append(college.name)
         else:
-            with_figure.append((row, found))
+            with_figure.append((college, found))
     sign = -1 if order == "highest" else 1
-    with_figure.sort(
-        key=lambda one: (sign * (one[1].value or 0), one[0]["school.name"])
-    )
+    with_figure.sort(key=lambda one: (sign * (one[1].value or 0), one[0].name))
     warnings = [NOT_A_RANKING, *warnings_for([measure])]
-    warnings += _erratum([measure], reply.rows, cohorts)
+    warnings += _erratum([measure], colleges, edition.cohorts)
     groups = sorted({f.group for _, f in with_figure if f.group})
     if len(groups) > 1:
         warnings.append(
@@ -358,28 +375,29 @@ async def compare_state(
     if len(with_figure) > limit:
         warnings.append(f"These are {limit} of the {len(with_figure)} with a figure.")
     return StateResult(
-        state=code,
+        edition=edition.day,
+        state=asked.state,
         measure=_info(measure),
         group=groups,
-        total=len(reply.rows),
+        total=len(colleges),
         compared=len(with_figure),
         colleges=[
             StateRow(
-                id=row["id"],
-                name=row["school.name"],
-                city=row["school.city"],
-                control=CONTROLS.get(row["school.ownership"]),
+                id=college.id,
+                name=college.name,
+                city=college.city,
+                control=CONTROLS.get(college.control),
                 value=f.value,
                 period=f.period,
                 students=f.students,
                 note=f.note,
             )
-            for row, f in with_figure[:limit]
+            for college, f in with_figure[:limit]
             if f.value is not None and f.period is not None
         ],
         no_figure=sorted(without),
         few_students=sorted(few),
-        citation=cite(reply),
+        citation=edition.citation,
         warnings=warnings,
-        provenance=reply.provenance,
+        provenance=edition.provenance,
     )

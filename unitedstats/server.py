@@ -103,7 +103,8 @@ mcp = FastMCP(
         "income, food insecurity), the USDA Food and Nutrition Administration "
         "(SNAP, or food stamps), the Bureau of Transportation Statistics (traffic "
         "deaths, air travel, driving, transit and fuel prices), the National "
-        "Center for Education Statistics (school test scores) and the Bureau of "
+        "Center for Education Statistics (school test scores), the College Scorecard "
+        "(costs, admission and results of each college) and the Bureau of "
         "Justice Statistics (crime, from a survey of victims). Start with "
         "plan_query: it names the calls that answer a question. search_tools finds a "
         "single tool. Run either's tools with call_tool; calling them by "
@@ -214,6 +215,9 @@ for function in (
     fna.fna_get_snap_costs,
     nces.nces_get_test_scores,
     nces.nces_compare_states,
+    scorecard.scorecard_search_colleges,
+    scorecard.scorecard_get_colleges,
+    scorecard.scorecard_compare_state,
     bjs.bjs_get_victimization,
     bjs.bjs_get_violent_crime_trend,
     bjs.bjs_get_victimization_by_group,
@@ -260,9 +264,6 @@ WITH_KEY: dict[str, tuple[Callable[..., Any], ...]] = {
     ),
     "EIA_API_KEY": (eia.eia_get_energy, eia.eia_search_routes),
     "DATA_GOV_API_KEY": (
-        scorecard.scorecard_search_colleges,
-        scorecard.scorecard_get_colleges,
-        scorecard.scorecard_compare_state,
         fbi.fbi_get_reported_crime,
         fbi.fbi_search_agencies,
     ),

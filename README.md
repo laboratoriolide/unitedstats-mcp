@@ -8,7 +8,7 @@ UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research
 
 ## Status
 
-Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), and crime victimization from the Bureau of Justice Statistics (BJS). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
+Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, and crime victimization from the Bureau of Justice Statistics (BJS). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
 
 ## Tools
 
@@ -97,6 +97,9 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `bts_get_transport` | Returns national traffic deaths, airline passengers, flights on time, vehicle miles, transit trips, fuel prices or the Transportation Services Index, by month, quarter or year |
 | `nces_get_test_scores` | Returns scores or achievement levels in reading or mathematics over the years, for the nation or states, and whether the change is significant |
 | `nces_compare_states` | Compares the scores of all states in one year, and says which differ significantly from the nation or from one state |
+| `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses |
+| `scorecard_get_colleges` | Returns the costs, admission, graduation, debt and later earnings of 1 to 10 colleges side by side |
+| `scorecard_compare_state` | Puts the colleges of one state in the order of one measure |
 | `bjs_get_victimization` | Returns how common each kind of crime is, violent and property, with margins of error, or the share reported to police |
 | `bjs_get_violent_crime_trend` | Returns the rate of violent crime each year from 1993 to 2024 |
 | `bjs_get_victimization_by_group` | Returns rates of violent crime by sex, race, age, income, marital status or type of area of the victim |
@@ -200,7 +203,7 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `CENSUS_API_KEY` | none | Local use only: your own free Census key. It turns on [`census_get_api_data`](#any-census-dataset-with-your-own-key) |
 | `BEA_API_KEY` | none | Your own free BEA key. It turns on the [`bea_` tools](#gdp-and-income-with-a-bea-key). A web server may hold it too, and then all its callers share it |
 | `EIA_API_KEY` | none | Local use only: your own free key from the Energy Information Administration. It turns on [the energy tools](#energy-with-your-own-key) |
-| `DATA_GOV_API_KEY` | none | Local use only: your own free key of api.data.gov. It turns on the [college tools](#colleges-with-your-own-key) and [`fbi_get_reported_crime` and `fbi_search_agencies`](#crimes-reported-to-police-with-your-own-key) |
+| `DATA_GOV_API_KEY` | none | Local use only: your own free key of api.data.gov. It turns on [`fbi_get_reported_crime` and `fbi_search_agencies`](#crimes-reported-to-police-with-your-own-key) |
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
 
@@ -544,7 +547,7 @@ The [API](https://www.eia.gov/opendata/documentation.php) of the Energy Informat
 | `epa` | `aqi/days_over_100/Houston, TX`, `aqi/median_aqi/Harris County, Texas` |
 | `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period` |
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
-| `scorecard`, with its key | `graduation_rate/204796`, a measure and the college's ID |
+| `scorecard` | `graduation_rate/204796`, a measure and the college's ID |
 | `fbi` | With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |
 | `usaspending` | `total/all`, `contracts/agency/NASA`, `total/country/Ecuador`, `grants/recipient-state/Texas` |
 
@@ -705,18 +708,9 @@ The `nces_` tools read the [NAEP Data Service](https://www.nationsreportcard.gov
 - A place that did not take part, a figure below NCES's reporting standards and one that rounds to zero are each marked as such, never given as zero.
 - Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment and high school graduation rates are not covered either.
 
-## Colleges, with your own key
+## Colleges
 
-The `scorecard_` tools read the [College Scorecard](https://collegescorecard.ed.gov/) of the U.S. Department of Education. Its API asks for a key, which is free and belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
-
-1. Ask for a key at <https://api.data.gov/signup/>.
-2. Set it as `DATA_GOV_API_KEY` in the settings of your AI program, and restart the server.
-
-| Tool | What it does |
-|---|---|
-| `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses. When several fit, it says to ask you which one |
-| `scorecard_get_colleges` | Returns the figures of 1 to 10 colleges side by side |
-| `scorecard_compare_state` | Puts the colleges of one state in the order of one measure, among those that mostly give the same kind of degree |
+The `scorecard_` tools read the [open file](https://collegescorecard.ed.gov/data/) of the College Scorecard, which the U.S. Department of Education publishes for each of some 6,300 colleges. It needs no key. The tools find the newest edition on that page once a day, and each result says its date.
 
 | Measure | Whom it covers |
 |---|---|
@@ -730,16 +724,14 @@ The `scorecard_` tools read the [College Scorecard](https://collegescorecard.ed.
 | Earnings 4 years after completing, and 10 years after entry | Those who got federal aid, work and are not studying |
 
 - The newest figure of each measure is from a different year. Each one carries its year and its group of students, read from the department's [data dictionary](https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx) at the time of the question.
-- The department withholds many figures of few students. The API leaves them empty, as it does those that a college did not report, so the tools cannot say which it is. They are never zero.
+- The department withholds figures that rest on few students. Results tell a withheld figure from one that the college did not report. Neither is a zero.
 - Campuses of one university are separate colleges with their own costs and graduation rate, but debt and earnings are one figure for all of them. Results say so.
-- The order of `scorecard_compare_state` is not a ranking of quality, and there is none for the whole country. It leaves out graduation, debt and earnings figures of fewer than 30 students, and names the colleges without a figure.
+- When several colleges fit a name, `scorecard_search_colleges` lists them and says to ask you which one.
+- The order of `scorecard_compare_state` is not a ranking of quality, and there is none for the whole country. It compares the colleges that mostly give the same kind of degree, leaves out graduation, debt and earnings figures of fewer than 30 students, and names the colleges without a figure.
 - The department says that the current earnings 4 years after completing [include some graduate students by mistake](https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf). Results for colleges with graduate degrees repeat it.
-- `check_answer` reads the figures again with your key. The scripts of `reproduce_code` read the key from `DATA_GOV_API_KEY` and never contain it.
-- The key goes in a header, so it is not in any address, result, error or log. Results are cached for a day. A key allows 1,000 requests an hour.
-- Not covered: fields of study, past years, net price by income, loan repayment, the sex, race and age of students, SAT and ACT scores, national totals, and high schools.
-- Not verified without a key: the second page of a list of more than 100 colleges, and the scripts running against the real API. The scripts were run on a reply saved from it.
+- Not covered: past years, fields of study, net price by income, loan repayment, the sex, race and age of students, SAT and ACT scores, national totals, and high schools. For tuition over the years, `plan_query` points to the [table](https://nces.ed.gov/programs/digest/d24/tables/dt24_330.10.asp) of the National Center for Education Statistics.
 
-`scripts/live_check_scorecard.py` compares the API, with your key, with the department's [open file](https://collegescorecard.ed.gov/data/). The licence is the public domain. UnitedStats is not affiliated with or endorsed by the Department of Education.
+The department lists the data on [data.gov](https://catalog.data.gov/dataset/college-scorecard) under the Creative Commons Attribution licence, so results name the source. UnitedStats is not affiliated with or endorsed by the Department of Education.
 
 ## Medicare, Medicaid and CHIP enrollment
 

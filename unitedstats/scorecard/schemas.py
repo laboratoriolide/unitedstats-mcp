@@ -51,12 +51,14 @@ class MeasureInfo(BaseModel):
 
 
 class CollegesFound(BaseModel):
+    edition: str = Field(description="The day the department published the file.")
     colleges: list[FoundCollege]
     warnings: list[str]
     provenance: Provenance
 
 
 class CollegesResult(BaseModel):
+    edition: str = Field(description="The day the department published the file.")
     colleges: list[CollegeFigures]
     measures: list[MeasureInfo]
     citation: str
@@ -76,6 +78,7 @@ class StateRow(BaseModel):
 
 
 class StateResult(BaseModel):
+    edition: str = Field(description="The day the department published the file.")
     state: str
     measure: MeasureInfo
     group: list[str] = Field(
@@ -85,7 +88,9 @@ class StateResult(BaseModel):
     total: int = Field(description="Colleges of this kind in the state.")
     compared: int = Field(description="Those with a figure on enough students.")
     colleges: list[StateRow]
-    no_figure: list[str] = Field(description="Colleges without a published figure.")
+    no_figure: list[str] = Field(
+        description="Colleges whose figure is withheld or not reported."
+    )
     few_students: list[str] = Field(
         description="Left out because the figure rests on fewer than 30 students."
     )

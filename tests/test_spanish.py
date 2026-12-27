@@ -73,6 +73,7 @@ FIRST_TOPIC = {
     "Gasoline": "¿A cuánto está el precio de la gasolina?",
     "Home loans": "¿Cuántas solicitudes de hipoteca se rechazaron en Florida?",
     "Air quality": "¿Cómo está la calidad del aire en Ohio?",
+    "Colleges": "¿Cuánto cuesta la matrícula en la Universidad de Harvard?",
     "School test scores": "¿Subieron los puntajes de los exámenes?",
     "Medicare enrollment": "¿Cuántos beneficiarios de Medicare hay en Texas?",
     "Medicaid and CHIP": "¿Cuántos niños están inscritos en Medicaid?",
@@ -104,7 +105,7 @@ GAPS = {
     "Harvests": "¿De qué tamaño fue la cosecha de maíz?",
     "Greenhouse gas": "¿Cuántos gases de efecto invernadero emite el país?",
     "Schools": "¿Cuál es la tasa de graduación?",
-    "Colleges": "¿Cuánto cuesta la matrícula en la Universidad de Harvard?",
+    "College tuition": "¿Cuánto ha subido la matrícula universitaria desde 2010?",
     # A topic that needs a key is missing without it.
     "Crimes reported to police": "¿Cuántos crímenes hubo en Chicago?",
     "Hate crimes": "¿Cuántos presos hay en Texas?",

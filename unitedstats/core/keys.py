@@ -42,7 +42,7 @@ KEYS = {
             "Energy Information Administration",
             "https://www.eia.gov/opendata/register.php",
         ),
-        # One key for the agencies that share this service: FBI and Education.
+        # One key for the agencies that share this service. FBI is one.
         Key("DATA_GOV_API_KEY", "api.data.gov service", "https://api.data.gov/signup/"),
     )
 }

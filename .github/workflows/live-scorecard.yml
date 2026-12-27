@@ -1,7 +1,6 @@
 name: Live College Scorecard check
 
-# Runs when the College Scorecard code changes, and by hand. It needs a key of
-# api.data.gov in the secret DATA_GOV_API_KEY, and only warns without one.
+# Runs when the College Scorecard code changes, and by hand.
 on:
   workflow_dispatch:
   pull_request:
@@ -23,8 +22,6 @@ jobs:
           python-version: "3.12"
       - run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
-          r-base-core r-cran-dplyr r-cran-httr2 r-cran-jsonlite r-cran-readxl
+          r-base-core r-cran-dplyr r-cran-httr2 r-cran-readxl
       - run: uv sync --locked
       - run: uv run python scripts/live_check_scorecard.py
-        env:
-          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}

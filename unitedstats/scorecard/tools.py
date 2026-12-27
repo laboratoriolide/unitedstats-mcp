@@ -13,8 +13,8 @@ async def scorecard_search_colleges(
 ) -> CollegesFound:
     """Find a US college or university by name, with the ID that the other tools take.
 
-    Write the official name, such as 'University of California Berkeley', not a
-    nickname or initials. `state` (OH or Ohio) narrows it. Many colleges have nearly the
+    Write the official name, such as 'University of California Berkeley': only some
+    colleges list their initials. `state` (OH or Ohio) narrows it. Many have nearly the
     same name, and a university can have several campuses: if more than one fits, ask the
     person which one they mean.
     Keywords: college, university, community college, trade school, campus, UNITID.

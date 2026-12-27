@@ -1,8 +1,9 @@
 """Addresses, terms and measures of the College Scorecard, read on 2026-12-26.
 
-The API needs a free key and allows 1,000 requests an hour. The department's data
-dictionary, which says the students and year behind each measure, needs none.
-collegescorecard.ed.gov/robots.txt refuses nothing.
+The department publishes its newest figures in an open file, linked on PAGE, whose name
+has the date of the edition. Its data dictionary says the students and year behind each
+measure. collegescorecard.ed.gov/robots.txt refuses nothing, and
+ed-public-download.scorecard.network has none.
 """
 
 from typing import Literal, NamedTuple
@@ -10,23 +11,24 @@ from typing import Literal, NamedTuple
 from unitedstats.cms.constants import TERRITORIES
 from unitedstats.ers.constants import STATES as FIFTY_AND_DC
 
-KEY = "DATA_GOV_API_KEY"
-SCHOOLS = "https://api.data.gov/ed/collegescorecard/v1/schools"
-PAGE = "https://collegescorecard.ed.gov/data/api-documentation/"
+PAGE = "https://collegescorecard.ed.gov/data/"
+# The month, the day and the year: Most-Recent-Cohorts-Institution_11022026.zip.
+LINK = (
+    r"https://ed-public-download\.scorecard\.network/downloads/"
+    r"Most-Recent-Cohorts-Institution_(\d\d)(\d\d)(\d{4})\.zip"
+)
 DICTIONARY = "https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx"
 DICTIONARY_SHEET = "Most_Recent_Inst_Cohort_Map"
-# https://www.ed.gov/about/ed-overview/required-notices/website-policies/
-# copyright-status-notice
+# The department's entry on https://catalog.data.gov/dataset/college-scorecard names
+# opendefinition.org/licenses/cc-by, which asks for the source to be named.
 LICENCE = (
-    "Public domain: the department lets anyone reproduce what is on its website "
-    "without permission, except some photos."
+    "Creative Commons Attribution (CC BY), as the department lists it on "
+    "https://catalog.data.gov/dataset/college-scorecard."
 )
+NOTICE = "Source: U.S. Department of Education, College Scorecard."
 AGENCY = "U.S. Department of Education, College Scorecard"
-# The department updates it a few times a year.
+# A new edition comes a few times a year.
 CACHE_SECONDS = 24 * 60 * 60
-PER_PAGE = 100
-# No state has more than 300 colleges of one kind.
-MAX_PAGES = 5
 MAX_COLLEGES = 10
 # The department itself withholds many rates of fewer students than this.
 FEW_STUDENTS = 30
@@ -75,12 +77,10 @@ CONTROLS: dict[int, str] = {
 
 
 class Source(NamedTuple):
-    """One field of the API."""
+    """One column of the file."""
 
-    field: str
-    # Its name in the data dictionary, whose list of cohorts goes by it.
     variable: str
-    # The field with the number of students behind the figure, if there is one.
+    # The column with the number of students behind the figure, if there is one.
     students: str = ""
 
 
@@ -98,43 +98,39 @@ ABOUT: dict[Measure, About] = {
     "undergraduates": About(
         "Students",
         "Undergraduates seeking a degree or certificate, in the fall.",
-        (Source("latest.student.size", "UGDS"),),
+        (Source("UGDS"),),
     ),
     "admission_rate": About(
         "Percent",
         "Undergraduate applicants who were admitted. Colleges with open admission "
         "report none.",
-        (
-            Source(
-                "latest.admissions.admission_rate_suppressed.overall", "ADM_RATE_SUPP"
-            ),
-        ),
+        (Source("ADM_RATE_SUPP"),),
     ),
     "tuition_in_state": About(
         "Dollars per academic year",
         "Published tuition and fees before any aid, without housing or food, for "
         "residents of the state of a public college. Private colleges usually charge "
         "everyone the same.",
-        (Source("latest.cost.tuition.in_state", "TUITIONFEE_IN"),),
+        (Source("TUITIONFEE_IN"),),
     ),
     "tuition_out_of_state": About(
         "Dollars per academic year",
         "The same for students from other states.",
-        (Source("latest.cost.tuition.out_of_state", "TUITIONFEE_OUT"),),
+        (Source("TUITIONFEE_OUT"),),
     ),
     "tuition_program": About(
         "Dollars",
         "Published tuition and fees of colleges that charge by program, not by "
         "academic year. Not comparable with yearly tuition.",
-        (Source("latest.cost.tuition.program_year", "TUITIONFEE_PROG"),),
+        (Source("TUITIONFEE_PROG"),),
     ),
     "cost_of_attendance": About(
         "Dollars per year",
         "Tuition, fees, books, housing, food and other living costs, before any aid. "
         f"Average of {FIRST_TIME} who get federal aid.",
         (
-            Source("latest.cost.attendance.academic_year", "COSTT4_A"),
-            Source("latest.cost.attendance.program_year", "COSTT4_P"),
+            Source("COSTT4_A"),
+            Source("COSTT4_P"),
         ),
     ),
     "average_net_price": About(
@@ -143,8 +139,8 @@ ABOUT: dict[Measure, About] = {
         f"{FIRST_TIME} who get federal aid; at public colleges, only of those who pay "
         "in-state tuition. Not what a student without aid or from another state pays.",
         (
-            Source("latest.cost.avg_net_price.public", "NPT4_PUB"),
-            Source("latest.cost.avg_net_price.private", "NPT4_PRIV"),
+            Source("NPT4_PUB"),
+            Source("NPT4_PRIV"),
         ),
     ),
     "graduation_rate": About(
@@ -154,16 +150,8 @@ ABOUT: dict[Measure, About] = {
         "associate's. It leaves out part-time and transfer students, and those who "
         "finish elsewhere count as not finishing. Its year is the one they started.",
         (
-            Source(
-                "latest.completion.completion_rate_4yr_150nt",
-                "C150_4",
-                "latest.completion.completion_cohort_4yr_150nt",
-            ),
-            Source(
-                "latest.completion.completion_rate_less_than_4yr_150nt",
-                "C150_L4",
-                "latest.completion.completion_cohort_less_than_4yr_150nt",
-            ),
+            Source("C150_4", "D150_4"),
+            Source("C150_L4", "D150_L4"),
         ),
     ),
     "award_rate_8_years": About(
@@ -171,83 +159,54 @@ ABOUT: dict[Measure, About] = {
         "All entering undergraduates, part-time and transfer students included, who "
         "got a degree or certificate from the college within 8 years. Its year is the "
         "one they started.",
-        (
-            Source(
-                "latest.completion.outcome_percentage.all_students.8yr.award",
-                "OMAWDP8_ALL",
-            ),
-        ),
+        (Source("OMAWDP8_ALL"),),
     ),
     "pell_grant_rate": About(
         "Percent",
         "Undergraduates with a federal Pell grant, which is for low incomes.",
-        (Source("latest.aid.pell_grant_rate", "PCTPELL"),),
+        (Source("PCTPELL"),),
     ),
     "federal_loan_rate": About(
         "Percent",
         "Undergraduates who took a federal student loan that year.",
-        (Source("latest.aid.federal_loan_rate", "PCTFLOAN"),),
+        (Source("PCTFLOAN"),),
     ),
     "median_debt_of_graduates": About(
         "Dollars",
         "Federal loans taken at the college by undergraduates who finished and had "
         "borrowed. It leaves out graduates without loans, private loans and Parent PLUS "
         "loans.",
-        (
-            Source(
-                "latest.aid.median_debt_suppressed.completers.overall",
-                "GRAD_DEBT_MDN_SUPP",
-                "latest.aid.median_debt.number.completers",
-            ),
-        ),
+        (Source("GRAD_DEBT_MDN_SUPP", "GRAD_DEBT_N"),),
         whole_university=True,
     ),
     "earnings_4_years_after_completing": About(
         "Dollars per year",
         "Median earnings of graduates who got federal aid, work and are not studying, "
         "4 years after finishing.",
-        (
-            Source(
-                "latest.earnings.4_yrs_after_completion.median",
-                "MD_EARN_WNE_4YR",
-                "latest.earnings.4_yrs_after_completion.working_not_enrolled.overall_count",
-            ),
-        ),
+        (Source("MD_EARN_WNE_4YR", "COUNT_WNE_4YR"),),
         whole_university=True,
     ),
     "earnings_10_years_after_entry": About(
         "Dollars per year",
         "Median earnings of students who got federal aid, work and are not studying, "
         "10 years after they started, whether they finished or not.",
-        (
-            Source(
-                "latest.earnings.10_yrs_after_entry.median",
-                "MD_EARN_WNE_P10",
-                "latest.earnings.10_yrs_after_entry.working_not_enrolled.overall",
-            ),
-        ),
+        (Source("MD_EARN_WNE_P10", "COUNT_WNE_P10"),),
         whole_university=True,
     ),
 }
-PROGRAM_TUITION = ABOUT["tuition_program"].sources[0].field
-OPEN_ADMISSION = "school.open_admissions_policy"
-SCHOOL_FIELDS = (
-    "id",
-    "ope6_id",
-    "school.name",
-    "school.alias",
-    "school.city",
-    "school.state",
-    "school.main_campus",
-    "school.branches",
-    "school.ownership",
-    "school.operating",
-    "school.degrees_awarded.predominant",
-    "school.degrees_awarded.highest",
-    OPEN_ADMISSION,
+PROGRAM_TUITION = "TUITIONFEE_PROG"
+VARIABLES = tuple(
+    dict.fromkeys(
+        column
+        for about in ABOUT.values()
+        for source in about.sources
+        for column in source
+        if column
+    )
 )
 
-NO_FIGURE = "Withheld for privacy, or not reported: not a zero."
+WITHHELD = "Withheld for privacy, because it is about few students: not a zero."
+NOT_REPORTED = "Not reported, or not applicable to this college: not a zero."
 # https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf, 2026-10-15.
 # It is about this group of students, and goes when the department measures the next.
 ERRATUM_COHORT = "AY2017-18, AY2018-19"

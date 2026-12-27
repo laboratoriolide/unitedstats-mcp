@@ -570,11 +570,21 @@ OF_ONE_COLLEGE = (
     rf"|\b(?:graduation rates?|enroll\w*|students)\b{NEAR}{_COLLEGE}"
     rf"|{_COLLEGES}{NEAR}\bgraduation rates?\b|\bgraduation rates?\b{NEAR}{_COLLEGES}"
 )
-# Prices over time, and what is only named after a university.
+# The files have only the newest figure of each college.
+_COLLEGE_COSTS = (
+    r"\b(?:tuition|(?:college|university) (?:costs?|prices?)|cost of college)\b"
+)
+_OVER_TIME = (
+    r"\b(?:r[io]s(?:e|es|en|ing)|gone up|went up|go(?:ing)? up|increas\w*|inflation"
+    r"|growth|grown|chang(?:e|ed|es)|since (?:19|20)\d\d|over time|over the years"
+    r"|years ago|decades?)\b"
+)
+COLLEGE_COSTS_OVER_TIME = (
+    rf"{_COLLEGE_COSTS}{NEAR}{_OVER_TIME}|{_OVER_TIME}{NEAR}{_COLLEGE_COSTS}"
+)
+# Also what is only named after a university.
 NOT_ONE_COLLEGE = (
-    rf"\btuition\b{NEAR}\b(?:r[io]s(?:e|es|en|ing)|gone up|went up|go(?:ing)? up"
-    r"|increas\w*|inflation)\b"
-    r"|\b(?:rise|increase|growth|inflation) (?:in|of) (?:college )?tuition\b"
+    rf"{COLLEGE_COSTS_OVER_TIME}"
     r"|\buniversity of michigan(?:'s)? (?:consumer|survey|index|sentiment)\w*"
     r"|\buniversity hospitals?\b"
 )
