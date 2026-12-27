@@ -223,6 +223,8 @@ for function in (
     bjs.bjs_get_victimization,
     bjs.bjs_get_violent_crime_trend,
     bjs.bjs_get_victimization_by_group,
+    fbi.fbi_get_yearly_crime,
+    fbi.fbi_get_city_crime,
     eia.eia_get_energy,
     noaa.noaa_get_climate,
     noaa.noaa_rank_places,

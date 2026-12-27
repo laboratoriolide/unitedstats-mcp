@@ -127,8 +127,10 @@ SERIES_IDS = (
     "violent crime/18-24'. "
     "scorecard: 'graduation_rate/204796', a measure of "
     "scorecard_get_colleges and the college's ID, by the `period` of the figure. "
-    "fbi: 'offenses/homicide/US' (or rate, clearances, share_solved), with a state or "
-    "an agency's code such as RI0040900 in place of US, by month. "
+    "fbi: 'yearly/homicide/US' or 'yearly_rate/burglary/Texas' for years, "
+    "'city/robbery/Chicago, Illinois' (or city_rate) for a city; with its key, by "
+    "month, 'offenses/homicide/US' (or rate, clearances, share_solved), or with a state "
+    "or an agency's code such as RI0040900. "
 )
 
 

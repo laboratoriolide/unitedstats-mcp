@@ -162,6 +162,8 @@ TEST_SCORES = Source("nces_get_test_scores", 1990)
 MEDICARE = Source("cms_get_medicare_enrollment", 2013)
 MEDICAID = Source("cms_get_medicaid_enrollment", 2017)
 REPORTED_CRIME = Source("fbi_get_reported_crime", fbi.FIRST_YEAR)
+YEARLY_CRIME = Source("fbi_get_yearly_crime", fbi.FIRST_ESTIMATE)
+CITY_CRIME = Source("fbi_get_city_crime", fbi.FIRST_CITY_YEAR)
 CRIME = Source("bjs_get_victimization", bjs.FIRST_EDITION - 4, bjs.NEWEST)
 VIOLENCE = Source("bjs_get_violent_crime_trend", bjs.FIRST_TREND_YEAR, bjs.LAST_EARLIER)
 HOUSE_PRICES = Source("fhfa_get_house_prices", 1991)
@@ -2029,9 +2031,54 @@ REPORTED_CRIMES = (
 )
 
 
+def _crimes_named(question: str) -> list[str]:
+    text = question.lower()
+    return [n for words, n in REPORTED_CRIMES if re.search(rf"\b(?:{words})\b", text)]
+
+
+def _yearly_crime(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    # The FBI's figures of a year come out in the next one.
+    newest = date.today().year - 1
+    steps = []
+    when, note = CITY_CRIME.years(question)
+    if len(years := when.get("years", [])) > fbi.MAX_CITY_YEARS:
+        when = {"years": years[-fbi.MAX_CITY_YEARS :]}
+        note += f" It takes {fbi.MAX_CITY_YEARS} years: call it again for the others."
+    for city in questions.cities(question):
+        name, state = city.acs_names[0].rsplit(", ", 1)
+        steps.append(
+            PlanStep(
+                "fbi_get_city_crime",
+                f"The crimes the police of {city.name} reported, by year and kind",
+                {"city": name.removesuffix(" city"), "state": state} | when,
+                note.strip(),
+            )
+        )
+    if steps:
+        return tuple(steps)
+    when, note = YEARLY_CRIME.span(question, newest)
+    states = questions.states_alone(question)
+    if re.search(r"\bcit(?:y|ies)\b|\btowns?\b", text):
+        note += " For a city, call fbi_get_city_crime with its name and state."
+    elif not states and re.search(r"\bstates?\b", text):
+        note += " For a state, add `state`."
+    named = [c for c in _crimes_named(question) if c != "arson"]
+    return tuple(
+        PlanStep(
+            "fbi_get_yearly_crime",
+            "Crimes known to police each year, as the FBI estimates them",
+            {"crime": crime} | place | when,
+            note.strip(),
+        )
+        for place in [{"state": state} for state in states] or [{}]
+        for crime in (named or ["violent_crime", "property_crime"])
+    )
+
+
 def _reported_crime(question: str) -> tuple[PlanStep, ...]:
     text = question.lower()
-    named = [n for words, n in REPORTED_CRIMES if re.search(rf"\b(?:{words})\b", text)]
+    named = _crimes_named(question)
     when, note = REPORTED_CRIME.dates(question, "month")
     cities, states = questions.cities(question), questions.states_alone(question)
     counties = questions.counties(question)
@@ -4923,8 +4970,8 @@ TOPICS = (
             (
                 "This survey counts crimes that were and were not reported to police, "
                 "and leaves out homicide and children under 12. FBI figures count crimes "
-                "known to police, homicide included, by state and police agency. Name "
-                "the source, and do not mix them."
+                "known to police, homicide included, by state and city "
+                "(fbi_get_yearly_crime). Name the source, and do not mix them."
             ),
             (
                 "Say that crime rose or fell only where change_since is significant. "
@@ -4934,23 +4981,53 @@ TOPICS = (
                 "The figures for 2025 come from a redesigned survey that finds more "
                 "crime. Never compare them with those of the reports up to 2024."
             ),
-            "For homicides use the deaths of the CDC: cdc_get_death_rates.",
+            (
+                "For homicides use fbi_get_yearly_crime, from police reports, or "
+                "cdc_get_death_rates, from death certificates."
+            ),
         ),
         build=_crime,
         asks=said(wording.STOLEN),
         unless=wording.OTHER_CRIMES,
     ),
     Topic(
-        "Crimes reported to police, from the FBI",
-        ("fbi", "arson"),
+        "Crimes known to police each year, from the FBI",
+        ("fbi",),
         (),
         (
             (
-                "These are crimes that police learned of and reported to the FBI, by "
-                "month since 2021. The survey of victims (bjs_get_victimization) also "
-                "counts crimes nobody reported, but only for the nation and without "
-                "homicide. Name the source, and do not mix them."
+                "These are crimes that police learned of, homicide included. The survey "
+                "of victims (bjs_get_victimization) also counts crimes nobody reported, "
+                "but only for the nation and without homicide. The two can move in "
+                "different directions: name the source, and do not mix them."
             ),
+            (
+                "The CDC counts homicides from death certificates (cdc_get_death_rates), "
+                "and the FBI from police reports. Give one, and say which."
+            ),
+            (
+                "Do not compare 2021 with other years: too few agencies reported. Do "
+                "not measure a change in rape across 2013, when its definition changed."
+            ),
+            (
+                "Do not rank states or cities by crime, and do not call one safer than "
+                "another: the FBI advises against it."
+            ),
+            (
+                "With a free key, fbi_get_reported_crime adds months, single police "
+                "agencies and the share of crimes solved."
+            ),
+        ),
+        build=_yearly_crime,
+        asks=wording.crime_by_year,
+        unless=wording.OTHER_CRIMES,
+        takes=("state", "city"),
+    ),
+    Topic(
+        "Crimes by month or police agency, and the share solved, from the FBI",
+        ("arson",),
+        (),
+        (
             (
                 "Give coverage_percent with each figure of the nation or a state. Where "
                 "low_coverage or uneven_year is true, do not give the count as that of "
@@ -4958,8 +5035,7 @@ TOPICS = (
             ),
             (
                 "Do not add months into a year: the sums differ from the FBI's yearly "
-                "figures. If the question is about a year, say that this server does "
-                "not have them and give the address in the warnings."
+                "figures. For a year use fbi_get_yearly_crime or fbi_get_city_crime."
             ),
             (
                 "Do not rank states or cities by crime, and do not call one safer than "
@@ -4967,7 +5043,7 @@ TOPICS = (
             ),
         ),
         build=_reported_crime,
-        asks=wording.crime_known_to_police,
+        asks=wording.crime_in_detail,
         unless=wording.OTHER_CRIMES,
         takes=("city", "county"),
         key="DATA_GOV_API_KEY",

@@ -824,6 +824,24 @@ SHAPES: dict[str, Shape] = {
     "bjs_get_victimization_by_group": Shape(
         "rows", ("crime", "group"), VICTIMS, "year"
     ),
+    "fbi_get_yearly_crime": Shape(
+        "years",
+        ("place",),
+        {
+            "rate": Figure("{title}", "Offenses per 100,000 people", "rate"),
+            "offenses": Figure("{title}", "Offenses known to police", "offenses"),
+        },
+        "year",
+    ),
+    "fbi_get_city_crime": Shape(
+        "rows",
+        ("city", "title"),
+        {
+            "rate": Figure("Crimes", "Offenses per 100,000 people", "rate"),
+            "offenses": Figure("Crimes", "Offenses reported by police", "offenses"),
+        },
+        "year",
+    ),
     "noaa_get_climate": Shape("places.observations", ("name",), NOAA, about="{covers}"),
     "noaa_rank_places": Shape(
         "rows", ("name",), NOAA, about="{covers}", of="places_ranked"
@@ -840,6 +858,10 @@ _VERSIONS = "Its figures are versions of the same number, which a table shows be
 _UNTRIED = "Its charts have not been tried with real figures yet."
 # Data tools that are not drawn, and why.
 NOT_DRAWN = {
+    "fbi_get_reported_crime": (
+        "Few agencies have reported some of its months, and a line would show that as a "
+        "change in crime. fbi_get_yearly_crime gives a series by year."
+    ),
     "census_get_report_table": "Each of its columns has another unit.",
     "census_get_api_data": "It does not say the unit of each variable.",
     "calc_acs_total": "It returns one figure. Write it with its margin of error.",

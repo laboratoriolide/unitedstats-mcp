@@ -18,7 +18,6 @@ from unitedstats.fbi.constants import (
     LOW_COVERAGE,
     OFFENSES,
     SITE,
-    YEARLY,
     Crime,
 )
 from unitedstats.fbi.schemas import (
@@ -42,8 +41,8 @@ REPORTED = (
 NO_SUMS = (
     "Do not add the months into a yearly figure. Agencies that did not report are "
     "missing from them, and the sums differ from the FBI's own yearly figures: for "
-    "violent crime by -1.6 percent in the nation and -19 percent in Florida in 2025. If "
-    f"the question is about a year, say that the FBI's figure is at {YEARLY}"
+    "violent crime by -1.6 percent in the nation and -19 percent in Florida in 2025. For "
+    "a year, use fbi_get_yearly_crime or fbi_get_city_crime."
 )
 CHANGING = "The FBI updates every month as reports arrive, so the newest months can still rise."
 NO_RANKING = (
@@ -79,8 +78,8 @@ def find_state(text: str) -> str:
     code = names.get(text.lower(), text.upper())
     if code not in STATES:
         raise InvalidInput(
-            f"{text!r} is not a state. Write Texas or TX. For a city, find its police "
-            "department with fbi_search_agencies and pass its code as `agency`."
+            f"{text!r} is not a state. Write Texas or TX. A city goes in "
+            "fbi_get_city_crime, or by its police code in fbi_get_reported_crime."
         )
     return code
 
@@ -112,8 +111,8 @@ def check_months(start: str | None, end: str | None) -> None:
             raise InvalidInput(
                 f"The months here start in {FIRST_YEAR}-01. Before it, agencies that "
                 "reported once a year had the whole year counted in December, all over "
-                "the nation, so the months mislead. The FBI's own yearly figures since "
-                f"1979 are at {YEARLY}"
+                "the nation, so the months mislead. For the years since 1979 use "
+                "fbi_get_yearly_crime."
             )
     if start and end and start > end:
         raise InvalidInput(f"start ({start}) is after end ({end}).")

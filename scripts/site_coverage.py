@@ -31,7 +31,7 @@ PLACES = {
     "state": ("States", "Estados", "states?"),
     "metro": ("Metro areas", "Áreas metropolitanas", "metros?|metro areas?"),
     "county": ("Counties", "Condados", "county|counties"),
-    "city": ("Cities and towns", "Ciudades y pueblos", "places"),
+    "city": ("Cities and towns", "Ciudades y pueblos", "places|city"),
     "country": (
         "Foreign countries",
         "Países extranjeros",

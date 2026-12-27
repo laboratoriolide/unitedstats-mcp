@@ -103,6 +103,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `bjs_get_victimization` | Returns how common each kind of crime is, violent and property, with margins of error, or the share reported to police |
 | `bjs_get_violent_crime_trend` | Returns the rate of violent crime each year from 1993 to 2024 |
 | `bjs_get_victimization_by_group` | Returns rates of violent crime by sex, race, age, income, marital status or type of area of the victim |
+| `fbi_get_yearly_crime` | Returns a crime known to police by year since 1979, for the nation or a state, with its rate per 100,000 people |
+| `fbi_get_city_crime` | Returns the crimes that a city's police reported, by kind and year since 2022, with their rates |
 | `eia_get_energy` | Returns electricity prices, sales and generation, gasoline, diesel, oil and natural gas prices, oil production, stocks, gas storage or carbon dioxide emissions, for the nation, states or regions. |
 | `noaa_get_climate` | Returns temperature or precipitation for the US, states or counties, with the normal, the departure and the rank |
 | `noaa_rank_places` | Ranks states or counties by temperature or precipitation, and counts records |
@@ -535,7 +537,7 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 | `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period` |
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
 | `scorecard` | `graduation_rate/204796`, a measure and the college's ID |
-| `fbi` | With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |
+| `fbi` | `yearly/homicide/US`, `yearly_rate/burglary/Texas`, `city/robbery/Chicago, Illinois` or `city_rate/...`, by year. With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |
 | `usaspending` | `total/all`, `contracts/agency/NASA`, `total/country/Ecuador`, `grants/recipient-state/Texas` |
 
 It also checks the change in a figure from the period before or from a year earlier. It does not check rankings, or shares and sums that no tool gives.
@@ -752,15 +754,38 @@ The `bjs_` tools read the tables of the [Bureau of Justice Statistics](https://b
 
 - The rates, the standard errors and the tests of each change are the ones BJS publishes. UnitedStats only multiplies the standard error by 1.96, as BJS does, for a margin of error at the 95 percent level. BJS tests each year against the last one of the report, and publishes no test between other years or between groups.
 - The survey was redesigned, and the new questionnaire finds more crime: 28.7 violent victimizations per 1,000 persons in 2024, against 23.3 with the earlier one. BJS says the two are not comparable, so results never join them.
-- The survey leaves out homicide, children under 12 and crimes against businesses, and counts crimes that nobody reported to police. FBI figures count crimes known to police.
+- The survey leaves out homicide, children under 12 and crimes against businesses, and counts crimes that nobody reported to police. The [FBI's figures](#crimes-known-to-police) count crimes known to police.
 - BJS gives no figure for 2006.
 - BJS also has an API with the answers of each household. It is not used: its `robots.txt` closes it to programs that fetch for the users of AI assistants.
 - A new report is added by hand, because its tables can change. The live check fails when the final report for 2025, due in 2027, comes out.
-- Not covered: hate crimes, identity theft, police and prisons. Homicides are in the CDC data. Crime by state or city, as reported to police, needs [your own key](#crimes-reported-to-police-with-your-own-key).
+- Not covered: hate crimes, identity theft, police and prisons.
+
+### Crimes known to police
+
+`fbi_get_yearly_crime` and `fbi_get_city_crime` read files that the FBI puts on its [downloads page](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads). They need no key. Results are cached for six hours, and say which year's file they come from.
+
+| File | Years | Used for |
+|---|---|---|
+| Estimated crimes, 1979 to 2025 | 1979 to 2025 | Every state, and the nation up to 2005 |
+| Reported Crimes in the Nation, Table 1 | 2006 to 2025 | The nation, with the corrections the FBI has made since |
+| Offenses known to law enforcement, Table 8 | 2022 to 2025, a file for each | Cities |
+
+- The crimes are homicide, rape, robbery, aggravated assault, burglary, larceny and motor vehicle theft, and all violent and all property crime. UnitedStats computes the rates per 100,000 people from the FBI's count and population. All 180 that the FBI also publishes in Table 1 are equal.
+- They count crimes that police learned of, homicide included. The `bjs_` survey also counts crimes that nobody reported, but only for the nation and without homicide. The CDC counts homicides from death certificates. The three do not match, and answers should name the one they use.
+- The FBI corrects the file of the nation and that of the states at different times. In 2019 the states add up to 3.4 percent more violent crime than the nation.
+- Its older reports and press releases can have other figures. It said in 2025 that violent crime fell 4.5 percent in 2024; its table now has a fall of 3.4 percent.
+- The FBI says that its estimate for the nation in 2021 is not comparable with other years, because too few agencies reported while they changed systems.
+- The definition of rape was widened in 2013. Rape and violent crime use the old one up to 2012 and the new one since.
+- The FBI's notes on a state, such as limited data for Florida in 2025, come with its figures. Three things in the file are put right: a row of North Dakota with the letters of North Carolina, notes on New Hampshire that stand beside Nebraska, and a note on Florida and North Dakota that stands only beside one of them.
+- A city's figures are what its own police reported, with nothing estimated. A city whose police did not send a full year is not in the table, and that is not zero crime.
+- The FBI [advises against](https://ucr.fbi.gov/ucr-statistics-their-proper-use) ranking places by these figures, so no tool ranks them.
+- Not covered: arrests, hate crimes, details of victims and offenders, police employees, and cities before 2022.
+
+The FBI's information [may be distributed or copied](https://www.fbi.gov/privacy-policy). UnitedStats is not approved, endorsed or authorized by the FBI.
 
 ### Crimes reported to police, with your own key
 
-The FBI's [Crime Data API](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/docApi) gives the crimes that police agencies report to it, to anyone with a free key from api.data.gov. The key belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
+This part is for what the files above lack: months, single police agencies and the share of crimes solved. The FBI's [Crime Data API](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/docApi) gives the crimes that police agencies report to it, to anyone with a free key from api.data.gov. The key belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
 
 1. Ask for a key at <https://api.data.gov/signup/>. It allows 1,000 requests an hour, shared by every agency that uses the service.
 2. Set it as `DATA_GOV_API_KEY` in the settings of your AI program, and restart the server.
@@ -771,17 +796,14 @@ The FBI's [Crime Data API](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/docApi
 - the clearances, which are offenses solved by an arrest or by exceptional means, and the share they are of the offenses;
 - the population served by the agencies that reported, and the share it is of the place.
 
-`fbi_search_agencies` finds the code of a police department or sheriff. What to know before using the figures:
+`fbi_search_agencies` finds the code of a police department or sheriff. What the [files above](#crimes-known-to-police) say of the figures also holds here. What to know besides:
 
-- They count crimes that police learned of, homicide included. The `bjs_` survey also counts crimes that nobody reported, but only for the nation and without homicide. The CDC counts homicides from death certificates. The three do not match, and answers should name the one they use.
 - Agencies report late or not at all. Those that reported covered 74 to 80 percent of the nation in 2021, when they had to change to a new system, and 93 to 97 percent since. Months under 80 percent are marked, and the newest ones are left out unless you ask for them.
-- There are no yearly totals. Added up, the months of the nation have 1.6 percent fewer violent crimes than the FBI's own figure for 2025, and 24 percent fewer for 2021. Those of Florida have 19 percent fewer than its estimate for 2025. In the city of Providence they have 548 for 2024, and the FBI's table 536. The FBI's yearly figures are on its [downloads page](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads).
+- There are no yearly totals: the files above have them. Added up, the months of the nation have 1.6 percent fewer violent crimes than the FBI's own figure for 2025, and 24 percent fewer for 2021. Those of Florida have 19 percent fewer than its estimate for 2025. In the city of Providence they have 548 for 2024, and the FBI's table 536.
 - Some agencies send the whole year as one report, and the FBI counts it all in December. Florida has 29,959 violent crimes in December 2022, and about 2,800 in each other month, while the coverage reads 85 percent all year. UnitedStats marks such years, by comparing December with the other months. Before 2021 this happened in the nation as a whole, so those months are refused.
-- The FBI [advises against](https://ucr.fbi.gov/ucr-statistics-their-proper-use) ranking places by these figures, so no tool ranks them.
-- Not covered: arrests, hate crimes, details of victims and offenders, police employees, and yearly estimates.
-- `scripts/live_check_fbi.py` checks the tools with your key. It has not run in full yet: the national homicide figures, and the kinds of crime other than violent crime, were never read from the real API while this was written.
+- `scripts/live_check_fbi.py` checks these tools too if you set your key. That part has not run in full yet: the national homicide figures, and the kinds of crime other than violent crime, were never read from the real API while this was written.
 
-The FBI's information [may be distributed or copied](https://www.fbi.gov/privacy-policy). UnitedStats is not approved, endorsed or authorized by the FBI. The key is never in a result, an error, a script or a log, and a web server refuses to start with one.
+The key is never in a result, an error, a script or a log, and a web server refuses to start with one.
 
 ## NOAA climate
 

@@ -1,1 +1,1 @@
-"""Crimes reported to police, from the FBI's Crime Data Explorer, with a personal key."""
+"""Crimes known to police, from the FBI: yearly files, and months with a personal key."""

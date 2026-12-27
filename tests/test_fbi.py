@@ -1,7 +1,8 @@
-"""The FBI's figures, with rows cut from real answers of its API, read 2026-12-26."""
+"""The FBI's figures, with rows cut from its real answers and files, read 2026-12-26."""
 
 import asyncio
 import csv
+import io
 import json
 import logging
 import os
@@ -9,9 +10,11 @@ import shutil
 import subprocess
 import sys
 import threading
+import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import httpx
+import openpyxl
 import pytest
 from fastmcp import Client
 
@@ -28,8 +31,10 @@ from unitedstats.core.errors import (
 )
 from unitedstats.core.search import closest
 from unitedstats.fbi import crime as reports
+from unitedstats.fbi import files, yearly
 from unitedstats.fbi.constants import API, KEY
 from unitedstats.fbi.schemas import Month
+from unitedstats.irs.constants import STATES
 from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
 
@@ -348,7 +353,7 @@ def test_the_tools_are_there_only_with_a_key(monkeypatch):
             query = {"query": "FBI crime reported to police"}
             return (await client.call_tool("search_tools", query)).content[0].text
 
-    assert "fbi_get" not in asyncio.run(found())
+    assert not any(name in asyncio.run(found()) for name in names)
     monkeypatch.setattr(keys, "_held", {})
     monkeypatch.setattr(closest, "tools", list(closest.tools))
     monkeypatch.setattr(server.clear_errors, "names", list(server.clear_errors.names))
@@ -417,26 +422,23 @@ def calls(question):
 
 
 CRIME = "fbi_get_reported_crime"
+YEARLY = "fbi_get_yearly_crime"
+CITY = "fbi_get_city_crime"
 
 
 @pytest.mark.parametrize(
     ("question", "expected"),
     [
+        # A year needs no key, so the plan never sends it to the tool that does.
         (
             "How many murders were there in Houston, Texas in 2025?",
-            [
-                ("fbi_search_agencies", {"state": "Texas", "name": "Houston"}),
-                (CRIME, {"crime": "homicide", "start": "2025-01", "end": "2025-12"}),
-            ],
+            [(CITY, {"city": "Houston", "state": "Texas", "years": [2025]})],
         ),
         (
             "Are car thefts in Colorado falling?",
-            [(CRIME, {"crime": "motor_vehicle_theft", "state": "Colorado"})],
+            [(YEARLY, {"crime": "motor_vehicle_theft", "state": "Colorado"})],
         ),
         ("What share of murders is solved?", [(CRIME, {"crime": "homicide"})]),
-        # The keyless sources answer these.
-        ("Is robbery going up in the United States?", []),
-        ("What is the homicide rate in Texas?", []),
         ("How many hate crimes were there in Ohio?", []),
     ],
 )
@@ -445,10 +447,9 @@ def test_plans(monkeypatch, question, expected):
     assert calls(question) == expected
 
 
-def test_both_topics_say_how_they_differ(monkeypatch):
-    monkeypatch.setattr(keys, "_held", {KEY: SECRET})
+def test_both_topics_say_how_they_differ():
     topics = plan_query("Is there more violent crime in Chicago?").topics
-    survey, police = (" ".join(topic.caveats) for topic in topics)
+    police, survey = (" ".join(topic.caveats) for topic in topics)
     assert "not reported to police" in survey and "homicide included" in survey
     assert "crimes nobody reported" in police and "Do not rank" in police
 
@@ -519,3 +520,193 @@ def test_the_scripts_give_what_the_tool_gives(language, web, tmp_path, fbi):
     assert SECRET not in done.stdout + done.stderr
     stopped = run(language, tmp_path, site, {})
     assert stopped.returncode != 0 and f"Set {KEY}" in stopped.stderr
+
+
+# From the FBI's file of estimates. North Dakota has the letters of North Carolina, New
+# Hampshire's note is beside Nebraska, and one note is about two states.
+ESTIMATED = [
+    files.ESTIMATE_COLUMNS,
+    [1997, "NE", "Nebraska", 1657000, 7265, 50, 406, None, 1097, 5712, 63717, 9813]
+    + [48363, 5541, "The percent changes within the geographic division "],
+    [1997, "NH", "New Hampshire", 1173000, 1328, 16, 395, None, 274, 643, 29635, 4612]
+    + [23430, 1593, None],
+    [2005, None, None, 296507061, 1390745, 16740, 94347, None, 417438, 862220]
+    + [10174754, 2155448, 6783447, 1235859, None],
+    [2006, None, None, 299398484, 1435123, 17309, 94472, None, 449246, 874096]
+    + [10019601, 2194993, 6626363, 1198245, None],
+    [2022, "NC", "     North Carolina", 10698973, 43361, 871, None, 3345, 5850, 33295]
+    + [221436, 39702, 160447, 21287, None],
+    [2022, "NC", "     North Dakota", 779261, 2226, 29, None, 464, 215, 1518]
+    + [15646, 2806, 10836, 2004, None],
+    [2025, "FL", "     Florida3", 23462518, 61203, 748, None, 6390, 8574, 45491]
+    + [275952, 30525, 228781, 16646, None],
+    [2025, "ND", "     North Dakota3", 799358, 1903, 12, None, 352, 148, 1391, 11658]
+    + [1621, 8810, 1227]
+    + ["3 Limited data for 2025 were available for Florida and North Dakota."],
+]
+# Table 1: year, population, violent crimes, homicides and rapes.
+CORRECTED = """
+2006 299398484 1429035 17182 89075
+2007 301621157 1417172 17153 86357
+2008 304059724 1386901 16386 84862
+2009 307006550 1321401 15425 85472
+2010 308745538 1249086 14698 85479
+2011 311591917 1204843 14694 83661
+2012 313914040 1214195 14954 84454
+2013 316128839 1198066 14261 115482
+2014 318857056 1185081 14158 117636
+2015 321418820 1228353 15829 124816
+2016 323127513 1281490 17317 131029
+2017 325719178 1258938 17276 136646
+2018 327167434 1225812 16366 144505
+2019 328239355 1209785 16501 143316
+2020 329484123 1282240 21758 131998
+20214 331894354 1229790 21445 144797
+2022 333287557 1298174 21923 143607
+2023 334914895 1278056 19935 136808
+2024 340110988 1234163 17206 133405
+2025 341784857 1119768 14085 123332
+"""
+CRIMES = [
+    "Violent\ncrime3",
+    "Murder and\nnonnegligent \nmanslaughter",
+    "Rape3",
+    "Robbery",
+    "Aggravated \nassault",
+    "Property \ncrime",
+    "Burglary",
+    "Larceny-\ntheft",
+    "Motor \nvehicle \ntheft",
+]
+
+
+def workbook(rows):
+    book = openpyxl.Workbook()
+    for row in rows:
+        book.active.append(row)
+    content = io.BytesIO()
+    book.save(content)
+    return content.getvalue()
+
+
+def zipped(rows):
+    content = io.BytesIO()
+    with zipfile.ZipFile(content, "w") as folder:
+        folder.writestr("CIUS_Table_8_2025.xlsx", workbook(rows))
+    return content.getvalue()
+
+
+def signed(path):
+    return f"https://bucket.s3.amazonaws.com/{path}?X-Amz-Signature=secret"
+
+
+@pytest.fixture
+def published(monkeypatch):
+    """The FBI's files as it serves them. The newest table of cities is not out."""
+    newest = files._recent()[0]
+    estimated = [list(row) for row in ESTIMATED]
+    estimated[1][-1] += "in which New Hampshire is categorized were applied."
+    nation = [
+        [int(cell) for cell in line.split()] for line in CORRECTED.split("\n") if line
+    ]
+    # The parser refuses a table with few states, so the others have an empty town.
+    towns = [[name, "Emptytown"] for name in STATES.values() if name != "Illinois"]
+    cities = [
+        ["State", "City", "Population", *CRIMES],
+        ["Illinois2", "Chicago", 2715488, 11417, 346, 1651, 5672, 3748, 79901, 6182]
+        + [55692, 18027],
+        [None, "Chicago Heights", 26329, 211, 4, 10, 51, 146, 779, None, 487, 196],
+        *towns,
+        ["2 Limited data were available."],
+    ]
+    kept = {
+        files.ESTIMATES.format(year=newest): workbook(estimated),
+        files.NATION.format(year=newest, first=newest - 19): workbook(
+            [["Year", "Population2", *CRIMES], *nation, ["1 Estimates are updated."]]
+        ),
+        files.CITIES.format(year=newest - 1): zipped(cities),
+        files.CITIES.format(year=newest - 2): zipped(cities),
+    }
+
+    async def attempt(method, url, timeout, past_end, params=None, **more):
+        if params:
+            path = params["key"]
+            return httpx.Response(
+                200, json={path: signed(path)} if path in kept else {}
+            )
+        body = next((b for p, b in kept.items() if signed(p) == url), None)
+        return httpx.Response(403 if body is None else 200, content=body or b"")
+
+    monkeypatch.setattr(http, "_attempt", attempt)
+    monkeypatch.setattr(keys, "_held", {})
+    return kept
+
+
+def by_year(crime, *arguments):
+    result = asyncio.run(yearly.get_yearly_crime(crime, *arguments))
+    return {row.year: row for row in result.years}, result
+
+
+def test_a_state_has_its_own_rows_and_notes(published):
+    north_dakota, result = by_year("violent_crime", "ND", 2022)
+    assert (north_dakota[2022].offenses, north_dakota[2022].rate) == (2226, 285.7)
+    assert "Limited data for 2025" in result.fbi_notes[0].text
+    assert by_year("violent_crime", "NC", 2022, 2022)[0][2022].offenses == 43361
+    assert "Limited data for 2025" in by_year("homicide", "FL")[1].fbi_notes[0].text
+    # The note beside Nebraska is about New Hampshire.
+    assert not by_year("homicide", "NE", 1997, 1997)[1].fbi_notes
+    assert by_year("homicide", "NH", 1997, 1997)[1].fbi_notes
+
+
+def test_the_nation_has_the_corrected_figures(published):
+    rows, result = by_year("violent_crime", None, 2005)
+    # The rates are those the FBI prints. The other file has 1,435,123 for 2006.
+    assert (rows[2006].offenses, rows[2006].rate) == (1429035, 477.3)
+    assert (rows[2005].offenses, rows[2005].rate) == (1390745, 469.0)
+    assert any("2005 to 2006" in warning for warning in result.warnings)
+    # The year is written 20214, for footnote 4.
+    assert [year for year, row in rows.items() if row.not_comparable] == [2021]
+    # No figure is not zero.
+    assert by_year("robbery", None, 2024, 2024)[0][2024].offenses is None
+
+
+def test_a_city_is_found_in_its_state(published):
+    result = asyncio.run(yearly.get_city_crime("chicago", "IL"))
+    rows = {row.crime: row for row in result.rows}
+    assert (rows["homicide"].offenses, rows["homicide"].rate) == (346, 12.7)
+    heights = asyncio.run(yearly.get_city_crime("Chicago Heights", "Illinois"))
+    assert {r.crime: r.offenses for r in heights.rows}["burglary"] is None
+    with pytest.raises(NotFound, match="only cities whose police sent a full"):
+        asyncio.run(yearly.get_city_crime("Springfield", "IL"))
+    with pytest.raises(InvalidInput, match="not the name of a city"):
+        reproduce_code(CITY, {"city": 'x"); quit("', "state": "IL"})
+
+
+def test_a_signed_address_is_not_shown(published, monkeypatch):
+    path = next(iter(published))
+    monkeypatch.setattr(
+        files, "_address", lambda asked: asyncio.sleep(0, signed(asked + "x"))
+    )
+    with pytest.raises((UpstreamError, UpstreamUnavailable, NotFound)) as refused:
+        by_year("homicide", "TX")
+    assert path in str(refused.value) and "Signature" not in str(refused.value)
+
+
+def test_yearly_answers_are_checked_without_a_key(published):
+    result = asyncio.run(
+        check_answer(
+            "Crimes in the US, North Dakota and Chicago in 2021, 2022, 2024 and 2025",
+            [
+                cited("yearly/violent_crime/US", "2025", "1,119,768"),
+                cited("yearly_rate/violent_crime/North Dakota", "2022", "285.7"),
+                cited(
+                    "city/homicide/Chicago, Illinois", str(files._recent()[1]), "346"
+                ),
+                cited("yearly/violent_crime/US", "2021", "1,229,790"),
+                cited("yearly/violent_crime/US", "2024", "1,119,768"),
+            ],
+        )
+    )
+    assert {0, 1, 2, 3} <= set(result.confirmed)
+    assert {p.figure for p in result.problems if p.check == "value"} == {4}
+    assert any(n.figure == 3 and "not to compare" in n.note for n in result.notes)
