@@ -35,7 +35,6 @@ from unitedstats.census.small_area import FIRST_YEAR as SMALL_AREA_FIRST_YEAR
 from unitedstats.census.small_area import KNOWN_YEAR as SMALL_AREA_KNOWN_YEAR
 from unitedstats.dhs.constants import DEMONYMS, EDITION
 from unitedstats.dhs.flow_tables import PROTECTION_EDITION
-from unitedstats.eia.constants import KEY as EIA_KEY
 from unitedstats.eia.constants import MEASURES, MeasureName
 from unitedstats.fbi import constants as fbi
 from unitedstats.fdic.constants import FIRST_YEAR as BANKS_FIRST_YEAR
@@ -1566,6 +1565,7 @@ def _carbon(question: str) -> tuple[PlanStep, ...]:
         return (_energy("co2_emissions_per_person", purpose, question),)
     words = {
         "coal": r"\bcoal\b",
+        "natural_gas": r"\bnatural gas\b",
         "petroleum": r"\bpetroleum\b|\boil\b",
         "transportation": r"\btransport\w*|\bcars?\b|\bdriving\b",
         "electric_power": r"\bpower (?:plants?|sector)\b|\belectric",
@@ -4692,6 +4692,20 @@ TOPICS = (
         unless=wording.RIDE_TO_WORK,
     ),
     Topic(
+        "Gasoline and diesel prices by region, state or city, or by week",
+        (),
+        (),
+        (
+            (
+                "EIA has gasoline prices for the regions of the petroleum market, nine "
+                "states and ten cities, and diesel for the regions and California. Do "
+                "not give a region's price as that of a state."
+            ),
+        ),
+        build=_local_fuel,
+        asks=wording.local_fuel_price,
+    ),
+    Topic(
         "Gasoline and diesel prices",
         (),
         (),
@@ -4706,22 +4720,6 @@ TOPICS = (
         asks=said(wording.FUEL_PRICES),
     ),
     Topic(
-        "Gasoline and diesel prices by region, state or city, or by week",
-        (),
-        (),
-        (
-            (
-                "EIA has gasoline prices for the regions of the petroleum market, nine "
-                "states and ten cities, and diesel for the regions and California. Do "
-                "not give a region's price as that of a state."
-            ),
-        ),
-        build=_local_fuel,
-        asks=wording.local_fuel_price,
-        key=EIA_KEY,
-        on_fred=True,
-    ),
-    Topic(
         "Electricity prices by state and kind of customer",
         (),
         (),
@@ -4733,8 +4731,6 @@ TOPICS = (
         ),
         build=_power_prices,
         asks=wording.power_price,
-        key=EIA_KEY,
-        on_fred=True,
     ),
     Topic(
         "How electricity is generated: coal, gas, nuclear, wind, solar",
@@ -4749,7 +4745,6 @@ TOPICS = (
         ),
         build=_power_made,
         asks=wording.power_made,
-        key=EIA_KEY,
     ),
     Topic(
         "Crude oil: prices, production and stocks",
@@ -4763,8 +4758,6 @@ TOPICS = (
         ),
         build=_oil,
         asks=said(wording.OIL),
-        key=EIA_KEY,
-        on_fred=True,
     ),
     Topic(
         "Natural gas: prices and storage",
@@ -4778,8 +4771,6 @@ TOPICS = (
         ),
         build=_natural_gas,
         asks=said(wording.NATURAL_GAS),
-        key=EIA_KEY,
-        on_fred=True,
     ),
     Topic(
         "Carbon dioxide emissions from energy, by state",
@@ -4793,8 +4784,6 @@ TOPICS = (
         ),
         build=_carbon,
         asks=said(wording.CARBON),
-        key=EIA_KEY,
-        on_fred=True,
     ),
     Topic(
         "School test scores in reading and mathematics",

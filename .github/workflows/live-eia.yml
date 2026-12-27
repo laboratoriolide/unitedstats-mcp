@@ -1,7 +1,6 @@
 name: Live EIA check
 
-# Runs when the EIA code changes, and by hand. EIA needs a key: without the secret
-# EIA_API_KEY the check is skipped with a warning.
+# Runs when the EIA code changes, and by hand.
 on:
   workflow_dispatch:
   pull_request:
@@ -17,22 +16,14 @@ jobs:
   eia:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
     steps:
-      - if: env.EIA_API_KEY == ''
-        run: echo "::warning::Skipped, because there is no secret EIA_API_KEY."
-      - if: env.EIA_API_KEY != ''
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - if: env.EIA_API_KEY != ''
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
-      - if: env.EIA_API_KEY != ''
-        run: >-
+      - run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
-          r-base-core r-cran-dplyr r-cran-httr2 r-cran-jsonlite
-      - if: env.EIA_API_KEY != ''
-        run: uv sync --locked
-      - if: env.EIA_API_KEY != ''
-        run: uv run python scripts/live_check_eia.py
+          r-base-core r-cran-dplyr r-cran-httr2 r-cran-readxl
+          r-cran-tidyr
+      - run: uv sync --locked
+      - run: uv run python scripts/live_check_eia.py

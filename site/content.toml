@@ -142,6 +142,12 @@ en = "Violent and property crime in the whole country, from a survey that asks h
 es = "Delitos violentos y contra la propiedad en todo el país, según una encuesta que pregunta a los hogares por los delitos que sufrieron, por tipo de delito y grupo de víctimas, con márgenes de error."
 
 [[sources]]
+prefix = "eia_"
+name = "Energy Information Administration"
+en = "Electricity prices and how electricity is generated, natural gas prices and carbon dioxide from energy, for the country and each state. Also gasoline and diesel by region, and the price, production and stocks of crude oil."
+es = "Precios de la electricidad y cómo se genera, precios del gas natural y dióxido de carbono de la energía, para el país y cada estado. También gasolina y diésel por región, y precio, producción y existencias de petróleo crudo."
+
+[[sources]]
 prefix = "phillyfed_"
 name = "Federal Reserve Bank of Philadelphia"
 en = "Payroll jobs and GDP growth as first published, and every revision since the 1960s."

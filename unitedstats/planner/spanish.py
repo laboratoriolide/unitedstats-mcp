@@ -576,11 +576,9 @@ energias? renovables? | renewable energy
 centrales electricas | power plants
 carbon | coal
 petroleo | oil
-petroleo crudo | crude oil
 crudo | crude oil
 (?:precio|costo)s? del (?:petroleo|crudo) | crude oil prices
 produccion de (?:petroleo|crudo) | crude oil production
-barril de petroleo | barrel of oil
 barril | barrel
 gas natural | natural gas
 (?:precio|costo)s? del gas natural | natural gas prices

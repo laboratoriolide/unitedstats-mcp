@@ -102,7 +102,9 @@ mcp = FastMCP(
         "and metro area), the USDA Economic Research Service (food prices, farm "
         "income, food insecurity), the USDA Food and Nutrition Administration "
         "(SNAP, or food stamps), the Bureau of Transportation Statistics (traffic "
-        "deaths, air travel, driving, transit and fuel prices), the National "
+        "deaths, air travel, driving, transit and fuel prices), the Energy "
+        "Information Administration (electricity, oil, natural gas, fuel prices by "
+        "region and carbon dioxide from energy), the National "
         "Center for Education Statistics (school test scores) and the Bureau of "
         "Justice Statistics (crime, from a survey of victims). Start with "
         "plan_query: it names the calls that answer a question. search_tools finds a "
@@ -217,6 +219,7 @@ for function in (
     bjs.bjs_get_victimization,
     bjs.bjs_get_violent_crime_trend,
     bjs.bjs_get_victimization_by_group,
+    eia.eia_get_energy,
     noaa.noaa_get_climate,
     noaa.noaa_rank_places,
     usdm.usdm_get_drought,
@@ -258,7 +261,6 @@ WITH_KEY: dict[str, tuple[Callable[..., Any], ...]] = {
         bea.bea_get_table,
         bea.bea_get_state_data,
     ),
-    "EIA_API_KEY": (eia.eia_get_energy, eia.eia_search_routes),
     "DATA_GOV_API_KEY": (
         scorecard.scorecard_search_colleges,
         scorecard.scorecard_get_colleges,

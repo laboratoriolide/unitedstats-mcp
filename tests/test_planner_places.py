@@ -484,7 +484,6 @@ def test_poverty_in_puerto_rico_skips_a_table_without_it():
         "How did the S&P 500 do this year?",
         "How fast is M2 growing?",
         "What is the exchange rate of the peso?",
-        "What is the price of oil?",
         "What is the personal saving rate?",
         "How many weekly jobless claims were there?",
         "What is the minimum wage in Texas?",

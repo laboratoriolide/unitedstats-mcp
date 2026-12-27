@@ -37,11 +37,6 @@ KEYS = {
             "https://apps.bea.gov/API/signup/",
             on_server=True,
         ),
-        Key(
-            "EIA_API_KEY",
-            "Energy Information Administration",
-            "https://www.eia.gov/opendata/register.php",
-        ),
         # One key for the agencies that share this service: FBI and Education.
         Key("DATA_GOV_API_KEY", "api.data.gov service", "https://api.data.gov/signup/"),
     )

@@ -220,6 +220,7 @@ SHAPES: dict[str, Shape] = {
     "bls_get_latest": Shape("series.observations", ("title",), SERIES),
     "frb_get_series": Shape("series.observations", ("title",), SERIES),
     "bts_get_transport": Shape("series.observations", ("title",), SERIES),
+    "eia_get_energy": Shape("series.observations", ("place", "category"), SERIES),
     "census_get_indicators": Shape("series.observations", ("title",), SERIES),
     "ers_get_farm_finances": Shape(
         "series.observations", ("title", "place"), SERIES, "year"
