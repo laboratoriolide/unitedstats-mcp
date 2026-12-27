@@ -917,6 +917,16 @@ The build also writes `sitemap.xml`, `404.html` and [`llms.txt`](https://laborat
 
 The `Website` workflow publishes it on GitHub Pages after CI passes on `main`.
 
+### Barometer page
+
+`site/pages/barometer.html` shows how the US economy is doing. Its figures and sentences are computed by `scripts/barometer.py` from the answers in `site/barometer/`, and nothing is typed by hand. This asks the agencies again, with one BLS query:
+
+```bash
+uv run python -m scripts.capture_barometer          # all of it, or name some parts, such as: retail trade
+```
+
+A part is saved whole or not at all. If its agency fails, the page keeps the last good answer and shows its date. The `Website` workflow does this on weekdays after the 8:30 Eastern releases. It keeps the answers in the cache of GitHub Actions and never commits them.
+
 ## Independence
 
 UnitedStats is an independent project developed by Daniel Sánchez at Laboratorio LIDE. It is not affiliated with or endorsed by any US government agency.

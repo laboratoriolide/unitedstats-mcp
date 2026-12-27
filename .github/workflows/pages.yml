@@ -2,12 +2,21 @@ name: Website
 
 # Builds the website and publishes it on GitHub Pages after CI passes on main. Pages
 # has to be turned on once: Settings > Pages > Source: GitHub Actions.
+#
+# On weekdays it also refreshes the Barometer page, after the 8:30 Eastern releases: it
+# asks the agencies again (one BLS query a run) and builds the newest commit of main that
+# passed CI. The new answers go in the site and in the cache of Actions, never in the
+# repository. A part whose agency fails keeps its last good answer. After a push it asks
+# nobody, and takes the answers of the last run.
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  schedule:
+    # 9:17 in winter and 10:17 in summer, Eastern. FHFA publishes at 9:00.
+    - cron: "17 14 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -21,19 +30,57 @@ jobs:
   build:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
+    permissions:
+      actions: read # The CI runs that passed, to choose the commit.
+      contents: read
+    outputs:
+      barometer: ${{ steps.barometer.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: ${{ github.event_name == 'schedule' && 100 || 1 }}
+      - name: Use the newest commit of main that passed CI
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/ci.yml/runs
+        run: |
+          gh api "$RUNS?branch=main&event=push&status=success&per_page=100" \
+            --jq '.workflow_runs[].head_sha' > "$RUNNER_TEMP/passed.txt"
+          commit=$(git rev-list --first-parent HEAD | grep -m 1 -Fxf "$RUNNER_TEMP/passed.txt")
+          git checkout --detach "$commit"
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
       - run: uv sync --locked
-      - run: uv run python -m scripts.build_site
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .barometer
+          key: barometer-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: barometer-
+      # It fails if a part is older than 4 days. The site goes out all the same.
+      - id: barometer
+        continue-on-error: true
+        timeout-minutes: 15
+        run: >-
+          uv run python -m scripts.capture_barometer --kept .barometer
+          ${{ github.event_name == 'workflow_run' && '--offline' || '' }}
+      # If the new answers stop the build, the ones in the repository do not.
+      - id: site
+        run: |
+          uv run python -m scripts.build_site && echo "fresh=yes" >> "$GITHUB_OUTPUT" \
+            || { git checkout -- site/barometer && uv run python -m scripts.build_site; }
+      - if: github.event_name != 'workflow_run' && steps.site.outputs.fresh == 'yes'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .barometer
+          key: barometer-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
@@ -52,3 +99,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  # Red when a part of the Barometer page is older than 4 days, so that it is noticed.
+  # The site does not wait for it.
+  barometer-is-fresh:
+    needs: build
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - if: needs.build.outputs.barometer != 'success'
+        run: |
+          echo "::error::A part of the Barometer page is old. See the build job."
+          exit 1

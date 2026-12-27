@@ -22,7 +22,7 @@ from typing import Any
 from benchmark import wide
 from benchmark.questions import QUESTIONS, percent_change
 from benchmark.run import question_status, run, saved_replies
-from scripts import site_coverage, site_files
+from scripts import barometer, site_coverage, site_files
 from scripts.site_examples import EXAMPLES, Language, partners
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -468,7 +468,7 @@ def build(out: Path = OUT) -> None:
         shutil.copy(ROOT / "unitedstats" / logo, out / "assets")
     pages = []  # In English, for llms.txt.
     for lang in LANGUAGES:
-        values = page_values(found, content, lang)
+        values = page_values(found, content, lang) | barometer.values(lang)
         folder = out if lang == "en" else out / lang
         folder.mkdir(exist_ok=True)
         for source in sorted((SITE / "pages").glob("*.html")):

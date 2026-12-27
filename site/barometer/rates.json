@@ -1,0 +1,2046 @@
+{
+ "captured": "2026-12-26T13:58:50+00:00",
+ "calls": [
+  {
+   "tool": "nyfed_get_target_changes",
+   "arguments": {},
+   "answer": {
+    "changes": [
+     {
+      "date": "2026-12-10",
+      "direction": "raised",
+      "low": 4.0,
+      "high": 4.25,
+      "previous_low": 3.75,
+      "previous_high": 4.0
+     },
+     {
+      "date": "2026-09-17",
+      "direction": "raised",
+      "low": 3.75,
+      "high": 4.0,
+      "previous_low": 3.5,
+      "previous_high": 3.75
+     },
+     {
+      "date": "2025-12-11",
+      "direction": "lowered",
+      "low": 3.5,
+      "high": 3.75,
+      "previous_low": 3.75,
+      "previous_high": 4.0
+     },
+     {
+      "date": "2025-10-30",
+      "direction": "lowered",
+      "low": 3.75,
+      "high": 4.0,
+      "previous_low": 4.0,
+      "previous_high": 4.25
+     },
+     {
+      "date": "2025-09-18",
+      "direction": "lowered",
+      "low": 4.0,
+      "high": 4.25,
+      "previous_low": 4.25,
+      "previous_high": 4.5
+     },
+     {
+      "date": "2024-12-19",
+      "direction": "lowered",
+      "low": 4.25,
+      "high": 4.5,
+      "previous_low": 4.5,
+      "previous_high": 4.75
+     },
+     {
+      "date": "2024-11-08",
+      "direction": "lowered",
+      "low": 4.5,
+      "high": 4.75,
+      "previous_low": 4.75,
+      "previous_high": 5.0
+     },
+     {
+      "date": "2024-09-19",
+      "direction": "lowered",
+      "low": 4.75,
+      "high": 5.0,
+      "previous_low": 5.25,
+      "previous_high": 5.5
+     },
+     {
+      "date": "2023-07-27",
+      "direction": "raised",
+      "low": 5.25,
+      "high": 5.5,
+      "previous_low": 5.0,
+      "previous_high": 5.25
+     },
+     {
+      "date": "2023-05-04",
+      "direction": "raised",
+      "low": 5.0,
+      "high": 5.25,
+      "previous_low": 4.75,
+      "previous_high": 5.0
+     },
+     {
+      "date": "2023-03-23",
+      "direction": "raised",
+      "low": 4.75,
+      "high": 5.0,
+      "previous_low": 4.5,
+      "previous_high": 4.75
+     },
+     {
+      "date": "2023-02-02",
+      "direction": "raised",
+      "low": 4.5,
+      "high": 4.75,
+      "previous_low": 4.25,
+      "previous_high": 4.5
+     },
+     {
+      "date": "2022-12-15",
+      "direction": "raised",
+      "low": 4.25,
+      "high": 4.5,
+      "previous_low": 3.75,
+      "previous_high": 4.0
+     },
+     {
+      "date": "2022-11-03",
+      "direction": "raised",
+      "low": 3.75,
+      "high": 4.0,
+      "previous_low": 3.0,
+      "previous_high": 3.25
+     },
+     {
+      "date": "2022-09-22",
+      "direction": "raised",
+      "low": 3.0,
+      "high": 3.25,
+      "previous_low": 2.25,
+      "previous_high": 2.5
+     },
+     {
+      "date": "2022-07-28",
+      "direction": "raised",
+      "low": 2.25,
+      "high": 2.5,
+      "previous_low": 1.5,
+      "previous_high": 1.75
+     },
+     {
+      "date": "2022-06-16",
+      "direction": "raised",
+      "low": 1.5,
+      "high": 1.75,
+      "previous_low": 0.75,
+      "previous_high": 1.0
+     },
+     {
+      "date": "2022-05-05",
+      "direction": "raised",
+      "low": 0.75,
+      "high": 1.0,
+      "previous_low": 0.25,
+      "previous_high": 0.5
+     },
+     {
+      "date": "2022-03-17",
+      "direction": "raised",
+      "low": 0.25,
+      "high": 0.5,
+      "previous_low": 0.0,
+      "previous_high": 0.25
+     },
+     {
+      "date": "2020-03-16",
+      "direction": "lowered",
+      "low": 0.0,
+      "high": 0.25,
+      "previous_low": 1.0,
+      "previous_high": 1.25
+     },
+     {
+      "date": "2020-03-04",
+      "direction": "lowered",
+      "low": 1.0,
+      "high": 1.25,
+      "previous_low": 1.5,
+      "previous_high": 1.75
+     },
+     {
+      "date": "2019-10-31",
+      "direction": "lowered",
+      "low": 1.5,
+      "high": 1.75,
+      "previous_low": 1.75,
+      "previous_high": 2.0
+     },
+     {
+      "date": "2019-09-19",
+      "direction": "lowered",
+      "low": 1.75,
+      "high": 2.0,
+      "previous_low": 2.0,
+      "previous_high": 2.25
+     },
+     {
+      "date": "2019-08-01",
+      "direction": "lowered",
+      "low": 2.0,
+      "high": 2.25,
+      "previous_low": 2.25,
+      "previous_high": 2.5
+     },
+     {
+      "date": "2018-12-20",
+      "direction": "raised",
+      "low": 2.25,
+      "high": 2.5,
+      "previous_low": 2.0,
+      "previous_high": 2.25
+     },
+     {
+      "date": "2018-09-27",
+      "direction": "raised",
+      "low": 2.0,
+      "high": 2.25,
+      "previous_low": 1.75,
+      "previous_high": 2.0
+     },
+     {
+      "date": "2018-06-14",
+      "direction": "raised",
+      "low": 1.75,
+      "high": 2.0,
+      "previous_low": 1.5,
+      "previous_high": 1.75
+     },
+     {
+      "date": "2018-03-22",
+      "direction": "raised",
+      "low": 1.5,
+      "high": 1.75,
+      "previous_low": 1.25,
+      "previous_high": 1.5
+     },
+     {
+      "date": "2017-12-14",
+      "direction": "raised",
+      "low": 1.25,
+      "high": 1.5,
+      "previous_low": 1.0,
+      "previous_high": 1.25
+     },
+     {
+      "date": "2017-06-15",
+      "direction": "raised",
+      "low": 1.0,
+      "high": 1.25,
+      "previous_low": 0.75,
+      "previous_high": 1.0
+     },
+     {
+      "date": "2017-03-16",
+      "direction": "raised",
+      "low": 0.75,
+      "high": 1.0,
+      "previous_low": 0.5,
+      "previous_high": 0.75
+     },
+     {
+      "date": "2016-12-15",
+      "direction": "raised",
+      "low": 0.5,
+      "high": 0.75,
+      "previous_low": 0.25,
+      "previous_high": 0.5
+     },
+     {
+      "date": "2015-12-17",
+      "direction": "raised",
+      "low": 0.25,
+      "high": 0.5,
+      "previous_low": 0.0,
+      "previous_high": 0.25
+     },
+     {
+      "date": "2008-12-16",
+      "direction": "lowered",
+      "low": 0.0,
+      "high": 0.25,
+      "previous_low": 1.0,
+      "previous_high": null
+     },
+     {
+      "date": "2008-10-29",
+      "direction": "lowered",
+      "low": 1.0,
+      "high": null,
+      "previous_low": 1.5,
+      "previous_high": null
+     },
+     {
+      "date": "2008-10-08",
+      "direction": "lowered",
+      "low": 1.5,
+      "high": null,
+      "previous_low": 2.0,
+      "previous_high": null
+     },
+     {
+      "date": "2008-04-30",
+      "direction": "lowered",
+      "low": 2.0,
+      "high": null,
+      "previous_low": 2.25,
+      "previous_high": null
+     },
+     {
+      "date": "2008-03-18",
+      "direction": "lowered",
+      "low": 2.25,
+      "high": null,
+      "previous_low": 3.0,
+      "previous_high": null
+     },
+     {
+      "date": "2008-01-30",
+      "direction": "lowered",
+      "low": 3.0,
+      "high": null,
+      "previous_low": 3.5,
+      "previous_high": null
+     },
+     {
+      "date": "2008-01-22",
+      "direction": "lowered",
+      "low": 3.5,
+      "high": null,
+      "previous_low": 4.25,
+      "previous_high": null
+     },
+     {
+      "date": "2007-12-11",
+      "direction": "lowered",
+      "low": 4.25,
+      "high": null,
+      "previous_low": 4.5,
+      "previous_high": null
+     },
+     {
+      "date": "2007-10-31",
+      "direction": "lowered",
+      "low": 4.5,
+      "high": null,
+      "previous_low": 4.75,
+      "previous_high": null
+     },
+     {
+      "date": "2007-09-18",
+      "direction": "lowered",
+      "low": 4.75,
+      "high": null,
+      "previous_low": 5.25,
+      "previous_high": null
+     },
+     {
+      "date": "2006-06-29",
+      "direction": "raised",
+      "low": 5.25,
+      "high": null,
+      "previous_low": 5.0,
+      "previous_high": null
+     },
+     {
+      "date": "2006-05-10",
+      "direction": "raised",
+      "low": 5.0,
+      "high": null,
+      "previous_low": 4.75,
+      "previous_high": null
+     },
+     {
+      "date": "2006-03-28",
+      "direction": "raised",
+      "low": 4.75,
+      "high": null,
+      "previous_low": 4.5,
+      "previous_high": null
+     },
+     {
+      "date": "2006-01-31",
+      "direction": "raised",
+      "low": 4.5,
+      "high": null,
+      "previous_low": 4.25,
+      "previous_high": null
+     },
+     {
+      "date": "2005-12-13",
+      "direction": "raised",
+      "low": 4.25,
+      "high": null,
+      "previous_low": 4.0,
+      "previous_high": null
+     },
+     {
+      "date": "2005-11-01",
+      "direction": "raised",
+      "low": 4.0,
+      "high": null,
+      "previous_low": 3.75,
+      "previous_high": null
+     },
+     {
+      "date": "2005-09-20",
+      "direction": "raised",
+      "low": 3.75,
+      "high": null,
+      "previous_low": 3.5,
+      "previous_high": null
+     },
+     {
+      "date": "2005-08-09",
+      "direction": "raised",
+      "low": 3.5,
+      "high": null,
+      "previous_low": 3.25,
+      "previous_high": null
+     },
+     {
+      "date": "2005-06-30",
+      "direction": "raised",
+      "low": 3.25,
+      "high": null,
+      "previous_low": 3.0,
+      "previous_high": null
+     },
+     {
+      "date": "2005-05-03",
+      "direction": "raised",
+      "low": 3.0,
+      "high": null,
+      "previous_low": 2.75,
+      "previous_high": null
+     },
+     {
+      "date": "2005-03-22",
+      "direction": "raised",
+      "low": 2.75,
+      "high": null,
+      "previous_low": 2.5,
+      "previous_high": null
+     },
+     {
+      "date": "2005-02-02",
+      "direction": "raised",
+      "low": 2.5,
+      "high": null,
+      "previous_low": 2.25,
+      "previous_high": null
+     },
+     {
+      "date": "2004-12-14",
+      "direction": "raised",
+      "low": 2.25,
+      "high": null,
+      "previous_low": 2.0,
+      "previous_high": null
+     },
+     {
+      "date": "2004-11-10",
+      "direction": "raised",
+      "low": 2.0,
+      "high": null,
+      "previous_low": 1.75,
+      "previous_high": null
+     },
+     {
+      "date": "2004-09-21",
+      "direction": "raised",
+      "low": 1.75,
+      "high": null,
+      "previous_low": 1.5,
+      "previous_high": null
+     },
+     {
+      "date": "2004-08-10",
+      "direction": "raised",
+      "low": 1.5,
+      "high": null,
+      "previous_low": 1.25,
+      "previous_high": null
+     },
+     {
+      "date": "2004-06-30",
+      "direction": "raised",
+      "low": 1.25,
+      "high": null,
+      "previous_low": 1.0,
+      "previous_high": null
+     },
+     {
+      "date": "2003-06-25",
+      "direction": "lowered",
+      "low": 1.0,
+      "high": null,
+      "previous_low": 1.25,
+      "previous_high": null
+     },
+     {
+      "date": "2002-11-06",
+      "direction": "lowered",
+      "low": 1.25,
+      "high": null,
+      "previous_low": 1.75,
+      "previous_high": null
+     },
+     {
+      "date": "2001-12-11",
+      "direction": "lowered",
+      "low": 1.75,
+      "high": null,
+      "previous_low": 2.0,
+      "previous_high": null
+     },
+     {
+      "date": "2001-11-06",
+      "direction": "lowered",
+      "low": 2.0,
+      "high": null,
+      "previous_low": 2.5,
+      "previous_high": null
+     },
+     {
+      "date": "2001-10-02",
+      "direction": "lowered",
+      "low": 2.5,
+      "high": null,
+      "previous_low": 3.0,
+      "previous_high": null
+     },
+     {
+      "date": "2001-09-17",
+      "direction": "lowered",
+      "low": 3.0,
+      "high": null,
+      "previous_low": 3.5,
+      "previous_high": null
+     },
+     {
+      "date": "2001-08-21",
+      "direction": "lowered",
+      "low": 3.5,
+      "high": null,
+      "previous_low": 3.75,
+      "previous_high": null
+     },
+     {
+      "date": "2001-06-27",
+      "direction": "lowered",
+      "low": 3.75,
+      "high": null,
+      "previous_low": 4.0,
+      "previous_high": null
+     },
+     {
+      "date": "2001-05-15",
+      "direction": "lowered",
+      "low": 4.0,
+      "high": null,
+      "previous_low": 4.5,
+      "previous_high": null
+     },
+     {
+      "date": "2001-04-18",
+      "direction": "lowered",
+      "low": 4.5,
+      "high": null,
+      "previous_low": 5.0,
+      "previous_high": null
+     },
+     {
+      "date": "2001-03-20",
+      "direction": "lowered",
+      "low": 5.0,
+      "high": null,
+      "previous_low": 5.5,
+      "previous_high": null
+     },
+     {
+      "date": "2001-01-31",
+      "direction": "lowered",
+      "low": 5.5,
+      "high": null,
+      "previous_low": 6.0,
+      "previous_high": null
+     },
+     {
+      "date": "2001-01-03",
+      "direction": "lowered",
+      "low": 6.0,
+      "high": null,
+      "previous_low": 6.5,
+      "previous_high": null
+     }
+    ],
+    "current_low": 4.0,
+    "current_high": 4.25,
+    "covers_from": "2000-07-03",
+    "covers_to": "2026-12-23",
+    "note": "Computed by UnitedStats: the days on which the target published with the EFFR differs from the business day before. The Federal Open Market Committee (FOMC) sets the target. A meeting that left it unchanged does not appear. A new target takes effect the day after the FOMC decides it, and the EFFR of that day comes out the next business day. So for about two days after a decision, current_low and current_high are still the old target: look at covers_to.",
+    "citation": "Federal Reserve Bank of New York, Effective Federal Funds Rate (EFFR), https://www.newyorkfed.org/markets/reference-rates/effr, retrieved 2026-12-26. © 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
+    "provenance": {
+     "source": "new-york-fed-markets-data-api",
+     "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2000-06-23&endDate=2026-12-26",
+     "queried_at": "2026-12-26T13:58:46.158341Z",
+     "cached": false,
+     "limits": "The data starts on 2000-07-03.",
+     "licence": "The New York Fed's Terms of Use (https://www.newyorkfed.org/privacy/termsofuse) allow copying and redistribution. Keep the notice and the copyright line of the citation wherever you publish the data.",
+     "notice": "The EFFR data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the EFFR data by UnitedStats, does not sanction or endorse any particular republication, and has no liability for your use."
+    }
+   }
+  },
+  {
+   "tool": "frb_get_series",
+   "arguments": {
+    "series_names": [
+     "RIFLGFCY10_N.B"
+    ],
+    "latest": 270
+   },
+   "answer": {
+    "series": [
+     {
+      "series_name": "RIFLGFCY10_N.B",
+      "title": "Market yield on U.S. Treasury securities at 10-year constant maturity, quoted on investment basis",
+      "units": "Percent",
+      "frequency": "business days",
+      "seasonally_adjusted": null,
+      "first_period": "1962-01-02",
+      "last_period": "2026-12-22",
+      "observations": [
+       {
+        "period": "2026-12-22",
+        "value": 5.02
+       },
+       {
+        "period": "2026-12-21",
+        "value": 5.02
+       },
+       {
+        "period": "2026-12-18",
+        "value": 4.98
+       },
+       {
+        "period": "2026-12-17",
+        "value": 4.99
+       },
+       {
+        "period": "2026-12-16",
+        "value": 4.9
+       },
+       {
+        "period": "2026-12-15",
+        "value": 4.84
+       },
+       {
+        "period": "2026-12-14",
+        "value": 4.86
+       },
+       {
+        "period": "2026-12-11",
+        "value": 4.88
+       },
+       {
+        "period": "2026-12-10",
+        "value": 4.93
+       },
+       {
+        "period": "2026-12-09",
+        "value": 4.92
+       },
+       {
+        "period": "2026-12-08",
+        "value": 5.01
+       },
+       {
+        "period": "2026-12-07",
+        "value": 5.01
+       },
+       {
+        "period": "2026-12-04",
+        "value": 5.01
+       },
+       {
+        "period": "2026-12-03",
+        "value": 5.08
+       },
+       {
+        "period": "2026-12-02",
+        "value": 5.07
+       },
+       {
+        "period": "2026-12-01",
+        "value": 5.06
+       },
+       {
+        "period": "2026-11-30",
+        "value": 4.93
+       },
+       {
+        "period": "2026-11-27",
+        "value": 4.94
+       },
+       {
+        "period": "2026-11-25",
+        "value": 4.85
+       },
+       {
+        "period": "2026-11-24",
+        "value": 4.91
+       },
+       {
+        "period": "2026-11-23",
+        "value": 4.92
+       },
+       {
+        "period": "2026-11-20",
+        "value": 4.92
+       },
+       {
+        "period": "2026-11-19",
+        "value": 5.04
+       },
+       {
+        "period": "2026-11-18",
+        "value": 5.07
+       },
+       {
+        "period": "2026-11-17",
+        "value": 5.1
+       },
+       {
+        "period": "2026-11-16",
+        "value": 5.12
+       },
+       {
+        "period": "2026-11-13",
+        "value": 5.15
+       },
+       {
+        "period": "2026-11-12",
+        "value": 5.1
+       },
+       {
+        "period": "2026-11-10",
+        "value": 4.98
+       },
+       {
+        "period": "2026-11-09",
+        "value": 4.88
+       },
+       {
+        "period": "2026-11-06",
+        "value": 4.86
+       },
+       {
+        "period": "2026-11-05",
+        "value": 4.84
+       },
+       {
+        "period": "2026-11-04",
+        "value": 4.9
+       },
+       {
+        "period": "2026-11-03",
+        "value": 4.95
+       },
+       {
+        "period": "2026-11-02",
+        "value": 4.91
+       },
+       {
+        "period": "2026-10-30",
+        "value": 4.94
+       },
+       {
+        "period": "2026-10-29",
+        "value": 4.98
+       },
+       {
+        "period": "2026-10-28",
+        "value": 5.05
+       },
+       {
+        "period": "2026-10-27",
+        "value": 4.99
+       },
+       {
+        "period": "2026-10-26",
+        "value": 5.0
+       },
+       {
+        "period": "2026-10-23",
+        "value": 5.0
+       },
+       {
+        "period": "2026-10-22",
+        "value": 4.96
+       },
+       {
+        "period": "2026-10-21",
+        "value": 5.13
+       },
+       {
+        "period": "2026-10-20",
+        "value": 5.12
+       },
+       {
+        "period": "2026-10-19",
+        "value": 5.15
+       },
+       {
+        "period": "2026-10-16",
+        "value": 5.09
+       },
+       {
+        "period": "2026-10-15",
+        "value": 5.1
+       },
+       {
+        "period": "2026-10-14",
+        "value": 5.19
+       },
+       {
+        "period": "2026-10-13",
+        "value": 5.21
+       },
+       {
+        "period": "2026-10-09",
+        "value": 5.24
+       },
+       {
+        "period": "2026-10-08",
+        "value": 5.22
+       },
+       {
+        "period": "2026-10-07",
+        "value": 5.28
+       },
+       {
+        "period": "2026-10-06",
+        "value": 5.27
+       },
+       {
+        "period": "2026-10-05",
+        "value": 5.31
+       },
+       {
+        "period": "2026-10-02",
+        "value": 5.28
+       },
+       {
+        "period": "2026-10-01",
+        "value": 5.24
+       },
+       {
+        "period": "2026-09-30",
+        "value": 5.29
+       },
+       {
+        "period": "2026-09-29",
+        "value": 5.26
+       },
+       {
+        "period": "2026-09-28",
+        "value": 5.24
+       },
+       {
+        "period": "2026-09-25",
+        "value": 5.17
+       },
+       {
+        "period": "2026-09-24",
+        "value": 5.18
+       },
+       {
+        "period": "2026-09-23",
+        "value": 5.11
+       },
+       {
+        "period": "2026-09-22",
+        "value": 4.96
+       },
+       {
+        "period": "2026-09-21",
+        "value": 4.96
+       },
+       {
+        "period": "2026-09-18",
+        "value": 5.01
+       },
+       {
+        "period": "2026-09-17",
+        "value": 4.94
+       },
+       {
+        "period": "2026-09-16",
+        "value": 5.01
+       },
+       {
+        "period": "2026-09-15",
+        "value": 5.0
+       },
+       {
+        "period": "2026-09-14",
+        "value": 4.97
+       },
+       {
+        "period": "2026-09-11",
+        "value": 4.96
+       },
+       {
+        "period": "2026-09-10",
+        "value": 4.95
+       },
+       {
+        "period": "2026-09-09",
+        "value": 4.83
+       },
+       {
+        "period": "2026-09-08",
+        "value": 4.8
+       },
+       {
+        "period": "2026-09-04",
+        "value": 4.78
+       },
+       {
+        "period": "2026-09-03",
+        "value": 4.77
+       },
+       {
+        "period": "2026-09-02",
+        "value": 4.79
+       },
+       {
+        "period": "2026-09-01",
+        "value": 4.79
+       },
+       {
+        "period": "2026-08-31",
+        "value": 4.75
+       },
+       {
+        "period": "2026-08-28",
+        "value": 4.73
+       },
+       {
+        "period": "2026-08-27",
+        "value": 4.67
+       },
+       {
+        "period": "2026-08-26",
+        "value": 4.66
+       },
+       {
+        "period": "2026-08-25",
+        "value": 4.64
+       },
+       {
+        "period": "2026-08-24",
+        "value": 4.7
+       },
+       {
+        "period": "2026-08-21",
+        "value": 4.74
+       },
+       {
+        "period": "2026-08-20",
+        "value": 4.69
+       },
+       {
+        "period": "2026-08-19",
+        "value": 4.65
+       },
+       {
+        "period": "2026-08-18",
+        "value": 4.71
+       },
+       {
+        "period": "2026-08-17",
+        "value": 4.72
+       },
+       {
+        "period": "2026-08-14",
+        "value": 4.68
+       },
+       {
+        "period": "2026-08-13",
+        "value": 4.63
+       },
+       {
+        "period": "2026-08-12",
+        "value": 4.68
+       },
+       {
+        "period": "2026-08-11",
+        "value": 4.7
+       },
+       {
+        "period": "2026-08-10",
+        "value": 4.72
+       },
+       {
+        "period": "2026-08-07",
+        "value": 4.65
+       },
+       {
+        "period": "2026-08-06",
+        "value": 4.69
+       },
+       {
+        "period": "2026-08-05",
+        "value": 4.63
+       },
+       {
+        "period": "2026-08-04",
+        "value": 4.63
+       },
+       {
+        "period": "2026-08-03",
+        "value": 4.7
+       },
+       {
+        "period": "2026-07-31",
+        "value": 4.75
+       },
+       {
+        "period": "2026-07-30",
+        "value": 4.68
+       },
+       {
+        "period": "2026-07-29",
+        "value": 4.67
+       },
+       {
+        "period": "2026-07-28",
+        "value": 4.61
+       },
+       {
+        "period": "2026-07-27",
+        "value": 4.65
+       },
+       {
+        "period": "2026-07-24",
+        "value": 4.69
+       },
+       {
+        "period": "2026-07-23",
+        "value": 4.71
+       },
+       {
+        "period": "2026-07-22",
+        "value": 4.67
+       },
+       {
+        "period": "2026-07-21",
+        "value": 4.63
+       },
+       {
+        "period": "2026-07-20",
+        "value": 4.6
+       },
+       {
+        "period": "2026-07-17",
+        "value": 4.55
+       },
+       {
+        "period": "2026-07-16",
+        "value": 4.57
+       },
+       {
+        "period": "2026-07-15",
+        "value": 4.55
+       },
+       {
+        "period": "2026-07-14",
+        "value": 4.58
+       },
+       {
+        "period": "2026-07-13",
+        "value": 4.62
+       },
+       {
+        "period": "2026-07-10",
+        "value": 4.56
+       },
+       {
+        "period": "2026-07-09",
+        "value": 4.54
+       },
+       {
+        "period": "2026-07-08",
+        "value": 4.56
+       },
+       {
+        "period": "2026-07-07",
+        "value": 4.55
+       },
+       {
+        "period": "2026-07-06",
+        "value": 4.48
+       },
+       {
+        "period": "2026-07-02",
+        "value": 4.49
+       },
+       {
+        "period": "2026-07-01",
+        "value": 4.48
+       },
+       {
+        "period": "2026-06-30",
+        "value": 4.44
+       },
+       {
+        "period": "2026-06-29",
+        "value": 4.38
+       },
+       {
+        "period": "2026-06-26",
+        "value": 4.38
+       },
+       {
+        "period": "2026-06-25",
+        "value": 4.4
+       },
+       {
+        "period": "2026-06-24",
+        "value": 4.41
+       },
+       {
+        "period": "2026-06-23",
+        "value": 4.5
+       },
+       {
+        "period": "2026-06-22",
+        "value": 4.51
+       },
+       {
+        "period": "2026-06-18",
+        "value": 4.46
+       },
+       {
+        "period": "2026-06-17",
+        "value": 4.49
+       },
+       {
+        "period": "2026-06-16",
+        "value": 4.43
+       },
+       {
+        "period": "2026-06-15",
+        "value": 4.47
+       },
+       {
+        "period": "2026-06-12",
+        "value": 4.48
+       },
+       {
+        "period": "2026-06-11",
+        "value": 4.45
+       },
+       {
+        "period": "2026-06-10",
+        "value": 4.55
+       },
+       {
+        "period": "2026-06-09",
+        "value": 4.53
+       },
+       {
+        "period": "2026-06-08",
+        "value": 4.56
+       },
+       {
+        "period": "2026-06-05",
+        "value": 4.55
+       },
+       {
+        "period": "2026-06-04",
+        "value": 4.47
+       },
+       {
+        "period": "2026-06-03",
+        "value": 4.49
+       },
+       {
+        "period": "2026-06-02",
+        "value": 4.46
+       },
+       {
+        "period": "2026-06-01",
+        "value": 4.47
+       },
+       {
+        "period": "2026-05-29",
+        "value": 4.45
+       },
+       {
+        "period": "2026-05-28",
+        "value": 4.45
+       },
+       {
+        "period": "2026-05-27",
+        "value": 4.48
+       },
+       {
+        "period": "2026-05-26",
+        "value": 4.5
+       },
+       {
+        "period": "2026-05-22",
+        "value": 4.56
+       },
+       {
+        "period": "2026-05-21",
+        "value": 4.57
+       },
+       {
+        "period": "2026-05-20",
+        "value": 4.57
+       },
+       {
+        "period": "2026-05-19",
+        "value": 4.67
+       },
+       {
+        "period": "2026-05-18",
+        "value": 4.61
+       },
+       {
+        "period": "2026-05-15",
+        "value": 4.59
+       },
+       {
+        "period": "2026-05-14",
+        "value": 4.47
+       },
+       {
+        "period": "2026-05-13",
+        "value": 4.46
+       },
+       {
+        "period": "2026-05-12",
+        "value": 4.46
+       },
+       {
+        "period": "2026-05-11",
+        "value": 4.42
+       },
+       {
+        "period": "2026-05-08",
+        "value": 4.38
+       },
+       {
+        "period": "2026-05-07",
+        "value": 4.41
+       },
+       {
+        "period": "2026-05-06",
+        "value": 4.36
+       },
+       {
+        "period": "2026-05-05",
+        "value": 4.43
+       },
+       {
+        "period": "2026-05-04",
+        "value": 4.45
+       },
+       {
+        "period": "2026-05-01",
+        "value": 4.39
+       },
+       {
+        "period": "2026-04-30",
+        "value": 4.4
+       },
+       {
+        "period": "2026-04-29",
+        "value": 4.42
+       },
+       {
+        "period": "2026-04-28",
+        "value": 4.36
+       },
+       {
+        "period": "2026-04-27",
+        "value": 4.35
+       },
+       {
+        "period": "2026-04-24",
+        "value": 4.31
+       },
+       {
+        "period": "2026-04-23",
+        "value": 4.34
+       },
+       {
+        "period": "2026-04-22",
+        "value": 4.3
+       },
+       {
+        "period": "2026-04-21",
+        "value": 4.3
+       },
+       {
+        "period": "2026-04-20",
+        "value": 4.26
+       },
+       {
+        "period": "2026-04-17",
+        "value": 4.26
+       },
+       {
+        "period": "2026-04-16",
+        "value": 4.32
+       },
+       {
+        "period": "2026-04-15",
+        "value": 4.29
+       },
+       {
+        "period": "2026-04-14",
+        "value": 4.26
+       },
+       {
+        "period": "2026-04-13",
+        "value": 4.3
+       },
+       {
+        "period": "2026-04-10",
+        "value": 4.31
+       },
+       {
+        "period": "2026-04-09",
+        "value": 4.29
+       },
+       {
+        "period": "2026-04-08",
+        "value": 4.29
+       },
+       {
+        "period": "2026-04-07",
+        "value": 4.33
+       },
+       {
+        "period": "2026-04-06",
+        "value": 4.34
+       },
+       {
+        "period": "2026-04-03",
+        "value": 4.35
+       },
+       {
+        "period": "2026-04-02",
+        "value": 4.31
+       },
+       {
+        "period": "2026-04-01",
+        "value": 4.33
+       },
+       {
+        "period": "2026-03-31",
+        "value": 4.3
+       },
+       {
+        "period": "2026-03-30",
+        "value": 4.35
+       },
+       {
+        "period": "2026-03-27",
+        "value": 4.44
+       },
+       {
+        "period": "2026-03-26",
+        "value": 4.42
+       },
+       {
+        "period": "2026-03-25",
+        "value": 4.33
+       },
+       {
+        "period": "2026-03-24",
+        "value": 4.39
+       },
+       {
+        "period": "2026-03-23",
+        "value": 4.34
+       },
+       {
+        "period": "2026-03-20",
+        "value": 4.39
+       },
+       {
+        "period": "2026-03-19",
+        "value": 4.25
+       },
+       {
+        "period": "2026-03-18",
+        "value": 4.26
+       },
+       {
+        "period": "2026-03-17",
+        "value": 4.2
+       },
+       {
+        "period": "2026-03-16",
+        "value": 4.23
+       },
+       {
+        "period": "2026-03-13",
+        "value": 4.28
+       },
+       {
+        "period": "2026-03-12",
+        "value": 4.27
+       },
+       {
+        "period": "2026-03-11",
+        "value": 4.21
+       },
+       {
+        "period": "2026-03-10",
+        "value": 4.15
+       },
+       {
+        "period": "2026-03-09",
+        "value": 4.12
+       },
+       {
+        "period": "2026-03-06",
+        "value": 4.15
+       },
+       {
+        "period": "2026-03-05",
+        "value": 4.13
+       },
+       {
+        "period": "2026-03-04",
+        "value": 4.09
+       },
+       {
+        "period": "2026-03-03",
+        "value": 4.06
+       },
+       {
+        "period": "2026-03-02",
+        "value": 4.05
+       },
+       {
+        "period": "2026-02-27",
+        "value": 3.97
+       },
+       {
+        "period": "2026-02-26",
+        "value": 4.02
+       },
+       {
+        "period": "2026-02-25",
+        "value": 4.05
+       },
+       {
+        "period": "2026-02-24",
+        "value": 4.04
+       },
+       {
+        "period": "2026-02-23",
+        "value": 4.03
+       },
+       {
+        "period": "2026-02-20",
+        "value": 4.08
+       },
+       {
+        "period": "2026-02-19",
+        "value": 4.08
+       },
+       {
+        "period": "2026-02-18",
+        "value": 4.09
+       },
+       {
+        "period": "2026-02-17",
+        "value": 4.05
+       },
+       {
+        "period": "2026-02-13",
+        "value": 4.04
+       },
+       {
+        "period": "2026-02-12",
+        "value": 4.09
+       },
+       {
+        "period": "2026-02-11",
+        "value": 4.18
+       },
+       {
+        "period": "2026-02-10",
+        "value": 4.16
+       },
+       {
+        "period": "2026-02-09",
+        "value": 4.22
+       },
+       {
+        "period": "2026-02-06",
+        "value": 4.22
+       },
+       {
+        "period": "2026-02-05",
+        "value": 4.21
+       },
+       {
+        "period": "2026-02-04",
+        "value": 4.29
+       },
+       {
+        "period": "2026-02-03",
+        "value": 4.28
+       },
+       {
+        "period": "2026-02-02",
+        "value": 4.29
+       },
+       {
+        "period": "2026-01-30",
+        "value": 4.26
+       },
+       {
+        "period": "2026-01-29",
+        "value": 4.24
+       },
+       {
+        "period": "2026-01-28",
+        "value": 4.26
+       },
+       {
+        "period": "2026-01-27",
+        "value": 4.24
+       },
+       {
+        "period": "2026-01-26",
+        "value": 4.22
+       },
+       {
+        "period": "2026-01-23",
+        "value": 4.24
+       },
+       {
+        "period": "2026-01-22",
+        "value": 4.26
+       },
+       {
+        "period": "2026-01-21",
+        "value": 4.26
+       },
+       {
+        "period": "2026-01-20",
+        "value": 4.3
+       },
+       {
+        "period": "2026-01-16",
+        "value": 4.24
+       },
+       {
+        "period": "2026-01-15",
+        "value": 4.17
+       },
+       {
+        "period": "2026-01-14",
+        "value": 4.15
+       },
+       {
+        "period": "2026-01-13",
+        "value": 4.18
+       },
+       {
+        "period": "2026-01-12",
+        "value": 4.19
+       },
+       {
+        "period": "2026-01-09",
+        "value": 4.18
+       },
+       {
+        "period": "2026-01-08",
+        "value": 4.19
+       },
+       {
+        "period": "2026-01-07",
+        "value": 4.15
+       },
+       {
+        "period": "2026-01-06",
+        "value": 4.18
+       },
+       {
+        "period": "2026-01-05",
+        "value": 4.17
+       },
+       {
+        "period": "2026-01-02",
+        "value": 4.19
+       },
+       {
+        "period": "2025-12-31",
+        "value": 4.18
+       },
+       {
+        "period": "2025-12-30",
+        "value": 4.14
+       },
+       {
+        "period": "2025-12-29",
+        "value": 4.12
+       },
+       {
+        "period": "2025-12-26",
+        "value": 4.14
+       },
+       {
+        "period": "2025-12-24",
+        "value": 4.15
+       },
+       {
+        "period": "2025-12-23",
+        "value": 4.18
+       },
+       {
+        "period": "2025-12-22",
+        "value": 4.17
+       },
+       {
+        "period": "2025-12-19",
+        "value": 4.16
+       },
+       {
+        "period": "2025-12-18",
+        "value": 4.12
+       },
+       {
+        "period": "2025-12-17",
+        "value": 4.16
+       },
+       {
+        "period": "2025-12-16",
+        "value": 4.15
+       },
+       {
+        "period": "2025-12-15",
+        "value": 4.18
+       },
+       {
+        "period": "2025-12-12",
+        "value": 4.19
+       },
+       {
+        "period": "2025-12-11",
+        "value": 4.14
+       },
+       {
+        "period": "2025-12-10",
+        "value": 4.13
+       },
+       {
+        "period": "2025-12-09",
+        "value": 4.18
+       },
+       {
+        "period": "2025-12-08",
+        "value": 4.17
+       },
+       {
+        "period": "2025-12-05",
+        "value": 4.14
+       },
+       {
+        "period": "2025-12-04",
+        "value": 4.11
+       },
+       {
+        "period": "2025-12-03",
+        "value": 4.06
+       },
+       {
+        "period": "2025-12-02",
+        "value": 4.09
+       },
+       {
+        "period": "2025-12-01",
+        "value": 4.09
+       },
+       {
+        "period": "2025-11-28",
+        "value": 4.02
+       },
+       {
+        "period": "2025-11-26",
+        "value": 4.0
+       },
+       {
+        "period": "2025-11-25",
+        "value": 4.01
+       },
+       {
+        "period": "2025-11-24",
+        "value": 4.04
+       }
+      ],
+      "citation": "Board of Governors of the Federal Reserve System, H.15 Selected Interest Rates, Market yield on U.S. Treasury securities at 10-year constant maturity, quoted on investment basis, series RIFLGFCY10_N.B, file of 2026-12-23, https://www.federalreserve.gov/releases/h15/, retrieved 2026-12-26."
+     }
+    ],
+    "warnings": [],
+    "provenance": {
+     "source": "federal-reserve-board-releases",
+     "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+     "queried_at": "2026-12-26T13:58:46.607304Z",
+     "cached": false,
+     "limits": "At most 25 series and 3,000 values per call.",
+     "licence": "Public domain. Cite the Board as the source (https://www.federalreserve.gov/disclaimer.htm).",
+     "notice": null
+    }
+   }
+  },
+  {
+   "tool": "frb_get_series",
+   "arguments": {
+    "series_names": [
+     "RIFLGFCY10_N.M"
+    ],
+    "start_year": 2021
+   },
+   "answer": {
+    "series": [
+     {
+      "series_name": "RIFLGFCY10_N.M",
+      "title": "Market yield on U.S. Treasury securities at 10-year constant maturity, quoted on investment basis",
+      "units": "Percent",
+      "frequency": "monthly",
+      "seasonally_adjusted": null,
+      "first_period": "1953-04",
+      "last_period": "2026-11",
+      "observations": [
+       {
+        "period": "2026-11",
+        "value": 4.97
+       },
+       {
+        "period": "2026-10",
+        "value": 5.13
+       },
+       {
+        "period": "2026-09",
+        "value": 4.99
+       },
+       {
+        "period": "2026-08",
+        "value": 4.68
+       },
+       {
+        "period": "2026-07",
+        "value": 4.6
+       },
+       {
+        "period": "2026-06",
+        "value": 4.47
+       },
+       {
+        "period": "2026-05",
+        "value": 4.48
+       },
+       {
+        "period": "2026-04",
+        "value": 4.32
+       },
+       {
+        "period": "2026-03",
+        "value": 4.25
+       },
+       {
+        "period": "2026-02",
+        "value": 4.13
+       },
+       {
+        "period": "2026-01",
+        "value": 4.21
+       },
+       {
+        "period": "2025-12",
+        "value": 4.14
+       },
+       {
+        "period": "2025-11",
+        "value": 4.09
+       },
+       {
+        "period": "2025-10",
+        "value": 4.06
+       },
+       {
+        "period": "2025-09",
+        "value": 4.12
+       },
+       {
+        "period": "2025-08",
+        "value": 4.26
+       },
+       {
+        "period": "2025-07",
+        "value": 4.39
+       },
+       {
+        "period": "2025-06",
+        "value": 4.38
+       },
+       {
+        "period": "2025-05",
+        "value": 4.42
+       },
+       {
+        "period": "2025-04",
+        "value": 4.28
+       },
+       {
+        "period": "2025-03",
+        "value": 4.28
+       },
+       {
+        "period": "2025-02",
+        "value": 4.45
+       },
+       {
+        "period": "2025-01",
+        "value": 4.63
+       },
+       {
+        "period": "2024-12",
+        "value": 4.39
+       },
+       {
+        "period": "2024-11",
+        "value": 4.36
+       },
+       {
+        "period": "2024-10",
+        "value": 4.1
+       },
+       {
+        "period": "2024-09",
+        "value": 3.72
+       },
+       {
+        "period": "2024-08",
+        "value": 3.87
+       },
+       {
+        "period": "2024-07",
+        "value": 4.25
+       },
+       {
+        "period": "2024-06",
+        "value": 4.31
+       },
+       {
+        "period": "2024-05",
+        "value": 4.48
+       },
+       {
+        "period": "2024-04",
+        "value": 4.54
+       },
+       {
+        "period": "2024-03",
+        "value": 4.21
+       },
+       {
+        "period": "2024-02",
+        "value": 4.21
+       },
+       {
+        "period": "2024-01",
+        "value": 4.06
+       },
+       {
+        "period": "2023-12",
+        "value": 4.02
+       },
+       {
+        "period": "2023-11",
+        "value": 4.5
+       },
+       {
+        "period": "2023-10",
+        "value": 4.8
+       },
+       {
+        "period": "2023-09",
+        "value": 4.38
+       },
+       {
+        "period": "2023-08",
+        "value": 4.17
+       },
+       {
+        "period": "2023-07",
+        "value": 3.9
+       },
+       {
+        "period": "2023-06",
+        "value": 3.75
+       },
+       {
+        "period": "2023-05",
+        "value": 3.57
+       },
+       {
+        "period": "2023-04",
+        "value": 3.46
+       },
+       {
+        "period": "2023-03",
+        "value": 3.66
+       },
+       {
+        "period": "2023-02",
+        "value": 3.75
+       },
+       {
+        "period": "2023-01",
+        "value": 3.53
+       },
+       {
+        "period": "2022-12",
+        "value": 3.62
+       },
+       {
+        "period": "2022-11",
+        "value": 3.89
+       },
+       {
+        "period": "2022-10",
+        "value": 3.98
+       },
+       {
+        "period": "2022-09",
+        "value": 3.52
+       },
+       {
+        "period": "2022-08",
+        "value": 2.9
+       },
+       {
+        "period": "2022-07",
+        "value": 2.9
+       },
+       {
+        "period": "2022-06",
+        "value": 3.14
+       },
+       {
+        "period": "2022-05",
+        "value": 2.9
+       },
+       {
+        "period": "2022-04",
+        "value": 2.75
+       },
+       {
+        "period": "2022-03",
+        "value": 2.13
+       },
+       {
+        "period": "2022-02",
+        "value": 1.93
+       },
+       {
+        "period": "2022-01",
+        "value": 1.76
+       },
+       {
+        "period": "2021-12",
+        "value": 1.47
+       },
+       {
+        "period": "2021-11",
+        "value": 1.56
+       },
+       {
+        "period": "2021-10",
+        "value": 1.58
+       },
+       {
+        "period": "2021-09",
+        "value": 1.37
+       },
+       {
+        "period": "2021-08",
+        "value": 1.28
+       },
+       {
+        "period": "2021-07",
+        "value": 1.32
+       },
+       {
+        "period": "2021-06",
+        "value": 1.52
+       },
+       {
+        "period": "2021-05",
+        "value": 1.62
+       },
+       {
+        "period": "2021-04",
+        "value": 1.64
+       },
+       {
+        "period": "2021-03",
+        "value": 1.61
+       },
+       {
+        "period": "2021-02",
+        "value": 1.26
+       },
+       {
+        "period": "2021-01",
+        "value": 1.08
+       }
+      ],
+      "citation": "Board of Governors of the Federal Reserve System, H.15 Selected Interest Rates, Market yield on U.S. Treasury securities at 10-year constant maturity, quoted on investment basis, series RIFLGFCY10_N.M, file of 2026-12-23, https://www.federalreserve.gov/releases/h15/, retrieved 2026-12-26."
+     }
+    ],
+    "warnings": [],
+    "provenance": {
+     "source": "federal-reserve-board-releases",
+     "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+     "queried_at": "2026-12-26T13:58:46.607304Z",
+     "cached": true,
+     "limits": "At most 25 series and 3,000 values per call.",
+     "licence": "Public domain. Cite the Board as the source (https://www.federalreserve.gov/disclaimer.htm).",
+     "notice": null
+    }
+   }
+  }
+ ]
+}

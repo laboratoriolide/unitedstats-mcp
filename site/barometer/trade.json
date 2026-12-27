@@ -1,0 +1,529 @@
+{
+ "captured": "2026-12-26T13:58:59+00:00",
+ "calls": [
+  {
+   "tool": "census_get_trade",
+   "arguments": {
+    "partners": [
+     "World"
+    ],
+    "start_year": 2021,
+    "frequency": "monthly"
+   },
+   "answer": {
+    "units": "Millions of U.S. dollars, nominal, goods on a Census basis, not seasonally adjusted",
+    "partners": [
+     {
+      "code": "0015",
+      "name": "World, Not Seasonally Adjusted",
+      "observations": [
+       {
+        "period": "2026-10",
+        "exports": 227158.932035,
+        "imports": 387158.857026,
+        "balance": -159999.924991,
+        "months": null
+       },
+       {
+        "period": "2026-09",
+        "exports": 207829.739366,
+        "imports": 353648.714299,
+        "balance": -145818.974933,
+        "months": null
+       },
+       {
+        "period": "2026-08",
+        "exports": 204852.128051,
+        "imports": 336362.563125,
+        "balance": -131510.435074,
+        "months": null
+       },
+       {
+        "period": "2026-07",
+        "exports": 197550.852505,
+        "imports": 332971.126013,
+        "balance": -135420.273508,
+        "months": null
+       },
+       {
+        "period": "2026-06",
+        "exports": 208373.870195,
+        "imports": 317255.491391,
+        "balance": -108881.621196,
+        "months": null
+       },
+       {
+        "period": "2026-05",
+        "exports": 208887.552032,
+        "imports": 311964.471777,
+        "balance": -103076.919745,
+        "months": null
+       },
+       {
+        "period": "2026-04",
+        "exports": 218584.851354,
+        "imports": 300255.343575,
+        "balance": -81670.492221,
+        "months": null
+       },
+       {
+        "period": "2026-03",
+        "exports": 221657.673422,
+        "imports": 302401.208251,
+        "balance": -80743.534829,
+        "months": null
+       },
+       {
+        "period": "2026-02",
+        "exports": 195194.029798,
+        "imports": 253619.788223,
+        "balance": -58425.758425,
+        "months": null
+       },
+       {
+        "period": "2026-01",
+        "exports": 186300.407113,
+        "imports": 260593.322149,
+        "balance": -74292.915036,
+        "months": null
+       },
+       {
+        "period": "2025-12",
+        "exports": 178214.707278,
+        "imports": 281970.770389,
+        "balance": -103756.063111,
+        "months": null
+       },
+       {
+        "period": "2025-11",
+        "exports": 181372.314311,
+        "imports": 261024.76698,
+        "balance": -79652.452669,
+        "months": null
+       },
+       {
+        "period": "2025-10",
+        "exports": 202678.77383,
+        "imports": 274999.254117,
+        "balance": -72320.480287,
+        "months": null
+       },
+       {
+        "period": "2025-09",
+        "exports": 185184.743498,
+        "imports": 276807.396462,
+        "balance": -91622.652964,
+        "months": null
+       },
+       {
+        "period": "2025-08",
+        "exports": 179448.426481,
+        "imports": 262590.251777,
+        "balance": -83141.825296,
+        "months": null
+       },
+       {
+        "period": "2025-07",
+        "exports": 175457.02489,
+        "imports": 292132.769362,
+        "balance": -116675.744472,
+        "months": null
+       },
+       {
+        "period": "2025-06",
+        "exports": 180538.046092,
+        "imports": 265407.066272,
+        "balance": -84869.02018,
+        "months": null
+       },
+       {
+        "period": "2025-05",
+        "exports": 184209.653448,
+        "imports": 275790.909354,
+        "balance": -91581.255906,
+        "months": null
+       },
+       {
+        "period": "2025-04",
+        "exports": 189130.596611,
+        "imports": 275682.981022,
+        "balance": -86552.384411,
+        "months": null
+       },
+       {
+        "period": "2025-03",
+        "exports": 191446.857275,
+        "imports": 342286.039266,
+        "balance": -150839.181991,
+        "months": null
+       },
+       {
+        "period": "2025-02",
+        "exports": 167208.185789,
+        "imports": 287814.545079,
+        "balance": -120606.35929,
+        "months": null
+       },
+       {
+        "period": "2025-01",
+        "exports": 165002.115616,
+        "imports": 318003.842734,
+        "balance": -153001.727118,
+        "months": null
+       },
+       {
+        "period": "2024-12",
+        "exports": 164558.907833,
+        "imports": 284788.559626,
+        "balance": -120229.651793,
+        "months": null
+       },
+       {
+        "period": "2024-11",
+        "exports": 174326.878368,
+        "imports": 274286.460157,
+        "balance": -99959.581789,
+        "months": null
+       },
+       {
+        "period": "2024-10",
+        "exports": 176726.263846,
+        "imports": 288850.150233,
+        "balance": -112123.886387,
+        "months": null
+       },
+       {
+        "period": "2024-09",
+        "exports": 171226.761213,
+        "imports": 285714.916681,
+        "balance": -114488.155468,
+        "months": null
+       },
+       {
+        "period": "2024-08",
+        "exports": 180054.505054,
+        "imports": 276927.370008,
+        "balance": -96872.864954,
+        "months": null
+       },
+       {
+        "period": "2024-07",
+        "exports": 168946.994504,
+        "imports": 287727.70532,
+        "balance": -118780.710816,
+        "months": null
+       },
+       {
+        "period": "2024-06",
+        "exports": 174250.090446,
+        "imports": 265671.162355,
+        "balance": -91421.071909,
+        "months": null
+       },
+       {
+        "period": "2024-05",
+        "exports": 173226.161864,
+        "imports": 274767.158716,
+        "balance": -101540.996852,
+        "months": null
+       },
+       {
+        "period": "2024-04",
+        "exports": 171524.283947,
+        "imports": 270765.059194,
+        "balance": -99240.775247,
+        "months": null
+       },
+       {
+        "period": "2024-03",
+        "exports": 179835.637763,
+        "imports": 258840.102214,
+        "balance": -79004.464451,
+        "months": null
+       },
+       {
+        "period": "2024-02",
+        "exports": 167867.404804,
+        "imports": 242027.729719,
+        "balance": -74160.324915,
+        "months": null
+       },
+       {
+        "period": "2024-01",
+        "exports": 160480.542185,
+        "imports": 253526.879905,
+        "balance": -93046.33772,
+        "months": null
+       },
+       {
+        "period": "2023-12",
+        "exports": 167943.32318,
+        "imports": 247011.633333,
+        "balance": -79068.310153,
+        "months": null
+       },
+       {
+        "period": "2023-11",
+        "exports": 165793.988352,
+        "imports": 255425.197749,
+        "balance": -89631.209397,
+        "months": null
+       },
+       {
+        "period": "2023-10",
+        "exports": 178506.685856,
+        "imports": 276193.161328,
+        "balance": -97686.475472,
+        "months": null
+       },
+       {
+        "period": "2023-09",
+        "exports": 172227.066427,
+        "imports": 260836.806147,
+        "balance": -88609.73972,
+        "months": null
+       },
+       {
+        "period": "2023-08",
+        "exports": 173323.029089,
+        "imports": 265543.791378,
+        "balance": -92220.762289,
+        "months": null
+       },
+       {
+        "period": "2023-07",
+        "exports": 160450.917523,
+        "imports": 255321.904694,
+        "balance": -94870.987171,
+        "months": null
+       },
+       {
+        "period": "2023-06",
+        "exports": 167346.575544,
+        "imports": 257206.506127,
+        "balance": -89859.930583,
+        "months": null
+       },
+       {
+        "period": "2023-05",
+        "exports": 167050.437271,
+        "imports": 263178.315235,
+        "balance": -96127.877964,
+        "months": null
+       },
+       {
+        "period": "2023-04",
+        "exports": 162397.097942,
+        "imports": 249849.591893,
+        "balance": -87452.493951,
+        "months": null
+       },
+       {
+        "period": "2023-03",
+        "exports": 183435.844691,
+        "imports": 261227.449837,
+        "balance": -77791.605146,
+        "months": null
+       },
+       {
+        "period": "2023-02",
+        "exports": 158710.82656,
+        "imports": 230153.544454,
+        "balance": -71442.717894,
+        "months": null
+       },
+       {
+        "period": "2023-01",
+        "exports": 164753.469174,
+        "imports": 254604.403449,
+        "balance": -89850.934275,
+        "months": null
+       },
+       {
+        "period": "2022-12",
+        "exports": 167273.436617,
+        "imports": 253688.357045,
+        "balance": -86414.920428,
+        "months": null
+       },
+       {
+        "period": "2022-11",
+        "exports": 170796.718788,
+        "imports": 255571.953755,
+        "balance": -84775.234967,
+        "months": null
+       },
+       {
+        "period": "2022-10",
+        "exports": 180160.819965,
+        "imports": 281439.422433,
+        "balance": -101278.602468,
+        "months": null
+       },
+       {
+        "period": "2022-09",
+        "exports": 176559.381614,
+        "imports": 275053.126912,
+        "balance": -98493.745298,
+        "months": null
+       },
+       {
+        "period": "2022-08",
+        "exports": 181777.629346,
+        "imports": 283272.95213,
+        "balance": -101495.322784,
+        "months": null
+       },
+       {
+        "period": "2022-07",
+        "exports": 176867.271031,
+        "imports": 270390.961822,
+        "balance": -93523.690791,
+        "months": null
+       },
+       {
+        "period": "2022-06",
+        "exports": 183277.801335,
+        "imports": 285977.96637,
+        "balance": -102700.165035,
+        "months": null
+       },
+       {
+        "period": "2022-05",
+        "exports": 180001.495082,
+        "imports": 285287.161183,
+        "balance": -105285.666101,
+        "months": null
+       },
+       {
+        "period": "2022-04",
+        "exports": 175060.766816,
+        "imports": 272415.11432,
+        "balance": -97354.347504,
+        "months": null
+       },
+       {
+        "period": "2022-03",
+        "exports": 180487.348556,
+        "imports": 295671.872045,
+        "balance": -115184.523489,
+        "months": null
+       },
+       {
+        "period": "2022-02",
+        "exports": 151519.902627,
+        "imports": 233955.405508,
+        "balance": -82435.502881,
+        "months": null
+       },
+       {
+        "period": "2022-01",
+        "exports": 148865.476063,
+        "imports": 247008.641238,
+        "balance": -98143.165175,
+        "months": null
+       },
+       {
+        "period": "2021-12",
+        "exports": 159281.547356,
+        "imports": 256845.242631,
+        "balance": -97563.695275,
+        "months": null
+       },
+       {
+        "period": "2021-11",
+        "exports": 156499.360796,
+        "imports": 259390.162126,
+        "balance": -102890.80133,
+        "months": null
+       },
+       {
+        "period": "2021-10",
+        "exports": 164120.465035,
+        "imports": 251211.888879,
+        "balance": -87091.423844,
+        "months": null
+       },
+       {
+        "period": "2021-09",
+        "exports": 142346.555745,
+        "imports": 244355.844701,
+        "balance": -102009.288956,
+        "months": null
+       },
+       {
+        "period": "2021-08",
+        "exports": 148305.277831,
+        "imports": 245231.530985,
+        "balance": -96926.253154,
+        "months": null
+       },
+       {
+        "period": "2021-07",
+        "exports": 144285.469317,
+        "imports": 237302.400922,
+        "balance": -93016.931605,
+        "months": null
+       },
+       {
+        "period": "2021-06",
+        "exports": 148066.599772,
+        "imports": 242322.118724,
+        "balance": -94255.518952,
+        "months": null
+       },
+       {
+        "period": "2021-05",
+        "exports": 145828.954502,
+        "imports": 230413.99715,
+        "balance": -84585.042648,
+        "months": null
+       },
+       {
+        "period": "2021-04",
+        "exports": 144013.47351,
+        "imports": 226461.821602,
+        "balance": -82448.348092,
+        "months": null
+       },
+       {
+        "period": "2021-03",
+        "exports": 152653.727871,
+        "imports": 236917.164332,
+        "balance": -84263.436461,
+        "months": null
+       },
+       {
+        "period": "2021-02",
+        "exports": 124189.072926,
+        "imports": 193435.057621,
+        "balance": -69245.984695,
+        "months": null
+       },
+       {
+        "period": "2021-01",
+        "exports": 128153.220761,
+        "imports": 204628.270226,
+        "balance": -76475.049465,
+        "months": null
+       }
+      ],
+      "citation": "U.S. Census Bureau, U.S. Trade in Goods with World, Not Seasonally Adjusted, https://www.census.gov/foreign-trade/balance/country.xlsx, retrieved 2026-12-26."
+     }
+    ],
+    "warnings": [
+     "This is not the headline trade deficit, which covers goods and services on a balance-of-payments basis, seasonally adjusted. These figures are for goods only, on a Census basis."
+    ],
+    "provenance": {
+     "source": "census-goods-trade",
+     "url": "https://www.census.gov/foreign-trade/balance/country.xlsx",
+     "queried_at": "2026-12-26T13:58:57.414142Z",
+     "cached": false,
+     "limits": "File last changed 2026-12-22. Goods only, with no detail by product. A zero month is a month in which Census reports no trade.",
+     "licence": "Census asks to be cited as the source of the original data.",
+     "notice": "The Census Bureau is the source of the original data only. Calculations made from them are not the Census Bureau's."
+    }
+   }
+  }
+ ]
+}

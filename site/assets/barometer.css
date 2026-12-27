@@ -1,0 +1,78 @@
+/* The Barometer page. What it shares with the other pages is in site.css. */
+.gauges{list-style:none;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px}
+.gauges li{border-top:1px solid #ffffff66}
+.gauges a{display:flex;flex-direction:column;height:100%;padding-block:16px 24px;text-decoration:none}
+.gauges a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.gauges b{font:700 clamp(23px,2.5vw,32px)/1.15 Besley,Georgia,serif;letter-spacing:-.01em}
+.gauges strong{margin-top:6px;font-size:16px;font-weight:600;line-height:1.35}
+.gauges span{font-size:14px;line-height:1.45;color:var(--on-field-soft)}
+.gauges strong+span{margin-top:4px}
+
+.finding{margin-top:14px;max-width:46em;font-size:clamp(19px,1.8vw,23px);line-height:1.4}
+.late{margin-top:10px;font-weight:600;color:var(--red)}
+.gauges .late{color:inherit}
+.watch{color:var(--soft)}
+.watch strong{color:var(--ink)}
+.calls{margin-top:24px}
+.calls>summary{color:var(--link);font-weight:600}
+.calls h3{margin-top:20px;font-size:17px}
+.calls .cite p+p{margin-top:8px}
+.calls .cite{overflow-wrap:anywhere}
+
+.month-chart figcaption,.chart>figcaption{font-size:16px;font-weight:600;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:8px;font-size:15px}
+.key span::before{content:"";display:inline-block;width:16px;height:4px;margin-right:7px;vertical-align:middle;background:var(--mark)}
+.key .line1::before{background:var(--red)}
+.month-chart .plot{height:280px}
+/* The line, not the foot of its label, stands at the value. */
+.month-chart .plot>p{white-space:nowrap;margin-bottom:-5px}
+.month-chart .plot .zero{border-color:var(--ink)}
+.marks{position:absolute;inset:0}
+.marks b{position:absolute;background:var(--mark)}
+.marks .down{background:var(--red)}
+.chart>details{margin-top:8px}
+.chart>details summary{color:var(--link);font-weight:600}
+.figures{max-height:360px;overflow:auto;border-block:1px solid var(--line)}
+.figures table{margin:0;font-variant-numeric:tabular-nums}
+.figures th,.figures td,.figures td:first-child,.figures td:nth-child(2){width:auto;padding:6px 16px 6px 0;color:inherit;font-weight:400;font-size:15px;white-space:normal;text-align:left}
+.figures thead th{position:sticky;top:0;background:var(--bg);font-weight:600;border-bottom:1px solid var(--ink)}
+.tint .figures thead th{background:var(--panel)}
+
+/* Equal squares, so that small states can be read. Blue where prices rose. */
+.states{list-style:none;padding:0;margin-top:16px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:680px;
+  --d2:light-dark(#c8202f,#ff7b83);--on-d2:light-dark(#fff,#141b33);--d1:light-dark(#f3bcc1,#6d2a38);--on-d1:light-dark(#141b33,#fff);
+  --u1:light-dark(#d3dcf8,#2c3a70);--on-u1:light-dark(#141b33,#fff);--u2:light-dark(#a3b6f0,#465ca8);--on-u2:light-dark(#141b33,#fff);
+  --u3:light-dark(#4d69cc,#8ea6ff);--on-u3:light-dark(#fff,#141b33);--u4:light-dark(#16307f,#d5ddff);--on-u4:light-dark(#fff,#141b33)}
+.states li{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(11px,1.1vw,14px);line-height:1.25}
+.states b{font-weight:700;font-variant-numeric:tabular-nums}
+.shades{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:16px;font-size:14px;color:var(--soft);
+  --d2:light-dark(#c8202f,#ff7b83);--d1:light-dark(#f3bcc1,#6d2a38);--u1:light-dark(#d3dcf8,#2c3a70);--u2:light-dark(#a3b6f0,#465ca8);--u3:light-dark(#4d69cc,#8ea6ff);--u4:light-dark(#16307f,#d5ddff)}
+.shades span::before{content:"";display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-3px;background:var(--shade)}
+.states .d2{background:var(--d2);color:var(--on-d2)}
+.states .d1{background:var(--d1);color:var(--on-d1)}
+.states .u1{background:var(--u1);color:var(--on-u1)}
+.states .u2{background:var(--u2);color:var(--on-u2)}
+.states .u3{background:var(--u3);color:var(--on-u3)}
+.states .u4{background:var(--u4);color:var(--on-u4)}
+.shades .d2{--shade:var(--d2)}.shades .d1{--shade:var(--d1)}
+.shades .u1{--shade:var(--u1)}.shades .u2{--shade:var(--u2)}
+.shades .u3{--shade:var(--u3)}.shades .u4{--shade:var(--u4)}
+
+.next{list-style:none;padding:0;margin-top:24px}
+.next li{display:flex;flex-wrap:wrap;gap:0 16px;padding-block:10px;border-top:1px solid var(--line)}
+.next span{min-width:14.5em;color:var(--soft)}
+#missing .plain{margin-bottom:0}
+#missing .plain li+li{margin-top:12px}
+
+@media(max-width:860px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}}
+@media(max-width:600px){
+  .month-chart .plot{height:220px}
+  /* These tables are narrow enough to stay tables. */
+  .figures thead{position:static;clip-path:none;width:auto;height:auto;overflow:visible;display:table-header-group}
+  .figures tr{display:table-row}
+  .figures th,.figures td,.figures td:first-child{display:table-cell;border-bottom:1px solid var(--line)}
+  .figures td:nth-child(2)::before,.figures td:last-child::before{content:none}
+  .next span{min-width:100%}
+  .states{gap:2px}
+  .states li{font-size:10.5px}
+}
