@@ -50,6 +50,7 @@ AGENCIES = {
     "fema": "Federal Emergency Management Agency",
     "fdic": "Federal Deposit Insurance Corporation",
     "ncua": "National Credit Union Administration",
+    "fec": "Federal Election Commission",
     "irs": "Internal Revenue Service",
     "usaspending": "USAspending.gov",
     "ers": "USDA Economic Research Service",

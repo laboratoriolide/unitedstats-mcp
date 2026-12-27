@@ -407,6 +407,18 @@ ask_en = "What was the US deficit last year?"
 ask_es = "¿Cuál fue el déficit fiscal el año pasado?"
 nation = "BUDGET"
 
+["Election campaigns: money raised, spent and left"]
+subject = "government"
+es = "Campañas electorales: dinero recaudado, gastado y disponible"
+words = "elecciones candidatos partidos donaciones"
+ask_en = "Who raised the most money for the Senate in Ohio?"
+ask_es = "¿Quién recaudó más dinero para el Senado en Ohio?"
+nation = "CAMPAIGNS"
+state = "CAMPAIGNS"
+also = ["fec_get_committee_money"]
+note_en = "Totals for two years at a time, not for a whole campaign. Never who the donors are."
+note_es = "Totales por periodos de dos años, no de toda la campaña. Nunca quiénes son los donantes."
+
 ["Interest on the national debt"]
 subject = "government"
 es = "Intereses de la deuda pública"

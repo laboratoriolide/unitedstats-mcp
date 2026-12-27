@@ -93,6 +93,9 @@ SERIES_IDS = (
     "fdic: 'industry/net_income/United States', 'bank/628/assets' (certificate), "
     "'failures/count/United States', 'deposits/Miami-Dade, Florida'; "
     "'commercial/institutions/United States' for yearly commercial bank totals. "
+    "fec: 'S6OH00163/raised' (candidate_id) or 'C00010603/spent' (committee_id), or "
+    "cash_left, debts or another amount of the result, with two years as the period: "
+    "2023-2024. "
     "ncua: 'assets/Texas' (or credit_unions, members, shares_and_deposits, loans, "
     "net_income_year_to_date, net_income_annual_rate), or 'assets/5536' for the credit "
     "union with that charter number, by quarter. "
@@ -155,7 +158,7 @@ class CitedFigure(BaseModel):
         pattern=PATTERN,
         description="Reference period: '2026-11', '2026-Q3', '2026-H1', '2026', "
         "'2026-11-30' for a day, 'FY2026' for a federal fiscal year, '2020-2024' for "
-        "a 5-year ACS estimate, or '2023-2024' for IRS migration.",
+        "a 5-year ACS estimate, or '2023-2024' for IRS migration or two years of FEC.",
     )
     series_id: str | None = Field(
         default=None, description="Which series, written by source. " + SERIES_IDS
@@ -165,7 +168,7 @@ class CitedFigure(BaseModel):
         description="The agency: 'bls', 'census', 'nyfed', 'treasury', 'fhfa', 'frb', "
         "'cdc', 'dhs', 'fema', 'fdic', 'irs', 'usaspending', 'noaa', 'ers', "
         "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms', "
-        "'bjs', 'bea', 'eia', 'scorecard' or 'fbi'.",
+        "'bjs', 'fec', 'bea', 'eia', 'scorecard' or 'fbi'.",
     )
     unit: str | None = Field(
         default=None,

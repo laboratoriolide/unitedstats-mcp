@@ -129,6 +129,8 @@ REQUIRED = {
     "fdic_get_local_deposits": {"state": "TX"},
     "bts_get_transport": {"series": ["traffic_deaths"]},
     "ncua_get_credit_union_totals": {"places": ["TX"]},
+    "fec_get_candidate_money": {"candidate": "S6OH00163"},
+    "fec_get_committee_money": {"name": "DNC"},
     "frb_get_series": {"series_names": ["IP.B50001.S"]},
     "dhs_get_immigration": {"measure": "naturalizations"},
     "dhs_get_refugees_and_asylum": {"kind": "asylum"},

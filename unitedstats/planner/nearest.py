@@ -145,6 +145,9 @@ HINTS: dict[str, str] = {
         "mortgage loan lender lending borrow borrower homebuyer applicant deny denied "
         "approve approved refinance redlining"
     ),
+    "Election campaigns: money raised, spent and left": (
+        "campaign candidate fundraising donation donor senator politician pac"
+    ),
     "Food prices": (
         "food grocery supermarket egg milk meat beef chicken bread fruit vegetable "
         "coffee price cost eat restaurant meal"
