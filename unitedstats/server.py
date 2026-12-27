@@ -15,6 +15,7 @@ from mcp.types import Icon
 
 from unitedstats.answer_check.tools import check_answer
 from unitedstats.archive import tools as archive
+from unitedstats.bea import tools as bea
 from unitedstats.bjs import tools as bjs
 from unitedstats.bls import tools as bls
 from unitedstats.bts import tools as bts
@@ -249,7 +250,11 @@ mcp.add_transform(
 # The tools that each key turns on. Nobody sees them without it.
 WITH_KEY: dict[str, tuple[Callable[..., Any], ...]] = {
     "CENSUS_API_KEY": (census.census_get_api_data,),
-    "BEA_API_KEY": (),
+    "BEA_API_KEY": (
+        bea.bea_search_tables,
+        bea.bea_get_table,
+        bea.bea_get_state_data,
+    ),
     "EIA_API_KEY": (),
     "NASS_API_KEY": (),
     "HUD_API_TOKEN": (),

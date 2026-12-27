@@ -718,6 +718,13 @@ economia | economy
 crec(?:e|io) la economia | economy grew
 recesion | recession
 (?:gasto|consumo) (?:de los consumidores|personal|privado) | consumer spending
+ingresos? disponibles? | disposable income
+tasa de ahorro (?:personal|de los hogares|de las familias) | personal saving rate
+(?:ahorro|ahorros) personal(?:es)? | personal saving
+nivel(?:es)? de precios | price level
+paridad(?:es)? (?:regional(?:es)? )?de precios | price parities
+mas car@s? para vivir | most expensive to live
+mas barat@s? para vivir | cheapest to live
 
 # Revisions and definitions
 revision | revisions

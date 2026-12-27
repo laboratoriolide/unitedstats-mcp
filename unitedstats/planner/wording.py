@@ -305,6 +305,11 @@ THE_ECONOMY_GREW = (
     rf"\beconom(?:y|ic)\b{NEAR}\b(?:gr[eo]w\w*|shr[aiu]nk\w*|expand\w*|contracted)\b"
     rf"|\b(?:big|size|large)\b{NEAR}\beconomy\b"
 )
+# Where living costs more, which the consumer price index does not say.
+EXPENSIVE_STATES = (
+    r"\b(?:cost of living|expensive|cheap(?:est)?)\b[^?.]*\bstates?\b(?! tax)"
+    r"|\bstates?\b[^?.]*\b(?:cost of living|(?:most|least|more|less) expensive|cheapest)\b"
+)
 
 MORTGAGES = (
     r"\b(?:mortgages?|home (?:equity )?loans?|house loans?"

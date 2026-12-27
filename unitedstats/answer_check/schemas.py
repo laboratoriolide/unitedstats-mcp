@@ -103,6 +103,9 @@ SERIES_IDS = (
     "phillyfed: 'payrolls/2026-11', payroll jobs as the report published that month gave "
     "them, before later revisions; 'gdp-growth/2026-11', growth of real GDP at an annual "
     "rate as it stood in the middle of that month, as a level. "
+    "bea: 'national/T10101/1', table and line of bea_get_table (a change that BEA "
+    "publishes in percent is a level); 'state/SARPP/1/California', table, line and place "
+    "of bea_get_state_data. "
     "fna: 'snap/persons/Texas' (or households, benefits, benefit_per_person, "
     "benefit_per_household), by month or fiscal year; 'snap-costs/total_costs' (or "
     "benefits, other_costs). "
@@ -152,8 +155,8 @@ class CitedFigure(BaseModel):
         default="bls",
         description="The agency: 'bls', 'census', 'nyfed', 'treasury', 'fhfa', 'frb', "
         "'cdc', 'dhs', 'fema', 'fdic', 'irs', 'usaspending', 'noaa', 'ers', "
-        "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms' or "
-        "'bjs'.",
+        "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms', 'bjs' "
+        "or 'bea'.",
     )
     unit: str | None = Field(
         default=None,

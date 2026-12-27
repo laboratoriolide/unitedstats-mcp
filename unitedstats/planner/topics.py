@@ -2558,6 +2558,179 @@ def _asks_for_revised_gdp(text: str) -> str:
     return match[0].strip() if match else ""
 
 
+# BEA's national accounts, and the first year of each of its tables by state.
+NATIONAL_ACCOUNTS = Source("bea_get_table", 1929)
+STATE_GDP = Source("BEA's GDP by state", 1997)
+STATE_INCOME = Source("BEA's personal income by state", 1929)
+STATE_PRICES = Source("BEA's price levels by state", 2008)
+STATE_SPENDING = Source("BEA's consumer spending by state", 1997)
+CHECK_LINES = (
+    "BEA can number the lines of a table again. Before giving a figure, check that the "
+    "`label` in the result is what the question asks for."
+)
+NAMES_A_QUARTER = re.compile(r"\b(?:quarter(?:s|ly)?|q[1-4])\b")
+
+
+def _bea_table(
+    question: str,
+    purpose: str,
+    table: str,
+    lines: tuple[int, ...],
+    frequency: str = "",
+    **more: Any,
+) -> PlanStep:
+    """For the years of the question, if any. A whole year has its own figure."""
+    when, note = NATIONAL_ACCOUNTS.span(question)
+    quarters = NAMES_A_QUARTER.search(question.lower()) or not when
+    arguments: dict[str, Any] = {"table": table}
+    if lines:
+        arguments["lines"] = list(lines)
+    arguments["frequency"] = frequency or ("Q" if quarters else "A")
+    return PlanStep("bea_get_table", purpose, arguments | (when or more), note)
+
+
+def _bea_states(question: str) -> dict[str, Any] | None:
+    """The `states` of a question about states, or None if it is about the nation."""
+    named = [s for s in questions.states_alone(question) if s != "Puerto Rico"]
+    if named:
+        return {"states": [*named, "US"]}
+    every = questions.asks_which(question, "state") or questions.names_level(
+        question, "state"
+    )
+    return {} if every else None
+
+
+def _by_state(
+    question: str,
+    source: Source,
+    purpose: str,
+    table: str,
+    line: int,
+    **more: Any,
+) -> PlanStep:
+    when, note = source.span(question)
+    arguments = {"table": table, "line": line, **(_bea_states(question) or {})}
+    return PlanStep("bea_get_state_data", purpose, arguments | when | more, note)
+
+
+def _gdp(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    grew = re.search(
+        r"\b(?:gr[eo]w\w*|shr[aiu]nk\w*|contract\w*|expan\w+|fast\w*)", text
+    )
+    if _bea_states(question) is not None:
+        purpose = "Growth of real GDP over the year, in percent"
+        growth = [_by_state(question, STATE_GDP, purpose, "SAGDP11", 1)]
+        if NAMES_A_QUARTER.search(text) or not questions.period(question):
+            purpose = "Growth of real GDP in the quarter, in percent at an annual rate"
+            growth.insert(0, _by_state(question, STATE_GDP, purpose, "SQGDP11", 1))
+        purpose = "GDP in current dollars, by year"
+        size = _by_state(question, STATE_GDP, purpose, "SAGDP2", 1)
+        return (*growth, size) if grew else (size, *growth)
+    if re.search(r"\bper (?:person|capita|head)\b", text):
+        purpose = "GDP per person, among other amounts per person"
+        return (_bea_table(question, purpose, "T70100", (), last_n=1),)
+    pace = _bea_table(question, "Growth of real GDP, in percent", "T10101", (1,))
+    size = _bea_table(question, "GDP in current dollars", "T10105", (1,))
+    return (pace, size) if grew else (size, pace)
+
+
+def _consumer_spending(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    if _bea_states(question) is not None:
+        return tuple(
+            _by_state(question, STATE_SPENDING, purpose, table, 1)
+            for purpose, table in (
+                ("Consumer spending, in current dollars", "SAPCE1"),
+                ("Consumer spending per person, in current dollars", "SAPCE2"),
+            )
+        )
+    spending = (
+        _bea_table(question, "Growth of real consumer spending", "T10101", (2,)),
+        _bea_table(question, "Consumer spending in current dollars", "T10105", (2,)),
+    )
+    if not re.search(r"\b(?:pce|prices?|inflation)\b", text):
+        return spending
+    prices = [
+        _bea_table(
+            question,
+            "Change of the PCE price index: all items (line 1), and without food and "
+            "energy, or core (line 25)",
+            "T20307",
+            (1, 25),
+        )
+    ]
+    if not questions.period(question):
+        monthly = _bea_table(
+            question,
+            "The PCE price index by month, all items and core, with enough months for "
+            "a 12-month change",
+            "T20804",
+            (1, 25),
+            "M",
+            last_n=13,
+        )
+        prices.insert(0, monthly)
+    asks_spending = re.search(r"\b(?:spend\w*|spent|consumption)\b", text)
+    return (*prices, *spending) if asks_spending else tuple(prices)
+
+
+def _personal_income(question: str) -> tuple[PlanStep, ...]:
+    if _bea_states(question) is not None:
+        return (
+            _by_state(
+                question,
+                STATE_PRICES,
+                "Real personal income, adjusted for national inflation and for the "
+                "prices of each state, with its change over the year",
+                "SARPI",
+                1,
+                percent_change=True,
+            ),
+            _by_state(
+                question,
+                STATE_INCOME,
+                "Personal income in current dollars, with its change over the year",
+                "SAINC1",
+                1,
+                percent_change=True,
+            ),
+            _by_state(
+                question,
+                STATE_INCOME,
+                "Personal income per person, in current dollars",
+                "SAINC1",
+                3,
+            ),
+        )
+    steps = [
+        _bea_table(
+            question,
+            "Personal income (line 1), disposable income (line 27) and saving as a "
+            "percentage of it (line 35)",
+            "T20100",
+            (1, 27, 35),
+        )
+    ]
+    if not questions.period(question):
+        purpose = "The same by month, which is what the headlines give"
+        steps.append(_bea_table(question, purpose, "T20600", (), "M", last_n=2))
+    return tuple(steps)
+
+
+def _price_levels(question: str) -> tuple[PlanStep, ...]:
+    return (
+        _by_state(
+            question,
+            STATE_PRICES,
+            "Regional price parities: the price level of each state, US = 100. Above "
+            "100 is more expensive than the country",
+            "SARPP",
+            1,
+        ),
+    )
+
+
 def _market_rates(question: str) -> tuple[PlanStep, ...]:
     text = question.lower()
     named = [
@@ -4467,6 +4640,96 @@ TOPICS = (
         overall=True,
     ),
     Topic(
+        "GDP and economic growth, as they stand now",
+        (
+            "gdp",
+            "gross domestic product",
+            "economic growth",
+            "economic output",
+            "national accounts",
+        ),
+        (),
+        (
+            (
+                "Quarterly growth is at an annual rate. It is not the growth over the "
+                "quarter, which is about a quarter of it."
+            ),
+            (
+                "BEA revises each quarter twice, and all of them every September. Do not "
+                "repeat an earlier estimate as if it still stood."
+            ),
+            "Quarterly GDP in dollars is at an annual rate too: do not add quarters up.",
+            CHECK_LINES,
+        ),
+        _gdp,
+        asks=said(wording.THE_ECONOMY_GREW),
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
+        "Consumer spending and PCE inflation",
+        ("pce", "consumer spending", "personal consumption"),
+        (),
+        (
+            (
+                "The PCE price index is BEA's, and the Federal Reserve's goal of 2 percent "
+                "refers to it. The CPI is another index, of BLS: say which one it is."
+            ),
+            (
+                "Table T20804 has index levels. Compute the 12-month change from the "
+                "newest month and the same month a year before, and say it is computed."
+            ),
+            CHECK_LINES,
+        ),
+        _consumer_spending,
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
+        "Personal income and saving",
+        (
+            "personal income",
+            "disposable income",
+            "saving rate",
+            "savings rate",
+            "personal saving",
+        ),
+        (),
+        (
+            (
+                "Personal income is the total of all residents, with employer benefits "
+                "and government transfers. It is not the income of a median household, "
+                "which the Census Bureau publishes."
+            ),
+            (
+                "Say whether the figure is adjusted for prices: the two can move in "
+                "opposite directions."
+            ),
+            CHECK_LINES,
+        ),
+        _personal_income,
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
+        "Price levels by state",
+        ("price level", "price parity", "price parities"),
+        (),
+        (
+            (
+                "They compare places within one year. Their change between years is not "
+                "inflation."
+            ),
+            "The ranking has the District of Columbia, which is not a state.",
+            CHECK_LINES,
+        ),
+        _price_levels,
+        asks=said(wording.EXPENSIVE_STATES),
+        unless=r"\bunited states\b",
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
         "Revisions and past versions of a figure",
         (
             "revision",
@@ -4669,33 +4932,10 @@ NOT_COVERED = (
         on_fred=True,
     ),
     Gap(
-        "GDP and national accounts, as they stand now",
-        (
-            "gdp",
-            "gross domestic product",
-            "economic growth",
-            "pce",
-            "consumer spending",
-            "saving rate",
-            "savings rate",
-        ),
-        "Bureau of Economic Analysis",
-        "https://www.bea.gov/",
-        asks=said(wording.THE_ECONOMY_GREW),
-        on_fred=True,
-    ),
-    Gap(
         "Recessions: when they start and end",
         ("recession",),
         "National Bureau of Economic Research, which is not a government agency",
         "https://www.nber.org/research/business-cycle-dating",
-        on_fred=True,
-    ),
-    Gap(
-        "Personal income and price levels by state",
-        ("personal income", "price level", "price parity", "price parities"),
-        "Bureau of Economic Analysis",
-        "https://www.bea.gov/",
         on_fred=True,
     ),
     Gap(

@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from unitedstats.archive import store
 from unitedstats.archive.pins import Pins
+from unitedstats.bea import scripts as bea
 from unitedstats.bjs import scripts as bjs
 from unitedstats.bls import scripts as bls
 from unitedstats.bts import scripts as bts
@@ -120,6 +121,8 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "epa_rank_air_quality": epa.ranking_scripts,
     "phillyfed_get_payroll_revisions": phillyfed.revisions_scripts,
     "phillyfed_get_gdp_revisions": growth_scripts,
+    "bea_get_table": bea.table_scripts,
+    "bea_get_state_data": bea.state_scripts,
 }
 
 
@@ -271,8 +274,9 @@ async def reproduce_code_tool(
 
     Use it to move a result into an analysis script, replicate a figure or check it
     without this server. Pass the name of the data tool and the arguments you called
-    it with. The scripts need no API key. Their first lines say the packages, the units
-    and the warnings of the figures. There is none for census_get_report_table,
+    it with. Those of the bea_ tools need your own key, and the rest
+    need none. Their first lines say the packages, the units and the warnings of the
+    figures. There is none for census_get_report_table,
     nyfed_get_target_changes and us_get_vintage. For us_get_place_profile, pass the
     tool and arguments of each of its figures.
 

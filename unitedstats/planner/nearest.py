@@ -198,7 +198,10 @@ HINTS: dict[str, str] = {
     "Minimum wage (the wage series here are averages, not the legal minimum)": (
         "minimum wage legal floor"
     ),
-    "GDP and national accounts, as they stand now": "gdp economy economic growth size",
+    "GDP and economic growth, as they stand now": "gdp economy economic growth size",
+    "Consumer spending and PCE inflation": "consumer spend pce",
+    "Personal income and saving": "personal income save saving",
+    "Price levels by state": "expensive cheap state live",
     "Recessions: when they start and end": "recession downturn crash slump",
     "Mortgage rates": "mortgage refinance",
     "Harvests, acres, yields, animals and numbers of farms": (

@@ -1,4 +1,6 @@
-"""Run check_answer against every agency but BLS, which live_check.py covers.
+"""Run check_answer against every agency but BLS and BEA.
+
+live_check.py covers BLS, and live_check_bea.py covers BEA, which needs a key.
 
 Figures read on the agencies' own pages must be confirmed, and usual mistakes must be
 caught. Then the newest figure of one series of each kind is read, cited as it is and

@@ -8,7 +8,7 @@ UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research
 
 ## Status
 
-Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), and crime victimization from the Bureau of Justice Statistics (BJS). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
+Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), and crime victimization from the Bureau of Justice Statistics (BJS). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
 
 ## Tools
 
@@ -108,6 +108,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `epa_rank_air_quality` | Ranks counties or metro areas by air quality in one year, for the nation or a state |
 | `phillyfed_get_payroll_revisions` | Returns the jobs added in a month as BLS first published them, and as revised, since 1964 |
 | `phillyfed_get_gdp_revisions` | Returns real GDP growth of a quarter as BEA first estimated it, and as revised, since 1965 |
+| `bea_search_tables`, `bea_get_table`, `bea_get_state_data` | With a [BEA key](#gdp-and-income-with-a-bea-key) only: find and return GDP, personal income, consumer spending, PCE prices and price levels, for the nation or states |
 | `us_list_archive` | Lists the files kept with their past versions, and since when |
 | `us_get_vintage` | Returns a figure as it was published on a past date, or every version kept |
 | `us_get_release_calendar` | Lists when the next figures come out: BLS, BEA, Census indicators, and the main Federal Reserve releases and meetings |
@@ -195,6 +196,7 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `UNITEDSTATS_EXPORT_DIR` | none | Local use only: the folder where `export_excel` saves its files. Without it the tool is off |
 | `BLS_API_KEY` | none | A free BLS key, for 500 queries a day in place of 25. Applies to local use too |
 | `CENSUS_API_KEY` | none | Local use only: your own free Census key. It turns on [`census_get_api_data`](#any-census-dataset-with-your-own-key) |
+| `BEA_API_KEY` | none | Your own free BEA key. It turns on the [`bea_` tools](#gdp-and-income-with-a-bea-key). A web server may hold it too, and then all its callers share it |
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
 
@@ -788,11 +790,46 @@ To keep copies in your own folder, run `uv run python -m unitedstats.archive.col
 
 `phillyfed_get_gdp_revisions` reads the [file for real GDP](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/routput) of the same data set, under the same terms. It gives growth from the quarter before, at an annual rate, in BEA's first (advance), second and third estimates and in the newest version.
 
-- It has past estimates only. It is not a source of current GDP: BEA may have published since the file was updated, and `plan_query` still lists current GDP as not covered.
+- It has past estimates only. It is not a source of current GDP: BEA may have published since the file was updated, and without a [BEA key](#gdp-and-income-with-a-bea-key) `plan_query` lists current GDP as not covered.
 - Each version is what stood in the middle of a month, before BEA's release at the end of it. The advance estimate for the third quarter is the version of mid-November.
 - After a government shutdown BEA publishes late, so a quarter has no first, second and third estimate. The result says so and gives the month of each version.
 - Levels are in the prices of the base year of their time. Compare growth between versions, not levels.
 - Until November 1991 the figures are for gross national product (GNP), BEA's headline measure then.
+
+## GDP and income, with a BEA key
+
+The Bureau of Economic Analysis asks for a key in every request to its [data API](https://apps.bea.gov/API/). It is free:
+
+1. Ask for it at <https://apps.bea.gov/API/signup/>, and open the link in the email that brings it. It does not work before that.
+2. Set it as `BEA_API_KEY` in the settings of your AI program, and restart the server.
+
+Three tools then appear:
+
+- `bea_search_tables` finds a table by its subject, with no request to BEA, and lists the numbered lines of one.
+- `bea_get_table` returns lines of the 310 national tables: GDP, personal income and saving, consumer spending, PCE prices, investment, profits, government, foreign transactions. By year, quarter or month.
+- `bea_get_state_data` returns one line of a table for the states, the District of Columbia, BEA's eight regions and the nation: GDP, personal income, consumer spending, price levels and income adjusted for prices.
+
+`reproduce_code` writes scripts that read your key from `BEA_API_KEY`, and `check_answer` reads the figures again.
+
+- **Units.** BEA gives the scale of each figure apart, as a power of ten. The results join both, as in "Millions of dollars".
+- **Annual rates.** Most quarterly and monthly amounts, and the growth of real GDP, are at annual rates. The results warn about it.
+- **Computed.** `percent_change` in `bea_get_state_data` is computed by this server, not published by BEA.
+- **Missing.** Codes such as (NA) or (D) become an empty value with their meaning, never zero.
+- **Limits.** BEA grants each key 100 requests, 100 MB and 30 errors a minute, and blocks it above that. The server stays under them for all its callers together, sends one request at a time, keeps each answer until the next release, and says how long to wait. Several copies of the server with one key do not know of each other.
+- **Not covered.** Counties and metro areas, Puerto Rico and the other territories, industry accounts, trade in services, and earlier estimates. For those of GDP growth, see [GDP growth since 1965](#gdp-growth-since-1965).
+
+BEA's terms allow this use and ask for its notice, which every result carries: "This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or certified by BEA."
+
+**Not verified without a key.** This was written from BEA's [API guide](https://apps.bea.gov/api/_pdf/bea_web_service_api_user_guide.pdf) and the pages of its [Python program](https://us-bea.github.io/beaapi/). No answer of the real API has been read, so these are still to be proved:
+
+- the names of the fields, the text of the units, the format of months and the encoding of the answers;
+- the codes of the errors, and whether they come with HTTP 200;
+- how long BEA blocks a key: its guide says about a minute, and its program an hour;
+- that the API serves `SARPI` and `SAIRPD`, which BEA's releases name and its guide does not, and each of the other listed tables;
+- the line numbers that `plan_query` asks for;
+- every figure.
+
+`scripts/live_check_bea.py` checks them with a key, and the "Live BEA check" workflow runs it once the repository has the secret `BEA_API_KEY`.
 
 ## Release calendar
 
