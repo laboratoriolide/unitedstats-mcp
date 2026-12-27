@@ -21,6 +21,8 @@ PYTHON = """\
 # 0. Setup ----
 
 import json
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -34,8 +36,17 @@ FIELDS = "{fields}".split()
 raw_dir = Path("data/raw")
 raw_dir.mkdir(parents=True, exist_ok=True)
 request = urllib.request.Request(URL, headers={{"User-Agent": "unitedstats-script"}})
-with urllib.request.urlopen(request, timeout=120) as response:
-    raw = response.read()
+# The site does not answer at times, so try up to three times.
+for wait in (2, 4, None):
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            raw = response.read()
+        break
+    except OSError as error:
+        refused = isinstance(error, urllib.error.HTTPError) and error.code < 500
+        if refused or wait is None:
+            raise
+        time.sleep(wait)
 (raw_dir / "cdc.json").write_bytes(raw)
 
 # 2. Prepare ----
@@ -63,6 +74,13 @@ fields <- strsplit("{fields}", " ")[[1]]
 dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
 request(url) |>
   req_user_agent("unitedstats-script") |>
+  # The site does not answer at times, so try up to three times.
+  req_timeout(180) |>
+  req_retry(
+    max_tries = 3,
+    retry_on_failure = TRUE,
+    is_transient = \\(reply) resp_status(reply) %in% c(429, 500:599)
+  ) |>
   req_perform(path = "data/raw/cdc.json")
 
 # 2. Prepare ----
@@ -226,7 +244,7 @@ def infant_maternal_scripts(
         "cdc_get_infant_maternal_mortality",
         f"U.S. {kind} mortality, provisional",
         rates.resolve_infant_maternal(kind, start, end),
-        rates.INFANT_MATERNAL_WARNINGS,
+        rates.infant_maternal_warnings(kind),
     )
 
 

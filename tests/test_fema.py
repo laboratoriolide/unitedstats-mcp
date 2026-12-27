@@ -87,8 +87,10 @@ ROWS = {DECLARATIONS.entity: DISASTERS, SUMMARIES.entity: AMOUNTS}
 def answer(entity, params):
     rows = ROWS[entity]
     page = rows[: int(params["$top"])]
+    # FEMA's count can be wrong without a filter.
+    count = len(rows) if "$filter" in params else len(rows) + 151
     return {
-        "metadata": {"entityname": entity, "count": len(rows)},
+        "metadata": {"entityname": entity, "count": count},
         entity: [{f: r[f] for f in params["$select"].split(",")} for r in page],
     }
 
@@ -316,3 +318,12 @@ def test_scripts_match_the_tools(tool, arguments, language, server, tmp_path):
             else:
                 # R writes 15 digits.
                 assert float(text) == pytest.approx(value, rel=1e-14)
+
+
+def test_scripts_of_totals_say_that_covid_is_in_them():
+    def said(**arguments):
+        notes = reproduce_code("fema_get_disaster_totals", arguments).notes
+        return any("COVID-19" in note for note in notes)
+
+    assert said() and said(group_by=["state"])
+    assert not said(group_by=["incident_type"]) and not said(incident_types=["Fire"])

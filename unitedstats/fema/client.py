@@ -98,7 +98,10 @@ def params(dataset: Dataset) -> dict[str, str]:
 
 
 async def _fetch(dataset: Dataset) -> list[dict[str, Any]]:
-    payload = await get_json(dataset.url, params(dataset))
+    # Every row. Without a filter FEMA's count can be wrong: on 2026-12-26 it was 4,218
+    # for 4,067 summaries.
+    every = {"$filter": "disasterNumber ge 0"}
+    payload = await get_json(dataset.url, params(dataset) | every)
     try:
         rows: list[dict[str, Any]] = payload[dataset.entity]
         total = int(payload["metadata"]["count"])
