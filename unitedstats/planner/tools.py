@@ -2,7 +2,7 @@ import re
 
 from fastmcp.tools import tool
 
-from unitedstats.core import keys
+from unitedstats.core import keys, local
 from unitedstats.core.search import closest
 from unitedstats.planner.everyday import plain
 from unitedstats.planner.nearest import nearest
@@ -94,7 +94,9 @@ def plan_query(question: str) -> QueryPlan:
             found_gaps.append(entry)
     # The tools of some agencies are there only with the person's own key.
     locked = [p.topic for _, p in matched if p.topic.key and not keys.has(p.topic.key)]
-    matched = [match for match in matched if match[1].topic not in locked]
+    # Those of others are only on people's own computers.
+    away = [p.topic for _, p in matched if p.topic.local_only and local.web_server]
+    matched = [match for match in matched if match[1].topic not in [*locked, *away]]
     # A longer phrase says more: "job openings" outranks the "job" inside it.
     matched.sort(key=lambda match: -len(" ".join(match[0]).split()))
     # Advice without a call to run comes after the calls.
@@ -126,6 +128,16 @@ def plan_query(question: str) -> QueryPlan:
         )
         for topic in locked
     ]
+    gaps += [
+        NotCovered(
+            label=topic.label,
+            agency=topic.local_only[0],
+            url=topic.local_only[1],
+            on_fred=topic.on_fred,
+        )
+        for topic in away
+        if topic.local_only
+    ]
 
     guidance = list(GUIDANCE) if topics else []
     if sum(step.tool.startswith("bls_") for t in topics for step in t.steps) > 1:
@@ -154,6 +166,13 @@ def plan_query(question: str) -> QueryPlan:
             f"computer with their own free key from the {key.agency}: they get it at "
             f"{key.signup}, set it as {name} in the server's settings in their AI "
             "program, and restart it. Never ask them to paste a key in the conversation."
+        )
+    if away:
+        guidance.append(
+            f"This server cannot answer on {'; '.join(topic.label for topic in away)}: "
+            "the agency's site refuses cloud machines. UnitedStats answers it, without a "
+            "key, for a person who runs it on their own computer: "
+            "https://laboratoriolide.github.io/unitedstats-mcp/install.html"
         )
     if elsewhere := [gap.label for gap in gaps if gap.on_fred]:
         guidance.append(

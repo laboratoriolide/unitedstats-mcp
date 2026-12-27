@@ -89,6 +89,9 @@ class Topic(NamedTuple):
     key: str = ""
     # As in Gap, for when there is no key.
     on_fred: bool = False
+    # The agency and its page, if its site refuses cloud machines. Web servers leave out
+    # its tools, and the plan says so.
+    local_only: tuple[str, str] | None = None
 
 
 class Gap(NamedTuple):
@@ -5018,6 +5021,7 @@ TOPICS = (
         asks=said(wording.COLLEGE_FACTS),
         unless=wording.NOT_ONE_COLLEGE,
         takes=("state", "city"),
+        local_only=("Department of Education", "https://collegescorecard.ed.gov/"),
     ),
     Topic(
         "Medicare enrollment",

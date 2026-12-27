@@ -99,7 +99,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `bts_get_transport` | Returns national traffic deaths, airline passengers, flights on time, vehicle miles, transit trips, fuel prices or the Transportation Services Index, by month, quarter or year |
 | `nces_get_test_scores` | Returns scores or achievement levels in reading or mathematics over the years, for the nation or states, and whether the change is significant |
 | `nces_compare_states` | Compares the scores of all states in one year, and says which differ significantly from the nation or from one state |
-| `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses |
+| `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses. The `scorecard_` tools are for [local use only](#colleges) |
 | `scorecard_get_colleges` | Returns the costs, admission, graduation, debt and later earnings of 1 to 10 colleges side by side |
 | `scorecard_compare_state` | Puts the colleges of one state in the order of one measure |
 | `bjs_get_victimization` | Returns how common each kind of crime is, violent and property, with margins of error, or the share reported to police |
@@ -167,7 +167,7 @@ Programs that take the address of a remote MCP server can use this one, with not
 https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp
 ```
 
-Each caller may make 120 requests a minute. Everyone who uses it shares the 25 queries a day that BLS allows without a key, so BLS figures can run out. A [local copy](#run-it) has its own limit.
+It covers everything but [colleges](#colleges) and what needs a personal key. Each caller may make 120 requests a minute. Everyone who uses it shares the 25 queries a day that BLS allows without a key, so BLS figures can run out. A [local copy](#run-it) has its own limit.
 
 ## Run it as a web server
 
@@ -722,6 +722,8 @@ The `nces_` tools read the [NAEP Data Service](https://www.nationsreportcard.gov
 ## Colleges
 
 The `scorecard_` tools read the [open file](https://collegescorecard.ed.gov/data/) of the College Scorecard, which the U.S. Department of Education publishes for each of some 6,300 colleges. It needs no key. The tools find the newest edition on that page once a day, and each result says its date.
+
+They are for local use only. The site refuses some cloud machines, our public server among them, so a web server leaves these tools out and `plan_query` says that they work on a person's own computer.
 
 | Measure | Whom it covers |
 |---|---|
