@@ -371,6 +371,10 @@ MEASURES: dict[MeasureName, Measure] = {
                 "other gases, and count where the fuel is burned."
             ),
             "The figures come out about a year and a half after the year ends.",
+            (
+                "EIA's Monthly Energy Review has newer figures for the nation. Its total "
+                "is about 0.2 percent higher: do not mix the two."
+            ),
         ),
         EMITTERS,
         ("all",),

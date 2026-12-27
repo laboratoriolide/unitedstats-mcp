@@ -464,6 +464,7 @@ tool = "ncua_get_credit_union_totals"
 [gaps]
 "Greenhouse gas emissions" = "Emisiones de gases de efecto invernadero"
 "Health of children, and health measured by examination" = "Salud infantil y salud medida con exámenes médicos"
+"Crimes by month or police agency, and the share solved, from the FBI" = "Delitos por mes o por cuerpo de policía, y cuántos se resuelven, según el FBI"
 "Hate crimes, identity theft, police and prisons" = "Delitos de odio, robo de identidad, policía y prisiones"
 "Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula, tasas de graduación y otras pruebas (SAT, ACT, PISA)"
 "College tuition and costs in past years (here, only the newest of each college)" = "Matrícula y costos universitarios de años pasados (aquí, solo lo más reciente de cada universidad)"
