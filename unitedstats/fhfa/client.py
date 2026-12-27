@@ -383,6 +383,11 @@ async def get_prices(
         )
     if seasonally_adjusted and not adjusted:
         warnings.append(f"FHFA does not adjust the {index} index for season.")
+    if any(found.place_id == "PR" for found in results):
+        warnings.append(
+            "FHFA calls its index of Puerto Rico developmental. It moves a lot from one "
+            "quarter to the next: do not present one change as a trend."
+        )
     return PricesResult(
         index=index,
         index_description=INDEXES[index].description,
