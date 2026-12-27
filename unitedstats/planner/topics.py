@@ -35,6 +35,7 @@ from unitedstats.census.small_area import FIRST_YEAR as SMALL_AREA_FIRST_YEAR
 from unitedstats.census.small_area import KNOWN_YEAR as SMALL_AREA_KNOWN_YEAR
 from unitedstats.dhs.constants import DEMONYMS, EDITION
 from unitedstats.dhs.flow_tables import PROTECTION_EDITION
+from unitedstats.fbi import constants as fbi
 from unitedstats.fdic.constants import FIRST_YEAR as BANKS_FIRST_YEAR
 from unitedstats.hmda.constants import FIRST_YEAR as HOME_LOANS_FIRST_YEAR
 from unitedstats.irs.constants import (
@@ -157,6 +158,7 @@ FUEL = Source("bts_get_transport", 1991)
 TEST_SCORES = Source("nces_get_test_scores", 1990)
 MEDICARE = Source("cms_get_medicare_enrollment", 2013)
 MEDICAID = Source("cms_get_medicaid_enrollment", 2017)
+REPORTED_CRIME = Source("fbi_get_reported_crime", fbi.FIRST_YEAR)
 CRIME = Source("bjs_get_victimization", bjs.FIRST_EDITION - 4, bjs.NEWEST)
 VIOLENCE = Source("bjs_get_violent_crime_trend", bjs.FIRST_TREND_YEAR, bjs.LAST_EARLIER)
 HOUSE_PRICES = Source("fhfa_get_house_prices", 1991)
@@ -1764,6 +1766,76 @@ def _crime(question: str) -> tuple[PlanStep, ...]:
     asked = questions.period(question)
     early = asked and asked.first and asked.first < CRIME.first
     return (trend, by_kind) if early else (by_kind, trend)
+
+
+# The same for the FBI's names.
+REPORTED_CRIMES = (
+    (r"homicides?|murder(?:s|ed)?", "homicide"),
+    (r"rap(?:e[ds]?|ists?)|sexual(?:ly)? assault\w*", "rape"),
+    (r"robb\w+|mugg\w+", "robbery"),
+    (r"(?<!sexual )assaults?", "aggravated_assault"),
+    (r"burglar\w*|break-?ins?|home invasions?", "burglary"),
+    (
+        {name: words for words, name in CRIMES}["Motor vehicle theft"],
+        "motor_vehicle_theft",
+    ),
+    (r"(?<!car )(?<!auto )(?<!vehicle )thefts?|larceny|shoplifting", "larceny"),
+    (r"arsons?", "arson"),
+    (r"property crimes?", "property_crime"),
+    (r"violent crimes?|violence", "violent_crime"),
+)
+
+
+def _reported_crime(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    named = [n for words, n in REPORTED_CRIMES if re.search(rf"\b(?:{words})\b", text)]
+    when, note = REPORTED_CRIME.dates(question, "month")
+    cities, states = questions.cities(question), questions.states_alone(question)
+    counties = questions.counties(question)
+    # The police of a city or the sheriff of a county, and the state each is in.
+    local = [
+        (name.split(",")[0], place.rsplit(", ", 1)[1])
+        for name, places in [
+            *((city.name, city.acs_names) for city in cities),
+            *((county, (county,)) for county in counties),
+        ]
+        for place in places
+    ]
+    steps = [
+        PlanStep(
+            "fbi_search_agencies",
+            f"The code of the police of {name}, {state}",
+            {"state": state, "name": name.removesuffix(" County")},
+        )
+        for name, state in local
+    ]
+    places: list[dict[str, Any]] = [{"state": state} for state in states]
+    purpose = (
+        "Crimes reported to police by month, how many were solved, and the part of the "
+        "population whose police reported"
+    )
+    if local:
+        purpose += (
+            ". Add `agency`, the code from fbi_search_agencies: without it the figures "
+            "are of the nation"
+        )
+    elif not states and re.search(r"\bcit(?:y|ies)\b", text):
+        note += " For a city, find its police with fbi_search_agencies first."
+    elif not states and re.search(r"\bstates?\b", text):
+        note += " For a state, add `state`."
+    return (
+        *steps,
+        *(
+            PlanStep(
+                "fbi_get_reported_crime",
+                purpose,
+                {"crime": crime} | place | when,
+                note.strip(),
+            )
+            for place in places or [{}]
+            for crime in (named or ["violent_crime", "property_crime"])
+        ),
+    )
 
 
 def _climate(question: str) -> tuple[PlanStep, ...]:
@@ -4310,7 +4382,8 @@ TOPICS = (
             (
                 "This survey counts crimes that were and were not reported to police, "
                 "and leaves out homicide and children under 12. FBI figures count crimes "
-                "known to police. Name the source, and do not mix them."
+                "known to police, homicide included, by state and police agency. Name "
+                "the source, and do not mix them."
             ),
             (
                 "Say that crime rose or fell only where change_since is significant. "
@@ -4325,6 +4398,38 @@ TOPICS = (
         build=_crime,
         asks=said(wording.STOLEN),
         unless=wording.OTHER_CRIMES,
+    ),
+    Topic(
+        "Crimes reported to police, from the FBI",
+        ("fbi", "arson"),
+        (),
+        (
+            (
+                "These are crimes that police learned of and reported to the FBI, by "
+                "month since 2021. The survey of victims (bjs_get_victimization) also "
+                "counts crimes nobody reported, but only for the nation and without "
+                "homicide. Name the source, and do not mix them."
+            ),
+            (
+                "Give coverage_percent with each figure of the nation or a state. Where "
+                "low_coverage or uneven_year is true, do not give the count as that of "
+                "the whole place."
+            ),
+            (
+                "Do not add months into a year: the sums differ from the FBI's yearly "
+                "figures. If the question is about a year, say that this server does "
+                "not have them and give the address in the warnings."
+            ),
+            (
+                "Do not rank states or cities by crime, and do not call one safer than "
+                "another: the FBI advises against it."
+            ),
+        ),
+        build=_reported_crime,
+        asks=wording.crime_known_to_police,
+        unless=wording.OTHER_CRIMES,
+        takes=("city", "county"),
+        key="DATA_GOV_API_KEY",
     ),
     Topic(
         "Temperature and precipitation",
@@ -4562,9 +4667,8 @@ NOT_COVERED = (
         asks=said(wording.CHILD_HEALTH),
     ),
     Gap(
-        "Crime by state or city, FBI counts, hate crimes, police and prisons",
+        "Hate crimes, identity theft, police and prisons",
         (
-            "fbi",
             "hate crime",
             "identity theft",
             "prison",
@@ -4574,7 +4678,6 @@ NOT_COVERED = (
         ),
         "Bureau of Justice Statistics and the FBI",
         "https://bjs.ojp.gov/",
-        asks=wording.crime_in_a_place,
     ),
     Gap(
         "Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)",

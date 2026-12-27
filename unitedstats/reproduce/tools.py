@@ -28,6 +28,7 @@ from unitedstats.dhs import flow_scripts as dhs_flows
 from unitedstats.dhs import scripts as dhs
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
+from unitedstats.fbi.scripts import crime_scripts
 from unitedstats.fdic import scripts as fdic
 from unitedstats.fema import scripts as fema
 from unitedstats.fhfa import scripts as fhfa
@@ -111,6 +112,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "bjs_get_victimization": bjs.victimization_scripts,
     "bjs_get_violent_crime_trend": bjs.trend_scripts,
     "bjs_get_victimization_by_group": bjs.group_scripts,
+    "fbi_get_reported_crime": crime_scripts,
     "noaa_get_climate": noaa.climate_scripts,
     "noaa_rank_places": noaa.ranking_scripts,
     "usdm_get_drought": usdm.drought_scripts,
@@ -221,7 +223,8 @@ async def reproduce_code_tool(
 
     Use it to move a result into an analysis script, replicate a figure or check it
     without this server. Pass the name of the data tool and the arguments you called
-    it with. The scripts need no API key. Their first lines say the packages, the units
+    it with. The scripts need no API key, except those of the tools that need one: they
+    read it from the environment. Their first lines say the packages, the units
     and the warnings of the figures. There is none for census_get_report_table,
     nyfed_get_target_changes and us_get_vintage.
 

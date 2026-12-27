@@ -39,6 +39,7 @@ from unitedstats.epa import tools as epa
 from unitedstats.ers import tools as ers
 from unitedstats.export import files
 from unitedstats.export.tools import export_excel
+from unitedstats.fbi import tools as fbi
 from unitedstats.fdic import tools as fdic
 from unitedstats.fema import tools as fema
 from unitedstats.fhfa import tools as fhfa
@@ -234,7 +235,7 @@ WITH_KEY: dict[str, tuple[Callable[..., Any], ...]] = {
     "EIA_API_KEY": (),
     "NASS_API_KEY": (),
     "HUD_API_TOKEN": (),
-    "DATA_GOV_API_KEY": (),
+    "DATA_GOV_API_KEY": (fbi.fbi_get_reported_crime, fbi.fbi_search_agencies),
 }
 
 

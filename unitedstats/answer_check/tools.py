@@ -25,6 +25,7 @@ from unitedstats.core.errors import (
 from unitedstats.dhs.checks import read_series as read_dhs
 from unitedstats.epa.checks import read_series as read_epa
 from unitedstats.ers.checks import read_series as read_ers
+from unitedstats.fbi.checks import read_series as read_fbi
 from unitedstats.fdic.checks import read_series as read_fdic
 from unitedstats.fema.checks import read_series as read_fema
 from unitedstats.fhfa.checks import read_series as read_fhfa
@@ -68,6 +69,7 @@ READERS: dict[str, Reader] = {
     "hmda": read_hmda,
     "nces": read_nces,
     "bjs": read_bjs,
+    "fbi": read_fbi,
     "phillyfed": read_phillyfed,
 }
 

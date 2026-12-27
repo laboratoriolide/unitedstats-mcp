@@ -119,6 +119,8 @@ SERIES_IDS = (
     "2025; 'victimization/rate/Robbery' (or number, percent_reported) for the reports up "
     "to 2024; 'violent-crime/all' (or reported) since 1993; 'victimization-by/age/Total "
     "violent crime/18-24'. "
+    "fbi: 'offenses/homicide/US' (or rate, clearances, share_solved), with a state or "
+    "an agency's code such as RI0040900 in place of US, by month. "
 )
 
 
@@ -152,8 +154,8 @@ class CitedFigure(BaseModel):
         default="bls",
         description="The agency: 'bls', 'census', 'nyfed', 'treasury', 'fhfa', 'frb', "
         "'cdc', 'dhs', 'fema', 'fdic', 'irs', 'usaspending', 'noaa', 'ers', "
-        "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms' or "
-        "'bjs'.",
+        "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms', "
+        "'bjs' or 'fbi'.",
     )
     unit: str | None = Field(
         default=None,

@@ -178,6 +178,7 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `UNITEDSTATS_EXPORT_DIR` | none | Local use only: the folder where `export_excel` saves its files. Without it the tool is off |
 | `BLS_API_KEY` | none | A free BLS key, for 500 queries a day in place of 25. Applies to local use too |
 | `CENSUS_API_KEY` | none | Local use only: your own free Census key. It turns on [`census_get_api_data`](#any-census-dataset-with-your-own-key) |
+| `DATA_GOV_API_KEY` | none | Local use only: your own free api.data.gov key. It turns on [`fbi_get_reported_crime` and `fbi_search_agencies`](#crimes-reported-to-police-with-your-own-key) |
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
 
@@ -481,6 +482,7 @@ The `ncua_` tools read the [quarterly Call Report files](https://ncua.gov/analys
 | `epa` | `aqi/days_over_100/Houston, TX`, `aqi/median_aqi/Harris County, Texas` |
 | `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period` |
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
+| `fbi` | With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |
 | `usaspending` | `total/all`, `contracts/agency/NASA`, `total/country/Ecuador`, `grants/recipient-state/Texas` |
 
 It also checks the change in a figure from the period before or from a year earlier. It does not check rankings, or shares and sums that no tool gives.
@@ -674,7 +676,32 @@ The `bjs_` tools read the tables of the [Bureau of Justice Statistics](https://b
 - BJS gives no figure for 2006.
 - BJS also has an API with the answers of each household. It is not used: its `robots.txt` closes it to programs that fetch for the users of AI assistants.
 - A new report is added by hand, because its tables can change. The live check fails when the final report for 2025, due in 2027, comes out.
-- Not covered: crime by state or city, FBI counts, hate crimes, identity theft, police and prisons. Homicides are in the CDC data.
+- Not covered: hate crimes, identity theft, police and prisons. Homicides are in the CDC data. Crime by state or city, as reported to police, needs [your own key](#crimes-reported-to-police-with-your-own-key).
+
+### Crimes reported to police, with your own key
+
+The FBI's [Crime Data API](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/docApi) gives the crimes that police agencies report to it, to anyone with a free key from api.data.gov. The key belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
+
+1. Ask for a key at <https://api.data.gov/signup/>. It allows 1,000 requests an hour, shared by every agency that uses the service.
+2. Set it as `DATA_GOV_API_KEY` in the settings of your AI program, and restart the server.
+
+`fbi_get_reported_crime` then returns, for each month since January 2021 and for the nation, a state or one police agency:
+
+- the offenses reported and the rate per 100,000 people, for violent crime, homicide, rape, robbery, aggravated assault, property crime, burglary, larceny, motor vehicle theft and arson;
+- the clearances, which are offenses solved by an arrest or by exceptional means, and the share they are of the offenses;
+- the population served by the agencies that reported, and the share it is of the place.
+
+`fbi_search_agencies` finds the code of a police department or sheriff. What to know before using the figures:
+
+- They count crimes that police learned of, homicide included. The `bjs_` survey also counts crimes that nobody reported, but only for the nation and without homicide. The CDC counts homicides from death certificates. The three do not match, and answers should name the one they use.
+- Agencies report late or not at all. Those that reported covered 74 to 80 percent of the nation in 2021, when they had to change to a new system, and 93 to 97 percent since. Months under 80 percent are marked, and the newest ones are left out unless you ask for them.
+- There are no yearly totals. Added up, the months of the nation have 1.6 percent fewer violent crimes than the FBI's own figure for 2025, and 24 percent fewer for 2021. Those of Florida have 19 percent fewer than its estimate for 2025. In the city of Providence they have 548 for 2024, and the FBI's table 536. The FBI's yearly figures are on its [downloads page](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads).
+- Some agencies send the whole year as one report, and the FBI counts it all in December. Florida has 29,959 violent crimes in December 2022, and about 2,800 in each other month, while the coverage reads 85 percent all year. UnitedStats marks such years, by comparing December with the other months. Before 2021 this happened in the nation as a whole, so those months are refused.
+- The FBI [advises against](https://ucr.fbi.gov/ucr-statistics-their-proper-use) ranking places by these figures, so no tool ranks them.
+- Not covered: arrests, hate crimes, details of victims and offenders, police employees, and yearly estimates.
+- `scripts/live_check_fbi.py` checks the tools with your key. It has not run in full yet: the national homicide figures, and the kinds of crime other than violent crime, were never read from the real API while this was written.
+
+The FBI's information [may be distributed or copied](https://www.fbi.gov/privacy-policy). UnitedStats is not approved, endorsed or authorized by the FBI. The key is never in a result, an error, a script or a log, and a web server refuses to start with one.
 
 ## NOAA climate
 

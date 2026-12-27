@@ -200,7 +200,7 @@ def test_chained_index():
         ("bls", "LNS14000000", "2026-11", "not dollars"),
         ("bls", "CUUR0000SA0", "2026-11", "itself a price index"),
         ("bls", "NOPE", "2026-11", "No series"),
-        ("fbi", "x", "2026", "No source"),
+        ("nobody", "x", "2026", "No source"),
         ("bls", "CES0500000003", "November", "not a period"),
         ("census", "report/1/Median income/All households", "2025", "no adjustment"),
         ("irs", "migration/net_agi/Texas", "2023-2024", "joins two years"),

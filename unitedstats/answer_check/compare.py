@@ -157,6 +157,12 @@ def _partial(series: ReadSeries, period: str) -> str | None:
     return seen.partial if seen else None
 
 
+def _unfinished(covers: str) -> str:
+    # A month can be long past and still lack the reports of many agencies.
+    state = "complete" if covers.startswith("only ") else "over"
+    return f"is not {state}: it covers {covers}"
+
+
 def measured(series: ReadSeries, period: str, measure: Measure) -> float | None:
     now = value_at(series, period)[0]
     if measure == "level" or now is None:
@@ -692,7 +698,7 @@ def compare(
             if covers := _partial(series, part):
                 problem(
                     "period",
-                    f"{part} is not over: it covers {covers}. A change against a full "
+                    f"{part} {_unfinished(covers)}. A change against a full "
                     "period is not valid.",
                     "Compare the same months of both years, or full periods only.",
                 )
@@ -794,7 +800,7 @@ def compare(
 
     _check_margin(figure, series, measure, cited, problem, note)
     if (covers := _partial(series, period)) and same:
-        note(f"{period} is not over: it covers {covers}. The answer must say so.")
+        note(f"{period} {_unfinished(covers)}. The answer must say so.")
 
     if series.seasonally_adjusted is not None and kind in "MQ":
         actual_sa = "" if series.seasonally_adjusted else "not "

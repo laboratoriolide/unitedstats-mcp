@@ -98,7 +98,9 @@ GAPS = {
     "Harvests": "¿De qué tamaño fue la cosecha de maíz?",
     "Greenhouse gas": "¿Cuántos gases de efecto invernadero emite el país?",
     "Schools": "¿Cuál es la tasa de graduación?",
-    "Crime by state": "¿Cuántos crímenes hubo en Chicago?",
+    # A topic that needs a key is missing without it.
+    "Crimes reported to police": "¿Cuántos crímenes hubo en Chicago?",
+    "Hate crimes": "¿Cuántos presos hay en Texas?",
     "Health of children": "¿Cuántos niños tienen obesidad?",
 }
 
@@ -116,7 +118,7 @@ def test_what_the_server_lacks(label, question):
 
 def test_every_topic_has_a_question_in_spanish():
     """A new topic needs its words in planner/spanish.py and a question above."""
-    asked = [(t.label, FIRST_TOPIC) for t in TOPICS]
+    asked = [(t.label, GAPS if t.key else FIRST_TOPIC) for t in TOPICS]
     asked += [(gap.label, GAPS) for gap in NOT_COVERED]
     assert [name for name, known in asked if not name.startswith(tuple(known))] == []
 
