@@ -44,11 +44,13 @@ jobs:
       - run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
           r-base-core r-cran-dplyr r-cran-httr2 r-cran-jsonlite r-cran-readxl
-          r-cran-xml2
+          r-cran-tidyr r-cran-xml2
       - run: uv sync --locked
       - run: uv run python "$SCRIPT"
         env:
           SCRIPT: ${{ matrix.script }}
+          # Only the BEA check gets the key. Without one, it warns and passes.
+          BEA_API_KEY: ${{ matrix.script == 'scripts/live_check_bea.py' && secrets.BEA_API_KEY || '' }}
 
   report:
     needs: check
