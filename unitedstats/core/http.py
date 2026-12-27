@@ -264,12 +264,17 @@ def _download(response: httpx.Response, url: str, page: bool = False) -> Downloa
     )
 
 
-async def get_page(url: str, params: dict[str, str] | None = None) -> Download:
+async def get_page(
+    url: str,
+    params: dict[str, str] | None = None,
+    headers: dict[str, str] | None = None,
+) -> Download:
     """Get a web page that holds data. The caller checks that the data is there.
 
-    `params` can hold a key: errors name `url` only.
+    `params` and `headers` can hold a key: errors name `url` only.
     """
     sent: dict[str, Any] = {"params": params} if params else {}
+    sent |= {"headers": headers} if headers else {}
     response = await _request("GET", url, **sent)
     return Download(response.content, datetime.now(UTC))
 

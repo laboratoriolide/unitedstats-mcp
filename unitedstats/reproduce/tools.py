@@ -42,6 +42,7 @@ from unitedstats.nyfed import scripts as nyfed
 from unitedstats.phillyfed import scripts as phillyfed
 from unitedstats.phillyfed.gdp_scripts import growth_scripts
 from unitedstats.reproduce.schemas import Language, ReproductionCode, Script
+from unitedstats.scorecard import scripts as scorecard
 from unitedstats.treasury import scripts as treasury
 from unitedstats.usaspending import scripts as usaspending
 from unitedstats.usdm import scripts as usdm
@@ -119,6 +120,8 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "epa_rank_air_quality": epa.ranking_scripts,
     "phillyfed_get_payroll_revisions": phillyfed.revisions_scripts,
     "phillyfed_get_gdp_revisions": growth_scripts,
+    "scorecard_get_colleges": scorecard.colleges_scripts,
+    "scorecard_compare_state": scorecard.state_scripts,
 }
 
 
@@ -221,7 +224,8 @@ async def reproduce_code_tool(
 
     Use it to move a result into an analysis script, replicate a figure or check it
     without this server. Pass the name of the data tool and the arguments you called
-    it with. The scripts need no API key. Their first lines say the packages, the units
+    it with. The scripts need no API key, unless the tool did: they read it from the
+    same environment variable. Their first lines say the packages, the units
     and the warnings of the figures. There is none for census_get_report_table,
     nyfed_get_target_changes and us_get_vintage.
 

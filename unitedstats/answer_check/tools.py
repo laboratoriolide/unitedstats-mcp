@@ -37,6 +37,7 @@ from unitedstats.ncua.checks import read_series as read_ncua
 from unitedstats.noaa.checks import read_series as read_noaa
 from unitedstats.nyfed.checks import read_series as read_nyfed
 from unitedstats.phillyfed.checks import read_series as read_phillyfed
+from unitedstats.scorecard.checks import read_series as read_scorecard
 from unitedstats.treasury.checks import read_series as read_treasury
 from unitedstats.usaspending.checks import read_series as read_usaspending
 from unitedstats.usdm.checks import read_series as read_usdm
@@ -69,6 +70,7 @@ READERS: dict[str, Reader] = {
     "nces": read_nces,
     "bjs": read_bjs,
     "phillyfed": read_phillyfed,
+    "scorecard": read_scorecard,
 }
 
 

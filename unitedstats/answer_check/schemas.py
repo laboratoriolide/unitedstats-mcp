@@ -119,6 +119,8 @@ SERIES_IDS = (
     "2025; 'victimization/rate/Robbery' (or number, percent_reported) for the reports up "
     "to 2024; 'violent-crime/all' (or reported) since 1993; 'victimization-by/age/Total "
     "violent crime/18-24'. "
+    "scorecard, with its key: 'graduation_rate/204796', a measure of "
+    "scorecard_get_colleges and the college's ID, by the `period` of the figure. "
 )
 
 
@@ -153,7 +155,7 @@ class CitedFigure(BaseModel):
         description="The agency: 'bls', 'census', 'nyfed', 'treasury', 'fhfa', 'frb', "
         "'cdc', 'dhs', 'fema', 'fdic', 'irs', 'usaspending', 'noaa', 'ers', "
         "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms' or "
-        "'bjs'.",
+        "'bjs'. With its key: 'scorecard'.",
     )
     unit: str | None = Field(
         default=None,

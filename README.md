@@ -178,6 +178,7 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `UNITEDSTATS_EXPORT_DIR` | none | Local use only: the folder where `export_excel` saves its files. Without it the tool is off |
 | `BLS_API_KEY` | none | A free BLS key, for 500 queries a day in place of 25. Applies to local use too |
 | `CENSUS_API_KEY` | none | Local use only: your own free Census key. It turns on [`census_get_api_data`](#any-census-dataset-with-your-own-key) |
+| `DATA_GOV_API_KEY` | none | Local use only: your own free key of api.data.gov. It turns on the [college tools](#colleges-with-your-own-key) |
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
 
@@ -481,6 +482,7 @@ The `ncua_` tools read the [quarterly Call Report files](https://ncua.gov/analys
 | `epa` | `aqi/days_over_100/Houston, TX`, `aqi/median_aqi/Harris County, Texas` |
 | `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period` |
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
+| `scorecard`, with its key | `graduation_rate/204796`, a measure and the college's ID |
 | `usaspending` | `total/all`, `contracts/agency/NASA`, `total/country/Ecuador`, `grants/recipient-state/Texas` |
 
 It also checks the change in a figure from the period before or from a year earlier. It does not check rankings, or shares and sums that no tool gives.
@@ -636,7 +638,43 @@ The `nces_` tools read the [NAEP Data Service](https://www.nationsreportcard.gov
 - Until 1996 the tests gave no accommodations to students with disabilities or learning English. From 1996 to 2000 some years have both versions. Rows say which one they are.
 - NCES prints whole numbers, rounded from more decimals than it shows. `published_as` has that number.
 - A place that did not take part, a figure below NCES's reporting standards and one that rounds to zero are each marked as such, never given as zero.
-- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment and graduation rates are not covered either.
+- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment and high school graduation rates are not covered either.
+
+## Colleges, with your own key
+
+The `scorecard_` tools read the [College Scorecard](https://collegescorecard.ed.gov/) of the U.S. Department of Education. Its API asks for a key, which is free and belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
+
+1. Ask for a key at <https://api.data.gov/signup/>.
+2. Set it as `DATA_GOV_API_KEY` in the settings of your AI program, and restart the server.
+
+| Tool | What it does |
+|---|---|
+| `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses. When several fit, it says to ask you which one |
+| `scorecard_get_colleges` | Returns the figures of 1 to 10 colleges side by side |
+| `scorecard_compare_state` | Puts the colleges of one state in the order of one measure, among those that mostly give the same kind of degree |
+
+| Measure | Whom it covers |
+|---|---|
+| Undergraduates, and the shares with Pell grants and federal loans | All undergraduates |
+| Admission rate | Applicants. Colleges with open admission report none |
+| Tuition and fees, in state and out of state | The published price, before aid |
+| Cost of attendance and average net price | Full-time students in college for the first time who get federal aid. At public colleges the net price is only for those who pay in-state tuition |
+| Graduation rate | Full-time students in college for the first time, within 150 percent of the normal time |
+| Award rate within 8 years | All entering undergraduates, with part-time and transfer students |
+| Median debt of graduates | Those who borrowed federal loans. Private and Parent PLUS loans are left out |
+| Earnings 4 years after completing, and 10 years after entry | Those who got federal aid, work and are not studying |
+
+- The newest figure of each measure is from a different year. Each one carries its year and its group of students, read from the department's [data dictionary](https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx) at the time of the question.
+- The department withholds many figures of few students. The API leaves them empty, as it does those that a college did not report, so the tools cannot say which it is. They are never zero.
+- Campuses of one university are separate colleges with their own costs and graduation rate, but debt and earnings are one figure for all of them. Results say so.
+- The order of `scorecard_compare_state` is not a ranking of quality, and there is none for the whole country. It leaves out graduation, debt and earnings figures of fewer than 30 students, and names the colleges without a figure.
+- The department says that the current earnings 4 years after completing [include some graduate students by mistake](https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf). Results for colleges with graduate degrees repeat it.
+- `check_answer` reads the figures again with your key. The scripts of `reproduce_code` read the key from `DATA_GOV_API_KEY` and never contain it.
+- The key goes in a header, so it is not in any address, result, error or log. Results are cached for a day. A key allows 1,000 requests an hour.
+- Not covered: fields of study, past years, net price by income, loan repayment, the sex, race and age of students, SAT and ACT scores, national totals, and high schools.
+- Not verified without a key: the second page of a list of more than 100 colleges, and the scripts running against the real API. The scripts were run on a reply saved from it.
+
+`scripts/live_check_scorecard.py` compares the API, with your key, with the department's [open file](https://collegescorecard.ed.gov/data/). The licence is the public domain. UnitedStats is not affiliated with or endorsed by the Department of Education.
 
 ## Medicare, Medicaid and CHIP enrollment
 
