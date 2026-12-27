@@ -118,9 +118,19 @@ def _named(rows: list[Candidate], candidate: str) -> tuple[list[Candidate], bool
         raise InvalidInput("Give the candidate's name, or FEC's number: S6OH00163.")
     if exact := [row for row in rows if asked <= files.words(row.name)]:
         return exact, True
-    # FEC has legal names. "Joe Smith" can be "SMITH, JOSEPH".
+    # FEC has legal names: "Tim Scott" is "SCOTT, TIMOTHY E.".
     last = files.words(candidate.split()[-1])
-    return [row for row in rows if last and last <= files.words(row.name)], False
+    family = [row for row in rows if last and last <= files.words(row.name)]
+    begun = [
+        row
+        for row in family
+        if all(
+            any(word.startswith(short) for word in files.words(row.name))
+            for short in asked
+        )
+    ]
+    # But "Joe Smith" can be "SMITH, JOSEPH", which only shares the last one.
+    return (begun, True) if begun else (family, False)
 
 
 def _outside_campaign(row: Committee) -> bool:
@@ -189,12 +199,18 @@ def _linked_warnings(linked: list[LinkedPac]) -> list[str]:
 
 
 def _shared(rows: list[Candidate], links: list[Link]) -> list[str]:
-    """Candidates with the same campaign committee, such as two of one ticket."""
+    """Candidates with the same campaign committee, such as two of one ticket, or one
+    person who ran for two offices."""
     names = {row.number: row.name for row in rows}
-    owners: dict[str, dict[str, None]] = {}
+    owners: dict[object, dict[str, None]] = {}
     for link in links:
         if link.candidate in names and link.designation in ("P", "A"):
             owners.setdefault(link.committee, {})[link.candidate] = None
+    # FEC does not link every number to its committee, but the same money shows it.
+    for row in rows:
+        if row.raised:
+            money = (row.raised, row.spent, row.cash_left)
+            owners.setdefault(money, {})[row.number] = None
     groups = dict.fromkeys(tuple(own) for own in owners.values() if len(own) > 1)
     return [
         f"{' and '.join(f'{names[one]} ({one})' for one in group)} have the same "
