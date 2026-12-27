@@ -1,17 +1,13 @@
 """Offline tests. The rows are real replies of the API, read on 2026-12-23."""
 
 import asyncio
-import csv
 import json
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from script_runner import script_rows
 
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
@@ -237,37 +233,15 @@ def fake_server():
 @pytest.mark.parametrize("language", ["python", "r"])
 def test_script_runs(language, fake_server, tmp_path):
     url, received = fake_server
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if not runner:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     arguments = {
         "rates": ["EFFR", "SOFR30"],
         "start_date": "2026-12-01",
         "end_date": "2026-12-23",
     }
     code = reproduce_code("nyfed_get_rates", arguments, language).scripts[0].code
-    save = {
-        "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-    }
-    path = tmp_path / "script"
-    path.write_text(code.replace(constants.API, url) + save[language])
-    env = {**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
-    done = subprocess.run(
-        [runner, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
+    rows = script_rows(code.replace(constants.API, url), language, tmp_path)
     query = "/search.json?startDate=2026-12-01&endDate=2026-12-23"
     assert received == [f"/unsecured/effr{query}", f"/secured/sofrai{query}"]
-    with open(tmp_path / "out.csv") as file:
-        rows = list(csv.DictReader(file))
     assert [(r["rate"], r["date"], float(r["value"])) for r in rows] == [
         ("EFFR", "2026-12-22", 4.14),
         ("EFFR", "2000-07-10", 6.51),

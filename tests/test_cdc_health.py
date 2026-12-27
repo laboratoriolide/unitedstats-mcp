@@ -256,7 +256,7 @@ def test_scripts_match_the_tools(tool, arguments, language, server, tmp_path):
     expected = asyncio.run(getattr(health_tools, tool)(**arguments)).rows
     code = reproduce_code(tool, arguments, language)
     assert "National Center for Health Statistics" not in code.scripts[0].code
-    rows = test_cdc.script_rows(code, server, tmp_path)
+    rows = test_cdc.rows_of(code, server, tmp_path)
     assert len(rows) == len(expected) > 0
     for row, wanted in zip(rows, expected, strict=True):
         # The county script has CDC's names of the county and the state.

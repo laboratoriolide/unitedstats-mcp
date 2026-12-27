@@ -8,72 +8,16 @@ from unitedstats.planner.topics import TOPICS
 from unitedstats.server import mcp
 
 
+# test_spanish.py asks about every topic. Only here would the loss of these words show.
 @pytest.mark.parametrize(
     "question, label",
     [
-        ("What was the US unemployment rate?", "Unemployment and participation"),
-        ("How many jobs did the US add in September?", "Payroll jobs"),
-        ("How did consumer prices change?", "Consumer prices and inflation"),
-        ("How many job openings are there?", "Job openings and quits"),
         ("Are wages rising?", "Wages and hours"),
-        ("What is the US fertility rate?", "Births and fertility"),
-        ("How many people died in Texas in 2025?", "Deaths and causes of death"),
-        ("What is infant mortality now?", "Infant and maternal mortality"),
-        ("What was median household income in 2025?", "Household income"),
-        (
-            "What was the US goods trade balance with Ecuador in 2025?",
-            "Trade in goods",
-        ),
         (
             "What is the interest rate now?",
             "Federal funds and overnight interest rates",
         ),
-        (
-            "What is the 10-year Treasury yield?",
-            "Treasury yields and other market interest rates",
-        ),
-        ("How big is the national debt?", "National debt"),
-        (
-            "What was the US deficit last year?",
-            "Federal budget: receipts, spending and the deficit",
-        ),
-        ("How much foreign aid goes to Ecuador?", "Federal contracts, grants and aid"),
-        ("What are interest payments now?", "Interest on the national debt"),
-        ("How much did home prices rise in Texas?", "House prices"),
-        ("How much did FEMA pay in Florida?", "Disasters and federal disaster aid"),
-        (
-            "Is factory output growing?",
-            "Industrial production and capacity utilization",
-        ),
-        ("How much credit card debt is there?", "Consumer credit"),
-        (
-            "How many Ecuadorians got a green card?",
-            "Green cards and naturalizations",
-        ),
-        ("How many border encounters were there in 2026?", "Border encounters"),
-        ("How many refugees arrived in 2024?", "Refugees and asylum"),
-        ("How many people were deported?", "Deportations: removals and returns"),
-        (
-            "Which state has the highest adjusted gross income?",
-            "Income and tax on tax returns, by state",
-        ),
-        ("Who is leaving California?", "Moves between states, from tax returns"),
-        ("How many banks failed in 2009?", "Bank failures"),
-        ("What are the largest banks?", "Banks: number, size and profits"),
-        ("Who has the most bank deposits?", "Bank deposits and branches by place"),
-        (
-            "How many credit unions are there?",
-            "Credit unions: number, members, size and profits",
-        ),
-        ("Will groceries cost more next year?", "Food prices"),
-        (
-            "What is farm income in Iowa?",
-            "Farm income, sales, costs and subsidies",
-        ),
-        ("How many households go hungry?", "Food insecurity and hunger"),
         ("How was it originally reported?", "Revisions and past versions of a figure"),
-        ("When is the next CPI report?", "Dates of the next releases"),
-        ("What is the definition of gross rent?", "Definitions and methods"),
     ],
 )
 def test_best_topic(question, label):

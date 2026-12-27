@@ -1,18 +1,14 @@
 """Offline tests, against a stand-in for the NAEP Data Service (nces_api.py)."""
 
 import asyncio
-import csv
 import json
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 from nces_api import answer
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -25,10 +21,6 @@ from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
 
 READING = {"subject": "reading", "grade": 4}
-SAVE = {
-    "python": '\n{name}.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv({name}, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture(autouse=True)
@@ -363,33 +355,12 @@ def server():
     http.shutdown()
 
 
-def script_rows(result, url, folder, name="data"):
-    language = result.scripts[0].language
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
-    code = result.scripts[0].code.replace(SERVICE, url)
-    path = folder / "script"
-    path.write_text(code + SAVE[language].format(name=name), encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=folder,
-        env={
-            **os.environ,
-            "NO_PROXY": "127.0.0.1",
-            "no_proxy": "127.0.0.1",
-            "PYTHONIOENCODING": "utf-8",
-        },
-        capture_output=True,
-        encoding="utf-8",
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
+def rows_of(result, url, folder, name="data"):
+    [script] = result.scripts
+    code = script.code.replace(SERVICE, url)
+    rows = script_rows(code, script.language, folder, name)
     assert list((folder / "data/raw" / result.tool).iterdir())
-    with open(folder / "out.csv", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+    return rows
 
 
 def near(value):
@@ -408,7 +379,7 @@ def near(value):
 def test_score_scripts_match_the_tool(arguments, language, server, tmp_path):
     result = scores(**arguments)
     code = reproduce_code("nces_get_test_scores", READING | arguments, language)
-    rows = script_rows(code, server, tmp_path)
+    rows = rows_of(code, server, tmp_path)
     theirs = {(r["year"], r["accommodations"].lower(), r["value"][:6]) for r in rows}
     ours = {
         (str(r.year), str(r.accommodations).lower(), f"{r.value:.2f}")
@@ -426,7 +397,7 @@ def test_the_change_in_a_script_matches_the_tool(language, server, tmp_path):
     arguments = {"places": ["KY", "US"], "compare_year": 1998}
     changes = scores(**arguments).changes
     code = reproduce_code("nces_get_test_scores", READING | arguments, language)
-    rows = script_rows(code, server, tmp_path, "changes")
+    rows = rows_of(code, server, tmp_path, "changes")
     assert sorted(float(r["change"]) for r in rows) == [
         near(c) for c in sorted(c.change for c in changes)
     ]
@@ -446,7 +417,7 @@ def test_state_scripts_match_the_tool(arguments, language, server, tmp_path):
     }
     result = states(**arguments)
     code = reproduce_code("nces_compare_states", READING | arguments, language)
-    rows = script_rows(code, server, tmp_path)
+    rows = rows_of(code, server, tmp_path)
     assert len(rows) == len(result.rows) > 3
     for row, ours in zip(rows, result.rows, strict=True):
         assert float(row["value"]) == near(ours.value)

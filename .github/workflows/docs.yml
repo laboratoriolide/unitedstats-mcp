@@ -20,11 +20,38 @@ permissions:
   contents: read
 
 jobs:
-  library:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Get the text of the last run
+        run: |
+          git fetch --depth 1 origin docs
+          git worktree add ../kept FETCH_HEAD
+      - name: Read the documents
+        id: collect
+        continue-on-error: true
+        run: uv run python -m unitedstats.docs.collect ../kept/library.json.gz
+      - name: Ask it questions with known answers
+        run: uv run python scripts/live_check_docs.py
+        env:
+          UNITEDSTATS_DOCS_FILE: ../kept/library.json.gz
+      - name: Report documents with problems
+        if: steps.collect.outcome == 'failure'
+        run: exit 1
+
+  keep:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
-      group: docs-${{ github.ref }}
+      group: docs
     permissions:
       contents: write
     steps:
@@ -55,7 +82,6 @@ jobs:
         env:
           UNITEDSTATS_DOCS_FILE: ../kept/library.json.gz
       - name: Store the text
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           cd ../kept
           git add library.json.gz

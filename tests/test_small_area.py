@@ -1,11 +1,6 @@
 """SAIPE estimates, run on small copies of the files with a few real figures."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +8,7 @@ from io import BytesIO
 
 import pytest
 import xlwt
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -23,10 +19,6 @@ from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
 
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 CI = ["90% CI Lower Bound", "90% CI Upper Bound"]
 
 
@@ -413,28 +405,16 @@ def test_a_year_before_the_acs_plans_no_acs():
     ],
 )
 def test_scripts_match_the_tool(language, arguments, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
-    path = tmp_path / "script"
     code = reproduce_code("census_get_small_areas", arguments, language).scripts[0].code
-    path.write_text(code + SAVE[language], encoding="utf-8")
-    command = [sys.executable if language == "python" else rscript, str(path)]
-    done = subprocess.run(
-        command, check=False, cwd=tmp_path, capture_output=True, text=True, timeout=60
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        found = [
-            (
-                r["geography"],
-                int(r["year"]),
-                r["measure"],
-                *(None if r[c] == "NA" else float(r[c]) for c in ("estimate", "low")),
-            )
-            for r in csv.DictReader(file)
-        ]
+    found = [
+        (
+            r["geography"],
+            int(r["year"]),
+            r["measure"],
+            *(None if r[c] == "NA" else float(r[c]) for c in ("estimate", "low")),
+        )
+        for r in script_rows(code, language, tmp_path)
+    ]
     expected = [f[:5] for f in figures(get(**arguments))]
     if "rank_by" not in arguments:
         found, expected = sorted(found, key=str), sorted(expected, key=str)

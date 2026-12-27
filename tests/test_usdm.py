@@ -1,18 +1,14 @@
 """Offline tests on rows copied from the Drought Monitor's data service."""
 
 import asyncio
-import csv
 import math
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, date, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 import usdm_files
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -22,10 +18,6 @@ from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
 from unitedstats.usdm import client, constants, places, tools
 
-SAVE = {
-    "python": '\ndata.write_csv("out.csv")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 asked: list[str] = []
 
 
@@ -364,28 +356,8 @@ def server():
 @pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize("tool, arguments", CASES)
 def test_scripts_match_the_tool(tool, arguments, language, server, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
-    path = tmp_path / "script"
-    path.write_text(
-        code.replace(constants.API, server) + SAVE[language], encoding="utf-8"
-    )
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
+    rows = script_rows(code.replace(constants.API, server), language, tmp_path)
     given = {
         k: date.fromisoformat(v) if k.endswith("date") else v
         for k, v in arguments.items()

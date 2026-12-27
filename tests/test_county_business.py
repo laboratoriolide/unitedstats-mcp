@@ -1,11 +1,6 @@
 """County Business Patterns, run on small copies of the files with a few real figures."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +8,7 @@ from io import BytesIO
 from zipfile import ZipFile
 
 import pytest
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -22,10 +18,6 @@ from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
 
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 HEADING = (
     '"fipstate","fipscty","naics","emp_nf","emp","qp1_nf","qp1","ap_nf","ap","est"\n'
 )
@@ -239,33 +231,16 @@ def test_growth_is_not_ranked():
     ],
 )
 def test_scripts_match_the_tool(language, arguments, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     arguments = {**arguments, "year": 2023}
-    path = tmp_path / "script"
     made = reproduce_code("census_get_county_business", arguments, language)
-    path.write_text(made.scripts[0].code + SAVE[language], encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=tmp_path,
-        capture_output=True,
-        encoding="utf-8",
-        timeout=60,
-        env={**os.environ, "PYTHONUTF8": "1"},
-    )
-    assert done.returncode == 0, done.stderr
 
     def number(text):
         return None if text == "NA" else float(text)
 
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        found = [
-            (r["geography"], number(r["jobs"]), number(r["pay_per_job"]))
-            for r in csv.DictReader(file)
-        ]
+    found = [
+        (r["geography"], number(r["jobs"]), number(r["pay_per_job"]))
+        for r in script_rows(made.scripts[0].code, language, tmp_path)
+    ]
     places = get(**arguments).places
     expected = [(p.geography, p.jobs, p.pay_per_job) for p in places]
     if "rank_by" not in arguments:

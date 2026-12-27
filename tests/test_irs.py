@@ -1,17 +1,13 @@
 """Offline tests on small files in the layout of the IRS's own."""
 
 import asyncio
-import csv
 import math
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from script_runner import script_rows
 
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
@@ -21,10 +17,6 @@ from unitedstats.irs.constants import FIPS_TO_POSTAL, ITEMS, STATES
 from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
 
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 FIPS = {postal: code for code, postal in FIPS_TO_POSTAL.items()}
 # Written out, not read from ITEMS, so that a wrong code there fails. For tax year 2023
 # the nation's amount in each A column is the one the IRS prints under the label at the
@@ -505,25 +497,8 @@ def same(text, value):
 @pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize("tool, arguments", CASES)
 def test_scripts_match_the_tool(tool, arguments, language, server, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
-    path = tmp_path / "script"
-    path.write_text(code.replace(constants.FILES, server) + SAVE[language])
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
+    rows = script_rows(code.replace(constants.FILES, server), language, tmp_path)
     wanted = flat(run(tool, **arguments))
     assert len(rows) == len(wanted) > 0
     for row, expected in zip(rows, wanted, strict=True):

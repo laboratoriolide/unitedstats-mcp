@@ -1,11 +1,6 @@
 """Offline tests on small copies of the DHS and CBP layouts."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -13,17 +8,13 @@ from urllib.parse import urlsplit
 
 import pytest
 from dhs_files import CLOSED, ENCOUNTERS, FILES, FOLDER, HEADER, PAGES, RESIDENTS, row
+from script_runner import run_script, script_rows
 
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.core.http import Download
 from unitedstats.dhs import constants, countries, encounters, tools, yearbook
 from unitedstats.reproduce.tools import reproduce_code
-
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture(autouse=True)
@@ -238,24 +229,12 @@ def server(served):
     server.shutdown()
 
 
-def run_script(code, language, server, folder):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
+def script(tool, arguments, language, server):
+    """The code, with the agencies' pages at a local address."""
+    code = reproduce_code(tool, arguments, language).scripts[0].code
     for host in ("https://ohss.dhs.gov", "https://www.cbp.gov"):
         code = code.replace(host, server)
-    path = folder / "script"
-    path.write_text(code + SAVE[language])
-    return subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=folder,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
+    return code
 
 
 def flat(result):
@@ -284,14 +263,13 @@ def flat(result):
 @pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize("tool, arguments", CASES)
 def test_scripts_match_the_tool(tool, arguments, language, server, tmp_path):
-    code = reproduce_code(tool, arguments, language).scripts[0].code
-    done = run_script(code, language, server, tmp_path)
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = {
-            (r[0], r[1]): [None if v == "NA" else int(v) for v in r[2:]]
-            for r in list(csv.reader(file))[1:]
-        }
+    code = script(tool, arguments, language, server)
+    rows = {
+        (name, key): [None if n == "NA" else int(n) for n in numbers]
+        for name, key, *numbers in map(
+            dict.values, script_rows(code, language, tmp_path)
+        )
+    }
     if tool == "dhs_get_border_encounters":
         names = {"ECUADOR", "OTHER", "MYANMAR (BURMA)", "CHINA, PEOPLES REPUBLIC OF"}
         arguments = arguments | {
@@ -303,14 +281,15 @@ def test_scripts_match_the_tool(tool, arguments, language, server, tmp_path):
 
 
 @pytest.mark.parametrize("language", ["python", "r"])
-@pytest.mark.parametrize("link", NOT_UNDERSTOOD)
+# A wrong name and a wrong address. The scripts have the patterns of the tool.
+@pytest.mark.parametrize("link", [NOT_UNDERSTOOD[0], NOT_UNDERSTOOD[3]])
 def test_scripts_stop_at_a_link_they_do_not_understand(
     link, language, server, served, tmp_path
 ):
     path = urlsplit(encounters.constants.ENCOUNTERS_PAGE).path
     served[path] = ENCOUNTERS + f'<a href="{link}">x</a>'.encode()
-    code = reproduce_code("dhs_get_border_encounters", {}, language).scripts[0].code
-    done = run_script(code, language, server, tmp_path)
+    code = script("dhs_get_border_encounters", {}, language, server)
+    done = run_script(code, language, tmp_path)
     served[path] = ENCOUNTERS
     assert done.returncode and "Unexpected name or address" in done.stderr
 

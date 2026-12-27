@@ -1,11 +1,6 @@
 """Offline tests on small copies of DHS's tables of refugees, asylum and removals."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -13,6 +8,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from dhs_flow_files import FILE, LINKS, METRICS, OLDER, PAGES, SHEETS, page, workbook
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -22,11 +18,6 @@ from unitedstats.core.http import Download
 from unitedstats.dhs import flow_tables, flow_tools, flows
 from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
-
-SAVE = {
-    "python": '\ndata.write_csv("out.csv")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture(autouse=True)
@@ -334,31 +325,12 @@ CASES = [
 @pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize("tool, arguments", CASES)
 def test_scripts_match_the_tool(tool, arguments, language, server, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
     code = code.replace("https://ohss.dhs.gov", server)
-    path = tmp_path / "script"
-    path.write_text(code + SAVE[language], encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=120,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = {
-            (r["nationality"], r["period"], r["kind"]): int(r["count"])
-            for r in csv.DictReader(file)
-        }
+    rows = {
+        (r["nationality"], r["period"], r["kind"]): int(r["count"])
+        for r in script_rows(code, language, tmp_path)
+    }
     result = getattr(flow_tools, tool)(**arguments)
     found = {
         (name, period, kind): count

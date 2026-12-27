@@ -1,17 +1,13 @@
 """Offline tests on a small file in the layout of FHFA's master file."""
 
 import asyncio
-import csv
 import math
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from script_runner import script_rows
 
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
@@ -24,10 +20,6 @@ HEADER = (
     "index_nsa,index_sa,rstderr,note\n"
 )
 US, STATE, METRO = "USA or Census Division", "State", "MSA"
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 def quarters(start, growth, flavor, level, name, code, kind="traditional", note=""):
@@ -264,26 +256,8 @@ def server():
 @pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize("tool, arguments", CASES)
 def test_scripts_match_the_tool(tool, arguments, language, server, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
-    path = tmp_path / "script"
-    text = code.replace(constants.FILE, server) + SAVE[language]
-    path.write_text(text, encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
+    rows = script_rows(code.replace(constants.FILE, server), language, tmp_path)
     wanted = flat(asyncio.run(getattr(tools, tool)(**arguments)))
     assert len(rows) == len(wanted)
     for row, expected in zip(rows, wanted, strict=True):

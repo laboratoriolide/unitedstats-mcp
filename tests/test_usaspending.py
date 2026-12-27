@@ -1,17 +1,13 @@
 """Offline tests, against a stand-in for the USAspending API (usaspending_api.py)."""
 
 import asyncio
-import csv
 import json
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from script_runner import script_rows
 from usaspending_api import answer
 
 from unitedstats.census.questions import PARTNERS
@@ -20,11 +16,6 @@ from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.reproduce.tools import reproduce_code
 from unitedstats.usaspending import client, places, tools
 from unitedstats.usaspending.constants import API
-
-SAVE = {
-    "python": '\ndata.write_csv("out.csv")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture(autouse=True)
@@ -301,27 +292,11 @@ def server():
     http.shutdown()
 
 
-def script_rows(result, url, folder):
-    language = result.scripts[0].language
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
-    path = folder / "script"
-    path.write_text(result.scripts[0].code.replace(API, url) + SAVE[language])
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=folder,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
+def rows_of(result, url, folder):
+    [script] = result.scripts
+    rows = script_rows(script.code.replace(API, url), script.language, folder)
     assert (folder / f"data/raw/{result.tool}/usaspending.json").exists()
-    with open(folder / "out.csv") as file:
-        return list(csv.DictReader(file))
+    return rows
 
 
 @pytest.mark.parametrize("language", ["python", "r"])
@@ -337,7 +312,7 @@ def script_rows(result, url, folder):
 )
 def test_scripts_match_the_tools(tool, arguments, language, server, tmp_path):
     expected = [r.model_dump() for r in run(tool, **arguments).rows]
-    rows = script_rows(reproduce_code(tool, arguments, language), server, tmp_path)
+    rows = rows_of(reproduce_code(tool, arguments, language), server, tmp_path)
     assert len(rows) == len(expected) > 0
     for row, tool_row in zip(rows, expected, strict=True):
         for name, text in row.items():

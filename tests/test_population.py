@@ -1,16 +1,12 @@
 """Population estimates, run on small copies of the files with a few real figures."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from script_runner import script_rows
 
 from unitedstats.census import constants, population
 from unitedstats.core import cache
@@ -18,10 +14,6 @@ from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.reproduce.tools import reproduce_code
 
 PARTS = list(population.COLUMNS.values())
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 def table(codes, change, years, rows):
@@ -255,25 +247,13 @@ def test_changed_layout_is_an_error(monkeypatch):
     ],
 )
 def test_scripts_match_the_tool(language, arguments, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
-    path = tmp_path / "script"
     code = reproduce_code("census_get_population", arguments, language).scripts[0].code
-    path.write_text(code + SAVE[language], encoding="utf-8")
-    command = [sys.executable if language == "python" else rscript, str(path)]
-    done = subprocess.run(
-        command, check=False, cwd=tmp_path, capture_output=True, text=True, timeout=60
-    )
-    assert done.returncode == 0, done.stderr
     fields = [*population.COLUMNS, "percent_change"]
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        found = [
-            (r["geo_id"], r["geography"], int(r["year"]))
-            + tuple(None if r[f] == "NA" else round(float(r[f]), 4) for f in fields)
-            for r in csv.DictReader(file)
-        ]
+    found = [
+        (r["geo_id"], r["geography"], int(r["year"]))
+        + tuple(None if r[f] == "NA" else round(float(r[f]), 4) for f in fields)
+        for r in script_rows(code, language, tmp_path)
+    ]
     options = {k: v for k, v in arguments.items() if k != "geographies"}
     expected = [
         (p.geo_id, p.geography, o.year, *(getattr(o, f) for f in fields))
