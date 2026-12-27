@@ -68,7 +68,7 @@ SERIES_IDS = (
     "D1 alone (or people, people_percent), by the date of the map. "
     "epa: 'aqi/days_over_100/Houston, TX' or 'aqi/median_aqi/Harris County, Texas', by "
     "year, with a measure of epa_get_air_quality. "
-    "eia, with your own key: 'electricity_price/residential/Texas', "
+    "eia: 'electricity_price/residential/Texas', "
     "'electricity_generation/coal/United States', 'gasoline_price/Florida': a measure of "
     "eia_get_energy, its category if it has them, and a place. "
     "cdc: 'deaths/Texas'; 'death-rate/Suicide'; 'birth-rate/Teen Birth Rates/15-19 "

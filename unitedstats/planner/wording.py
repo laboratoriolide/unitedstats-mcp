@@ -199,7 +199,7 @@ NATURAL_GAS = (
     rf"|\b(?:pays?|paid|expensive|cheap(?:est|er)?|stored?)\b{NEAR}\bnatural gas\b"
 )
 CARBON = r"\bcarbon (?:dioxide )?emissions?\b|\bcarbon dioxide\b|\bco2\b"
-# Said of electricity, these ask for the consumer price index, which needs no key.
+# Said of electricity, these ask for the consumer price index.
 _CPI = r"\bcpi\b|\binflation\b|\bconsumer prices?\b|\bindex\b"
 _MOVED = r"\b(?:gone|went|go|going) (?:up|down)\b|\b(?:ris\w+|rose|rais\w+|increas\w+|fell|fall\w*)\b"
 

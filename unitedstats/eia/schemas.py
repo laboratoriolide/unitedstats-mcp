@@ -4,9 +4,7 @@ from unitedstats.core.models import Provenance
 
 
 class Observation(BaseModel):
-    period: str = Field(
-        description="Such as '2026-10', '2026-Q3' or '2025'. For a week, its day."
-    )
+    period: str = Field(description="Such as '2026-10' or '2025'. For a week, its day.")
     value: float | None = Field(
         description="Null where EIA has no figure or withholds it. It is not zero."
     )
@@ -26,38 +24,12 @@ class EnergyResult(BaseModel):
     units: str
     frequency: str
     series: list[EnergySeries]
+    edition: str = Field(
+        description="The day of EIA's file. Two days if the years are in two files."
+    )
+    preliminary_from: str | None = Field(
+        description="From this period on, EIA calls its figures preliminary."
+    )
     citation: str
-    warnings: list[str]
-    provenance: Provenance
-
-
-class Route(BaseModel):
-    route: str = Field(description="Pass it as `route` to see what it holds.")
-    name: str
-    description: str
-
-
-class Choice(BaseModel):
-    id: str
-    name: str
-
-
-class Column(BaseModel):
-    id: str
-    name: str
-    units: str
-
-
-class RouteResult(BaseModel):
-    route: str
-    name: str
-    description: str
-    routes: list[Route] = Field(description="The parts it is divided into.")
-    columns: list[Column] = Field(description="The figures it has. Empty if divided.")
-    facets: list[Choice] = Field(description="What its figures can be filtered by.")
-    frequencies: list[str]
-    first_period: str | None
-    last_period: str | None
-    page: str = Field(description="Where a person can see its figures, without a key.")
     warnings: list[str]
     provenance: Provenance

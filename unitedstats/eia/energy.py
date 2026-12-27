@@ -8,21 +8,19 @@ from typing import NamedTuple
 
 from unitedstats.core.errors import InvalidInput, NotFound
 from unitedstats.core.models import Provenance
-from unitedstats.eia.client import Answer, Query, ask
+from unitedstats.eia import files
 from unitedstats.eia.constants import (
-    CACHE_SECONDS,
-    DIVISIONS,
     LICENCE,
-    MAX_ROWS,
     MEASURES,
     NATION,
     NOTICE,
     SPANS,
+    STORAGE_REGIONS,
     Frequency,
     Measure,
     MeasureName,
 )
-from unitedstats.eia.parse import read_rows
+from unitedstats.eia.files import File
 from unitedstats.eia.schemas import EnergyResult, EnergySeries, Observation
 from unitedstats.irs.constants import POSTAL
 from unitedstats.irs.constants import STATES as NAMES
@@ -30,11 +28,18 @@ from unitedstats.irs.constants import STATES as NAMES
 ALL_STATES = "all states"
 NATIONS = {"us", "usa", "u.s.", "united states", "national", "nation"}
 PERIOD = re.compile(
-    r"(?P<year>\d{4})(?:-(?P<month>0[1-9]|1[0-2])(?:-(?P<day>\d\d))?|-Q(?P<quarter>[1-4]))?",
+    r"(?P<year>\d{4})(?:-(?P<month>0[1-9]|1[0-2])(?:-(?P<day>\d\d))?)?",
     re.ASCII,
 )
 NO_SALES = (
     "EIA writes a price of 0 where a group had no customers. It is shown as missing."
+)
+
+# Found on 2026-12-26 by adding up the months in EIA's two files.
+MONTHS_DIFFER = (
+    "In some states the months of 2011 to 2022 do not add up to EIA's figure for the "
+    "year: by 1% for all fuels in Ohio, and by up to 5% for one fuel. For a year, ask "
+    "for annual figures."
 )
 
 
@@ -42,36 +47,21 @@ class Request(NamedTuple):
     name: MeasureName
     measure: Measure
     frequency: Frequency
-    # EIA's codes for each place and category, in the order of `measure.facets`.
-    chosen: dict[tuple[str, ...], tuple[str, str | None]]
+    # Where each place and category is in the files.
+    chosen: dict[str, tuple[str, str | None]]
     start: str | None
     end: str | None
     # How many of the newest periods to give, or None if the caller chose the dates.
     newest: int | None
 
     @property
-    def wanted(self) -> dict[str, list[str]]:
-        """The values of each facet."""
-        return {
-            name: list(dict.fromkeys(codes[i] for codes in self.chosen))
-            for i, name in enumerate(self.measure.facets)
-        }
+    def categories(self) -> list[str]:
+        return list(dict.fromkeys(kind for _, kind in self.chosen.values() if kind))
 
     @property
-    def query(self) -> Query:
-        query: Query = {"frequency": self.frequency, "data[]": self.measure.column}
-        query |= {f"facets[{name}][]": v for name, v in self.wanted.items()}
-        query |= {"start": self.start} if self.start else {}
-        query |= {"end": self.end} if self.end else {}
-        return query | {
-            "sort[0][column]": "period",
-            "sort[0][direction]": "desc",
-            "length": str(MAX_ROWS),
-        }
-
-    @property
-    def route(self) -> str:
-        return f"{self.measure.route}/data"
+    def years(self) -> tuple[int, int]:
+        last = int(self.end[:4]) if self.end else datetime.now(UTC).year
+        return int(self.start[:4]) if self.start else self.measure.since, last
 
 
 def _place(text: str, name: MeasureName, measure: Measure) -> list[str]:
@@ -100,18 +90,16 @@ def _known(measure: Measure) -> str:
 
 
 def write(text: str | None, frequency: Frequency, last: bool) -> str | None:
-    """'2025' as the first or last period of that year: '2025-01', '2025-Q4'..."""
+    """'2025' as the first or last period of that year: '2025-01', '2025-12-31'..."""
     if text is None:
         return None
     match = PERIOD.fullmatch(text.strip().upper())
     if not match:
         raise InvalidInput(
-            f"{text[:40]!r} is not a period. Write it like '2025', '2025-Q3', '2025-08' "
-            "or '2025-08-31'."
+            f"{text[:40]!r} is not a period. Write it like '2025', '2025-08' or "
+            "'2025-08-31'."
         )
     year, month = int(match["year"]), int(match["month"] or 0)
-    if match["quarter"]:
-        month = int(match["quarter"]) * 3 - (0 if last else 2)
     month = month or (12 if last else 1)
     try:
         day = date(year, month, int(match["day"] or 1))
@@ -123,7 +111,6 @@ def write(text: str | None, frequency: Frequency, last: bool) -> str | None:
         "daily": f"{day}",
         "weekly": f"{day}",
         "monthly": f"{day:%Y-%m}",
-        "quarterly": f"{year}-Q{(month + 2) // 3}",
         "annual": f"{year}",
     }[frequency]
 
@@ -158,13 +145,10 @@ def resolve(
             )
     elif categories:
         raise InvalidInput(f"{name} has no categories: leave `categories` out.")
-    chosen = {}
+    chosen: dict[str, tuple[str, str | None]] = {}
     for area, kind in product(areas, kinds):
-        codes = {
-            "place": measure.places[area],
-            "category": measure.categories[kind] if kind else "",
-        }
-        key = tuple(facet.format(**codes) for facet in measure.facets.values())
+        code = measure.categories[kind].code if kind else ""
+        key = measure.key.format(place=measure.places[area], category=code)
         chosen[key] = (area, kind)
     first, last = write(start, frequency, False), write(end, frequency, True)
     if first and last and first > last:
@@ -178,50 +162,62 @@ def resolve(
     return Request(name, measure, frequency, chosen, first, last, newest)
 
 
-type Figures = dict[tuple[str, str | None], dict[str, float | None]]
+class Found(NamedTuple):
+    # By place and category, from old to new.
+    figures: dict[tuple[str, str | None], dict[str, float | None]]
+    files: list[File]
+    preliminary_from: str | None
+    # Whether a price of 0 was read as missing.
+    no_sales: bool
 
 
-async def fetch(request: Request) -> tuple[Figures, str, bool, Answer]:
-    """The figures from old to new, EIA's unit, and whether a price of 0 was dropped."""
+async def fetch(request: Request) -> Found:
     measure = request.measure
-    answer = await ask(request.route, request.query, CACHE_SECONDS)
-    found, units = read_rows(
-        answer.response, request.wanted, measure.column, request.frequency, answer.url
+    found = await files.load(
+        measure, request.frequency, request.categories, *request.years
     )
-    figures: Figures = {}
-    empty = False
+    figures = {}
+    no_sales = False
     for key, label in request.chosen.items():
+        periods: dict[str, float | None] = {}
+        for file in found:
+            periods |= file.contents.figures.get(key, {})
         periods = {
-            period: value
-            for period, value in sorted(found.get(key, {}).items())
+            period: periods[period]
+            for period in sorted(periods)
             if (request.start or "") <= period <= (request.end or "9")
         }
-        if request.name == "electricity_price" and 0 in periods.values():
-            empty = True
-            periods = {p: v or None for p, v in periods.items()}
+        if request.name == "electricity_price":
+            no_sales = no_sales or 0 in periods.values()
+            # The national price has six decimals more than EIA publishes elsewhere.
+            periods = {p: round(v, 2) if v else None for p, v in periods.items()}
+        elif measure.scale != 1:
+            periods = {
+                p: None if v is None else round(v / measure.scale, 3)
+                for p, v in periods.items()
+            }
+        while periods and periods[last := max(periods)] is None:
+            # A file has a row for a date as soon as one of its series does.
+            del periods[last]
         figures[label] = periods
-    return figures, units, empty, answer
+    starts = [f.contents.preliminary_from for f in found if f.contents.preliminary_from]
+    return Found(figures, found, min(starts, default=None), no_sales)
 
 
-def is_known(units: str, measure: Measure) -> bool:
-    return " ".join(units.lower().split()) in measure.written
-
-
-def provenance(answer: Answer) -> Provenance:
+def provenance(found: Found) -> Provenance:
     return Provenance(
-        source="eia-api",
-        url=answer.url,
-        queried_at=answer.retrieved_at,
-        cached=answer.cached,
-        limits="The address works with a key of your own added to it, as api_key.",
+        source="eia-files",
+        url=" ".join(dict.fromkeys(file.url for file in found.files)),
+        queried_at=min(file.retrieved_at for file in found.files),
+        cached=all(file.cached for file in found.files),
         licence=LICENCE,
         notice=NOTICE,
     )
 
 
 async def get_energy(request: Request) -> EnergyResult:
-    figures, units, empty, answer = await fetch(request)
-    measure = request.measure
+    found = await fetch(request)
+    measure, figures = request.measure, found.figures
     if not any(figures.values()):
         raise NotFound(
             f"EIA has no {request.frequency} {request.name} for these places and dates. "
@@ -234,16 +230,32 @@ async def get_energy(request: Request) -> EnergyResult:
             label: {p: v for p, v in periods.items() if p in kept}
             for label, periods in figures.items()
         }
+    periods = {p for each in figures.values() for p in each}
     warnings = list(measure.notes)
     if absent := [
-        ", ".join(filter(None, label))
-        for label, periods in figures.items()
-        if not periods
+        ", ".join(filter(None, label)) for label, each in figures.items() if not each
     ]:
         warnings.append(f"EIA has no figures in these dates for: {'; '.join(absent)}.")
-    if empty:
+    if found.no_sales:
         warnings.append(NO_SALES)
-    states = {area for area, _ in request.chosen.values()} & POSTAL.keys()
+    preliminary = found.preliminary_from
+    if preliminary and preliminary > max(periods):
+        preliminary = None
+    if preliminary:
+        warnings.append(
+            f"Figures from {preliminary} on are preliminary estimates from a sample, "
+            "until EIA publishes the final ones for the whole year."
+        )
+    if (change := measure.change) and int(min(periods)[:4]) < change.year:
+        warnings.append(change.text)
+    if (
+        measure.layout == "generation"
+        and request.frequency == "monthly"
+        and any("2011" <= period < "2023" for period in periods)
+    ):
+        warnings.append(MONTHS_DIFFER)
+    areas = {area for area, _ in request.chosen.values()}
+    states = areas & POSTAL.keys()
     if (
         len(states) > 1
         and states == measure.places.keys() & POSTAL.keys() < POSTAL.keys()
@@ -252,38 +264,31 @@ async def get_energy(request: Request) -> EnergyResult:
             f"EIA has this for {len(states)} states only. Do not call one of them the "
             "first or last of the country without saying so."
         )
-    known = is_known(units, measure)
-    if not known:
-        warnings.append(
-            f"EIA gives the unit as {units!r}, not {measure.units!r} as this server "
-            "expected. Check it before using the figures."
-        )
-    areas = {area for area, _ in request.chosen.values()}
-    if areas & DIVISIONS.keys() and measure.route.startswith("electricity"):
-        warnings.append("The regions are the divisions of the Census Bureau.")
-    elif areas - POSTAL.keys() - NATION.keys() and measure.route == "petroleum/pri/gnd":
+    if areas - POSTAL.keys() - NATION.keys() and measure.places is not STORAGE_REGIONS:
         warnings.append(
             "The regions are those of the petroleum market, called PADDs. New England is "
             "the only one that is also a Census division."
         )
+    edition = ", ".join(sorted({file.edition for file in found.files}))
+    source = provenance(found)
     return EnergyResult(
         measure=request.name,
         title=measure.title,
-        units=measure.units if known else units,
+        units=measure.units,
         frequency=request.frequency,
         series=[
             EnergySeries(
                 place=area,
                 category=kind,
-                observations=[
-                    Observation(period=p, value=v) for p, v in periods.items()
-                ],
+                observations=[Observation(period=p, value=v) for p, v in each.items()],
             )
-            for (area, kind), periods in figures.items()
-            if periods
+            for (area, kind), each in figures.items()
+            if each
         ],
+        edition=edition,
+        preliminary_from=preliminary,
         citation=f"U.S. Energy Information Administration, {measure.title}, "
-        f"{answer.url}, retrieved {answer.retrieved_at:%Y-%m-%d}.",
+        f"file of {edition}, {source.url}, retrieved {source.queried_at:%Y-%m-%d}.",
         warnings=warnings,
-        provenance=provenance(answer),
+        provenance=source,
     )

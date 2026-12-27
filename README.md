@@ -8,7 +8,7 @@ UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research
 
 ## Status
 
-Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, and crime victimization from the Bureau of Justice Statistics (BJS). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
+Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
 
 ## Tools
 
@@ -103,8 +103,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `bjs_get_victimization` | Returns how common each kind of crime is, violent and property, with margins of error, or the share reported to police |
 | `bjs_get_violent_crime_trend` | Returns the rate of violent crime each year from 1993 to 2024 |
 | `bjs_get_victimization_by_group` | Returns rates of violent crime by sex, race, age, income, marital status or type of area of the victim |
-| `eia_get_energy` | Returns electricity prices, sales and generation, gasoline, diesel, oil and natural gas prices, oil production, stocks, gas storage or carbon dioxide emissions, for the nation, states or regions. [Needs your own key](#energy-with-your-own-key) |
-| `eia_search_routes` | Finds what else the Energy Information Administration publishes. [Needs your own key](#energy-with-your-own-key) |
+| `eia_get_energy` | Returns electricity prices, sales and generation, gasoline, diesel, oil and natural gas prices, oil production, stocks, gas storage or carbon dioxide emissions, for the nation, states or regions. |
 | `noaa_get_climate` | Returns temperature or precipitation for the US, states or counties, with the normal, the departure and the rank |
 | `noaa_rank_places` | Ranks states or counties by temperature or precipitation, and counts records |
 | `usdm_get_drought` | Returns how much of the US, a state or a county is in drought, by level, week by week or in the worst week of each year |
@@ -202,7 +201,6 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `BLS_API_KEY` | none | A free BLS key, for 500 queries a day in place of 25. Applies to local use too |
 | `CENSUS_API_KEY` | none | Local use only: your own free Census key. It turns on [`census_get_api_data`](#any-census-dataset-with-your-own-key) |
 | `BEA_API_KEY` | none | Your own free BEA key. It turns on the [`bea_` tools](#gdp-and-income-with-a-bea-key). A web server may hold it too, and then all its callers share it |
-| `EIA_API_KEY` | none | Local use only: your own free key from the Energy Information Administration. It turns on [the energy tools](#energy-with-your-own-key) |
 | `DATA_GOV_API_KEY` | none | Local use only: your own free key of api.data.gov. It turns on [`fbi_get_reported_crime` and `fbi_search_agencies`](#crimes-reported-to-police-with-your-own-key) |
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
@@ -480,44 +478,33 @@ The `ncua_` tools read the [quarterly Call Report files](https://ncua.gov/analys
 - The archive below does not keep H.15, because market rates are not revised.
 - The Board's information is in the [public domain](https://www.federalreserve.gov/disclaimer.htm) and it asks to be cited as the source.
 
-## Energy, with your own key
+## Energy
 
-The [API](https://www.eia.gov/opendata/documentation.php) of the Energy Information Administration (EIA) asks for a key. It is free and belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
+`eia_get_energy` reads the open files of the Energy Information Administration (EIA). They need no key, and EIA lets programs [read them](https://www.eia.gov/robots.txt).
 
-1. Ask for a key at <https://www.eia.gov/opendata/register.php>. EIA sends it by email.
-2. Set it as `EIA_API_KEY` in the settings of your AI program, and restart the server.
-
-`eia_get_energy` then reads these figures, and `eia_search_routes` lists what else EIA has:
-
-| Measure | Reach | Units |
-|---|---|---|
-| Electricity prices and sales, by kind of customer | Nation, Census divisions and states, by month, quarter or year from 2001 | Cents per kilowatthour, million kilowatthours |
-| Net generation of electricity, by fuel | The same | Thousand megawatthours |
-| Regular gasoline | Nation, regions, nine states and ten cities, by week, month or year | Dollars per gallon |
-| Diesel | Nation, regions and California, by week, month or year | Dollars per gallon |
-| Crude oil: WTI and Brent | Spot prices by day, week, month or year | Dollars per barrel |
-| Crude oil production | Nation, producing states and the Gulf, by month or year | Thousand barrels per day |
-| Crude oil stocks | Nation, by week | Thousand barrels |
-| Natural gas prices, by kind of customer | Nation and states, by month or year | Dollars per thousand cubic feet |
-| Natural gas at the Henry Hub | Spot prices by day, week, month or year | Dollars per million Btu |
-| Natural gas in storage | 48 states and five regions, by week | Billion cubic feet |
-| Carbon dioxide from energy, total and per person | Nation and states, by year from 1960 | Million metric tons, metric tons |
+| Measure | Reach | Units | File |
+|---|---|---|---|
+| Electricity prices and sales, by kind of customer | Nation and states, by month or year from 1990 | Cents per kilowatthour, million kilowatthours | [State electricity data](https://www.eia.gov/electricity/data/state/) |
+| Net generation of electricity, by fuel | Nation and states, by year from 1990 or by month from 2001 | Thousand megawatthours | The same page |
+| Regular gasoline | Nation, regions, nine states and ten cities, by week, month or year | Dollars per gallon | [Petroleum tables](https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm) |
+| Diesel | Nation, regions and California, by week, month or year | Dollars per gallon | The same |
+| Crude oil: WTI and Brent | Spot prices by day, week, month or year | Dollars per barrel | [Spot prices](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm) |
+| Crude oil production | Nation, producing states and the Gulf, by month or year | Thousand barrels per day | [Production](https://www.eia.gov/dnav/pet/pet_crd_crpdn_adc_mbblpd_m.htm) |
+| Crude oil stocks | Nation, by week | Thousand barrels | [Weekly stocks](https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm) |
+| Natural gas prices, by kind of customer | Nation and states, by month or year | Dollars per thousand cubic feet | [Prices by state](https://www.eia.gov/dnav/ng/ng_pri_sum_a_epg0_prs_dmcf_m.htm) |
+| Natural gas at the Henry Hub | Spot prices by day, week, month or year | Dollars per million Btu | [Henry Hub](https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm) |
+| Natural gas in storage | 48 states and five regions, by week | Billion cubic feet | [Weekly storage](https://www.eia.gov/dnav/ng/ng_stor_wkly_s1_w.htm) |
+| Carbon dioxide from energy, total, by fuel or sector, and per person | Nation and states, by year from 1960 | Million metric tons, metric tons | [State emissions](https://www.eia.gov/environment/emissions/state/) |
 
 - The price of electricity is the revenue of utilities divided by their sales. It is not the rate of a plan. EIA writes 0 where a group had no customers, and the tool shows it as missing.
-- Net generation is what a place makes, not what it uses. The total leaves out small-scale solar, which has a category of its own.
-- Monthly electricity figures of the newest year are preliminary.
-- For the national monthly price of gasoline and diesel, `bts_get_transport` needs no key. For how much energy prices rose for consumers, use the Consumer Price Index.
-- Not covered: forecasts, coal, imports and exports, hourly electricity, single power plants, carbon dioxide from natural gas alone, and greenhouse gases other than carbon dioxide.
+- Until 2002 EIA had a kind of electricity customer called Other, and none for transportation. The tool leaves Other out and says so for those years.
+- Net generation is what a place makes, not what it uses. The total leaves out small-scale solar, such as panels on roofs.
+- Monthly electricity figures of the newest year are preliminary, and `preliminary_from` says from which month. The months of 2011 to 2022 do not add up to EIA's figure for the year in some states, so ask for annual figures for a year.
+- Each result gives the day of EIA's file in `edition`. Files are kept for an hour. Generation by month comes from a file of 20 MB, with at most ten years in one call.
+- `bts_get_transport` has the national monthly price of gasoline and diesel too. For how much energy prices rose for consumers, use the Consumer Price Index.
+- Not covered: Census divisions, quarters, small-scale solar, forecasts, coal, imports and exports, hourly electricity, single power plants, and greenhouse gases other than carbon dioxide. A person can find most of them in [EIA's data browser](https://www.eia.gov/opendata/browser).
 
-`reproduce_code` writes scripts that read the key from `EIA_API_KEY` and never contain it. The key is never in a result, an error or a log, and a web server refuses to start with one. EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse.php), and it asks to be named with the date. UnitedStats uses EIA's API and is not endorsed by EIA.
-
-**Not verified without a key.** Nobody has run these tools against EIA's API yet. The routes, codes and units come from its documentation and its open bulk files. `scripts/live_check_eia.py` checks them with your key. Until then, these points are open:
-
-- The names of the filters and columns, except those of electricity prices and sales, which EIA documents with examples.
-- That the codes of petroleum and natural gas series are those of the bulk files without their prefix and suffix.
-- The names of the frequencies: EIA's documentation writes both `annual` and `yearly`.
-- How the API spells each unit. If it is another one, the result shows it with a warning.
-- What the API answers when it refuses a key.
+EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse.php), and it asks to be named with the date.
 
 ## Checking an answer
 
@@ -541,7 +528,7 @@ The [API](https://www.eia.gov/opendata/documentation.php) of the Energy Informat
 | `phillyfed` | `payrolls/2026-11`, payroll jobs as the report published in that month gave them; `gdp-growth/2026-11`, GDP growth as it stood in the middle of that month |
 | `fna` | `snap/persons/Texas`, `snap/benefits/United States`, `snap-costs/total_costs` |
 | `bts` | `traffic_deaths`, `gasoline_price` and the other series of the tool; `air_passengers-adjusted` if seasonally adjusted |
-| `eia` | With your own key: `electricity_price/residential/Texas`, `electricity_generation/coal/United States`, `gasoline_price/Florida`: a measure, its category if it has them, and a place |
+| `eia` | `electricity_price/residential/Texas`, `electricity_generation/coal/United States`, `gasoline_price/Florida`: a measure, its category if it has them, and a place |
 | `usdm` | `area_percent/D1/Texas` for D1 or worse, `area_percent/D1-only/Texas` for D1 alone, `people/D1/US`, by the date of the map |
 | `hmda` | `originated/Texas`, `denial_rate/United States`, `denial_rate/race/Asian/Texas` |
 | `epa` | `aqi/days_over_100/Houston, TX`, `aqi/median_aqi/Harris County, Texas` |

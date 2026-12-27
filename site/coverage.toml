@@ -28,6 +28,7 @@ banks = { en = "Interest rates and banks", es = "Tasas de interés y bancos" }
 trade = { en = "Trade, industry and stores", es = "Comercio e industria" }
 safety = { en = "Schools and crime", es = "Escuelas y delitos" }
 transport = { en = "Transport", es = "Transporte" }
+energy = { en = "Energy", es = "Energía" }
 nature = { en = "Weather, air and disasters", es = "Clima, aire y desastres" }
 work = { en = "Working with the figures", es = "Trabajar con las cifras" }
 
@@ -562,6 +563,66 @@ es = "Precios de la gasolina y el diésel"
 ask_en = "What is the price of gasoline?"
 ask_es = "¿A cuánto está el precio de la gasolina?"
 nation = "FUEL"
+
+# Energy
+
+["Gasoline and diesel prices by region, state or city, or by week"]
+subject = "energy"
+es = "Precios de la gasolina y el diésel por región, estado o ciudad, o por semana"
+ask_en = "What is the price of gasoline in Florida?"
+ask_es = "¿Cuál es el precio de la gasolina en Florida?"
+nation = 1990
+region = "series"
+state = "series"
+city = "series"
+note_en = "Gasoline for nine states and ten cities; diesel for regions and California."
+note_es = "Gasolina para nueve estados y diez ciudades; diésel para regiones y California."
+
+["Electricity prices by state and kind of customer"]
+subject = "energy"
+es = "Precios de la electricidad por estado y tipo de cliente"
+words = "luz"
+ask_en = "How much does electricity cost in Texas?"
+ask_es = "¿Cuánto cuesta la electricidad en Texas?"
+nation = 1990
+state = 1990
+
+["How electricity is generated: coal, gas, nuclear, wind, solar"]
+subject = "energy"
+es = "Cómo se genera la electricidad: carbón, gas, nuclear, viento, sol"
+words = "renewable energía renovable eólica"
+ask_en = "How is electricity generated in Ohio?"
+ask_es = "¿Cómo se genera la electricidad en Ohio?"
+nation = 1990
+state = 1990
+
+["Crude oil: prices, production and stocks"]
+subject = "energy"
+es = "Petróleo crudo: precios, producción y existencias"
+words = "WTI Brent"
+ask_en = "What is the price of a barrel of oil?"
+ask_es = "¿A cuánto está el barril de petróleo?"
+nation = 1900
+state = "series"
+note_en = "Production by state; prices and stocks for the country only."
+note_es = "Producción por estado; precios y existencias solo para el país."
+
+["Natural gas: prices and storage"]
+subject = "energy"
+es = "Gas natural: precios y almacenamiento"
+ask_en = "What is the price of natural gas?"
+ask_es = "¿Cuál es el precio del gas natural?"
+nation = 1967
+state = 1967
+
+["Carbon dioxide emissions from energy, by state"]
+subject = "energy"
+es = "Emisiones de dióxido de carbono de la energía, por estado"
+words = "CO2 climate change cambio climático"
+ask_en = "How much carbon dioxide does Texas emit?"
+ask_es = "¿Cuántas emisiones de dióxido de carbono tiene Texas?"
+nation = 1960
+state = 1960
 
 # Weather, air and disasters
 

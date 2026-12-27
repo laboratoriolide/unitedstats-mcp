@@ -1,19 +1,19 @@
-"""Call EIA's API for real with your own key, in EIA_API_KEY, and never print it.
+"""Read EIA's open files for real: every measure, at every frequency.
 
-Every measure must answer in the unit this server expects, and figures that no longer
-change must be those EIA publishes on other pages, read on 2026-12-26:
+Figures that no longer change must be those EIA publishes on other pages, read on
+2026-12-26:
 
 - https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_1_01
 - https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm
 - https://www.eia.gov/dnav/ng/ng_stor_wkly_s1_w.htm
 - https://www.eia.gov/state/seds/sep_sum/html/xls/CO2_total.xlsx
 
-Without a key it says so and stops. Exits with an error if anything differs.
+The scripts of reproduce_code must give the same figures. Exits with an error if anything
+differs.
 """
 
 import asyncio
 import csv
-import os
 import subprocess
 import sys
 import tempfile
@@ -21,11 +21,9 @@ from pathlib import Path
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
-from unitedstats.core import keys
 from unitedstats.core.errors import NotFound, UpstreamError, UpstreamUnavailable
-from unitedstats.eia.constants import KEY, MEASURES
+from unitedstats.eia.constants import MEASURES
 from unitedstats.eia.energy import get_energy, resolve
-from unitedstats.eia.routes import search_routes
 from unitedstats.reproduce.tools import reproduce_code
 
 SAVE = {
@@ -51,7 +49,7 @@ problems: list[str] = []
 
 
 def check(label: str, got: object, expected: object = True) -> None:
-    text = keys.hide(f"{label}: got {got}, expected {expected}")
+    text = f"{label}: got {got}, expected {expected}"
     print("ok  " if got == expected else "FAIL", text)
     if got != expected:
         problems.append(text)
@@ -68,7 +66,6 @@ async def check_measures() -> None:
             except FAILURES as exc:
                 check(f"{name} {frequency}", str(exc), "figures")
                 continue
-            check(f"{name} {frequency}, unit", result.units, measure.units)
             have = {series.category for series in result.series}
             missing = set(measure.categories) - have
             check(f"{name} {frequency}, categories without figures", missing, set())
@@ -89,13 +86,7 @@ async def check_published() -> None:
         check(f"{name} {place} {period}: {value} is {expected}", near)
 
 
-async def check_other_tools() -> None:
-    top = await search_routes("crude oil stocks", "")
-    check("routes found", bool(top.routes))
-    inside = await search_routes(None, "electricity/retail-sales")
-    check(
-        "columns of retail-sales", {"price", "sales"} <= {c.id for c in inside.columns}
-    )
+async def check_check_answer() -> None:
     found = await check_answer(
         "How much carbon dioxide did Texas emit in 2024?",
         [
@@ -130,15 +121,13 @@ def check_scripts() -> None:
             )
             check(f"{language} script", done.returncode, 0)
             if done.returncode:
-                print(keys.hide(done.stderr.decode("utf-8", "replace")))
+                print(done.stderr.decode("utf-8", "replace"))
                 continue
             with open(Path(folder) / "out.csv", encoding="utf-8") as file:
                 rows[language] = [
                     (r["place"], r["period"], float(r["value"]))
                     for r in csv.DictReader(file)
                 ]
-            raw = (Path(folder) / "data/raw/electricity_price.json").read_text("utf-8")
-            check(f"{language}: no key in the raw file", keys.get(KEY) in raw, False)
     check("the scripts agree", rows.get("python"), rows.get("r"))
     check("rows of the scripts", len(rows.get("python", [])), 4)
 
@@ -146,14 +135,9 @@ def check_scripts() -> None:
 async def main() -> None:
     await check_measures()
     await check_published()
-    await check_other_tools()
+    await check_check_answer()
 
 
-held = keys.read(os.environ)
-if KEY not in held:
-    print(f"::warning::Nothing was checked: {KEY} is not set. This needs your own key.")
-    sys.exit(0)
-keys.hold({KEY: held[KEY]})
 asyncio.run(main())
 check_scripts()
 if problems:

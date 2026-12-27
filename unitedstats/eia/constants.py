@@ -1,30 +1,27 @@
-"""What the server reads from EIA's API, and how EIA writes it.
+"""What the server reads from EIA's open files, which need no key.
 
-The codes and units were read on 2026-12-26 in EIA's bulk files, which hold the same
-series (https://www.eia.gov/opendata/bulk/manifest.txt), and the routes in its list of
-them (https://www.eia.gov/opendata/eia-api-swagger.zip). EIA's API asks for a personal
-key, so its answers were not seen: README.md lists what that leaves open.
+EIA lets programs read them: https://www.eia.gov/robots.txt allows all but a few folders
+(its archives, reports and tests), and none of these files is in one. They are in the
+public domain: https://www.eia.gov/about/copyrights_reuse.php (both read 2026-12-26).
 """
 
 from typing import Literal, NamedTuple
 
 from unitedstats.irs.constants import POSTAL
 
-API = "https://api.eia.gov/v2"
-# The person's own key, from `core/keys.py`.
-KEY = "EIA_API_KEY"
-# Most rows in an answer: https://www.eia.gov/opendata/documentation.php
-MAX_ROWS = 5000
+SITE = "https://www.eia.gov"
+# It links the workbooks on electricity, whose names hold the years they cover.
+ELECTRICITY = f"{SITE}/electricity/data/state/"
 CACHE_SECONDS = 60 * 60
-ROUTES_SECONDS = 24 * 60 * 60
+# How long a file itself is kept, for a call that needs another part of it.
+FILE_SECONDS = 10 * 60
+# Each year of monthly generation is a large sheet, read in a second or more.
+MAX_GENERATION_YEARS = 10
 
 LICENCE = "Public domain: https://www.eia.gov/about/copyrights_reuse.php"
-NOTICE = (
-    "Source: U.S. Energy Information Administration (EIA). UnitedStats uses EIA's API "
-    "and is not endorsed by EIA."
-)
+NOTICE = "Source: U.S. Energy Information Administration (EIA)."
 
-Frequency = Literal["daily", "weekly", "monthly", "quarterly", "annual"]
+Frequency = Literal["daily", "weekly", "monthly", "annual"]
 MeasureName = Literal[
     "electricity_price",
     "electricity_sales",
@@ -52,20 +49,13 @@ class Span(NamedTuple):
 SPANS: dict[Frequency, Span] = {
     "daily": Span(10, 45),
     "weekly": Span(13, 150),
-    "monthly": Span(13, 760),
-    "quarterly": Span(8, 1100),
-    "annual": Span(5, 3300),
+    # The slowest files come out four months later.
+    "monthly": Span(13, 540),
+    "annual": Span(5, 2600),
 }
 
 NATION = {"United States": "US"}
 STATES = NATION | POSTAL
-# Census divisions, as EIA groups states for electricity.
-DIVISIONS = {
-    "New England": "NEW", "Middle Atlantic": "MAT", "East North Central": "ENC",
-    "West North Central": "WNC", "South Atlantic": "SAT", "East South Central": "ESC",
-    "West South Central": "WSC", "Mountain": "MTN", "Pacific Contiguous": "PCC",
-    "Pacific Noncontiguous": "PCN",
-}  # fmt: skip
 # Regions of the petroleum market (PADDs), as EIA groups states for fuel.
 PADDS = {
     "United States": "NUS", "East Coast": "R10", "New England": "R1X",
@@ -96,47 +86,75 @@ STORAGE_REGIONS = {
     "Mountain": "R34", "Pacific": "R35",
 }  # fmt: skip
 
+
+class Category(NamedTuple):
+    # What stands for it inside the file, and in the file's name if it has its own.
+    code: str
+    file: str = ""
+
+
 CUSTOMERS = {
-    "all": "ALL", "residential": "RES", "commercial": "COM", "industrial": "IND",
-    "transportation": "TRA",
+    kind: Category(code)
+    for kind, code in {
+        "all": "TOTAL", "residential": "RESIDENTIAL", "commercial": "COMMERCIAL",
+        "industrial": "INDUSTRIAL", "transportation": "TRANSPORTATION",
+    }.items()
 }  # fmt: skip
 FUELS = {
-    "all": "ALL", "coal": "COW", "natural_gas": "NG", "nuclear": "NUC",
-    "wind": "WND", "solar": "SUN", "hydro": "HYC", "geothermal": "GEO", "wood": "WWW",
-    "other_biomass": "WAS", "petroleum_liquids": "PEL", "petroleum_coke": "PC",
-    "small_scale_solar": "DPV",
+    kind: Category(code)
+    for kind, code in {
+        "all": "Total", "coal": "Coal", "natural_gas": "Natural Gas",
+        "nuclear": "Nuclear", "wind": "Wind", "solar": "Solar Thermal and Photovoltaic",
+        "hydro": "Hydroelectric Conventional", "geothermal": "Geothermal",
+        "wood": "Wood and Wood Derived Fuels", "other_biomass": "Other Biomass",
+        "petroleum": "Petroleum", "other_gases": "Other Gases",
+        "pumped_storage": "Pumped Storage", "other": "Other",
+    }.items()
 }  # fmt: skip
 EMITTERS = {
-    "all": "TETCE", "coal": "CLTCE", "petroleum": "PMTCE", "residential": "TERCE",
-    "commercial": "TECCE", "industrial": "TEICE", "transportation": "TEACE",
-    "electric_power": "TEEIE",
-}  # fmt: skip
+    "all": Category("Total", "source"),
+    "coal": Category("Coal", "source"),
+    "natural_gas": Category("Natural gas", "source"),
+    "petroleum": Category("Petroleum", "source"),
+    "residential": Category("Residential", "sector"),
+    "commercial": Category("Commercial", "sector"),
+    "industrial": Category("Industrial", "sector"),
+    "transportation": Category("Transportation", "sector"),
+    "electric_power": Category("Electric power", "sector"),
+}
+
+
+class Change(NamedTuple):
+    """What figures before a year count in another way."""
+
+    year: int
+    text: str
 
 
 class Measure(NamedTuple):
     title: str
-    # In words, and then as EIA may write them, in small letters.
     units: str
-    written: tuple[str, ...]
-    route: str
-    # EIA's facets, with the place and the category still to fill in.
-    facets: dict[str, str]
+    # How its file is laid out: see read.py.
+    layout: Literal["series", "sales", "generation", "emissions"]
+    # Its address, with the letter of the frequency or the category to fill in.
+    file: str
+    # Where a figure is in the file, with the place and the category to fill in.
+    key: str
     places: dict[str, str]
     # The first frequency is the usual one.
     frequencies: tuple[Frequency, ...]
-    # The first year EIA has.
+    # The first year the file has.
     since: int
     notes: tuple[str, ...]
-    # What each code stands for. The first ones are given when none is asked for.
-    categories: dict[str, str] = {}  # noqa: RUF012
+    # The first ones are given when none is asked for.
+    categories: dict[str, Category] = {}  # noqa: RUF012
     usual: tuple[str, ...] = ()
-    column: str = "value"
+    # The unit as the file writes it, and how many of them are one of ours.
+    written: str = ""
+    scale: int = 1
+    change: Change | None = None
 
 
-PRELIMINARY = (
-    "Monthly and quarterly figures of the newest year are preliminary estimates from a "
-    "sample, until EIA publishes the final ones for the whole year."
-)
 AVERAGE_PRICE = (
     "The price is the revenue of the utilities divided by their sales, so it holds "
     "fixed charges too. It is not the rate of any plan."
@@ -147,97 +165,102 @@ AT_THE_PUMP = (
 )
 NOT_REAL = "Prices are in dollars of each date, not adjusted for inflation."
 
-DOLLARS_A_GALLON = ("dollars per gallon", "$/gal")
-DOLLARS_A_BARREL = ("dollars per barrel", "$/bbl")
+SECTORS = Change(
+    2003,
+    "Until 2002 EIA had a kind of customer called Other, which this tool leaves out, and "
+    "none for transportation. Compare kinds of customers across that year with care.",
+)
+
+EMISSIONS = f"{SITE}/state/seds/sep_sum/html/xls/CO2_{{file}}.xlsx"
 
 MEASURES: dict[MeasureName, Measure] = {
     "electricity_price": Measure(
         "Average retail price of electricity",
         "cents per kilowatthour",
-        ("cents per kilowatthour",),
-        "electricity/retail-sales",
-        {"stateid": "{place}", "sectorid": "{category}"},
-        STATES | DIVISIONS,
-        ("monthly", "quarterly", "annual"),
-        2001,
-        (AVERAGE_PRICE, PRELIMINARY),
+        "sales",
+        ELECTRICITY,
+        "{place}/{category}/Price",
+        STATES,
+        ("monthly", "annual"),
+        1990,
+        (AVERAGE_PRICE,),
         CUSTOMERS,
         ("residential",),
-        "price",
+        written="Cents/kWh",
+        change=SECTORS,
     ),
     "electricity_sales": Measure(
         "Retail sales of electricity",
         "million kilowatthours",
-        ("million kilowatthours", "million kilowatt hours"),
-        "electricity/retail-sales",
-        {"stateid": "{place}", "sectorid": "{category}"},
-        STATES | DIVISIONS,
-        ("monthly", "quarterly", "annual"),
-        2001,
+        "sales",
+        ELECTRICITY,
+        "{place}/{category}/Sales",
+        STATES,
+        ("monthly", "annual"),
+        1990,
         (
             (
                 "Sales are what customers of utilities used. They differ from net "
                 "generation, which also covers losses and trade in electricity."
             ),
-            PRELIMINARY,
         ),
         CUSTOMERS,
         ("all",),
-        "sales",
+        written="Megawatthours",
+        scale=1000,
+        change=SECTORS,
     ),
     "electricity_generation": Measure(
         "Net generation of electricity",
         "thousand megawatthours",
-        ("thousand megawatthours", "thousand megawatt hours"),
-        "electricity/electric-power-operational-data",
-        # 99 is every kind of producer.
-        {"location": "{place}", "fueltypeid": "{category}", "sectorid": "99"},
-        STATES | DIVISIONS,
-        ("monthly", "quarterly", "annual"),
-        2001,
+        "generation",
+        ELECTRICITY,
+        "{place}/{category}",
+        STATES,
+        ("monthly", "annual"),
+        1990,
         (
             (
                 "Net generation leaves out what power plants use themselves. It is what "
                 "a place makes, not what it uses: states trade electricity."
             ),
-            (
-                "'all' and 'solar' leave out small-scale solar, such as panels on "
-                "roofs. 'small_scale_solar' has EIA's estimate of it."
-            ),
-            PRELIMINARY,
+            "'all' and 'solar' leave out small-scale solar, such as panels on roofs.",
         ),
         FUELS,
         ("all", "coal", "natural_gas", "nuclear", "wind", "solar", "hydro"),
-        "generation",
+        written="(Megawatthours)",
+        scale=1000,
     ),
     "gasoline_price": Measure(
         "Retail price of regular gasoline, all formulations",
         "dollars per gallon, taxes included",
-        DOLLARS_A_GALLON,
-        "petroleum/pri/gnd",
-        {"series": "EMM_EPMR_PTE_{place}_DPG"},
+        "series",
+        f"{SITE}/dnav/pet/xls/PET_PRI_GND_A_EPMR_PTE_DPGAL_{{frequency}}.xls",
+        "EMM_EPMR_PTE_{place}_DPG",
         PUMPS,
         ("weekly", "monthly", "annual"),
         1990,
         (AT_THE_PUMP, NOT_REAL),
+        written="(Dollars per Gallon)",
     ),
     "diesel_price": Measure(
         "Retail price of on-highway diesel",
         "dollars per gallon, taxes included",
-        DOLLARS_A_GALLON,
-        "petroleum/pri/gnd",
-        {"series": "EMD_EPD2D_PTE_{place}_DPG"},
+        "series",
+        f"{SITE}/dnav/pet/xls/PET_PRI_GND_A_EPD2D_PTE_DPGAL_{{frequency}}.xls",
+        "EMD_EPD2D_PTE_{place}_DPG",
         PADDS,
         ("weekly", "monthly", "annual"),
         1994,
         (AT_THE_PUMP, NOT_REAL),
+        written="(Dollars per Gallon)",
     ),
     "crude_oil_price": Measure(
         "Spot price of crude oil",
         "dollars per barrel",
-        DOLLARS_A_BARREL,
-        "petroleum/pri/spt",
-        {"series": "{category}"},
+        "series",
+        f"{SITE}/dnav/pet/xls/PET_PRI_SPT_S1_{{frequency}}.xls",
+        "{category}",
         NATION,
         ("monthly", "daily", "weekly", "annual"),
         1986,
@@ -245,42 +268,45 @@ MEASURES: dict[MeasureName, Measure] = {
             "WTI is the price at Cushing, Oklahoma, and Brent the one in Europe.",
             NOT_REAL,
         ),
-        {"wti": "RWTC", "brent": "RBRTE"},
+        {"wti": Category("RWTC"), "brent": Category("RBRTE")},
         ("wti", "brent"),
+        written="(Dollars per Barrel)",
     ),
     "crude_oil_production": Measure(
         "Field production of crude oil",
         "thousand barrels per day",
-        ("thousand barrels per day", "mbbl/d"),
-        "petroleum/crd/crpdn",
-        {"series": "MCRFP{place}2"},
+        "series",
+        f"{SITE}/dnav/pet/xls/PET_CRD_CRPDN_ADC_MBBLPD_{{frequency}}.xls",
+        "MCRFP{place}2",
         OIL_PLACES,
         ("monthly", "annual"),
-        1859,
+        1900,
         (
             (
                 "Production by state is EIA's estimate, and can differ from what a "
                 "state agency reports. Recent months get revised."
             ),
         ),
+        written="(Thousand Barrels per Day)",
     ),
     "crude_oil_stocks": Measure(
         "Commercial stocks of crude oil, without the Strategic Petroleum Reserve",
         "thousand barrels",
-        ("thousand barrels", "mbbl"),
-        "petroleum/stoc/wstk",
-        {"series": "WCESTUS1"},
+        "series",
+        f"{SITE}/dnav/pet/xls/PET_STOC_WSTK_DCU_NUS_{{frequency}}.xls",
+        "WCESTUS1",
         NATION,
         ("weekly",),
         1982,
         ("Stocks are those at the end of the week, on a Friday.",),
+        written="(Thousand Barrels)",
     ),
     "natural_gas_price": Measure(
         "Price of natural gas delivered to customers",
         "dollars per thousand cubic feet",
-        ("dollars per thousand cubic feet", "$/mcf"),
-        "natural-gas/pri/sum",
-        {"series": "N30{category}{place}3"},
+        "series",
+        f"{SITE}/dnav/ng/xls/NG_PRI_SUM_A_EPG0_{{file}}_DMCF_{{frequency}}.xls",
+        "N30{category}{place}3",
         STATES,
         ("monthly", "annual"),
         1967,
@@ -293,30 +319,32 @@ MEASURES: dict[MeasureName, Measure] = {
             "EIA withholds or lacks some figures by state.",
         ),
         {
-            "residential": "10",
-            "commercial": "20",
-            "industrial": "35",
-            "electric_power": "45",
+            "residential": Category("10", "PRS"),
+            "commercial": Category("20", "PCS"),
+            "industrial": Category("35", "PIN"),
+            "electric_power": Category("45", "PEU"),
         },
         ("residential",),
+        written="(Dollars per Thousand Cubic Feet)",
     ),
     "natural_gas_spot_price": Measure(
         "Spot price of natural gas at the Henry Hub",
         "dollars per million Btu",
-        ("dollars per million btu", "$/mmbtu"),
-        "natural-gas/pri/fut",
-        {"series": "RNGWHHD"},
+        "series",
+        f"{SITE}/dnav/ng/xls/NG_PRI_FUT_S1_{{frequency}}.xls",
+        "RNGWHHD",
         NATION,
         ("monthly", "daily", "weekly", "annual"),
         1997,
         ("This is a wholesale price in Louisiana, not what homes pay.", NOT_REAL),
+        written="(Dollars per Million Btu)",
     ),
     "natural_gas_storage": Measure(
         "Working natural gas in underground storage",
         "billion cubic feet",
-        ("billion cubic feet", "bcf"),
-        "natural-gas/stor/wkly",
-        {"series": "NW2_EPG0_SWO_{place}_BCF"},
+        "series",
+        f"{SITE}/dnav/ng/xls/NG_STOR_WKLY_S1_{{frequency}}.xls",
+        "NW2_EPG0_SWO_{place}_BCF",
         STORAGE_REGIONS,
         ("weekly",),
         2010,
@@ -326,13 +354,14 @@ MEASURES: dict[MeasureName, Measure] = {
                 "without Alaska and Hawaii."
             ),
         ),
+        written="(Billion Cubic Feet)",
     ),
     "co2_emissions": Measure(
         "Carbon dioxide emissions from energy",
         "million metric tons of CO2",
-        ("million metric tons co2", "million metric tons of co2"),
-        "seds",
-        {"seriesId": "{category}", "stateId": "{place}"},
+        "emissions",
+        EMISSIONS,
+        "{place}/{category}",
         STATES,
         ("annual",),
         1960,
@@ -345,13 +374,14 @@ MEASURES: dict[MeasureName, Measure] = {
         ),
         EMITTERS,
         ("all",),
+        written="million metric tons",
     ),
     "co2_emissions_per_person": Measure(
         "Carbon dioxide emissions from energy per person",
         "metric tons of CO2",
-        ("metric tons co2", "metric tons of co2"),
-        "seds",
-        {"seriesId": "CDTPR", "stateId": "{place}"},
+        "emissions",
+        f"{SITE}/state/seds/sep_sum/html/xls/CO2_total.xlsx",
+        "{place}/Per capita",
         STATES,
         ("annual",),
         1960,
@@ -361,5 +391,6 @@ MEASURES: dict[MeasureName, Measure] = {
                 "the fuel is burned: a state that sells power counts more."
             ),
         ),
+        written="metric tons CO2",
     ),
 }
