@@ -17,6 +17,7 @@ import httpx
 from unitedstats.core.errors import (
     NotFound,
     NotPublic,
+    Refused,
     UpstreamError,
     UpstreamUnavailable,
 )
@@ -132,6 +133,8 @@ async def _send(
         raise NotFound(f"{url} has no figures for this request (HTTP 204).")
     if response.status_code == 401:
         raise NotPublic(f"{url} is not open to the public (HTTP 401).")
+    if response.status_code == 403:
+        raise Refused(f"{url} answered HTTP 403.")
     if response.status_code != 200:
         raise UpstreamError(f"{url} answered HTTP {response.status_code}.")
     return response
@@ -275,7 +278,9 @@ async def get_page(
     `params` and `headers` can hold a key: errors name `url` only.
     """
     sent: dict[str, Any] = {"params": params} if params else {}
-    sent |= {"headers": headers} if headers else {}
+    if headers:
+        # A redirect would hand the headers, and a key in them, to another site.
+        sent |= {"headers": headers, "follow_redirects": False}
     response = await _request("GET", url, **sent)
     return Download(response.content, datetime.now(UTC))
 

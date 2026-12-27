@@ -42,17 +42,7 @@ KEYS = {
             "Energy Information Administration",
             "https://www.eia.gov/opendata/register.php",
         ),
-        Key(
-            "NASS_API_KEY",
-            "National Agricultural Statistics Service",
-            "https://quickstats.nass.usda.gov/api",
-        ),
-        Key(
-            "HUD_API_TOKEN",
-            "Department of Housing and Urban Development",
-            "https://www.huduser.gov/portal/dataset/fmr-api.html",
-        ),
-        # One key for the agencies that share this service: FBI, FEC and Education.
+        # One key for the agencies that share this service: FBI and Education.
         Key("DATA_GOV_API_KEY", "api.data.gov service", "https://api.data.gov/signup/"),
     )
 }

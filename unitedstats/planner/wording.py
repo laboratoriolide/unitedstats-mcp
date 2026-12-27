@@ -678,18 +678,27 @@ OTHER_CRIMES = (
 CRIME = r"\b(?:crimes?|robber(?:y|ies)|burglar(?:y|ies)|assaults?|thefts?|rapes?)\b"
 
 
-def crime_in_a_place(text: str) -> str:
-    """The survey is national, so a crime in a state, county or city is not in it."""
-    match = re.search(CRIME, text)
-    local = (
-        questions.states(text)
-        or questions.cities(text)
+MURDER = r"\b(?:homicides?|murder(?:s|ed)?)\b"
+SOLVED = r"\b(?:solved?|unsolved|clear(?:ed|ance)s?(?: rates?)?)\b"
+
+
+def crime_known_to_police(text: str) -> str:
+    """Crime in a state or city, or how much of it is solved.
+
+    The survey of victims has neither. The CDC has homicides by state, not by city.
+    """
+    city = (
+        questions.cities(text)
         or questions.counties(text)
-        or questions.names_level(text, "state")
         or questions.names_level(text, "county")
         or re.search(r"\b(?:which|what|my|each|by) (?:\w+ )?cit(?:y|ies)\b", text)
     )
-    return match[0] if match and local else ""
+    state = questions.states(text) or questions.names_level(text, "state")
+    murder = re.search(MURDER, text)
+    match = re.search(f"{CRIME}|{STOLEN}", text) or murder
+    if match and (city or re.search(SOLVED, text) or (state and match is not murder)):
+        return match[0]
+    return ""
 
 
 _CHILD = r"(?:child\w*|kids?|teen\w*|adolescents?|youths?|students?|boys|girls)"

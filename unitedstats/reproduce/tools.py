@@ -30,6 +30,7 @@ from unitedstats.dhs import scripts as dhs
 from unitedstats.eia import scripts as eia
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
+from unitedstats.fbi.scripts import crime_scripts
 from unitedstats.fdic import scripts as fdic
 from unitedstats.fema import scripts as fema
 from unitedstats.fhfa import scripts as fhfa
@@ -115,6 +116,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "bjs_get_victimization": bjs.victimization_scripts,
     "bjs_get_violent_crime_trend": bjs.trend_scripts,
     "bjs_get_victimization_by_group": bjs.group_scripts,
+    "fbi_get_reported_crime": crime_scripts,
     "noaa_get_climate": noaa.climate_scripts,
     "noaa_rank_places": noaa.ranking_scripts,
     "usdm_get_drought": usdm.drought_scripts,

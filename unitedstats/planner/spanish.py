@@ -633,6 +633,8 @@ violencia domestica | domestic violence
 violencia | violence
 asalto | robbery
 robo | robbery
+incendios? (?:provocados?|intencional(?:es)?) | arson
+resuelt[oa]s? | solved
 robos? (?:de|en) (?:casas?|viviendas?|domicilios?) | burglary
 robos? de (?:autos?|carros?|coches?|vehiculos?) | car theft
 hurto | theft
@@ -642,6 +644,7 @@ agresiones sexuales | sexual assaults
 vandalismo | vandalism
 (?:denunciad@s?|reportad@s?|denuncian|denuncia) a la policia | reported to police
 carcel(?:es)? | prison
+pres[oa]s | prisoners
 prision(?:es)? | prison
 (?:obtuvieron|obtienen|consiguieron) (?:la )?ciudadania | became citizens
 mur(?:io|ieron) | died

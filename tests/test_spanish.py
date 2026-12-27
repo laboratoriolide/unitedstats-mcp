@@ -96,7 +96,6 @@ GAPS = {
     "Minimum wage": "¿Cuál es el salario mínimo?",
     "Stock market": "¿Cómo le fue a la bolsa de valores?",
     "Money supply": "¿Cuál es el tipo de cambio del peso?",
-    "Oil prices": "¿Cuánto cuesta el barril de petróleo?",
     "Trade in services": "¿Cuánto suman las exportaciones de servicios?",
     "Tariff rates": "¿Qué arancel paga el acero?",
     "Mortgage rates": "¿Cuánto subió la tasa hipotecaria?",
@@ -106,7 +105,9 @@ GAPS = {
     "Greenhouse gas": "¿Cuántos gases de efecto invernadero emite el país?",
     "Schools": "¿Cuál es la tasa de graduación?",
     "Colleges": "¿Cuánto cuesta la matrícula en la Universidad de Harvard?",
-    "Crime by state": "¿Cuántos crímenes hubo en Chicago?",
+    # A topic that needs a key is missing without it.
+    "Crimes reported to police": "¿Cuántos crímenes hubo en Chicago?",
+    "Hate crimes": "¿Cuántos presos hay en Texas?",
     "Health of children": "¿Cuántos niños tienen obesidad?",
 }
 

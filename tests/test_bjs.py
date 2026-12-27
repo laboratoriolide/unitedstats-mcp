@@ -306,14 +306,15 @@ def test_plans(question, tool, arguments):
     "question", ["How much crime is there in Chicago?", "Which state has most crime?"]
 )
 def test_local_crime_is_named_as_missing(question):
+    # The FBI has it, for people with their own key.
     plan = plan_query(question)
-    assert plan.not_covered[0].label.startswith("Crime by state")
+    assert plan.not_covered[0].label.startswith("Crimes reported to police")
     assert plan.topics
 
 
 def test_other_crimes_are_not_in_the_survey():
     plan = plan_query("How many hate crimes were there?")
-    assert not plan.topics and plan.not_covered[0].label.startswith("Crime by state")
+    assert not plan.topics and plan.not_covered[0].label.startswith("Hate crimes")
     murders = plan_query("What is the murder rate?")
     assert murders.topics[0].label.startswith("Deaths")
 

@@ -22,3 +22,7 @@ class NotPublic(UpstreamError):
 
     Seen on 2026-12-24 for the 2025 files of Census's 5-year ACS, not released yet.
     """
+
+
+class Refused(UpstreamError):
+    """The site refused the request (HTTP 403), as one that needs a key does."""

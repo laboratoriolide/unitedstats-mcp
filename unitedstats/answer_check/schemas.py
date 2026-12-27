@@ -127,6 +127,8 @@ SERIES_IDS = (
     "violent crime/18-24'. "
     "scorecard, with its key: 'graduation_rate/204796', a measure of "
     "scorecard_get_colleges and the college's ID, by the `period` of the figure. "
+    "fbi: 'offenses/homicide/US' (or rate, clearances, share_solved), with a state or "
+    "an agency's code such as RI0040900 in place of US, by month. "
 )
 
 
@@ -161,7 +163,7 @@ class CitedFigure(BaseModel):
         description="The agency: 'bls', 'census', 'nyfed', 'treasury', 'fhfa', 'frb', "
         "'cdc', 'dhs', 'fema', 'fdic', 'irs', 'usaspending', 'noaa', 'ers', "
         "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms', "
-        "'bjs', 'bea', 'eia' or 'scorecard'.",
+        "'bjs', 'bea', 'eia', 'scorecard' or 'fbi'.",
     )
     unit: str | None = Field(
         default=None,

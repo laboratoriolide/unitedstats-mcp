@@ -468,6 +468,11 @@ def _check_total(found: Input) -> None:
             "SAIPE publishes the poverty rate itself, over the people whose poverty "
             "status is known. Take it from census_get_small_areas."
         )
+    if source == "fbi":
+        raise InvalidInput(
+            "The FBI's reports cover part of the population. Take the rate per 100,000 "
+            "people covered from fbi_get_reported_crime."
+        )
     if (
         (units and NOT_A_TOTAL.search(units))
         or "/average/" in series_id.lower()
