@@ -913,6 +913,8 @@ uv run python -m scripts.build_site      # writes build/site, no network
 
 The charts use answers saved in `site/examples/`, from the calls in `site/examples.toml`. The `Website examples` workflow runs those calls against the agencies again. If a new answer contradicts a sentence on the page, the build stops and says which one.
 
+The build also writes `sitemap.xml`, `404.html` and [`llms.txt`](https://laboratoriolide.github.io/unitedstats-mcp/llms.txt), a summary of the tools and sources for AI assistants, with `scripts/site_files.py`. `tests/test_site.py` stops a broken link or anchor, a page without a description or without its other language, a chart without its figures in text, and colors that are hard to read.
+
 The `Website` workflow publishes it on GitHub Pages after CI passes on `main`.
 
 ## Independence

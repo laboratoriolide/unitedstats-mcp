@@ -5,11 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
+{{robots}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UnitedStats">
+<meta property="og:locale" content="{en}en_US{es}es_LA{/}">
+<meta property="og:locale:alternate" content="{en}es_LA{es}en_US{/}">
+<meta property="og:url" content="{{site_url}}{{folder}}{{file}}">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
-<meta property="og:image" content="{{site_url}}assets/og.png">
+<meta property="og:image" content="{{site_url}}assets/{en}og.png{es}og-es.png{/}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{en}Bar chart: the 13 countries that sell the most goods to the US{es}Gráfico de barras: los 13 países que más bienes le venden a EE. UU.{/}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{root}}assets/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="{{site_url}}{{folder}}{{file}}">
+<link rel="alternate" hreflang="x-default" href="{{site_url}}{{file}}">
 <link rel="alternate" hreflang="en" href="{{site_url}}{{file}}">
 <link rel="alternate" hreflang="es" href="{{site_url}}es/{{file}}">
 <link rel="apple-touch-icon" href="{{root}}assets/logo.png">
@@ -17,6 +28,7 @@
 <link rel="preload" href="{{root}}assets/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}assets/site.css">
 <script src="{{root}}assets/site.js" defer></script>
+{{structured_data}}
 </head>
 <body>
 <a class="skip" href="#main">{en}Skip to content{es}Ir al contenido{/}</a>
@@ -42,7 +54,7 @@
     <div>
       <p><strong>UnitedStats</strong></p>
       <p>{en}Main developer: <a href="https://danielstats.io">Daniel Sánchez Pazmiño</a>. Published by <a href="https://laboratoriolide.org/en/">LIDE</a>.{es}Desarrollador principal: <a href="https://danielstats.io">Daniel Sánchez Pazmiño</a>. Publicado por <a href="https://laboratoriolide.org/es/">LIDE</a>.{/}</p>
-      <p><a href="{{repo}}/blob/main/LICENSE">{en}MIT licence{es}Licencia MIT{/}</a> · <a href="{{repo}}">{en}Source code{es}Código fuente{/}</a> · <a href="{{repo}}/issues">{en}Report a problem{es}Reportar un problema{/}</a></p>
+      <p><a href="{{repo}}/blob/main/LICENSE">{en}MIT licence{es}Licencia MIT{/}</a> · <a href="{{repo}}">{en}Source code{es}Código fuente{/}</a> · <a href="{{repo}}/issues">{en}Report a problem{es}Reportar un problema{/}</a> · <a href="{{root}}llms.txt">{en}Summary for AI assistants{es}Resumen para asistentes de IA (en inglés){/}</a></p>
     </div>
     <div>
       <p><strong>{en}UnitedStats is not affiliated with or endorsed by any US government agency or the Federal Reserve.{es}UnitedStats no está afiliado a ninguna agencia del gobierno de EE. UU. ni a la Reserva Federal, ni cuenta con su respaldo.{/}</strong> {en}What an AI assistant writes from these data can contain errors, so check the figures against the source.{es}Lo que un asistente de IA escribe con estos datos puede tener errores, así que revisa las cifras en la fuente.{/}</p>
