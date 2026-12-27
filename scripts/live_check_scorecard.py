@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 from unitedstats.reproduce.tools import reproduce_code
-from unitedstats.scorecard import colleges, files, known
+from unitedstats.scorecard import colleges
 
 NCES = "https://nces.ed.gov/ipeds/dfr/2025/ReportHTML.aspx?unitId="
 OHIO_STATE = (
@@ -82,11 +82,6 @@ async def main() -> None:
             print(f"skip {college} {measure}: it is now for {figure.period}")
     names = await colleges.search_colleges("University of Texas at Austin", None)
     expect("the search finds Austin", [c.id for c in names.colleges], [228778])
-    edition = await files.load()
-    refused = bool(edition.warnings)
-    if not refused:
-        now = (known.URL, known.COHORTS)
-        expect("known.py has the newest edition", now, (edition.url, edition.cohorts))
     # The largest state, in both languages.
     state = await colleges.compare_state(
         "California", "average_net_price", "bachelor", None, "lowest", 100
@@ -98,13 +93,7 @@ async def main() -> None:
         "measure": "average_net_price",
         "order": "lowest",
     }
-    # The scripts read the page too, on the computer of whoever runs them.
-    scripts = (
-        [] if refused else reproduce_code("scorecard_compare_state", asked).scripts
-    )
-    if refused:
-        print("skip the scripts: the department's page refuses this machine")
-    for script in scripts:
+    for script in reproduce_code("scorecard_compare_state", asked).scripts:
         theirs = run(script.code, script.language)
         same = len(theirs) == state.compared and theirs[:100] == ours
         expect(f"the {script.language} script gives the same", same, True)

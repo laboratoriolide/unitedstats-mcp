@@ -33,7 +33,7 @@ async def read_series(wanted: dict[str, Wanted]) -> Reading:
         found = colleges.figure(measure, college, edition.cohorts)
         if found.value is None or found.period is None:
             raise NotFound(f"{college.name} has no {measure}. {found.note}")
-        notes = (*((found.note,) if found.note else ()), *edition.warnings)
+        notes = (found.note,) if found.note else ()
         series = ReadSeries(
             {found.period: ReadObservation(found.value, footnotes=notes)},
             units=ABOUT[measure].unit,

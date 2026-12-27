@@ -16,10 +16,10 @@ from scorecard_files import LINK, PAGE, archive, dictionary
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
 from unitedstats.core import cache
-from unitedstats.core.errors import Refused, UpstreamError
+from unitedstats.core.errors import UpstreamError
 from unitedstats.core.http import Download
 from unitedstats.reproduce.tools import reproduce_code
-from unitedstats.scorecard import constants, files, known, tools
+from unitedstats.scorecard import constants, files, tools
 
 OHIO_STATE, LIMA, HARVARD, BERKELEY = 204796, 204671, 166027, 110635
 COLUMBUS, BIBLE, DESIGN, DAWN = 202222, 102580, 113582, 130873
@@ -127,23 +127,6 @@ def test_a_page_without_the_link_is_an_error(published):
     published[constants.PAGE] = b"<html>Coming soon</html>"
     with pytest.raises(UpstreamError, match="no longer links to the file"):
         get(HARVARD)
-
-
-def test_a_refused_page_gives_the_known_edition_and_says_so(published, monkeypatch):
-    expected = get(OHIO_STATE).colleges
-    assert known.URL == LINK
-
-    async def refused(url, page=False):
-        if url != LINK:
-            raise Refused(f"{url} answered HTTP 403.")
-        return Download(published[url], datetime.now(UTC))
-
-    monkeypatch.setattr(files, "get_file", refused)
-    cache.clear()
-    result = get(OHIO_STATE)
-    assert result.colleges == expected
-    assert result.edition == "2026-11-02"
-    assert result.warnings[0] == known.WARNING
 
 
 def test_check_answer_reads_the_figures():

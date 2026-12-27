@@ -226,9 +226,7 @@ async def search_colleges(name: str, state: str | None) -> CollegesFound:
         ),
     )
     found = [college for _, college in ordered]
-    warnings = [*edition.warnings]
-    if len(found) > 1:
-        warnings.append(ASK_WHICH)
+    warnings = [ASK_WHICH] if len(found) > 1 else []
     if len(found) > MAX_FOUND:
         warnings.append(
             f"These are {MAX_FOUND} of {len(found)}. Add a `state` or more of the name."
@@ -282,7 +280,7 @@ async def get_colleges(
             "scorecard_search_colleges gives the IDs."
         )
     found = [edition.colleges[i] for i in ids]
-    warnings = [*edition.warnings, YEARS, *warnings_for(chosen)]
+    warnings = [YEARS, *warnings_for(chosen)]
     warnings += _erratum(chosen, found, edition.cohorts)
     owners = {college.control for college in found}
     prices = {"tuition_in_state", "average_net_price"} & set(chosen)
@@ -362,7 +360,7 @@ async def compare_state(
             with_figure.append((college, found))
     sign = -1 if order == "highest" else 1
     with_figure.sort(key=lambda one: (sign * (one[1].value or 0), one[0].name))
-    warnings = [*edition.warnings, NOT_A_RANKING, *warnings_for([measure])]
+    warnings = [NOT_A_RANKING, *warnings_for([measure])]
     warnings += _erratum([measure], colleges, edition.cohorts)
     groups = sorted({f.group for _, f in with_figure if f.group})
     if len(groups) > 1:
