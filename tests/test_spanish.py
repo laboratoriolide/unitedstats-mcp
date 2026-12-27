@@ -77,6 +77,7 @@ FIRST_TOPIC = {
     "Medicare enrollment": "¿Cuántos beneficiarios de Medicare hay en Texas?",
     "Medicaid and CHIP": "¿Cuántos niños están inscritos en Medicaid?",
     "Crime, from a survey": "¿Cuántos robos de autos hubo en 2025?",
+    "Crimes known to police": "¿Cuántos crímenes hubo en Chicago?",
     "Amounts per person": "¿Cuánta deuda pública hay por habitante?",
     "Real values": "¿Los sueldos reales son más altos que en 2019?",
     "Sums and shares": "¿Cuánta gente pobre suman Texas y Ohio?",
@@ -106,7 +107,7 @@ GAPS = {
     "Schools": "¿Cuál es la tasa de graduación?",
     "Colleges": "¿Cuánto cuesta la matrícula en la Universidad de Harvard?",
     # A topic that needs a key is missing without it.
-    "Crimes reported to police": "¿Cuántos crímenes hubo en Chicago?",
+    "Crimes by month": "¿Qué porcentaje de los asesinatos se resuelve?",
     "Hate crimes": "¿Cuántos presos hay en Texas?",
     "Health of children": "¿Cuántos niños tienen obesidad?",
 }

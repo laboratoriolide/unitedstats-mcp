@@ -635,6 +635,7 @@ asalto | robbery
 robo | robbery
 incendios? (?:provocados?|intencional(?:es)?) | arson
 resuelt[oa]s? | solved
+se (?:resuelven?|resolvieron) | solved
 robos? (?:de|en) (?:casas?|viviendas?|domicilios?) | burglary
 robos? de (?:autos?|carros?|coches?|vehiculos?) | car theft
 hurto | theft

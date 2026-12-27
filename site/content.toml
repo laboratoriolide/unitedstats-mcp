@@ -142,6 +142,12 @@ en = "Violent and property crime in the whole country, from a survey that asks h
 es = "Delitos violentos y contra la propiedad en todo el país, según una encuesta que pregunta a los hogares por los delitos que sufrieron, por tipo de delito y grupo de víctimas, con márgenes de error."
 
 [[sources]]
+prefix = "fbi_"
+name = "Federal Bureau of Investigation"
+en = "Crimes known to police by year, homicide included, for the nation and the states since 1979 and for cities since 2022, with rates per 100,000 people."
+es = "Delitos que conoció la policía por año, homicidios incluidos, para el país y los estados desde 1979 y para las ciudades desde 2022, con tasas por cada 100.000 habitantes."
+
+[[sources]]
 prefix = "phillyfed_"
 name = "Federal Reserve Bank of Philadelphia"
 en = "Payroll jobs and GDP growth as first published, and every revision since the 1960s."
@@ -446,7 +452,7 @@ tool = "ncua_get_credit_union_totals"
 [gaps]
 "Greenhouse gas emissions" = "Emisiones de gases de efecto invernadero"
 "Health of children, and health measured by examination" = "Salud infantil y salud medida con exámenes médicos"
-"Crime by state or city, FBI counts, hate crimes, police and prisons" = "Delitos por estado o ciudad, cifras del FBI, delitos de odio, policía y prisiones"
+"Hate crimes, identity theft, police and prisons" = "Delitos de odio, robo de identidad, policía y prisiones"
 "Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula, tasas de graduación y otras pruebas (SAT, ACT, PISA)"
 "Weather forecasts, daily or city weather, and snowfall" = "Pronóstico del tiempo, clima diario o por ciudad, y nevadas"
 "Home sales" = "Ventas de casas"

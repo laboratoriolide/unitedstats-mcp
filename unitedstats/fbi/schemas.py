@@ -1,7 +1,69 @@
 from pydantic import BaseModel, Field
 
 from unitedstats.core.models import Provenance
-from unitedstats.fbi.constants import Crime
+from unitedstats.fbi.constants import Crime, YearlyCrime
+
+RATE = (
+    "Offenses per 100,000 people. UnitedStats computes it from the two figures of the "
+    "FBI, and rounds it as the FBI does."
+)
+
+
+class CrimeYear(BaseModel):
+    year: int
+    offenses: int | None = Field(
+        description="Crimes known to police. The FBI estimates those of the agencies "
+        "that did not report. Null if the FBI does not give it, which is not zero."
+    )
+    rate: float | None = Field(description=RATE)
+    population: int | None
+    not_comparable: bool = Field(
+        default=False,
+        description="The FBI says that this year cannot be compared with others, "
+        "because too few agencies reported. Do not use it in a trend.",
+    )
+
+
+class AgencyNote(BaseModel):
+    years: str = Field(description="The years above it is about, such as '2005-2012'.")
+    text: str = Field(description="As the FBI wrote it.")
+
+
+class YearlyCrimeResult(BaseModel):
+    crime: YearlyCrime
+    title: str
+    place: str
+    years: list[CrimeYear] = Field(description="The newest first.")
+    fbi_notes: list[AgencyNote] = Field(
+        description="What the FBI says about some of these years. Pass it on with them."
+    )
+    citation: str
+    warnings: list[str]
+    provenance: list[Provenance] = Field(description="One for each file.")
+
+
+class CityCrime(BaseModel):
+    year: int
+    crime: YearlyCrime
+    title: str
+    offenses: int | None = Field(
+        description="As the police of the city reported them, with nothing estimated. "
+        "Null if the FBI does not give it, which is not zero."
+    )
+    rate: float | None = Field(description=RATE)
+    population: int | None = Field(description="People the agency serves.")
+
+
+class CityCrimeResult(BaseModel):
+    city: str = Field(description="The city or its police, as the FBI names it.")
+    state: str
+    rows: list[CityCrime] = Field(description="The newest year first.")
+    fbi_notes: list[AgencyNote] = Field(
+        description="What the FBI says about these figures. Pass it on with them."
+    )
+    citation: str
+    warnings: list[str]
+    provenance: list[Provenance] = Field(description="One for each year's file.")
 
 
 class Month(BaseModel):

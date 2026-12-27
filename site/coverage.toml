@@ -529,6 +529,19 @@ also = ["bjs_get_violent_crime_trend", "bjs_get_victimization_by_group"]
 note_en = "No homicides, states or cities."
 note_es = "Sin homicidios, estados ni ciudades."
 
+["Crimes known to police each year, from the FBI"]
+subject = "safety"
+es = "Delitos que conoció la policía cada año, según el FBI"
+words = "homicide homicidios"
+ask_en = "How many murders were there in Texas in 2025?"
+ask_es = "¿Cuántos asesinatos hubo en Texas en 2025?"
+nation = "YEARLY_CRIME"
+state = "YEARLY_CRIME"
+city = "CITY_CRIME"
+also = ["fbi_get_city_crime"]
+note_en = "Only crimes that police learned of. Months, police agencies and the share solved need your own key."
+note_es = "Solo los delitos que conoció la policía. Los meses, las agencias policiales y la proporción de casos resueltos necesitan tu propia clave."
+
 # Transport
 
 ["Deaths in traffic crashes"]

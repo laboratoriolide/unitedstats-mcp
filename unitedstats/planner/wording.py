@@ -5,6 +5,7 @@ it, or in `unless` to leave out words that mean something else there.
 """
 
 import re
+from calendar import month_name
 from collections.abc import Callable
 
 from unitedstats.bls.search import named_occupations
@@ -682,23 +683,43 @@ MURDER = r"\b(?:homicides?|murder(?:s|ed)?)\b"
 SOLVED = r"\b(?:solved?|unsolved|clear(?:ed|ance)s?(?: rates?)?)\b"
 
 
-def crime_known_to_police(text: str) -> str:
-    """Crime in a state or city, or how much of it is solved.
+_MONTHS = "|".join(name.lower() for name in month_name[1:] if name != "May")
+# What the FBI's yearly files lack: months, one agency, and the share solved.
+CRIME_IN_DETAIL = (
+    rf"{SOLVED}|\b(?:arsons?|monthly|months?|this year|so far|sheriff'?s?|police "
+    rf"departments?|{_MONTHS}|may \d{{4}})\b"
+)
+# The survey of victims answers these.
+OF_VICTIMS = (
+    r"\bvictims?\b|\bvictimi[sz]\w*|\bsurvey\b|\bdomestic\b|\b(?:un)?reported\b.*\bpolice\b"
+    r"|\bunreported\b|\bvandali[sz]\w*|\b(?:fe)?male\b|\b(?:wo)?men\b|\bby (?:sex|race|age|income)\b"
+)
 
-    The survey of victims has neither. The CDC has homicides by state, not by city.
-    """
-    city = (
-        questions.cities(text)
-        or questions.counties(text)
-        or questions.names_level(text, "county")
-        or re.search(r"\b(?:which|what|my|each|by) (?:\w+ )?cit(?:y|ies)\b", text)
+
+def _crime(text: str) -> str:
+    match = re.search(
+        rf"(?:\b(?:violent|property) )?(?:{CRIME}|{STOLEN}|{MURDER})", text
     )
-    state = questions.states(text) or questions.names_level(text, "state")
-    murder = re.search(MURDER, text)
-    match = re.search(f"{CRIME}|{STOLEN}", text) or murder
-    if match and (city or re.search(SOLVED, text) or (state and match is not murder)):
-        return match[0]
-    return ""
+    return match[0] if match else ""
+
+
+def crime_by_year(text: str) -> str:
+    """Crime known to police by year: the nation, a state or a city."""
+    crime = _crime(text)
+    county = questions.counties(text) or questions.names_level(text, "county")
+    if not crime or county or re.search(f"{SOLVED}|{OF_VICTIMS}", text):
+        return ""
+    places = [city.name for city in questions.cities(text)] + questions.states(text)
+    # The longest match goes first, and the survey of victims has no places.
+    return f"{crime} known to police in {places[0]}" if places else crime
+
+
+def crime_in_detail(text: str) -> str:
+    """What needs the FBI's key: months, an agency, a county or the share solved."""
+    county = questions.counties(text) or questions.names_level(text, "county")
+    if not county and not re.search(CRIME_IN_DETAIL, text):
+        return ""
+    return _crime(text)
 
 
 _CHILD = r"(?:child\w*|kids?|teen\w*|adolescents?|youths?|students?|boys|girls)"

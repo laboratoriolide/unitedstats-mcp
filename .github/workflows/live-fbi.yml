@@ -1,7 +1,7 @@
 name: Live reported crime check
 
-# Runs when the FBI code changes, and by hand. It needs a key in the secret
-# DATA_GOV_API_KEY: without it, the script says so and checks nothing.
+# Runs when the FBI code changes, and by hand. The yearly files need no key. The months
+# need one in the secret DATA_GOV_API_KEY: without it, the script says so and skips them.
 on:
   workflow_dispatch:
   pull_request:
@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
-          r-base-core r-cran-dplyr r-cran-httr2 r-cran-jsonlite
+          r-base-core r-cran-dplyr r-cran-httr2 r-cran-jsonlite r-cran-readxl
       - run: uv sync --locked
       - run: uv run python scripts/live_check_fbi.py
         env:

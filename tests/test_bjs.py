@@ -305,18 +305,16 @@ def test_plans(question, tool, arguments):
 @pytest.mark.parametrize(
     "question", ["How much crime is there in Chicago?", "Which state has most crime?"]
 )
-def test_local_crime_is_named_as_missing(question):
-    # The FBI has it, for people with their own key.
-    plan = plan_query(question)
-    assert plan.not_covered[0].label.startswith("Crimes reported to police")
-    assert plan.topics
+def test_local_crime_goes_to_the_fbi(question):
+    tools = {s.tool for topic in plan_query(question).topics for s in topic.steps}
+    assert tools & {"fbi_get_city_crime", "fbi_get_yearly_crime"}
 
 
 def test_other_crimes_are_not_in_the_survey():
     plan = plan_query("How many hate crimes were there?")
     assert not plan.topics and plan.not_covered[0].label.startswith("Hate crimes")
     murders = plan_query("What is the murder rate?")
-    assert murders.topics[0].label.startswith("Deaths")
+    assert murders.topics[0].label.startswith("Crimes known to police")
 
 
 def test_a_plan_across_the_two_surveys_warns():

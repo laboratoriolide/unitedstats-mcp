@@ -470,8 +470,9 @@ def _check_total(found: Input) -> None:
         )
     if source == "fbi":
         raise InvalidInput(
-            "The FBI's reports cover part of the population. Take the rate per 100,000 "
-            "people covered from fbi_get_reported_crime."
+            "The FBI's figures come with their rate per 100,000 people, and those of "
+            "some months cover only part of the population. Take the rate from the tool "
+            "that gave the figure."
         )
     if (
         (units and NOT_A_TOTAL.search(units))
