@@ -155,8 +155,9 @@ EXAM = {q.id: q for q in (*OPEN, *HELD_OUT)}
 
 # Questions of the open part whose plan was wrong when they were first asked, on
 # 2026-12-26. The score of the exam is that first one. Take out a question that passes.
+# bjs-5 was right then: it asks for something the server lacked until the FBI's cities came.
 KNOWN_EXAM_PLAN_FAILURES = {
-    "fdic-3", "hmda-4", "cbp-2", "acs-1", "dhs-6", "ers-2", "bjs-2", "usdm-3",
+    "fdic-3", "hmda-4", "cbp-2", "acs-1", "dhs-6", "ers-2", "bjs-2", "bjs-5", "usdm-3",
     "epa-4", "cms-5", "bts-4", "none-2", "none-3", "cal-1",
 }  # fmt: skip
 

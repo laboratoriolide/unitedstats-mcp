@@ -57,7 +57,10 @@ AGENCIES = {
     "fna": "USDA Food and Nutrition Administration",
     "bts": "Bureau of Transportation Statistics",
     "hmda": "FFIEC and Consumer Financial Protection Bureau",
+    "scorecard": "U.S. Department of Education, College Scorecard",
     "nces": "National Center for Education Statistics",
+    "fbi": "Federal Bureau of Investigation",
+    "bea": "U.S. Bureau of Economic Analysis",
     "bjs": "Bureau of Justice Statistics",
     "phillyfed": "Federal Reserve Bank of Philadelphia",
 }

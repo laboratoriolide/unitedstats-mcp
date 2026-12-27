@@ -220,7 +220,7 @@ def test_search_box_ranks_as_the_server_does(site, coverage, monkeypatch):
         ("salario mínimo", "Minimum wage"),
         ("mortgage rates", "Mortgage rates"),
         ("snow", "Weather forecasts"),
-        ("PIB", "GDP and national accounts"),
+        ("PIB", "GDP and economic growth"),
         ("inflation", "Consumer prices"),
         ("pobres", "Poverty"),
     ],

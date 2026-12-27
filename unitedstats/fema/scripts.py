@@ -57,7 +57,11 @@ def fetch(url, name):
     with urllib.request.urlopen(request, timeout=120) as response:
         raw = response.read()
     (raw_dir / f"{{name}}.json").write_bytes(raw)
-    return pl.DataFrame(json.loads(raw)[name], infer_schema_length=None)
+    payload = json.loads(raw)
+    rows = payload[name]
+    if len(rows) != int(payload["metadata"]["count"]):
+        raise ValueError(f"FEMA returned an incomplete {{name}} dataset")
+    return pl.DataFrame(rows, infer_schema_length=None)
 
 
 declarations = fetch(DECLARATIONS, "FemaWebDisasterDeclarations")
@@ -123,7 +127,11 @@ fetch <- function(url, name) {{
   request(url) |>
     req_user_agent("unitedstats-script") |>
     req_perform(path = path)
-  as_tibble(fromJSON(path)[[name]])
+  payload <- fromJSON(path)
+  if (nrow(payload[[name]]) != as.integer(payload$metadata$count)) {{
+    stop(paste("FEMA returned an incomplete", name, "dataset"))
+  }}
+  as_tibble(payload[[name]])
 }}
 
 declarations <- fetch(declarations_url, "FemaWebDisasterDeclarations")
@@ -189,7 +197,8 @@ NEWER = "A later run can return other figures: FEMA adds disasters and updates a
 def _address(dataset: Dataset) -> str:
     # Written out, because `$` and commas are safe in this address.
     return (
-        f"{dataset.url}?" + "&".join(f"{k}={v}" for k, v in params(dataset).items())
+        f"{dataset.url}?"
+        + "&".join(f"{k}={v}" for k, v in params(dataset).items()).replace(" ", "%20")
     ).replace("$", "%24")
 
 
