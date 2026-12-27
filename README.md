@@ -899,6 +899,38 @@ The `Live benchmark` workflow runs the second one and shows the table on its run
 
 `benchmark/fresh.py` holds more questions that judge only the plan. There were 120 of them, written before any of them was run, because a question used to correct `plan_query` no longer says how it does with a new one. The first 60 scored 42 and were then corrected against. The other 60, never seen before those corrections, scored 37 after them and 33 on the code before them. So `plan_query` was changed to go to the nearest topic, and to say that it is a guess, when it recognizes no phrase. Another 60 new questions scored 43 with that and 35 on the code before it, so about three in ten new wordings were still missed. Some of those misses were then corrected as well. Once seen, the questions only guard against going back, so the file keeps one for each tool and language. To measure it again, write new questions.
 
+### Examination
+
+`benchmark/exam` holds 133 newer questions, 92 in English and 41 in Spanish, over every agency the server reads. Their answers were read in the agencies' own files and pages and saved in Git before any question was asked of the server. An answer counts only if a second page or a recomputation agrees, so 15 are shown and not counted: the four BLS questions, because bls.gov refuses programs and a person has to check them, and 11 others.
+
+The examination has three scores, and they are never added:
+
+| Score | What it asks | Command |
+|---|---|---|
+| Plan | Does `plan_query` name the right tools, or say that the server has no data? | `uv run python -m benchmark.exam plan` |
+| Data | Do the right tools return the figure, unit, period and warning? | `uv run python -m benchmark.exam data` |
+| Reply | Is what an assistant writes right? | `uv run python -m benchmark.exam reply FILE` |
+
+Results of December 26, 2026, on the questions that count:
+
+| Score | Open part | Held-out part |
+|---|---|---|
+| Plan | 65 of 79, 82% (72 to 89%) | 34 of 39, 87% (73 to 94%) |
+| Data | 59 of 65, 91% (81 to 96%) | 32 of 34, 94% (81 to 98%) |
+| Reply | no assistant has been examined yet | no assistant has been examined yet |
+
+The range is a 95% interval. The commands also give each class and source, but most have fewer than ten questions, so a small difference there proves nothing. Two of the wrong answers in the open part of the data score are not faults of the server's figures: FEMA sent an incomplete file that day, and the Federal Highway Administration has revised a figure since the answer was read. The 6 questions that need BLS or USDA are counted apart and asked only with `--ask BLS USDA`. The 13 questions with no answer on the server have no data to check.
+
+A third of the questions, drawn at random, is in `held_out.toml`. The commands show only their total. Do not correct the server against them: a question used for that no longer says how the server does with a new one.
+
+To examine an assistant:
+
+1. `uv run python -m benchmark.exam sheet with.json` writes the questions without answers. Make a second copy, `without.json`.
+2. Ask each question in a new conversation, with the server connected, and paste the reply in `with.json`. Do the same with the same model and no server for `without.json`, and set `with_server` to `false` there. Give both the same other tools. Keep this repository and web search out of reach, because the answers are here.
+3. `uv run python -m benchmark.exam reply with.json --without without.json` grades both. It counts the questions right only with the server and right only without it.
+
+No AI model does the grading. The rules look for the figure within its rounding, its unit and direction, and the conclusion, and count apart whether the reply gives the period, the source and the margin of error. They can be fooled by a reply that lists many figures, so read some replies too.
+
 CI runs the saved version of the first ten, and the plans of the rest, in `tests/test_benchmark.py`. The saved replies are from December 2026 and stay fixed, so the answers do not move when an agency revises them.
 
 ## Website
