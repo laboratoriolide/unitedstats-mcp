@@ -1065,7 +1065,7 @@ The `Live benchmark` workflow runs the second one and shows the table on its run
 
 ### Examination
 
-`benchmark/exam` holds 133 newer questions, 92 in English and 41 in Spanish, over every agency the server reads. Their answers were read in the agencies' own files and pages and saved in Git before any question was asked of the server. An answer counts only if a second page or a recomputation agrees, so 15 are shown and not counted: the four BLS questions, because bls.gov refuses programs and a person has to check them, and 11 others.
+`benchmark/exam` holds 133 newer questions, 92 in English and 41 in Spanish, over every agency the server read at the time. Energy, colleges, crimes known to police and campaign money came later and have none. Their answers were read in the agencies' own files and pages and saved in Git before any question was asked of the server. An answer counts only if a second page or a recomputation agrees, so 15 are shown and not counted: the four BLS questions, because bls.gov refuses programs and a person has to check them, and 11 others.
 
 The examination has three scores, and they are never added:
 
@@ -1083,7 +1083,7 @@ Results of December 26, 2026, on the questions that count:
 | Data | 59 of 65, 91% (81 to 96%) | 32 of 34, 94% (81 to 98%) |
 | Reply | no assistant has been examined yet | no assistant has been examined yet |
 
-The range is a 95% interval. The commands also give each class and source, but most have fewer than ten questions, so a small difference there proves nothing. Two of the wrong answers in the open part of the data score are not faults of the server's figures: FEMA sent an incomplete file that day, and the Federal Highway Administration has revised a figure since the answer was read. The 6 questions that need BLS or USDA are counted apart and asked only with `--ask BLS USDA`. The 13 questions with no answer on the server have no data to check.
+The range is a 95% interval. The commands also give each class and source, but most have fewer than ten questions, so a small difference there proves nothing. Two of the wrong answers in the open part of the data score are not faults of the server's figures: FEMA's count of its records was wrong that day, which the server now allows for, and the Federal Highway Administration has revised a figure since the answer was read. The 6 questions that need BLS or USDA are counted apart and asked only with `--ask BLS USDA`. The 13 questions with no answer on the server have no data to check. One of them, `bjs-5`, has data since the FBI's cities were added, and counts as a wrong plan.
 
 A third of the questions, drawn at random, is in `held_out.toml`. The commands show only their total. Do not correct the server against them: a question used for that no longer says how the server does with a new one.
 

@@ -24,6 +24,19 @@
   </table>
   <p class="intro">{en}“Data pending” means the server does not have the data yet. The <a href="{{repo}}/blob/main/benchmark/questions.py">questions and answers</a> are in the repository.{es}«Faltan datos» significa que el servidor todavía no tiene los datos. Las <a href="{{repo}}/blob/main/benchmark/questions.py">preguntas y respuestas</a> están en el repositorio.{/}</p>
 </section>
+<section id="exam">
+  <h2>{en}A harder exam, with 133 newer questions{es}Un examen más difícil, con 133 preguntas nuevas{/}</h2>
+  <p class="intro">{en}Every answer was read in the agencies' own publications and saved before the server saw the question. Of the 133, 41 are in Spanish, and 118 count: the other 15 could not be verified twice. A third was set aside at random, and the server is never corrected with it.{es}Cada respuesta se leyó en las publicaciones de las propias agencias y se guardó antes de que el servidor viera la pregunta. De las 133, 41 están en español y 118 cuentan: las otras 15 no se pudieron verificar dos veces. Un tercio se apartó al azar, y el servidor nunca se corrige con él.{/}</p>
+  <table>
+    <thead><tr><th scope="col">{en}What it asks (December 2026){es}Qué se pregunta (diciembre de 2026){/}</th><th scope="col">{en}Open questions{es}Preguntas abiertas{/}</th><th scope="col">{en}Set aside{es}Apartadas{/}</th></tr></thead>
+    <tbody>
+      <tr><td>{en}Does it choose the right data, or say there is none?{es}¿Elige los datos correctos, o dice que no los hay?{/}</td><td>{en}65 of 79{es}65 de 79{/}</td><td>{en}34 of 39{es}34 de 39{/}</td></tr>
+      <tr><td>{en}Does it return the right figure?{es}¿Devuelve la cifra correcta?{/}</td><td>{en}59 of 65{es}59 de 65{/}</td><td>{en}32 of 34{es}32 de 34{/}</td></tr>
+      <tr><td>{en}Is what an AI assistant writes right?{es}¿Es correcto lo que escribe un asistente de IA?{/}</td><td>{en}Not measured yet{es}Aún no se ha medido{/}</td><td>{en}Not measured yet{es}Aún no se ha medido{/}</td></tr>
+    </tbody>
+  </table>
+  <p class="intro">{en}Its most common fault is to suggest data for a question it has none for. With so few questions, each share can be off by several points. The <a href="{{repo}}/tree/main/benchmark/exam">questions, answers and rules</a> are in the repository.{es}Su falla más común es sugerir datos para una pregunta sobre la que no tiene ninguno. Con tan pocas preguntas, cada proporción puede variar varios puntos. Las <a href="{{repo}}/tree/main/benchmark/exam">preguntas, respuestas y reglas</a> están en el repositorio.{/}</p>
+</section>
 <section>
   <h2>{en}What else is tested{es}Qué más se prueba{/}</h2>
   <div class="features">
@@ -34,5 +47,5 @@
     <div><h3>{en}The code itself{es}El propio código{/}</h3>
     <p>{en}More than {{code_tests}} automatic tests run with every change, without calling the agencies. Every Sunday, {{live_checks}} other checks do call them, to notice when one changes a file or an address.{es}Más de {{code_tests}} pruebas automáticas corren con cada cambio, sin consultar a las agencias. Cada domingo, otras {{live_checks}} revisiones sí las consultan, para notar si alguna cambió un archivo o una dirección.{/}</p></div>
   </div>
-  <p class="intro">{en}These sources have no test question yet:{es}Estas fuentes todavía no tienen una pregunta de prueba:{/} <span lang="en">{{unasked_sources}}</span>.</p>
+  <p class="intro">{en}These sources have no question in the test on live data yet:{es}Estas fuentes todavía no tienen una pregunta en la prueba con datos en vivo:{/} <span lang="en">{{unasked_sources}}</span>.</p>
 </section>
