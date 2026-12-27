@@ -24,6 +24,12 @@ CASES = (
     ("margins of error", "census-acs-accuracy", "Margins of Error"),
     ("net international migration", "census-population-methods", "Net International"),
     ("general imports", "census-trade-definitions", "General Imports"),
+    (
+        "What is a business formation?",
+        "census-business-formation-definitions",
+        "> Business Formation",
+    ),
+    ("new home sales revision", "census-construction-methods", "Revision Schedule"),
     ("What is gross domestic product?", "bea-glossary", "Gross domestic product"),
     ("personal income", "bea-glossary", "Personal income"),
     ("change in private inventories", "bea-nipa-handbook", "PRIVATE INVENTORIES"),
@@ -31,6 +37,10 @@ CASES = (
     ("industrial production weighting", "frb-g17-methods", "Weighting"),
     ("capacity utilization methodology", "frb-g17-methods", "Capacity Utilization"),
     ("securitized loans", "frb-g19-about", "Securitized Loans"),
+    ("severely derogatory loans", "nyfed-household-debt", "Household Debt"),
+    ("savings deposits series break M1", "frb-h6-money-stock", "savings deposits"),
+    ("old dollar indexes", "frb-h10-exchange-rates", "old indexes"),
+    ("distribution of wealth", "frb-dfa-overview", "Wealth"),
     ("Is the HPI adjusted for inflation?", "fhfa-hpi-faq", "adjusted for inflation"),
 )
 

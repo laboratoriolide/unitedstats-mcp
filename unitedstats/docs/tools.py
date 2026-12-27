@@ -58,7 +58,7 @@ async def us_search_docs(
     Searches the official definitions, glossaries and methods of the Census Bureau
     (ACS, CPS, population estimates, foreign trade), the Bureau of Economic Analysis
     (glossary, national accounts handbook), the Federal Reserve Board (industrial
-    production, consumer credit) and FHFA (house price index), and returns passages
+    production, consumer credit, money stock, exchange rates, wealth) and FHFA (house price index), and returns passages
     with a citation. For BLS it only gives the page to open. Name the concept in a
     few words, in English or Spanish, such as "gross rent" or "imputed rent owner-occupied housing".
     Keywords: definition, what does it mean, what counts as, methodology, how is it

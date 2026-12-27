@@ -1,7 +1,9 @@
 from fastmcp.tools import tool
 
-from unitedstats.nces import scores
+from unitedstats.nces import graduation, scores
 from unitedstats.nces.constants import Grade, Measure, Subject
+from unitedstats.nces.graduation_schemas import GraduationResult, GraduationStates
+from unitedstats.nces.graduation_table import Group
 from unitedstats.nces.schemas import ScoresResult, StatesResult
 
 READ_ONLY = {"readOnlyHint": True}
@@ -55,3 +57,42 @@ async def nces_compare_states(
     return await scores.compare_states(
         subject, grade, measure, year, compare_with, change_since
     )
+
+
+@tool(annotations=READ_ONLY)
+async def nces_get_graduation_rates(
+    places: list[str] | None = None,
+    by_group: bool = False,
+    start: str | None = None,
+    end: str | None = None,
+) -> GraduationResult:
+    """Get high school graduation rates by school year since 2011-12, from NCES.
+
+    The percent of public school students who finish high school with a regular diploma
+    within 4 years (the adjusted cohort graduation rate, ACGR). `places` takes up to 5
+    states, "Puerto Rico", "Bureau of Indian Education" or "United States" (the
+    default). `by_group` adds race and ethnicity, students with disabilities, English
+    learners, economically disadvantaged, homeless and foster care, for the last two
+    years of the table. `start` and `end` are school years, such as "2021-22".
+    Not college graduation, dropout rates, districts or single schools.
+    Keywords: high school graduation rate, graduate, finish high school on time,
+    diploma, ACGR, education, schools, graduation gap.
+    """
+    return await graduation.get_rates(places, by_group, start, end)
+
+
+@tool(annotations=READ_ONLY)
+async def nces_compare_graduation_rates(
+    group: Group = "all_students", school_year: str | None = None
+) -> GraduationStates:
+    """Compare the high school graduation rates of all states in one school year.
+
+    The adjusted cohort graduation rate (ACGR) of public schools, highest first, with
+    the national rate. States whose figure is missing or hidden for privacy are listed
+    apart. `group` is all students or one student group, such as "black",
+    "english_learners" or "economically_disadvantaged", which the table has for its last
+    two years. `school_year` is written "2021-22"; the newest by default.
+    Keywords: high school graduation rate by state, highest and lowest graduation rate,
+    state ranking, diploma, ACGR.
+    """
+    return await graduation.compare_states(group, school_year)

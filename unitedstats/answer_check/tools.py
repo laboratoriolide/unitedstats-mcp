@@ -24,6 +24,7 @@ from unitedstats.core.errors import (
     UpstreamUnavailable,
 )
 from unitedstats.dhs.checks import read_series as read_dhs
+from unitedstats.dol.checks import read_series as read_dol
 from unitedstats.eia.checks import read_series as read_eia
 from unitedstats.epa.checks import read_series as read_epa
 from unitedstats.ers.checks import read_series as read_ers
@@ -45,6 +46,7 @@ from unitedstats.scorecard.checks import read_series as read_scorecard
 from unitedstats.treasury.checks import read_series as read_treasury
 from unitedstats.usaspending.checks import read_series as read_usaspending
 from unitedstats.usdm.checks import read_series as read_usdm
+from unitedstats.whd.checks import read_series as read_whd
 
 MAX_FIGURES = 20
 
@@ -71,6 +73,7 @@ READERS: dict[str, Reader] = {
     "usaspending": read_usaspending,
     "ers": read_ers,
     "fna": read_fna,
+    "whd": read_whd,
     "bts": read_bts,
     "hmda": read_hmda,
     "nces": read_nces,
@@ -79,6 +82,7 @@ READERS: dict[str, Reader] = {
     "phillyfed": read_phillyfed,
     "bea": read_bea,
     "scorecard": read_scorecard,
+    "dol": read_dol,
 }
 
 

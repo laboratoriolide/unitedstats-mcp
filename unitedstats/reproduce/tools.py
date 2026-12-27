@@ -27,6 +27,7 @@ from unitedstats.core.errors import InvalidInput
 from unitedstats.core.messages import find_name
 from unitedstats.dhs import flow_scripts as dhs_flows
 from unitedstats.dhs import scripts as dhs
+from unitedstats.dol import scripts as dol
 from unitedstats.eia import scripts as eia
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
@@ -38,11 +39,14 @@ from unitedstats.fema import scripts as fema
 from unitedstats.fhfa import scripts as fhfa
 from unitedstats.fna import scripts as fna
 from unitedstats.frb import scripts as frb
+from unitedstats.frb.wealth_scripts import wealth_scripts
 from unitedstats.hmda import scripts as hmda
 from unitedstats.irs import scripts as irs
+from unitedstats.nces import graduation_scripts as graduation
 from unitedstats.nces import scripts as nces
 from unitedstats.ncua import scripts as ncua
 from unitedstats.noaa import scripts as noaa
+from unitedstats.nyfed import debt_scripts
 from unitedstats.nyfed import scripts as nyfed
 from unitedstats.phillyfed import scripts as phillyfed
 from unitedstats.phillyfed.gdp_scripts import growth_scripts
@@ -52,6 +56,7 @@ from unitedstats.scorecard import scripts as scorecard
 from unitedstats.treasury import scripts as treasury
 from unitedstats.usaspending import scripts as usaspending
 from unitedstats.usdm import scripts as usdm
+from unitedstats.whd import scripts as whd
 
 # Data tool -> function that takes the tool's own arguments and writes its scripts.
 BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
@@ -80,6 +85,8 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "cms_get_medicare_enrollment": cms.medicare_scripts,
     "cms_get_medicaid_enrollment": cms.medicaid_scripts,
     "nyfed_get_rates": nyfed.rates_scripts,
+    "nyfed_get_household_debt": debt_scripts.household_scripts,
+    "nyfed_get_state_debt": debt_scripts.state_scripts,
     "treasury_get_debt": treasury.debt_scripts,
     "treasury_get_budget": treasury.budget_scripts,
     "treasury_get_budget_breakdown": treasury.breakdown_scripts,
@@ -98,6 +105,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "fec_get_committee_money": fec.committee_scripts,
     "ncua_get_credit_union_totals": ncua.totals_scripts,
     "frb_get_series": frb.series_scripts,
+    "frb_get_wealth_distribution": wealth_scripts,
     "dhs_get_immigration": dhs.immigration_scripts,
     "dhs_get_green_card_classes": dhs.class_scripts,
     "dhs_get_border_encounters": dhs.encounter_scripts,
@@ -114,9 +122,14 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "ers_get_food_security": ers.security_scripts,
     "fna_get_snap": fna.snap_scripts,
     "fna_get_snap_costs": fna.cost_scripts,
+    "whd_get_minimum_wages": whd.current_scripts,
+    "whd_get_minimum_wage_history": whd.history_scripts,
+    "whd_get_tipped_wages": whd.tipped_scripts,
     "bts_get_transport": bts.transport_scripts,
     "nces_get_test_scores": nces.scores_scripts,
     "nces_compare_states": nces.states_scripts,
+    "nces_get_graduation_rates": graduation.rates_scripts,
+    "nces_compare_graduation_rates": graduation.states_scripts,
     "bjs_get_victimization": bjs.victimization_scripts,
     "bjs_get_violent_crime_trend": bjs.trend_scripts,
     "bjs_get_victimization_by_group": bjs.group_scripts,
@@ -130,6 +143,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "epa_get_air_quality": epa.air_quality_scripts,
     "epa_rank_air_quality": epa.ranking_scripts,
     "eia_get_energy": eia.energy_scripts,
+    "dol_get_weekly_claims": dol.claims_scripts,
     "phillyfed_get_payroll_revisions": phillyfed.revisions_scripts,
     "phillyfed_get_gdp_revisions": growth_scripts,
     "bea_get_table": bea.table_scripts,
@@ -289,7 +303,8 @@ async def reproduce_code_tool(
     without this server. Pass the name of the data tool and the arguments you called
     it with. The scripts need no API key, unless the tool itself needs yours. Their first
     lines say the packages, the units and the warnings of the figures. There is none for
-    census_get_report_table, nyfed_get_target_changes and us_get_vintage. For
+    census_get_report_table, nyfed_get_target_changes, us_get_vintage and the national
+    figures of dol_get_weekly_claims. For
     us_get_place_profile, pass the tool and arguments of each of its figures.
 
     "all" gives Python and R. Ask for "stata" by name: a do-file with no added command,
@@ -300,7 +315,8 @@ async def reproduce_code_tool(
     must stay the same, as in a paper, add as_of, a date such as 2026-12-23: the script
     then reads the copy this project kept of the file as it was public that day. It
     works for BLS headline series, Census trade and indicators, FHFA prices, Federal
-    Reserve G.17 and G.19, NOAA state climate, and calc_real_values with those.
+    Reserve G.17, G.19, H.6 and household wealth, NOAA state climate, and
+    calc_real_values with those.
     us_list_archive says since when.
     """
     pins = None

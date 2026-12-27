@@ -77,6 +77,12 @@ FIRST = (
     Fresh("What percentage of Americans own their home?", (*INDICATORS, *ACS)),
     Fresh("How many Americans go without health coverage?", REPORT, ("health",)),
     Fresh("What does a 10-year Treasury note yield?", ("frb_get_series",)),
+    Fresh(
+        "Who holds more of the country's wealth, boomers or millennials?",
+        ("frb_get_wealth_distribution",),
+        ("generation",),
+    ),
+    Fresh("How many yen does a dollar buy?", ("frb_get_series",), ("JA",)),
     Fresh("When is the next jobs report?", ("us_get_release_calendar",)),
     Fresh("How does the Census Bureau decide who is poor?", ("us_search_docs",)),
     Fresh("How much do we buy from Vietnam?", ("census_get_trade",), ("Vietnam",)),
@@ -131,6 +137,15 @@ FIRST = (
     Fresh("¿Cuánto subió el alquiler en el último año?", BLS, ("SEHA|SAH",)),
     Fresh("¿Qué condado de Texas es el más pobre?", COUNTY, ("Texas",)),
     Fresh("¿Cuántas personas reciben cupones de alimentos?", ("fna_get_snap",)),
+    Fresh(
+        "¿Cuándo subió por última vez el salario mínimo federal?",
+        ("whd_get_minimum_wage_history",),
+    ),
+    Fresh(
+        "How little can restaurants legally pay tipped workers in Ohio?",
+        ("whd_get_tipped_wages",),
+        ("Ohio",),
+    ),
     Fresh(
         "¿Cómo van los estudiantes de cuarto grado en lectura?",
         ("nces_get_test_scores",),
@@ -260,6 +275,11 @@ SECOND = (
         ("frb_get_series",),
         ("DTCTLR",),
     ),
+    Fresh(
+        "¿Qué parte de la riqueza tiene la mitad más pobre?",
+        ("frb_get_wealth_distribution",),
+    ),
+    Fresh("¿Cuánto efectivo hay en circulación?", ("frb_get_series",), ("MCU",)),
     Fresh(
         "¿Cuántos nacimientos hubo en Florida?",
         ("cdc_get_birth_death_counts", "census_get_population"),

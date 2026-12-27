@@ -120,6 +120,7 @@ REQUIRED = {
     "cms_get_medicaid_enrollment": {"start": "2026-07", "end": "2026-08"},
     "nyfed_get_rates": {"rates": ["SOFR", "SOFRINDEX"]},
     "usaspending_rank_awards": {"by": "state"},
+    "dol_get_weekly_claims": {"states": ["TX"]},
     "bjs_get_victimization_by_group": {"by": "age"},
     "fbi_get_yearly_crime": {"crime": "homicide"},
     "fbi_get_city_crime": {"city": "Chicago", "state": "IL"},
@@ -132,6 +133,7 @@ REQUIRED = {
     "fec_get_candidate_money": {"candidate": "S6OH00163"},
     "fec_get_committee_money": {"name": "DNC"},
     "frb_get_series": {"series_names": ["IP.B50001.S"]},
+    "frb_get_wealth_distribution": {"by": "race", "latest": 4},
     "dhs_get_immigration": {"measure": "naturalizations"},
     "dhs_get_refugees_and_asylum": {"kind": "asylum"},
     "irs_get_state_income": {"years": [2023]},
@@ -217,6 +219,9 @@ def test_every_script_says_its_packages_and_units(tool, language):
             "MARTS: the newest period is advance. Census revises it",
         ),
         ("frb_get_series", {"series_names": ["DTCTL.M"]}, "months are preliminary"),
+        ("frb_get_series", {"series_names": ["M1.M"]}, "Do not compare M1"),
+        ("frb_get_series", {"series_names": ["RXI_N.B.JA"]}, "noon buying rates"),
+        ("frb_get_wealth_distribution", {}, "No margin of error is published"),
     ],
 )
 def test_scripts_keep_the_warnings_of_the_tool(tool, arguments, warning):

@@ -48,11 +48,13 @@ from unitedstats.irs.constants import (
     MIGRATION_KNOWN_YEAR,
     STATES,
 )
-from unitedstats.nces.constants import SCALES, Grade, Subject
+from unitedstats.nces.constants import NATION, SCALES, Grade, Subject
+from unitedstats.nces.graduation_table import Group
 from unitedstats.ncua.constants import FIRST_YEAR as CREDIT_UNIONS_FIRST_YEAR
+from unitedstats.nyfed import debt_constants
 from unitedstats.phillyfed.constants import MAX_MONTHS as MAX_REVISED_MONTHS
 from unitedstats.phillyfed.constants import MAX_QUARTERS as MAX_REVISED_QUARTERS
-from unitedstats.planner import wording
+from unitedstats.planner import currencies, wording
 from unitedstats.planner.dates import Source, write
 from unitedstats.planner.wording import said
 from unitedstats.usaspending import places
@@ -112,6 +114,7 @@ def _series(purpose: str, *series_ids: str) -> PlanStep:
 
 # The first year of each source, and the last one if a plan has to name it.
 TRADE = Source("census_get_trade", 1985)
+STATE_CLAIMS = Source("dol_get_weekly_claims", 1986)
 IMMIGRATION = Source("dhs_get_immigration", 2015, EDITION)
 ENCOUNTERS = Source("dhs_get_border_encounters", 2021)
 REFUGEES = Source("dhs_get_refugees_and_asylum", 1980, PROTECTION_EDITION)
@@ -158,6 +161,9 @@ INFANT_RATES = Source("cdc_get_infant_maternal_mortality", 2019)
 FOOD_PRICES = Source("ers_get_food_prices", 1974)
 SNAP = Source("fna_get_snap", 1989)
 SNAP_COSTS = Source("fna_get_snap_costs", 1969)
+FEDERAL_MINIMUM = Source("whd_get_minimum_wage_history", 1938)
+# Its page ends in 2024 (read 2026-12-25).
+STATE_MINIMUMS = Source("whd_get_minimum_wage_history", 1968, 2024)
 CRASH_DEATHS = Source("bts_get_transport", 2008)
 CRASH_RATE = Source("This rate", 2013)
 TRAVEL = Source("bts_get_transport", 2000)
@@ -165,6 +171,8 @@ FUEL = Source("bts_get_transport", 1991)
 # The newest year of emissions when this was written.
 EMISSIONS_KNOWN_YEAR = 2024
 TEST_SCORES = Source("nces_get_test_scores", 1990)
+# By the year in which the school year ends (read 2026-12-25).
+GRADUATION = Source("The graduation rate tools", 2012, 2022)
 MEDICARE = Source("cms_get_medicare_enrollment", 2013)
 MEDICAID = Source("cms_get_medicaid_enrollment", 2017)
 REPORTED_CRIME = Source("fbi_get_reported_crime", fbi.FIRST_YEAR)
@@ -179,7 +187,11 @@ STATEMENTS = Source("treasury_get_budget_breakdown", 2015)
 INTEREST_PAID = Source("treasury_get_interest_expense", 2011)
 DEBT_RATES = Source("treasury_get_interest_rates", 2001)
 FED = Source("The New York Fed tools", 2000)
+HOUSEHOLD_DEBT = Source("The report on household debt", debt_constants.FIRST_YEAR)
 MARKET_RATES = Source("frb_get_series", 1919)
+EXCHANGE_RATES = Source("The exchange rates", 1971)
+DOLLAR_INDEX = Source("The dollar index", 2006)
+WEALTH = Source("frb_get_wealth_distribution", 1989)
 POVERTY_REPORT = Source("The poverty report", 1959, REPORT_YEAR)
 SUPPLEMENTAL_REPORT = Source("The supplemental measure", 2009, REPORT_YEAR)
 INSURANCE_REPORT = Source("The health insurance report", 2013, REPORT_YEAR)
@@ -754,6 +766,34 @@ def _indicators(purpose: str, *names: str) -> PlanStep:
     return PlanStep("census_get_indicators", purpose, {"indicators": list(names)})
 
 
+def _business_applications(question: str) -> tuple[PlanStep, ...]:
+    codes = {name: code for code, name in questions.CODES.items()} | {
+        "District of Columbia": "DC"
+    }
+    states = [codes[name] for name in questions.states_alone(question)]
+    kinds = ("BA_BA", "BA_HBA", "BF_SBF4Q")
+    names = [f"BFS/TOTAL/{kind}/{place}/SA" for place in states for kind in kinds[:2]]
+    step = _indicators(
+        "Applications for a business tax number (EIN) in the month, adjusted for season: "
+        "all of them, those likely to lead to a business with employees"
+        + (
+            ""
+            if states
+            else ", and the businesses that paid wages within four quarters. TX in place "
+            "of US gives Texas, and NAICS72 in place of TOTAL gives restaurants and "
+            "hotels, for the nation only. census_search_indicators finds the other sectors"
+        ),
+        *(names or [f"BFS/TOTAL/{kind}/US/SA" for kind in kinds]),
+    )
+    if questions.asks_which(question, "state"):
+        step = step._replace(
+            note="census_get_indicators does not rank the states by business "
+            "applications. It takes up to 25 indicators in one call, one per state, and "
+            "a ranking needs all of them: ask for one year at a time."
+        )
+    return (step,)
+
+
 def _homeownership(question: str) -> tuple[PlanStep, ...]:
     owners = _acs_counts(
         "Households, and those that own their home, in the American Community Survey "
@@ -1227,6 +1267,52 @@ def _campaign_money(question: str) -> tuple[PlanStep, ...]:
     )
 
 
+def _household_debt(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    when, note = HOUSEHOLD_DEBT.dates(question, "quarter")
+    late = re.search(wording.LATE_PAYMENTS, text) or "delinquen" in text
+    named = questions.states_alone(question)
+    covered = [s for s in named if s in debt_constants.STATES.values()]
+    each = questions.asks_which(question, "state") or questions.asks_each_state(
+        question
+    )
+    steps = []
+    if covered or each:
+        measures = ["seriously_delinquent", "new_seriously_delinquent"]
+        if "mortgage" in text:
+            measures = ["mortgage_seriously_delinquent"]
+        for measure in measures if late else ["debt_per_person"]:
+            steps.append(
+                PlanStep(
+                    "nyfed_get_state_debt",
+                    "Only eleven large states, so it cannot rank the country's: all "
+                    "loans together unless `measure` names mortgages",
+                    {"measure": measure}
+                    | ({"states": covered} if covered else {})
+                    | when,
+                    note,
+                )
+            )
+    purposes = {
+        "balance": "What people owe, by kind of loan, in trillions of dollars",
+        "seriously_delinquent": "Share of each kind of loan 90+ days late now",
+        "new_seriously_delinquent": (
+            "Share of each kind that became 90+ days late in the last four quarters"
+        ),
+        "delinquent": "Share of all loans together 30+ days late now",
+    }
+    for measure in list(purposes)[1:] if late else ["balance"]:
+        steps.append(
+            PlanStep(
+                "nyfed_get_household_debt",
+                purposes[measure],
+                {"measure": measure} | when,
+                note,
+            )
+        )
+    return tuple(steps)
+
+
 def _credit_unions(question: str) -> tuple[PlanStep, ...]:
     if named := re.search(wording.NAMED_CREDIT_UNION, question, re.IGNORECASE):
         return (
@@ -1438,6 +1524,60 @@ def _snap(question: str) -> tuple[PlanStep, ...]:
         note,
     )
     return (costs,) if early else (costs, people)
+
+
+def _minimum_wage(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    places = questions.states(question)
+    places += [
+        city
+        for city, words in wording.CITIES_WITH_A_MINIMUM.items()
+        if re.search(words, text)
+    ]
+    if not places and (
+        questions.asks_which(question, "state") or questions.asks_each_state(question)
+    ):
+        places = ["all states"]
+    named: dict[str, Any] = {"places": places} if places else {}
+    if re.search(wording.TIPS, text):
+        tipped = PlanStep(
+            "whd_get_tipped_wages",
+            "The cash wage of workers who get tips, the tip credit and the total",
+            named,
+            "whd_get_tipped_wages has only the rates in force now: say so if the "
+            "question is of another year."
+            if questions.period(question)
+            else "",
+        )
+        return (tipped,)
+    asked = questions.period(question)
+    now = PlanStep(
+        "whd_get_minimum_wages",
+        "The minimum wage in force, next to the federal one",
+        named,
+        "whd_get_minimum_wages takes no year. It has the rates in force and, in its "
+        "notes, some of the changes to come: give no rate for a day after them."
+        if asked and (asked.last or today().year) > (STATE_MINIMUMS.known or 0)
+        else "",
+    )
+    past = asked and (asked.first or 0) < today().year
+    if re.search(wording.TO_COME, text) or not (
+        past or re.search(wording.RAISED, text)
+    ):
+        return (now,)
+    when, note = (STATE_MINIMUMS if places else FEDERAL_MINIMUM).span(question)
+    before = PlanStep(
+        "whd_get_minimum_wage_history",
+        "The minimum wage of each year" if places else "Every change and its date",
+        named | when,
+        note,
+    )
+    # The history by state stops before today, and the federal one does not.
+    ended = asked and asked.last and asked.last <= (STATE_MINIMUMS.known or 0)
+    steps = (before, now) if places and not ended else (before,)
+    # The topic of real values does not know these words.
+    worth = re.search(r"\bworth\b|\breal minimum\b", text)
+    return steps + _real_minimum_wage(question) if worth else steps
 
 
 def _traffic_deaths(question: str) -> tuple[PlanStep, ...]:
@@ -1864,6 +2004,69 @@ def _colleges(question: str) -> tuple[PlanStep, ...]:
     )
 
 
+# What a question calls the student groups of the graduation rates.
+GRADUATION_GROUPS: tuple[tuple[str, Group], ...] = (
+    (r"\b(?:black|african[- ]american)\b", "black"),
+    (r"\b(?:hispanic|latin[oa])s?\b", "hispanic"),
+    (r"\bwhite\b", "white"),
+    (r"\basian\b", "asian"),
+    (r"\b(?:native american|american indian)s?\b", "american_indian_alaska_native"),
+    (r"\benglish (?:language )?learners?\b|\blearning english\b", "english_learners"),
+    (r"\bdisabilit(?:y|ies)\b|\bdisabled\b", "students_with_disabilities"),
+    (r"\b(?:low[- ]income|poor|disadvantaged)\b", "economically_disadvantaged"),
+    (r"\bhomeless\b", "homeless"),
+    (r"\bfoster (?:care|child|children|kids|youth)\b", "foster_care"),
+)
+
+
+def _graduation(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    # "2021-22" ends in 2022, and so does the school year of the class of 2022.
+    ends = re.sub(
+        r"\b((?:19|20)\d\d)[-/\u2013](?:20)?(\d\d)\b",
+        lambda m: str(int(m[1]) + 1) if (int(m[1]) + 1) % 100 == int(m[2]) else m[0],
+        question,
+    )
+    states = questions.states(question)
+    groups = [group for words, group in GRADUATION_GROUPS if re.search(words, text)]
+    ranked = not states and (
+        questions.asks_which(question, "state") or questions.asks_each_state(question)
+    )
+    when, note = GRADUATION.one_year(ends) if ranked else GRADUATION.span(ends)
+    if when:
+        note += (
+            " A year is taken as the one in which the school year ends: 2022 is "
+            "'2021-22', the class of 2022."
+        )
+    if groups and questions.period(question):
+        note += " The table has student groups for its last two school years only."
+
+    def school_year(year: int) -> str:
+        return f"{year - 1}-{year % 100:02}"
+
+    what: dict[str, Any] = {}
+    if ranked:
+        if when:
+            what["school_year"] = school_year(when["years"][0])
+        purpose = "The graduation rate of every state, highest first"
+        chosen = [{"group": group} | what for group in groups] or [what]
+        return tuple(
+            PlanStep("nces_compare_graduation_rates", purpose, which, note.strip())
+            for which in chosen
+        )
+    if states:
+        nation = [NATION] if re.search(wording.SETS_AGAINST, text) else []
+        what["places"] = [*states[: 5 - len(nation)], *nation]
+    if groups or re.search(r"\b(?:race|racial|ethnic\w*|student groups?)\b", text):
+        what["by_group"] = True
+    if "start_year" in when:
+        what["start"] = school_year(when["start_year"])
+    if "end_year" in when:
+        what["end"] = school_year(when["end_year"])
+    purpose = "The graduation rate of public high schools by school year"
+    return (PlanStep("nces_get_graduation_rates", purpose, what, note.strip()),)
+
+
 POPULATION_SHARE = re.compile(
     r"\b(?:share|percent\w*|proportion|fraction|per capita)\b"
     r"(?! (?:of|on|in) (?:the )?(?:\w+ )?(?:medicare|medicaid|beneficiar|enrollee))"
@@ -2256,6 +2459,34 @@ def _climate(question: str) -> tuple[PlanStep, ...]:
             note,
         ),
     )
+
+
+def _claims(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    asked = questions.dates(question)
+    unit: Unit = "day" if asked and asked.unit == "day" else "month"
+    places = questions.states(question)
+    leads = not places and questions.asks_which(question, "state")
+    tool = "dol_get_weekly_claims"
+    if not (places or leads or questions.asks_each_state(question)):
+        # The release has about a year of weeks.
+        nation = Source("The national part of dol_get_weekly_claims", today().year - 1)
+        when, note = nation.dates(question, unit)
+        purpose = "Initial and continuing claims of the nation, seasonally adjusted"
+        return (PlanStep(tool, purpose, when, note),)
+    when, note = STATE_CLAIMS.dates(question, unit)
+    arguments: dict[str, Any] = {"states": places or ["all states"]}
+    if leads:
+        by = "initial_claims"
+        if re.search(r"\b(?:rates?|share|percent\w*)\b", text):
+            by = "insured_unemployment_rate"
+        elif re.search(r"\b(?:continu\w+|benefits?|checks?|on unemployment)\b", text):
+            by = "insured_unemployment"
+        arguments = {"rank_by": by} | ({"lowest": True} if LOW.search(text) else {})
+        if when.pop("start", None):
+            note += " A ranking is for one week, the last one of the period."
+    purpose = "Claims by state, not seasonally adjusted"
+    return (PlanStep(tool, purpose, arguments | when, note.strip()),)
 
 
 def _drought(question: str) -> tuple[PlanStep, ...]:
@@ -2802,7 +3033,9 @@ TOTALS = (
     (r"\b(spend\w*|spent|outlays?)\b", "treasury", "budget/outlays"),
     (r"\b(receipts|revenue)\b", "treasury", "budget/receipts"),
 )
-CONSUMER_DEBT = re.compile(r"\b(consumer|household|credit card|student|loans?)\b")
+CONSUMER_DEBT = re.compile(
+    r"\b(consumer|household|credit card|student|loans?|mortgages?)\b"
+)
 
 
 def _per_person(question: str) -> tuple[PlanStep, ...]:
@@ -2850,7 +3083,28 @@ def _sum_of_places(question: str) -> tuple[PlanStep, ...]:
     return (PlanStep("calc_acs_total", purpose, arguments, note),)
 
 
+def _real_minimum_wage(question: str) -> tuple[PlanStep, ...]:
+    places = questions.states(question)
+    when, note = (STATE_MINIMUMS if places else FEDERAL_MINIMUM).span(question)
+    last = str(when.get("end_year") or (STATE_MINIMUMS.known if places else LATEST))
+    # Without a year, since the last federal raise.
+    first = str(when.get("start_year") or (2010 if places else "2009-07"))
+    if first == last:
+        last = str(STATE_MINIMUMS.known) if places else LATEST
+    return tuple(
+        PlanStep(
+            "calc_real_values",
+            "The minimum wage before and after inflation",
+            {"source": "whd", "series_id": series, "periods": [first, last]},
+            note,
+        )
+        for series in [f"history/{place}" for place in places[:3]] or ["federal"]
+    )
+
+
 def _real_wages(question: str) -> tuple[PlanStep, ...]:
+    if re.search(wording.MINIMUM_WAGE, question.lower()):
+        return _real_minimum_wage(question)
     if questions.survey_places(question) or not re.search(
         r"\b(wages?|pay|earnings|salar(y|ies))\b", question.lower()
     ):
@@ -2903,16 +3157,24 @@ OTHER_RATES = (
 
 
 def _rates_when(
-    title: str, names: list[str], daily: str, question: str
+    title: str,
+    names: list[str],
+    daily: str,
+    question: str,
+    source: Source = MARKET_RATES,
 ) -> list[PlanStep]:
-    """Rates now, or as averages of the months or years asked for."""
+    """Rates now, or as averages of the months or years asked for.
+
+    The letter of how often goes at the end of a name, or in place of its *.
+    """
 
     def step(purpose: str, frequency: str, more: dict[str, Any], note: str) -> PlanStep:
-        series = {"series_names": [f"{name}.{frequency}" for name in names]}
+        full = [name if "*" in name else f"{name}.*" for name in names]
+        series = {"series_names": [name.replace("*", frequency) for name in full]}
         return PlanStep("frb_get_series", purpose, series | more, note)
 
     asked = questions.dates(question)
-    when, note = MARKET_RATES.span(question)
+    when, note = source.span(question)
     if not asked or not when:
         history = "The same by month, for its history. Write .A for .M to get years"
         return [
@@ -2927,6 +3189,70 @@ def _rates_when(
         return [step(purpose, "A", when, note)]
     purpose = f"{title}, as averages of the month. Write .{daily} for days"
     return [step(purpose, "M", when, note)]
+
+
+def _exchange_rates(question: str) -> tuple[PlanStep, ...]:
+    names, absent = currencies.named(question, _countries)
+    source = DOLLAR_INDEX if names == [currencies.BROAD_INDEX] else EXCHANGE_RATES
+    steps = _rates_when(
+        "Exchange rates or the dollar index. `units` says which currency is the unit",
+        names or currencies.USUAL,
+        "B",
+        question,
+        source,
+    )
+    # The bolivar has another name in the daily series.
+    for step in steps:
+        series = step.arguments["series_names"]
+        series[:] = [name.replace(".B.VE", ".B.VES") for name in series]
+        if any("nothing for" in step.note for step in steps):
+            # Not the years of the question, which the series does not have.
+            step.arguments.setdefault("start_year", source.first)
+    if absent:
+        steps[0] = steps[0]._replace(
+            note=(
+                f"The Board publishes no exchange rate for: {', '.join(absent)}. Say "
+                f"so, and do not give another currency in its place. {steps[0].note}"
+            ).strip()
+        )
+    return tuple(steps)
+
+
+# What a question about wealth says -> an argument of the tool. The first that fits.
+WEALTH_BY = (
+    (r"\b(?:race|racial|black|white|hispanics?|latin[oax]s?)\b", "race"),
+    (r"\b(?:generations?|millennials?|boomers?|gen (?:x|z))\b", "generation"),
+    (r"\b(?:age|old|older|elderly|retirees|young|younger|under 40)\b", "age"),
+    (r"\b(?:education|college|degrees?|graduates?)\b", "education"),
+    (r"\bby income\b|\b(?:high|low|middle)\w*[- ]income\b|\bincome gr", "income"),
+)
+WEALTH_COMPONENTS = (
+    (r"\bmortgages?\b", "home_mortgages"),
+    (r"\bstocks?\b|(?<!home )\bequit(?:y|ies)\b", "stocks_and_mutual_funds"),
+    (r"\bpensions?\b", "defined_benefit_pensions"),
+    (r"\b(?:real estate|homes?|houses?|housing)\b", "real_estate"),
+    (r"\b(?:debts?|liabilit(?:y|ies)|owe)\b", "liabilities"),
+)
+
+
+def _wealth(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    arguments: dict[str, Any] = {
+        name: next((value for words, value in options if re.search(words, text)), usual)
+        for name, options, usual in (
+            ("by", WEALTH_BY, "wealth"),
+            ("component", WEALTH_COMPONENTS, "net_worth"),
+        )
+    }
+    when, note = WEALTH.span(question)
+    return (
+        PlanStep(
+            "frb_get_wealth_distribution",
+            "The level and share of each group of households, at the end of quarters",
+            arguments | (when or {"latest": 5}),
+            note,
+        ),
+    )
 
 
 def _revised_jobs(question: str) -> tuple[PlanStep, ...]:
@@ -3385,11 +3711,42 @@ TOPICS = (
         asks=said(wording.FACTORIES_MADE),
     ),
     Topic(
+        "Household debt and late payments",
+        (
+            "household debt",
+            "mortgage debt",
+            "delinquency",
+            "delinquencies",
+            "delinquent",
+            "heloc",
+            "home equity line",
+        ),
+        (),
+        (
+            (
+                "The dollars are not adjusted for inflation. For a comparison across "
+                "years use calc_real_values, or say so."
+            ),
+            (
+                "The figures come from credit reports. G.19 of the Federal Reserve Board "
+                "(frb_get_series) measures consumer credit from other sources and "
+                "without mortgages. Do not mix the two in a sum or a change."
+            ),
+            (
+                "The share that is late now and the share that became late during a year "
+                "are different measures. Say which one it is."
+            ),
+            debt_constants.PAUSED,
+        ),
+        _household_debt,
+        asks=said(wording.HOUSEHOLD_DEBT),
+        unless=wording.NOT_LATE_PAYMENTS,
+    ),
+    Topic(
         "Consumer credit",
         (
             "consumer credit",
             "consumer debt",
-            "household debt",
             "consumer borrowing",
             "credit card",
             "revolving credit",
@@ -3438,7 +3795,9 @@ TOPICS = (
         (
             (
                 "Consumer credit leaves out mortgages and other loans secured by real "
-                "estate, so it is not total household debt."
+                "estate, so it is not total household debt: nyfed_get_household_debt has "
+                "that, and late payments, from credit reports. Do not mix the two "
+                "sources in a sum or a change."
             ),
             (
                 "For growth, use the Board's own percent-change series. It removes breaks "
@@ -3488,7 +3847,31 @@ TOPICS = (
             search.county_unemployment_series,
         ),
         overall=True,
-        unless=wording.JOBLESS_CLAIMS,
+        unless=f"{wording.JOBLESS_CLAIMS}|{wording.WHO_GETS_BENEFITS}",
+    ),
+    Topic(
+        "Weekly claims for unemployment insurance",
+        (),
+        (),
+        (
+            (
+                "The headline is the seasonally adjusted initial claims of the nation. "
+                "Name the week and the date of the release, and say that the newest week "
+                "is an advance figure."
+            ),
+            (
+                "State claims are not seasonally adjusted. Do not add them up for the "
+                "nation, or put them in one series with the national figures."
+            ),
+            (
+                "People who claim insurance are only part of the unemployed. The "
+                "unemployment rate is from BLS."
+            ),
+        ),
+        build=_claims,
+        asks=said(wording.JOBLESS_CLAIMS),
+        unless=wording.WHO_GETS_BENEFITS,
+        takes=("state",),
     ),
     Topic(
         "Payroll jobs",
@@ -3628,6 +4011,118 @@ TOPICS = (
         ),
         asks=said(wording.COMPANIES_HIRE),
         unless=wording.VACANT_HOMES,
+    ),
+    Topic(
+        "Household wealth by group",
+        (
+            "wealth",
+            "net worth",
+            "distributional financial accounts",
+        ),
+        (),
+        (
+            (
+                "These are the Board's estimates from a survey taken every three years "
+                "and the Financial Accounts. They are revised, and have no published "
+                "margin of error. Give the quarter and the date of the release."
+            ),
+            (
+                "Wealth is what people own minus what they owe, and not income. Say "
+                "which one the figure is."
+            ),
+            (
+                "A group's wealth divided by its households is an average, not what a "
+                "typical household has. The median is in the Survey of Consumer "
+                "Finances (https://www.federalreserve.gov/econres/scfindex.htm), which "
+                "this server does not have."
+            ),
+        ),
+        _wealth,
+        asks=said(wording.WHO_OWNS),
+        unless=wording.OTHER_WEALTH,
+    ),
+    Topic(
+        "Money stock: M1, M2 and the monetary base",
+        (
+            "money supply",
+            "money stock",
+            "monetary base",
+            "monetary aggregate",
+            "currency in circulation",
+            "cash in circulation",
+            "m1",
+            "m2",
+            "h.6",
+        ),
+        (
+            PlanStep(
+                "frb_get_series",
+                "The money stock, M2 and M1, adjusted for season, by month",
+                {"series_names": ["M2.M", "M1.M"]},
+            ),
+            PlanStep(
+                "frb_get_series",
+                "Only if the question asks about them: currency held by the public, "
+                "adjusted, and the monetary base, not adjusted",
+                {"series_names": ["MCU.M", "RESMO14A_N.M"]},
+            ),
+        ),
+        (
+            (
+                "M1 has counted savings deposits since May 2020, which raised it by "
+                "trillions. Never compare M1 across that month. Use M2."
+            ),
+            (
+                "These are averages of each month, in billions of current dollars. For "
+                "growth, compute the percent change from the adjusted series, and say it "
+                "is computed: the Board stopped publishing growth rates in 2021."
+            ),
+        ),
+        asks=said(wording.MONEY_PRINTED),
+        unless=wording.SQUARE_METERS,
+    ),
+    Topic(
+        "Exchange rates and the dollar index",
+        (
+            "exchange rate",
+            "foreign exchange",
+            "dollar index",
+            "euro",
+            "yen",
+            "peso",
+            "yuan",
+            "renminbi",
+            "rupee",
+            "sterling",
+            "british pound",
+            "canadian dollar",
+            "australian dollar",
+            "swiss franc",
+            "korean won",
+            "brazilian real",
+            "bolivar",
+            "ruble",
+            "bitcoin",
+            "h.10",
+        ),
+        (),
+        (
+            (
+                "Read `units` first. The euro, the pound and the Australian and New "
+                "Zealand dollars are in U.S. dollars per unit. All others are in units "
+                "per U.S. dollar, so for them a higher rate is a stronger dollar."
+            ),
+            (
+                "They are noon buying rates in New York, a reference. Nobody is offered "
+                "them: a bank or a card gives another rate."
+            ),
+            (
+                "Say whether a rate is for one day or an average of a month or year. "
+                "Holidays have no rate, and the newest one is not today's."
+            ),
+        ),
+        _exchange_rates,
+        asks=said(wording.STRONG_DOLLAR),
     ),
     Topic(
         "Treasury yields and other market interest rates",
@@ -4217,6 +4712,85 @@ TOPICS = (
             ),
         ),
         asks=said(wording.HOMES_STARTED),
+    ),
+    Topic(
+        "Sales and prices of new homes",
+        (
+            "new home sale",
+            "new house sale",
+            "new residential sale",
+            "home sale",
+            "house sale",
+            "homes sold",
+            "houses sold",
+            "homes are sold",
+            "homes were sold",
+            "new home inventory",
+            "months' supply",
+            "months supply",
+        ),
+        (
+            _indicators(
+                "New houses sold, at an annual rate and in the month itself (not adjusted), "
+                "and for sale; months' supply; and the median and average price. NO, MW, "
+                "SO or WE in place of US gives a region of the sales",
+                "RESSALES/ASOLD/TOTAL/US/SA",
+                "RESSALES/SOLD/TOTAL/US/NSA",
+                "RESSALES/FORSALE/TOTAL/US/SA",
+                "RESSALES/FORSALE/MONSUP/US/SA",
+                "RESSALES/SOLD/MEDIAN/US/NSA",
+                "RESSALES/SOLD/AVERAG/US/NSA",
+            ),
+        ),
+        (
+            (
+                "These are new houses only. Existing homes, which had an owner before, are "
+                "counted by the National Association of Realtors and are not here: never "
+                "call this figure 'home sales'. Nor are they housing starts, which also "
+                "count homes that are not for sale."
+            ),
+            (
+                "The adjusted sales are an annual rate: the month's pace kept up for a year. "
+                "For the sales of a whole year, add the months of the unadjusted series."
+            ),
+            (
+                "Monthly changes are often within the margin of error, and Census revises "
+                "each month in the next three releases. Say so."
+            ),
+        ),
+        asks=said(wording.NEW_HOMES_SOLD),
+        unless=wording.OTHER_HOME_SALES,
+    ),
+    Topic(
+        "Business applications and formations",
+        (
+            "business application",
+            "business formation",
+            "business creation",
+            "new business",
+            "new company",
+            "new companies",
+            "startup",
+            "start-up",
+            "employer identification number",
+            "entrepreneur",
+            "entrepreneurship",
+        ),
+        (),
+        (
+            (
+                "An application for a tax number (EIN) is not a business that opened, and "
+                "most are not of the high-propensity kind. Say 'applications'."
+            ),
+            (
+                "High-propensity applications are part of all applications: do not add "
+                "them. Business formations are dated in the month of the application, and "
+                "the newest are projections."
+            ),
+            "Business closures are not here.",
+        ),
+        _business_applications,
+        asks=said(wording.BUSINESSES_STARTED),
     ),
     Topic(
         "Construction spending",
@@ -4827,6 +5401,29 @@ TOPICS = (
         takes=("state",),
     ),
     Topic(
+        "Minimum wage: federal, by state, past, and of tipped workers",
+        ("minimum wage",),
+        (),
+        (
+            (
+                "It is the legal minimum, not what people earn, and it is information, "
+                "not legal advice. Say on what date the Department of Labor updated "
+                "its page: many states change their rate on January 1."
+            ),
+            (
+                "Where a state has no law or a lower rate, the federal minimum applies "
+                "to most workers. Give that one too."
+            ),
+            (
+                "Some states have several rates, by region or size of employer. Cities "
+                "and counties can have a higher one, which no tool here has."
+            ),
+        ),
+        build=_minimum_wage,
+        asks=said(f"{wording.MINIMUM_WAGE}|{wording.TIPPED_PAY}"),
+        takes=("state",),
+    ),
+    Topic(
         "Deaths in traffic crashes",
         (),
         (),
@@ -5022,6 +5619,31 @@ TOPICS = (
         unless=wording.NOT_ONE_COLLEGE,
         takes=("state", "city"),
         local_only=("Department of Education", "https://collegescorecard.ed.gov/"),
+    ),
+    Topic(
+        "High school graduation rates",
+        ("graduation rate", "graduation gap"),
+        (),
+        (
+            (
+                "This is the percent of public school students who finish in 4 years. "
+                "It is not 100 minus the dropout rate, nor the share of adults with a "
+                "diploma, and it does not give the number of graduates."
+            ),
+            (
+                "Some rates are missing, or given only as 'at least 90 percent'. Say it "
+                "in those words, and never as a number."
+            ),
+            (
+                "States set their own requirements for a diploma, so do not explain a "
+                "gap between two states by their schools alone."
+            ),
+        ),
+        build=_graduation,
+        asks=said(wording.FINISH_HIGH_SCHOOL),
+        # "High school and college graduation rates" asks for both.
+        unless=rf"(?<!high school and )(?:{wording.NOT_THE_RATE})",
+        takes=("state",),
     ),
     Topic(
         "Medicare enrollment",
@@ -5534,8 +6156,8 @@ NOT_COVERED = (
         "https://bjs.ojp.gov/",
     ),
     Gap(
-        "Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)",
-        ("enrollment", "enrolled", "graduation rate", "sat score", "act score", "pisa"),
+        "Schools: enrollment and other tests (SAT, ACT, PISA)",
+        ("enrollment", "enrolled", "sat score", "act score", "pisa"),
         "National Center for Education Statistics",
         "https://nces.ed.gov/",
         asks=said(wording.HOW_MANY_STUDENTS),
@@ -5550,24 +6172,35 @@ NOT_COVERED = (
         on_fred=True,
     ),
     Gap(
+        "Dropout rates",
+        ("dropout rate",),
+        "National Center for Education Statistics",
+        "https://nces.ed.gov/programs/digest/",
+        asks=said(wording.DROPOUTS),
+    ),
+    Gap(
         "Weather forecasts, daily or city weather, and snowfall",
         ("forecast", "snow", "snowfall", "weather today"),
         "National Weather Service",
         "https://www.weather.gov/",
     ),
     Gap(
-        "Home sales",
+        "Home sales of existing homes, and of new and existing homes together",
         ("home sale", "house sale", "homes sold", "houses sold"),
-        "Census Bureau (new homes) and National Association of Realtors (existing)",
-        "https://www.census.gov/construction/nrs/",
+        "National Association of Realtors, which is not a government agency",
+        "https://www.nar.realtor/research-and-statistics/housing-statistics/existing-home-sales",
+        asks=said(
+            rf"{wording.OTHER_HOME_SALES}|\b(?:homes|houses) (?:are|were) sold\b"
+        ),
+        unless=wording.NEW_HOMES_SOLD,
         on_fred=True,
     ),
     Gap(
-        "Weekly claims for unemployment insurance, and who gets it",
+        "Unemployment insurance: who gets it, for how long and how much it pays",
         (),
         "Department of Labor",
-        "https://www.dol.gov/ui/data.pdf",
-        asks=said(wording.JOBLESS_CLAIMS),
+        "https://www.dol.gov/general/topic/unemployment-insurance",
+        asks=said(wording.WHO_GETS_BENEFITS),
         on_fred=True,
     ),
     Gap(
@@ -5582,11 +6215,18 @@ NOT_COVERED = (
         "https://ohss.dhs.gov/topics/immigration/illegal/population-estimates",
     ),
     Gap(
-        "Minimum wage (the wage series here are averages, not the legal minimum)",
-        ("minimum wage",),
-        "Department of Labor",
-        "https://www.dol.gov/agencies/whd/minimum-wage",
-        on_fred=True,
+        "Minimum wages of cities and counties",
+        (),
+        "The city, the county, or the state's labor office",
+        "https://www.dol.gov/agencies/whd/state/contacts",
+        asks=wording.local_minimum_wage,
+    ),
+    Gap(
+        "How many workers earn the minimum wage",
+        (),
+        "Bureau of Labor Statistics",
+        "https://www.bls.gov/cps/",
+        asks=said(wording.MINIMUM_WAGE_WORKERS),
     ),
     Gap(
         "Recessions: when they start and end",
@@ -5600,13 +6240,6 @@ NOT_COVERED = (
         ("s&p 500", "sp500", "dow jones", "nasdaq", "vix"),
         "the companies that own the indexes, not a government agency",
         "https://fred.stlouisfed.org/categories/32255",
-        on_fred=True,
-    ),
-    Gap(
-        "Money supply and exchange rates",
-        ("money supply", "money stock", "m2", "exchange rate"),
-        "Federal Reserve Board",
-        "https://www.federalreserve.gov/data.htm",
         on_fred=True,
     ),
     Gap(
@@ -5629,6 +6262,12 @@ NOT_COVERED = (
         unless=wording.TARIFFS_COLLECTED,
     ),
     Gap(
+        "The wealth of a typical family, from the Survey of Consumer Finances",
+        ("median net worth", "median wealth", "survey of consumer finances"),
+        "Federal Reserve Board",
+        "https://www.federalreserve.gov/econres/scfindex.htm",
+    ),
+    Gap(
         "Corporate bond yields",
         ("corporate bond",),
         "Department of the Treasury",
@@ -5640,7 +6279,7 @@ NOT_COVERED = (
         ("mortgage",),
         "Freddie Mac",
         "https://www.freddiemac.com/pmms",
-        unless=wording.NOT_MORTGAGE_RATES,
+        unless=f"{wording.NOT_MORTGAGE_RATES}|{wording.MORTGAGE_DEBT}",
         on_fred=True,
     ),
 )

@@ -28,6 +28,10 @@ HINTS: dict[str, str] = {
         "factory plant manufacturing industry industrial output production busy produce "
         "capacity mining utility idle assembly"
     ),
+    "Household debt and late payments": (
+        "household debt owe behind late missed payment default overdue delinquent "
+        "mortgage bill borrower"
+    ),
     "Consumer credit": (
         "credit card loan borrow owe balance debt student auto car consumer household "
         "revolving"
@@ -35,6 +39,9 @@ HINTS: dict[str, str] = {
     "Unemployment and participation": (
         "unemployed unemployment jobless work job find looking working workforce idle "
         "labor market tight slack seeker"
+    ),
+    "Weekly claims for unemployment insurance": (
+        "claim claimant filing filed layoff laid off week weekly benefit unemployment"
     ),
     "Payroll jobs": (
         "job employment employer payroll added created hiring work worker industry staff"
@@ -61,7 +68,7 @@ HINTS: dict[str, str] = {
     ),
     "Household income": (
         "income household family median middle class typical earn rich inequality money "
-        "average make afford"
+        "average make afford share top"
     ),
     "Poverty": "poverty needy struggling line below child destitute broke",
     "Health insurance": "insurance insured uninsured coverage health medicaid medicare",
@@ -94,6 +101,16 @@ HINTS: dict[str, str] = {
         "lockheed supplier foreign aid funding money recipient federal"
     ),
     "Interest on the national debt": "interest debt paying servicing cost national",
+    "Household wealth by group": (
+        "wealth wealthy rich richest billionaire fortune own asset stock share "
+        "inequality gap millennial boomer generation half top"
+    ),
+    "Money stock: M1, M2 and the monetary base": (
+        "money supply cash currency circulation printed printing print m1 m2 deposit"
+    ),
+    "Exchange rates and the dollar index": (
+        "exchange dollar euro yen peso yuan pound currency convert strong weak abroad"
+    ),
     "Retail sales": (
         "retail store shop shopping shopper mall buying spend sale restaurant online "
         "consumer"
@@ -162,6 +179,9 @@ HINTS: dict[str, str] = {
     "SNAP (food stamps): people, benefits and cost": (
         "snap stamp ebt food benefit assistance recipient"
     ),
+    "Minimum wage: federal, by state, past, and of tipped workers": (
+        "minimum wage legal floor lowest pay tip waiter server bartender"
+    ),
     "Deaths in traffic crashes": (
         "crash wreck collision road highway driver pedestrian motorcycle drunk killed"
     ),
@@ -191,6 +211,7 @@ HINTS: dict[str, str] = {
         "college university campus tuition admission admitted accepted attend degree "
         "undergraduate freshman dorm scholarship ivy harvard yale princeton stanford"
     ),
+    "High school graduation rates": ("graduate graduation diploma senior student"),
     "Crime, from a survey of victims": (
         "crime criminal victim steal stolen thief robber burglar rob attack violence "
         "violent mugged assault rape vandal safe dangerous"
@@ -204,10 +225,16 @@ HINTS: dict[str, str] = {
         "dust soot lung clean dirty healthy unhealthy"
     ),
     "Education, rent and age": (
-        "education school college degree rent age commute language speak spanish english "
+        "education school college degree adult finish diploma rent age commute language speak spanish english "
         "travel time disability veteran internet married divorced"
     ),
-    "Home sales": "home house sold selling sale realtor existing",
+    "Home sales of existing homes, and of new and existing homes together": (
+        "home house sold selling sale realtor existing"
+    ),
+    "Sales and prices of new homes": "new home house builder sold sale buyer unsold",
+    "Business applications and formations": (
+        "business company startup start open launch founder entrepreneur ein"
+    ),
     "Greenhouse gas emissions": "greenhouse gas carbon dioxide emission methane co2",
     "Weather forecasts, daily or city weather, and snowfall": (
         "forecast tomorrow snow snowy snowiest blizzard"
@@ -215,9 +242,8 @@ HINTS: dict[str, str] = {
     "Unauthorized immigrant population (an estimate, not a count)": (
         "undocumented unauthorized illegal immigrant"
     ),
-    "Minimum wage (the wage series here are averages, not the legal minimum)": (
-        "minimum wage legal floor"
-    ),
+    "Minimum wages of cities and counties": "minimum wage local ordinance",
+    "How many workers earn the minimum wage": "minimum wage earner share",
     "GDP and economic growth, as they stand now": "gdp economy economic growth size",
     "Consumer spending and PCE inflation": "consumer spend pce",
     "Personal income and saving": "personal income save saving",

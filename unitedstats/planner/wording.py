@@ -54,6 +54,17 @@ def aid_to_a_country(text: str) -> str:
     return match[0] if match and questions.countries(text) else ""
 
 
+def local_minimum_wage(text: str) -> str:
+    """The minimum wage of a city or county, unless the state's page has it."""
+    if not re.search(MINIMUM_WAGE, text):
+        return ""
+    if any(re.search(words, text) for words in CITIES_WITH_A_MINIMUM.values()):
+        return ""
+    if match := re.search(r"\b(?:cit(?:y|ies)|count(?:y|ies)|local)\b", text):
+        return match[0]
+    return next((city.name for city in questions.cities(text)), "")
+
+
 def trade_with_a_country(text: str) -> str:
     """ "Do we buy more from China than Vietnam?"."""
     trade = r"\b(?:sells?|sold|buys?|bought|ships?|shipped)\b"
@@ -360,6 +371,23 @@ HOMES_STARTED = (
     r"(?: \w+){0,2} (?:homes|houses|apartments|housing)\b"
     r"|\b(?:homes|houses|apartments) (?:\w+ ){0,3}?(?:built|started|constructed)\b"
 )
+_NEW_HOMES = r"new(?:ly built)? (?:single[- ]family )?(?:homes?|houses?)"
+NEW_HOMES_SOLD = (
+    rf"\b(?:sales? of|sell\w*|sold|buy\w*|bought|prices? of|costs? of) (?:an? )?{_NEW_HOMES}\b"
+    rf"|\b{_NEW_HOMES} (?:\w+ ){{0,3}}?(?:sales?|sold|sell\w*|cost\w*|pric\w+|bought"
+    r"|inventory|unsold)\b"
+)
+# "New and existing homes" is a question on both. "Used home equity loans" is on neither.
+OTHER_HOME_SALES = (
+    r"\b(?<!new and )(?:existing|pending|previously owned|resale)[- ](?:homes?|houses?)"
+    r"(?:[- ]sales?)?\b|\bused (?:homes|houses|(?:home|house) (?:sales?|prices?))\b"
+)
+BUSINESSES_STARTED = (
+    r"\b(?:business(?:es)?|compan(?:y|ies)|firms?) (?:\w+ ){0,2}?"
+    r"(?:started|created|formed|founded|registered|opened|launched)\b"
+    r"|\b(?:start\w*|creat(?:e|es|ed|ing)|form(?:ed|ing)?|open(?:ed|ing)?|launch\w*|found(?:ed|ing))"
+    r" (?:an? |their |his |her )?(?:own |new )?(?:business(?:es)?|compan(?:y|ies)|firms?)\b"
+)
 # "In poor health" is not about income.
 _POOR = r"poor\b(?! (?:health|quality|air|service|diets?|at|in (?:health|quality))\b)"
 WHO_IS_POOR = (
@@ -389,9 +417,34 @@ INTEREST_THE_US_PAYS = (
     rf"(?:\bgovernment\b|\btreasury\b|{US}){NEAR}\bpa(?:y|ys|id)\b{NEAR}\binterest\b"
 )
 # Someone other than an employer pays: the Treasury, taxpayers, FEMA or a bank.
+MINIMUM_WAGE = r"\b(?:minimum|lowest legal) (?:hourly |cash )?(?:wages?|pay)\b"
+TIPS = r"\b(?:tips?|tipped|waiters?|waitress(?:es)?|servers?|bartenders?)\b"
+TIPPED_PAY = (
+    r"\btip credits?\b|\bbefore tips\b"
+    r"|\btipped (?:minimum|cash |workers?|employees?|wages?|jobs?)\b"
+)
+# Words of a question about past minimum wages that names no year.
+RAISED = (
+    r"\b(?:rais(?:e|es|ed|ing)|increase[ds]?|rise[ns]?|rose|history|over time"
+    r"|when did|when was"
+    r"|last time|went up|go(?:ne)? up|chang(?:e|es|ed)|used to be|first)\b"
+)
+# The notes of the rates in force have the changes to come.
+TO_COME = r"\b(?:will|next|upcoming|scheduled|going (?:up|to))\b"
+# The page of the states has a rate of their own for these.
+CITIES_WITH_A_MINIMUM = {
+    "New York City": r"\bnew york city\b|\bnyc\b",
+    "Portland": r"\bportland\b(?!, maine)",
+}
+MINIMUM_WAGE_WORKERS = (
+    r"\b(?:how many|number|share|percent(?:age)?|proportion)\b.{0,30}?"
+    r"\b(?:workers?|people|americans?|employees?|teen\w*|women|men)\b"
+    r".{0,40}\bminimum wage\b"
+)
 NOT_WAGES = (
     rf"\bpa(?:y|ys|id)\b{NEAR}\b(?:interest|tax(?:es)?|tariffs?|debt)\b"
     rf"|\b(?:fema|snap|food stamps) (?:pays?|paid)\b|{BANKS_EARNED}"
+    rf"|{MINIMUM_WAGE}|{TIPPED_PAY}"
 )
 # These rates are not set by the Fed, and other topics have them.
 NOT_A_FED_RATE = (
@@ -404,9 +457,23 @@ TREASURY_YIELDS = (
     r"|\bbond yields?\b|\byield curve\b"
 )
 JOBLESS_CLAIMS = (
-    r"\b(?:jobless|unemployment|initial|continuing)(?: insurance| benefits?)? claims?\b"
+    r"\b(?:jobless|unemployment|initial|continuing|continued|weekly)"
+    r"(?: jobless| unemployment)?(?: insurance| benefits?)? claims?\b"
+    r"|\bclaims? for (?:unemployment|jobless)\b(?: insurance| benefits?)?"
+    r"|\binsured unemployment(?: rate)?\b"
+    r"|\b(?:are|is|people|workers|go|going|went) on unemployment\b(?! rate)"
+    r"|\b(?:collect|receiv|draw|claim)(?:e|s|es|ed|ing)? unemployment\b(?! rate)"
     r"|\bfil(?:e|es|ed|ing) (?:\w+ ){0,3}?(?:unemployment|jobless)\b(?: \w+)?"
-    r"|\bunemployment (?:benefits?|checks?|compensation)\b"
+    r"|\b(?:unemployment|jobless) (?:benefits?|checks?|compensation)\b"
+)
+# The weekly claims say neither who the people are nor what they are paid.
+WHO_GETS_BENEFITS = (
+    r"\b(?:who|eligib\w+|qualif\w+|how long|how much|amounts?|women|men|black|hispanic"
+    rf"|pays?|paid)\b{NEAR}\bunemployment (?:insurance|benefits?|checks?|compensation)\b"
+    r"(?! claims?)"
+    r"|\bunemployment (?:insurance|benefits?|checks?|compensation)\b(?! claims?)"
+    rf"{NEAR}\b(?:pays?|paid|last|run out|by (?:race|age|sex|industry))\b(?! week)"
+    r"|\b(?:eligib\w+|qualif\w+) for unemployment\b"
 )
 THE_ECONOMY_GREW = (
     r"\b(?:grew|shrank|grow|shrink) (?:the |our )?economy\b|"
@@ -442,6 +509,31 @@ NOT_MORTGAGE_RATES = (
     r"\bwith (?:a |an |no )?mortgages?\b|\bmortgage payments?\b|"
     rf"^(?![\s\S]*\binterest\b)[\s\S]*(?:{HOME_LOANS}|\bhome mortgage disclosure act\b"
     r"|\bmortgage (?:lend\w+|borrowers?|applica\w+|denials?|approvals?|originations?)\b)"
+)
+
+# What people owe on their homes, not what a new mortgage costs them.
+_LATE = r"\b(?:delinquent|delinquenc(?:y|ies)|behind|past due|overdue|default\w*)\b"
+MORTGAGE_DEBT = (
+    r"\bmortgage (?:debts?|balances?|delinquenc(?:y|ies)|defaults?)\b"
+    r"|\bmortgages? (?:rates? of delinquency|delinquency rates?)\b"
+    rf"|\bow(?:e|es|ed|ing)\b{NEAR}\bmortgages?\b(?! rates?\b)"
+    rf"|{_LATE}{NEAR}\bmortgages?\b(?! rates?\b)|\bmortgages?\b(?! rates?\b){NEAR}{_LATE}"
+)
+# "Behind on their car payments", and "how many loans are past due?".
+_OWED = r"\b(?:loans?|debts?|bills?|payments?|mortgages?|credit cards?|heloc)\b(?! rates?\b)"
+LATE_PAYMENTS = (
+    r"\b(?:behind on|miss(?:ed|es|ing)?|late) (?:\w+ ){0,4}?"
+    r"(?:loans?|debts?|payments?|mortgages?|credit cards?)\b"
+    rf"|{_LATE}{NEAR}{_OWED}|{_OWED}{NEAR}{_LATE}"
+)
+HOUSEHOLD_DEBT = (
+    rf"{LATE_PAYMENTS}|{MORTGAGE_DEBT}"
+    r"|\b(?:households?|famil(?:y|ies)|consumers?)\b[^.?!]{0,20}?\b(?:owe|debts?|indebted)\b"
+)
+# Of young people, and of what is owed to the government.
+NOT_LATE_PAYMENTS = (
+    r"\b(?:juvenile|youth|tax) delinquen\w+|\bdelinquent (?:tax\w*|youths?|minors?)\b"
+    r"|\b(?:national|federal|public|government) (?:debt|default)\b"
 )
 
 COMPANIES_HIRE = (
@@ -629,6 +721,21 @@ FOURTH_GRADE = r"\b(?:fourth|4th)[- ]grade\w*|\bgrade 4\b|\belementary school"
 EIGHTH_GRADE = r"\b(?:eighth|8th)[- ]grade\w*|\bgrade 8\b|\bmiddle school"
 TWELFTH_GRADE = r"\b(?:twelfth|12th)[- ]grade\w*|\bgrade 12\b|\bhigh school"
 PANDEMIC = r"\b(?:pandemic|covid\w*|learning loss)\b"
+_HIGHER_EDUCATION = r"\b(?:colleges?|universit(?:y|ies)|bachelor'?s?|undergraduates?)\b"
+COLLEGE_GRADUATION = (
+    rf"{_HIGHER_EDUCATION}{NEAR}\b(?:graduation|completion) rates?\b"
+    r"|\bgraduation rates? (?:of|at|for|from|in) (?:\w+ ){0,3}?" + _HIGHER_EDUCATION
+)
+# Other measures than the high school graduation rate.
+DROPOUTS = r"\bdrop(?:s|ped|ping)?[- ]?outs? (?:rates?|of (?:high )?school)\b"
+NOT_THE_RATE = rf"{COLLEGE_GRADUATION}|{DROPOUTS}"
+_FINISH = r"\b(?:graduat(?:e|es|ed|ing)|finish\w*|complet(?:e|es|ed|ing))\b"
+_SENIORS = r"\b(?:students?|pupils?|kids?|children|teen\w*|seniors?)\b"
+FINISH_HIGH_SCHOOL = (
+    rf"\bhigh school graduation\b|\bgraduat\w+ on time\b|\bon[- ]time graduation\b"
+    rf"|{_SENIORS}{NEAR}{_FINISH} (?:from )?high school\b"
+    rf"|\bhigh school {_SENIORS}{NEAR}{_FINISH}"
+)
 SETS_AGAINST = (
     r"\b(?:compar\w+|than|versus|vs|above|below|average|better|worse|higher|lower)\b"
 )
@@ -851,3 +958,26 @@ def adult_health(text: str) -> str:
 def health_measures(text: str) -> list[str]:
     """As the CDC tools name them, in the order of HEALTH_WORDS."""
     return [name for pattern, name in HEALTH_WORDS if re.search(pattern, text)]
+
+
+# Household wealth, money and exchange rates
+WHO_OWNS = (
+    r"\b(?:top|bottom|richest|wealthiest|the rich|billionaires?)\b"
+    rf"{NEAR}\b(?:own|hold|control)s?\b"
+    rf"|\bown\w*\b{NEAR}\bstocks?\b"
+)
+# The net worth of farms and banks, and the wealth that moves between states.
+OTHER_WEALTH = (
+    rf"\b(?:farm\w*|banks?|credit unions?)\b{NEAR}\b(?:net worth|wealth)\b"
+    rf"|\b(?:net worth|wealth)\b{NEAR}\b(?:farm\w*|banks?|credit unions?"
+    r"|leaving|left|moved|moving)\b"
+)
+MONEY_PRINTED = (
+    r"\b(?:money|cash)\b(?: \w+){0,3} (?:in circulation|print\w*)\b"
+    r"|\bprint\w*\b(?: \w+){0,3} money\b"
+)
+SQUARE_METERS = r"\b(?:\d+|per|por|price|precio) m2\b"
+STRONG_DOLLAR = (
+    r"\b(?:strong|weak)\w*(?: \w+){0,2} dollar\b"
+    r"|\bdollar\b(?: \w+){0,3} (?:strong|weak|against)\w*"
+)

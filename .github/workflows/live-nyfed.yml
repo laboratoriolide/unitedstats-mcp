@@ -8,6 +8,7 @@ on:
       - "unitedstats/core/**"
       - "unitedstats/nyfed/**"
       - "scripts/live_check_nyfed.py"
+      - "scripts/live_check_nyfed_debt.py"
       - ".github/workflows/live-nyfed.yml"
 
 permissions:
@@ -24,6 +25,7 @@ jobs:
           python-version: "3.12"
       - run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
-          r-base-core r-cran-dplyr r-cran-httr2 r-cran-jsonlite
+          r-base-core r-cran-dplyr r-cran-httr2 r-cran-jsonlite r-cran-readxl
       - run: uv sync --locked
       - run: uv run python scripts/live_check_nyfed.py
+      - run: uv run python scripts/live_check_nyfed_debt.py

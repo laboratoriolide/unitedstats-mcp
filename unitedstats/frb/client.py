@@ -14,8 +14,11 @@ from unitedstats.core.shared import together
 from unitedstats.frb import constants
 from unitedstats.frb.constants import (
     G17_MEASURES,
+    H6_NAMES,
+    H10_NAMES,
     H15_NAMES,
     HEADLINES,
+    OLD_INDEX,
     RELEASES,
     ReleaseId,
 )
@@ -44,6 +47,48 @@ BREAKS = (
     "compute a change across such a month. Use the Board's own percent changes, such as "
     "DTCTL_@%A_BA.M, which leave the breaks out."
 )
+# federalreserve.gov/releases/h6/h6_technical_qa.htm, read 2026-12-25.
+M1_BREAK = (
+    "Since May 2020 M1 also counts savings deposits, which raised it by about $11.2 "
+    "trillion that month. Do not compare M1 or its parts across May 2020: it is a new "
+    "definition, not new money. M2 always counted savings deposits, so use M2."
+)
+# As they start their names.
+M1_PARTS = frozenset(
+    ("M1", "MDL", "MDO", "MDOB", "MDOT", "MDU", "MDUB", "MDUT", "M2@@M1")
+)
+MONEY = (
+    "Money stock figures (H.6) are averages of the days of each month, in current "
+    "dollars, and not the amount at its end. The Board revises past months, above all "
+    "the seasonally adjusted ones. Give the date of the release with a recent figure."
+)
+# federalreserve.gov/releases/h10/about.htm and /current, read 2026-12-25.
+RATES = (
+    "Exchange rates (H.10) are noon buying rates in New York for cable transfers. They "
+    "are not a rate that a bank or a card offers to anyone. Holidays have no rate. For "
+    "a month or a year use the Board's averages (.M and .A in place of .B)."
+)
+DIRECTION = (
+    "Read `units` before you say which currency rose. The euro, the pound and the "
+    "Australian and New Zealand dollars are quoted in U.S. dollars per unit, so a "
+    "higher rate is a weaker U.S. dollar. All others are units per U.S. dollar, so a "
+    "higher rate is a stronger U.S. dollar."
+)
+DOLLAR_INDEX = (
+    "The dollar indexes are weighted by trade and nominal: they leave out differences "
+    "in inflation. A higher index is a stronger dollar. The Board recomputes past values "
+    "when it updates the weights."
+)
+OLD_INDEXES = (
+    "V0 marks the old dollar indexes, with weights from trade in goods only. They ended "
+    "in December 2019. Do not join them to the current ones, which start in 2006."
+)
+# The rate falls from 2,495,016 to 61.5 and from 4,191,337 to 4.48.
+BOLIVAR = (
+    "Venezuela replaced its currency in 2018 and in 2021, and the rate is in the units "
+    "of each time. Do not compare it across September 2018 or October 2021, nor use the "
+    "annual averages of those two years."
+)
 
 
 class Loaded(NamedTuple):
@@ -55,7 +100,11 @@ class Loaded(NamedTuple):
 def release_of(name: str) -> ReleaseId:
     if name.split(".")[0] in G17_MEASURES:
         return "G17"
-    return "H15" if name.startswith(H15_NAMES) else "G19"
+    if name.startswith(H15_NAMES):
+        return "H15"
+    if name.startswith(H10_NAMES):
+        return "H10"
+    return "H6" if name.startswith(H6_NAMES) else "G19"
 
 
 def resolve_request(
@@ -68,7 +117,7 @@ def resolve_request(
     if not 1 <= len(names) <= constants.MAX_SERIES:
         raise InvalidInput(f"Give 1 to {constants.MAX_SERIES} series names.")
     for name in names:
-        if not re.fullmatch(r"[A-Z0-9_.@%]{1,60}", name):
+        if not re.fullmatch(r"[A-Z0-9_.@%$]{1,60}", name):
             raise InvalidInput(
                 f"{name!r} is not a series name. Find one with frb_search_series."
             )
@@ -149,9 +198,10 @@ async def search(query: str) -> SearchResult:
         note=(
             f"At most {constants.MAX_MATCHES} matches, monthly and seasonally adjusted "
             "first. In G.17 names, .S is adjusted and .N is not; add .Q for quarters, "
-            "and .A in their place gives years. In H.15 names, .B is each business "
-            "day, .D each day, .WF or .WW a week's average, .M a month's and .A a "
-            "year's. An empty query lists the headlines."
+            "and .A in their place gives years. In H.15 and H.10 names, .B is each "
+            "business day, .D each day, .WF or .WW a week's average, .M a month's and "
+            ".A a year's. In H.6 names, _N is not adjusted. An empty query lists the "
+            "headlines."
         ),
     )
 
@@ -161,12 +211,29 @@ def has_breaks(name: str) -> bool:
     return name.startswith("DTCTL") and "%" not in name and "_XDF_" not in name
 
 
+def has_m1_break(name: str) -> bool:
+    return name.split(".")[0].removesuffix("_N") in M1_PARTS
+
+
 def static_warnings(names: list[str]) -> list[str]:
     """Those that do not depend on the values, so the scripts give them too."""
     warnings = [BREAKS] if any(map(has_breaks, names)) else []
+    releases = {release_of(name) for name in names}
     # Market rates are not revised.
-    if any(release_of(name) != "H15" for name in names):
+    if releases & {"G17", "G19"}:
         warnings.append(REVISIONS)
+    if any(map(has_m1_break, names)):
+        warnings.append(M1_BREAK)
+    if "H6" in releases:
+        warnings.append(MONEY)
+    if any(name.startswith("RXI") for name in names):
+        warnings += [RATES, DIRECTION]
+    if any("JRXWTF" in name for name in names):
+        warnings.append(DOLLAR_INDEX)
+    if any(name.startswith(OLD_INDEX) for name in names):
+        warnings.append(OLD_INDEXES)
+    if any(name.endswith((".VE", ".VES")) for name in names):
+        warnings.append(BOLIVAR)
     return warnings
 
 

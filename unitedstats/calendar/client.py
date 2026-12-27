@@ -53,6 +53,7 @@ EVERYDAY = {
     "Advance Monthly Sales for Retail": "retail sales",
     "New Residential Construction": "housing starts building permits",
     "New Residential Sales": "new home sales house",
+    "Business Formation": "new business applications startups",
     "U.S. International Trade": "trade deficit exports imports balance",
     "FOMC": "fed federal funds reserve meeting rate cut hike policy",
     "Industrial Production": "factory output manufacturing",

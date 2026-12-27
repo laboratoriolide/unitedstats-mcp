@@ -12,13 +12,16 @@ from unitedstats.fhfa.constants import LICENCE as FHFA_LICENCE
 from unitedstats.fhfa.constants import NOTICE as FHFA_NOTICE
 from unitedstats.frb.constants import AGENCY as FRB
 from unitedstats.frb.constants import LICENCE as FRB_LICENCE
+from unitedstats.nyfed.constants import DEBT_NOTICE
+from unitedstats.nyfed.constants import LICENCE as NYFED_LICENCE
 
-Agency = Literal["census", "bea", "frb", "fhfa", "bls"]
+Agency = Literal["census", "bea", "frb", "nyfed", "fhfa", "bls"]
 
 AGENCIES: dict[Agency, str] = {
     "census": "U.S. Census Bureau",
     "bea": "U.S. Bureau of Economic Analysis",
     "frb": FRB,
+    "nyfed": "Federal Reserve Bank of New York",
     "fhfa": "Federal Housing Finance Agency",
     "bls": "U.S. Bureau of Labor Statistics",
 }
@@ -55,6 +58,9 @@ _POPULATION = (
     "methodology/2020-2026"
 )
 _NIPA = "https://www.bea.gov/resources/methodologies/nipa-handbook/pdf"
+_HOUSEHOLD_DEBT = (
+    "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf"
+)
 
 DOCUMENTS: tuple[Document, ...] = (
     Document(
@@ -93,6 +99,20 @@ DOCUMENTS: tuple[Document, ...] = (
         CENSUS_LICENCE,
     ),
     Document(
+        "census-business-formation-definitions",
+        "census",
+        "Business Formation Statistics Definitions",
+        ("https://www.census.gov/econ/bfs/definitions.html",),
+        CENSUS_LICENCE,
+    ),
+    Document(
+        "census-construction-methods",
+        "census",
+        "Survey of Construction Methodology (housing starts and new home sales)",
+        ("https://www.census.gov/construction/soc/methodology.html",),
+        CENSUS_LICENCE,
+    ),
+    Document(
         "bea-glossary",
         "bea",
         "BEA Glossary",
@@ -122,6 +142,44 @@ DOCUMENTS: tuple[Document, ...] = (
         "frb",
         "About the G.19 Consumer Credit Release",
         ("https://www.federalreserve.gov/releases/g19/about.htm",),
+        FRB_LICENCE,
+    ),
+    Document(
+        "nyfed-household-debt",
+        "nyfed",
+        "Household Debt and Credit: Data Dictionary and Technical Notes",
+        (
+            f"{_HOUSEHOLD_DEBT}/data_dictionary_HHDC.pdf",
+            f"{_HOUSEHOLD_DEBT}/Technical_Notes_HHDC.pdf",
+        ),
+        NYFED_LICENCE,
+        DEBT_NOTICE,
+    ),
+    Document(
+        "frb-h6-money-stock",
+        "frb",
+        "Money Stock Measures (H.6): About and Technical Questions and Answers",
+        (
+            "https://www.federalreserve.gov/releases/h6/about.htm",
+            "https://www.federalreserve.gov/releases/h6/h6_technical_qa.htm",
+        ),
+        FRB_LICENCE,
+    ),
+    Document(
+        "frb-h10-exchange-rates",
+        "frb",
+        "Foreign Exchange Rates (H.10): About and Technical Questions and Answers",
+        (
+            "https://www.federalreserve.gov/releases/h10/about.htm",
+            "https://www.federalreserve.gov/releases/h10/h10_technical_qa.htm",
+        ),
+        FRB_LICENCE,
+    ),
+    Document(
+        "frb-dfa-overview",
+        "frb",
+        "Distributional Financial Accounts: Overview",
+        ("https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html",),
         FRB_LICENCE,
     ),
     Document(

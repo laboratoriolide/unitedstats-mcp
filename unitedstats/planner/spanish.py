@@ -206,6 +206,10 @@ deudas? (?:estudiantil|estudiantiles) | student debt
 deudas? (?:en|de|con)(?: las?)? tarjetas? de credito | credit card debt
 tarjeta de credito | credit card
 deudas? de (?:los )?(?:hogares|hogar|consumidores|familias) | household debt
+deudas? hipotecarias? | mortgage debt
+(?:tasas? de )?morosidad | delinquency
+en mora | delinquent
+moros@ | delinquent
 prestamos? (?:para|de) (?:autos|automoviles|carros|coches|vehiculos) | auto loans
 prestamos? personal(?:es)? | personal loans
 credito | credit
@@ -250,7 +254,9 @@ negocios | businesses
 empresas | businesses
 establecimientos | establishments
 emplead(?:or|ores|ora|oras) | employers
-solicitud(?:es)? (?:de|por) (?:seguro|subsidio|beneficios?) (?:de|por) desempleo | unemployment insurance claims
+(?:solicitud(?:es)?|peticion(?:es)?) (?:iniciales |semanales |nuevas )?(?:de|por) desempleo | jobless claims
+(?:solicitud(?:es)?|peticion(?:es)?) (?:iniciales|semanales|nuevas) (?:de|por|del) (?:seguro|subsidio|beneficios?) (?:de|por) desempleo | initial jobless claims
+solicitud(?:es)? (?:de|por|del) (?:seguro|subsidio|beneficios?) (?:de|por) desempleo | unemployment insurance claims
 (?:solicit|pid)(?:an|aron|ieron) (?:el |la )?(?:seguro|subsidio|beneficios?|prestacion) (?:de|por) desempleo | filed for unemployment
 (?:seguro|subsidio|beneficios?|prestacion) (?:de|por) desempleo | unemployment benefits
 emplead@ | employed
@@ -267,6 +273,7 @@ gan(?:o|an) a la inflacion | outpaced inflation
 en conjunto | combined
 remuneracion | earnings
 (?:salario|sueldo) minimo | minimum wage
+propinas? | tips
 gana | earn
 ganan | earn
 ganar | earn
@@ -344,6 +351,33 @@ notas? del tesoro | Treasury note
 bonos? corporativos? | corporate bond
 bonos? de empresas? | corporate bond
 papel comercial | commercial paper
+tipos? de cambio | exchange rate
+tasas? de cambio | exchange rate
+indice (?:del )?dolar | dollar index
+dolar | dollar
+peso mexicano | Mexican peso
+exceso de peso | overweight
+(?:perder|bajar de|perdida de) peso | lose weight
+control (?:de|del) peso | weight control
+peso (?:promedio|corporal|medio) | average weight
+libras? esterlinas? | sterling
+franco suizo | Swiss franc
+dolar canadiense | Canadian dollar
+fuerte | strong
+debil | weak
+oferta monetaria | money supply
+masa monetaria | money supply
+cantidad de dinero | money supply
+base monetaria | monetary base
+dinero | money
+efectivo | cash
+en circulacion | in circulation
+riqueza | wealth
+(?:riqueza|patrimonio neto) median[oa] | median net worth
+patrimonio | net worth
+patrimonio neto | net worth
+acciones | stocks
+mitad mas pobre | bottom half
 tasa de descuento | discount rate
 rendimientos? de(?:l| los) (?:bonos? del )?tesoro | Treasury yield
 bonos? del tesoro | Treasury bond
@@ -634,6 +668,12 @@ alumnos | students
 cuarto grado | fourth grade
 octavo grado | eighth grade
 tasas? de graduacion | graduation rate
+tasas? de graduacion universitaria | college graduation rate
+graduacion (?:de|en) (?:la )?(?:escuela )?(?:secundaria|preparatoria|bachillerato) | high school graduation
+tasas? de graduacion (?:de|en) (?:la )?(?:escuela )?(?:secundaria|preparatoria|bachillerato) | high school graduation rate
+se graduan? (?:de|en) (?:la )?(?:secundaria|preparatoria|bachillerato) | graduate from high school
+terminan? (?:la )?(?:secundaria|preparatoria|bachillerato) | finish high school
+(?:tasas? de )?(?:desercion|abandono) escolar | dropout rate
 matricula escolar | school enrollment
 crimenes | crimes
 delito | crime
@@ -880,6 +920,18 @@ ventas? (?:minoristas?|al por menor|al detalle) | retail sales
 ventas? (?:de|en) (?:las |los )?(?:tiendas?|comercios?|minoristas?) | retail sales
 las ventas(?! de) | retail sales
 ventas? de (?:casas?|viviendas?) | home sales
+ventas? de (?:casas?|viviendas?) nuevas? | new home sales
+(?:casas?|viviendas?) nuevas? vendidas? | new homes sold
+(?:casa|vivienda) nueva | new home
+(?:cuestan?|vale) (?:una )?(?:casa|vivienda) nueva | price of a new home
+(?:creando|abriendo) (?:mas )?(?:empresas?|negocios?) | starting businesses
+(?:casas?|viviendas?) (?:usadas?|existentes?) | existing homes
+ventas? de (?:casas?|viviendas?) (?:usadas?|existentes?) | existing home sales
+(?:solicitud(?:es)? (?:de|para) )(?:crear |abrir )?(?:nuev@s )?(?:empresas?|negocios?) | business applications
+(?:nuev@s (?:empresas|negocios)|(?:empresas|negocios) nuev@s) | new businesses
+(?:empresas|negocios) (?:que )?(?:se )?(?:crearon|abrieron) | businesses started
+(?:crearon|abrieron) (?:las |los )?(?:empresas|negocios) | started businesses
+emprendimientos? | startups
 (?:ventas?|se vende|vende|comercio) (?:por internet|en linea|electronic[oa]s?) | e-commerce sales
 venta | sales
 permisos? de construccion | building permits

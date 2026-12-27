@@ -16,6 +16,7 @@ from unitedstats.census import (
     acs,
     constants,
     county_business,
+    indicator_notes,
     indicators,
     population,
     report,
@@ -364,12 +365,14 @@ async def _indicator(rest: str, wanted: Wanted) -> Read:
     # Only the homeownership file has margins; the others have standard errors.
     has_margin = "Confidence Interval" in (found.error_title or "")
     newest = max(found.values) if indicators.PROGRAMS[program].newest else None
+    last_real = indicators.last_real_month(name, loaded.value.series)
     series = ReadSeries(
         {
             p: ReadObservation(
                 v,
                 preliminary=p == newest,
                 margin_of_error=found.errors.get(p) if has_margin else None,
+                forecast=last_real is not None and p > last_real,
             )
             for p, v in found.values.items()
         },
@@ -377,6 +380,7 @@ async def _indicator(rest: str, wanted: Wanted) -> Read:
         seasonally_adjusted=found.seasonally_adjusted,
         adjusted_twin=indicators.adjusted_twin(name, loaded.value.series),
         place=found.place,
+        note=indicator_notes.measure(name),
     )
     return series, [indicators.provenance([loaded])]
 

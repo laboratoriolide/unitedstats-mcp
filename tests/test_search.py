@@ -58,6 +58,8 @@ def test_a_tool_name_finds_that_tool_first(name):
         ("deuda pública", "treasury_get_debt"),
         ("déficit fiscal", "treasury_get_budget"),
         ("producción industrial", "frb_get_series"),
+        ("tipo de cambio del euro", "frb_get_series"),
+        ("riqueza de los hogares", "frb_get_wealth_distribution"),
         ("ventas minoristas", "census_get_indicators"),
         ("permisos de construcción", "census_get_indicators"),
         ("pronóstico de precios de alimentos", "ers_get_food_prices"),

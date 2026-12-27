@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pydantic import ConfigDict, validate_call
 
 from unitedstats.archive.pins import Pins
+from unitedstats.census import indicator_notes
 from unitedstats.census.indicators import (
     LICENCE,
     PROGRAMS,
@@ -65,8 +66,9 @@ for program in sorted({{name.split("/")[0] for name in INDICATORS}}):
     places = {{r["geo_idx"]: r for r in section(lines, "GEO LEVELS")}}
     periods = {{r["per_idx"]: r["per_name"] for r in section(lines, "TIME PERIODS")}}
     for row in section(lines, "DATA"):
-        # Rows with an error type hold sampling errors, not estimates.
-        if row["et_idx"] != "0":
+        # Rows with an error type hold sampling errors, not estimates. Business
+        # Formation Statistics has none, and no such column.
+        if row.get("et_idx", "0") != "0":
             continue
         category, kind = categories[row["cat_idx"]], types[row["dt_idx"]]
         name = "/".join(
@@ -157,7 +159,10 @@ fetch <- function(program) {{
     req_user_agent("unitedstats-script") |>
     req_perform(path = path)
 {r_member}  lines <- trimws(readLines({r_file}, warn = FALSE, encoding = "UTF-8"), "right")
-  section(lines, "DATA") |>
+  rows <- section(lines, "DATA")
+  # Business Formation Statistics has no sampling errors, and no column for them.
+  if (!"et_idx" %in% names(rows)) rows$et_idx <- "0"
+  rows |>
     # Rows with an error type hold sampling errors, not estimates.
     filter(et_idx == "0") |>
     left_join(section(lines, "CATEGORIES"), by = "cat_idx") |>
@@ -290,6 +295,7 @@ def indicator_scripts(
                 if PROGRAMS[program].newest
             ),
             *survey_warnings(programs, start, end),
+            *indicator_notes.notes(names, start, end),
             *([] if pins else [OVERWRITTEN]),
             LICENCE,
         ],

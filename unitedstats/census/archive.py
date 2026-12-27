@@ -80,4 +80,6 @@ ARCHIVED = (
     _indicators("RESCONST", "RESCONST/ASTARTS/TOTAL/US/SA"),
     _indicators("VIP", "VIP/AXXXX/T/US/SA"),
     _indicators("HV", "HV/RATE/HOR/US/NSA"),
+    _indicators("RESSALES", "RESSALES/ASOLD/TOTAL/US/SA"),
+    _indicators("BFS", "BFS/TOTAL/BA_BA/US/SA"),
 )

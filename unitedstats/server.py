@@ -38,6 +38,7 @@ from unitedstats.core.timeouts import ToolTimeoutMiddleware
 from unitedstats.dhs import flow_tools as dhs_flows
 from unitedstats.dhs import tools as dhs
 from unitedstats.docs import tools as docs
+from unitedstats.dol import tools as dol
 from unitedstats.eia import tools as eia
 from unitedstats.epa import tools as epa
 from unitedstats.ers import tools as ers
@@ -56,6 +57,7 @@ from unitedstats.irs import tools as irs
 from unitedstats.nces import tools as nces
 from unitedstats.ncua import tools as ncua
 from unitedstats.noaa import tools as noaa
+from unitedstats.nyfed import debt_tools
 from unitedstats.nyfed import tools as nyfed
 from unitedstats.phillyfed import tools as phillyfed
 from unitedstats.planner.tools import plan_query
@@ -66,6 +68,7 @@ from unitedstats.scorecard import tools as scorecard
 from unitedstats.treasury import tools as treasury
 from unitedstats.usaspending import tools as usaspending
 from unitedstats.usdm import tools as usdm
+from unitedstats.whd import tools as whd
 
 
 def _logo(file: str, kind: str, size: str) -> Icon:
@@ -84,9 +87,11 @@ mcp = FastMCP(
     instructions=(
         "US official statistics from the Bureau of Labor Statistics (jobs, wages, "
         "prices), the Census Bureau (population, income, poverty, health insurance, "
-        "trade, retail sales, construction, homeownership), the New York Fed "
-        "(overnight interest rates), the "
+        "trade, retail sales, construction, homeownership, new home sales, "
+        "applications to start a business), the New York Fed "
+        "(overnight interest rates, household debt and late payments), the "
         "Federal Reserve Board (industrial production, consumer credit, "
+        "household wealth by group, the money stock, exchange rates, "
         "Treasury yields and other market interest rates), the Treasury "
         "(federal debt and budget), the Federal Housing Finance Agency (house "
         "prices), the CDC (births, deaths, life expectancy, and the health of adults "
@@ -103,11 +108,14 @@ mcp = FastMCP(
         "the Environmental Protection Agency (air quality by county "
         "and metro area), the USDA Economic Research Service (food prices, farm "
         "income, food insecurity), the USDA Food and Nutrition Administration "
-        "(SNAP, or food stamps), the Bureau of Transportation Statistics (traffic "
+        "(SNAP, or food stamps), the Department of Labor (weekly claims for "
+        "unemployment insurance; minimum wages, federal and by state), "
+        "the Bureau of Transportation Statistics (traffic "
         "deaths, air travel, driving, transit and fuel prices), the Energy "
         "Information Administration (electricity, oil, natural gas, fuel prices by "
         "region and carbon dioxide from energy), the National "
-        "Center for Education Statistics (school test scores), the College Scorecard "
+        "Center for Education Statistics (school test scores, high school graduation "
+        "rates), the College Scorecard "
         "(costs, admission and results of each college, only where UnitedStats runs on "
         "a person's own computer) and the Bureau of "
         "Justice Statistics (crime, from a survey of victims). Start with "
@@ -181,6 +189,8 @@ for function in (
     calc_per_person,
     nyfed.nyfed_get_rates,
     nyfed.nyfed_get_target_changes,
+    debt_tools.nyfed_get_household_debt,
+    debt_tools.nyfed_get_state_debt,
     treasury.treasury_get_debt,
     treasury.treasury_get_budget,
     treasury.treasury_get_budget_breakdown,
@@ -203,6 +213,7 @@ for function in (
     fec.fec_get_committee_money,
     frb.frb_search_series,
     frb.frb_get_series,
+    frb.frb_get_wealth_distribution,
     dhs.dhs_get_immigration,
     dhs.dhs_get_green_card_classes,
     dhs.dhs_get_border_encounters,
@@ -220,11 +231,16 @@ for function in (
     ers.ers_get_food_security,
     fna.fna_get_snap,
     fna.fna_get_snap_costs,
+    whd.whd_get_minimum_wages,
+    whd.whd_get_minimum_wage_history,
+    whd.whd_get_tipped_wages,
     nces.nces_get_test_scores,
     nces.nces_compare_states,
     scorecard.scorecard_search_colleges,
     scorecard.scorecard_get_colleges,
     scorecard.scorecard_compare_state,
+    nces.nces_get_graduation_rates,
+    nces.nces_compare_graduation_rates,
     bjs.bjs_get_victimization,
     bjs.bjs_get_violent_crime_trend,
     bjs.bjs_get_victimization_by_group,
@@ -237,6 +253,7 @@ for function in (
     usdm.usdm_rank_places,
     epa.epa_get_air_quality,
     epa.epa_rank_air_quality,
+    dol.dol_get_weekly_claims,
     phillyfed.phillyfed_get_payroll_revisions,
     phillyfed.phillyfed_get_gdp_revisions,
     archive.us_list_archive,

@@ -1,4 +1,4 @@
-"""Addresses, terms and headline series of the Board's G.17, G.19 and H.15 releases.
+"""Addresses, terms and headline series of the Board's statistical releases.
 
 The Board publishes each release as one zipped XML file, with no key. It is retiring
 its Data Download Program on July 1, 2027 and names these files as a replacement
@@ -8,7 +8,7 @@ its Data Download Program on July 1, 2027 and names these files as a replacement
 from datetime import time
 from typing import Literal, NamedTuple
 
-ReleaseId = Literal["G17", "G19", "H15"]
+ReleaseId = Literal["G17", "G19", "H15", "H6", "H10"]
 
 
 class Release(NamedTuple):
@@ -39,6 +39,19 @@ RELEASES: dict[ReleaseId, Release] = {
         "https://www.federalreserve.gov/releases/h15/",
         time(16, 15),
     ),
+    # Both read 2026-12-25: the times are on their pages.
+    "H6": Release(
+        "H.6 Money Stock Measures",
+        "https://www.federalreserve.gov/releases/h6/data/FRB_h6_xml.zip",
+        "https://www.federalreserve.gov/releases/h6/current/default.htm",
+        time(13),
+    ),
+    "H10": Release(
+        "H.10 Foreign Exchange Rates",
+        "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+        "https://www.federalreserve.gov/releases/h10/current/",
+        time(16, 15),
+    ),
 }
 
 AGENCY = "Board of Governors of the Federal Reserve System"
@@ -49,7 +62,7 @@ LICENCE = (
 )
 
 DEFAULT_YEARS = 3
-# The first year of the longest series in the three releases.
+# The first year of the longest series in the releases.
 FIRST_YEAR = 1919
 MAX_SERIES = 25
 MAX_OBSERVATIONS = 3_000
@@ -70,12 +83,22 @@ G17_MEASURES = {
 # Treasury bills and Treasury yields. G.19 has other names that start with RI.
 H15_NAMES = ("RIFSPFF", "RIFSPP", "RIFSPBLP", "RIFSRP", "RIFSGF", "RIFLGF")
 
+# How H.10 names start: U.S. dollars per unit of a currency, units of a currency per
+# U.S. dollar, and the dollar indexes. V0 marks the old indexes, which ended in 2019.
+DOLLARS_PER_UNIT = "RXI$US_N."
+OLD_INDEX = "V0.JRXWTF"
+H10_NAMES = ("RXI", "JRXWTF", OLD_INDEX)
+# And H.6 names, except MVA, which is in G.17.
+H6_NAMES = ("M", "RES")
+
 # KW is electric power use, which ended in 2005. "discontinued" holds the H.15 rates
 # that ended by 2016. Some belong to others (Moody's, Freddie Mac, Bond Buyer), so the
 # Board's public domain notice does not cover them.
-SKIPPED_DATASETS = frozenset({"KW", "discontinued"})
-# Two-week averages, which only the federal funds rate has.
-SKIPPED_FREQUENCIES = frozenset({"67"})
+# The last one is M3 and its parts, which ended in 2006.
+SKIPPED_DATASETS = frozenset({"KW", "discontinued", "H6M3_DISCONTINUED"})
+# Two-week averages, which only the federal funds rate has, and the weeks of H.6, which
+# are not adjusted since 2021.
+SKIPPED_FREQUENCIES = frozenset({"67", "17"})
 
 # Headline series -> everyday words their descriptions leave out.
 HEADLINES = {
@@ -107,4 +130,18 @@ HEADLINES = {
     "RIFSPBLP_N.D": "bank interest h15",
     "RIFSRP_F02_N.D": "discount window interest fed h15",
     "RIFSPFF_N.M": "fed funds interest rate h15",
+    "M2.M": "money supply stock h6",
+    "M1.M": "money supply stock h6",
+    "M2_N.M": "money supply stock h6",
+    "M1_N.M": "money supply stock h6",
+    "MCU.M": "cash money in circulation h6",
+    "RESMO14A_N.M": "money supply h6",
+    "JRXWTFB_N.B": "strength value of the dollar trade weighted h10",
+    "JRXWTFB_N.M": "strength value of the dollar trade weighted h10",
+    "RXI$US_N.B.EU": "currency dollar h10",
+    "RXI$US_N.B.UK": "british sterling currency dollar h10",
+    "RXI_N.B.JA": "japanese currency dollar h10",
+    "RXI_N.B.CA": "canadian currency dollar h10",
+    "RXI_N.B.MX": "mexican currency dollar h10",
+    "RXI_N.B.CH": "chinese renminbi currency dollar h10",
 }

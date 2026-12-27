@@ -8,7 +8,7 @@ UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research
 
 ## Status
 
-Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), crimes known to police from the FBI, the money of campaigns, parties and PACs from the Federal Election Commission (FEC), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
+Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, new home sales and business applications among them, the reference rates and the household debt report of the New York Fed, industrial production (G.17), consumer credit (G.19), market interest rates (H.15), the money stock (H.6), exchange rates (H.10) and the distribution of household wealth from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), weekly claims for unemployment insurance and minimum wages from the Department of Labor, school test scores and high school graduation rates from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), crimes known to police from the FBI, the money of campaigns, parties and PACs from the Federal Election Commission (FEC), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
 
 ## Tools
 
@@ -45,8 +45,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `census_get_population` | Returns the population each July 1, with births, deaths and migration, for the nation, states and counties |
 | `census_get_small_areas` | Returns the poverty rate and median household income of any county, state or the nation, by year (SAIPE), and ranks them |
 | `census_get_county_business` | Returns the jobs, payroll, pay per job and workplaces of any county, for all industries or one, by year (CBP), and ranks all the counties |
-| `census_search_indicators` | Finds a Census indicator on retail sales, construction or homeownership |
-| `census_get_indicators` | Returns monthly or quarterly retail sales, housing starts, building permits, construction spending, homeownership or vacancy rates |
+| `census_search_indicators` | Finds a Census indicator on retail sales, construction, homeownership, new home sales or business applications |
+| `census_get_indicators` | Returns monthly or quarterly retail sales, housing starts, building permits, construction spending, homeownership or vacancy rates, new home sales and prices, or business applications |
 | `cms_get_medicare_enrollment` | Returns people enrolled in Medicare, in Original Medicare and in Medicare Advantage, for the nation, states and counties, by month or year |
 | `cms_get_medicaid_enrollment` | Returns people enrolled in Medicaid and CHIP, and the children among them, for the nation and each state, by month |
 | `calc_difference_test` | Says whether two survey estimates really differ, given their margins of error |
@@ -57,6 +57,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `check_answer` | Reads the figures a draft answer cites again and reports the wrong ones, each with a fix |
 | `nyfed_get_rates` | Returns the effective federal funds rate with its target range, SOFR and related overnight rates, by day |
 | `nyfed_get_target_changes` | Lists every change in the federal funds target since July 2000 |
+| `nyfed_get_household_debt` | Returns household debt by kind of loan and the share that is late, by quarter since 2003 |
+| `nyfed_get_state_debt` | Returns household debt per person and the share that is late in eleven states, by quarter |
 | `treasury_get_debt` | Returns the national debt by day, month end or fiscal year |
 | `treasury_get_budget` | Returns federal receipts, outlays and the deficit, by month or fiscal year |
 | `treasury_get_budget_breakdown` | Returns receipts by source and outlays by function |
@@ -77,8 +79,9 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `fec_get_candidate_money` | Returns what candidates for president, Senate or House raised, spent, have left and owe over two years, for one person or a race |
 | `fec_get_committee_money` | Returns the same for party committees, PACs and super PACs, by name or the largest |
 | `ncua_search_credit_unions` | Finds a credit union by name, or lists the largest of the country or a state, with its figures |
-| `frb_search_series` | Finds a Federal Reserve Board series on industrial production, capacity utilization, consumer credit, Treasury yields or other interest rates |
+| `frb_search_series` | Finds a Federal Reserve Board series on industrial production, capacity utilization, consumer credit, Treasury yields or other interest rates, the money stock, or exchange rates |
 | `frb_get_series` | Returns observations for those series, with a citation |
+| `frb_get_wealth_distribution` | Wealth, assets and debts of households by wealth, income, age, generation, education or race: the level and share of each group, by quarter |
 | `dhs_get_immigration` | Returns new green cards or naturalizations by country of birth and fiscal year |
 | `dhs_get_green_card_classes` | Returns how people got their green cards, by country of birth |
 | `dhs_get_border_encounters` | Returns border encounters by citizenship, by month or fiscal year |
@@ -96,12 +99,17 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `ers_get_food_security` | Returns the share of households that are food insecure, by group or state |
 | `fna_get_snap` | Returns the people and households in SNAP (food stamps) and their benefits, for the nation or states, by month or fiscal year |
 | `fna_get_snap_costs` | Returns what SNAP costs the federal government by fiscal year: benefits, other costs and the total |
+| `whd_get_minimum_wages` | Returns the minimum wage in force, federal and by state, with the rates by region or size of employer and the date of the page |
+| `whd_get_minimum_wage_history` | Returns every change of the federal minimum wage since 1938, or the rate of each state by year up to 2024 |
+| `whd_get_tipped_wages` | Returns the least an employer pays in cash to workers who get tips, and the tip credit, federal and by state |
 | `bts_get_transport` | Returns national traffic deaths, airline passengers, flights on time, vehicle miles, transit trips, fuel prices or the Transportation Services Index, by month, quarter or year |
 | `nces_get_test_scores` | Returns scores or achievement levels in reading or mathematics over the years, for the nation or states, and whether the change is significant |
 | `nces_compare_states` | Compares the scores of all states in one year, and says which differ significantly from the nation or from one state |
 | `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses. The `scorecard_` tools are for [local use only](#colleges) |
 | `scorecard_get_colleges` | Returns the costs, admission, graduation, debt and later earnings of 1 to 10 colleges side by side |
 | `scorecard_compare_state` | Puts the colleges of one state in the order of one measure |
+| `nces_get_graduation_rates` | Returns high school graduation rates by school year, for the nation, states and student groups |
+| `nces_compare_graduation_rates` | Compares the graduation rates of all states in one school year, for all students or one group |
 | `bjs_get_victimization` | Returns how common each kind of crime is, violent and property, with margins of error, or the share reported to police |
 | `bjs_get_violent_crime_trend` | Returns the rate of violent crime each year from 1993 to 2024 |
 | `bjs_get_victimization_by_group` | Returns rates of violent crime by sex, race, age, income, marital status or type of area of the victim |
@@ -114,6 +122,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `usdm_rank_places` | Ranks states or counties by the share of their area in drought in one week, and counts those with any |
 | `epa_get_air_quality` | Returns the air quality index of counties or metro areas by year: days with good and unhealthy air, the median and the worst day |
 | `epa_rank_air_quality` | Ranks counties or metro areas by air quality in one year, for the nation or a state |
+| `dol_get_weekly_claims` | Returns weekly claims for unemployment insurance (jobless claims): the nation's over the last year, seasonally adjusted, or the states' since 1986, and ranks the states |
 | `phillyfed_get_payroll_revisions` | Returns the jobs added in a month as BLS first published them, and as revised, since 1964 |
 | `phillyfed_get_gdp_revisions` | Returns real GDP growth of a quarter as BEA first estimated it, and as revised, since 1965 |
 | `bea_search_tables`, `bea_get_table`, `bea_get_state_data` | With a [BEA key](#gdp-and-income-with-a-bea-key) only: find and return GDP, personal income, consumer spending, PCE prices and price levels, for the nation or states |
@@ -363,6 +372,8 @@ This product uses the Census Bureau Data API but is not endorsed or certified by
 | `RESCONST` | Building permits, housing starts, homes under construction and completed, for the nation and four regions | From 1959, monthly |
 | `VIP` | Construction spending, private and public, by type | From 2002, monthly |
 | `HV` | Homeownership and vacancy rates, and the number of homes, for the nation and four regions | From 1956, quarterly |
+| `RESSALES` | New single-family houses sold and for sale, months' supply, and their median and average price. The nation and four regions; prices and supply for the nation only | From 1963, monthly |
+| `BFS` | Applications for a business tax number (EIN) and the businesses with employees that came of them. The nation, regions, states and Puerto Rico, or 20 sectors for the nation | From July 2004, monthly |
 
 - A name such as `MARTS/44X72/SM/US/SA` holds Census's codes for the program, category, type of figure and place. It ends in `SA` if the series is seasonally adjusted and in `NSA` if it is not, so the two are never mixed.
 - Adjusted housing and construction figures are annual rates: the month's pace kept up for a year. The units say so.
@@ -370,6 +381,21 @@ This product uses the Census Bureau Data API but is not endorsed or certified by
 - The files ask whoever uses them to name the U.S. Census Bureau and the program, and not to change the precision of the values.
 - Census revises building permits a few days after the monthly release, so the newest figure can differ from the press release.
 - State homeownership rates are not in these files. For a state, the plan uses the American Community Survey.
+
+New home sales:
+
+- They are contracts signed, or deposits taken, for new houses built for sale. Census does not subtract the ones cancelled later.
+- Existing homes are not covered. Their sales are published by the National Association of Realtors, and `plan_query` says so.
+- The sample is small, so the result computes the 90 percent interval of the newest figure from Census's relative standard error. The margin of a monthly change is in the release and not in the file.
+- Census revises each month in the next three releases, total sales by 6.7 percent on average. The release for January 2027 starts a new sample, and Census expects no break in the series.
+- Prices by region, sales by price range and by type of financing are not in the file.
+
+Business applications:
+
+- An application for an EIN is not a business that opened. High-propensity applications are the part more likely to lead to a business with employees.
+- The adjusted figures are the month's own count, not an annual rate. The total of the nation leaves out Puerto Rico.
+- A formation is dated in the month of the application. Census has counted the older ones, and the newest are projections. The result gives the month.
+- Counties, the weekly figures, a ranking of the states, and business closures are not covered.
 
 ## New York Fed rates
 
@@ -380,6 +406,25 @@ Its [Terms of Use](https://www.newyorkfed.org/privacy/termsofuse) allow redistri
 UnitedStats is not affiliated with the New York Fed. The New York Fed does not sanction, endorse, or recommend any products or services offered by UnitedStats.
 
 SOFR and BGCR are calculated with data licensed to the New York Fed by DTCC Solutions LLC. DTCC Solutions, its affiliates and the third parties it obtained data from have no liability for the content of this material.
+
+## Household debt
+
+The figures are those of the New York Fed's [Quarterly Report on Household Debt and Credit](https://www.newyorkfed.org/microeconomics/hhdc). Each quarter has its own data file, so the server finds the newest one on that page. Results are cached for six hours.
+
+| Data | From |
+|---|---|
+| Balances of mortgages, home equity lines, auto loans, credit cards, student loans and other debt | 2003, quarterly |
+| Share of each balance 90 or more days late, and what became 30 or 90 days late in the last four quarters | 2003, quarterly. New late payments on student loans, 2004 |
+| Debt per person and late payments in Arizona, California, Florida, Illinois, Michigan, Nevada, New Jersey, New York, Ohio, Pennsylvania and Texas | 2003, quarterly |
+
+- The source is a sample of Equifax credit reports. It leaves out people without a credit report, and the report gives no margin of error. The dollars are not adjusted for inflation.
+- Lenders did not report missed payments on federal student loans from the second quarter of 2020 to the fourth of 2024. They appear from the first quarter of 2025, so delinquency jumps there because of the reporting. The results say so when their quarters include that time.
+- Consumer credit (G.19) of the Federal Reserve Board comes from other sources and leaves out mortgages. The two do not add up, and a change must not mix them.
+- The file has two figures for the share of all loans 90 or more days late, on different sheets. They are usually close, but for the third quarter of 2026 one is 3.26 percent and the other 3.43. `total` is the one from the balance by delinquency status, which agrees with the rates of each kind of loan, and the result gives both when they differ.
+- Not covered: the other states, figures by age, new loans, credit scores and limits, foreclosures, bankruptcies, collections, and the years 1999 to 2002, which are in another file.
+- A quarter's file stays at its address after the next one comes out, so the archive below does not keep copies.
+
+The [Terms of Use](https://www.newyorkfed.org/privacy/termsofuse) allow redistribution and ask for this source: New York Fed Consumer Credit Panel / Equifax. Every result carries it. Equifax is a registered trademark of Equifax Inc.
 
 ## Treasury data
 
@@ -495,10 +540,22 @@ The FEC forbids [commercial use](https://github.com/fecgov/FEC/blob/master/ACCEP
 | [G.17](https://www.federalreserve.gov/releases/g17/current/) | Industrial production, capacity utilization and vehicle assemblies | Monthly |
 | [G.19](https://www.federalreserve.gov/releases/g19/current/) | Consumer credit, and rates on credit cards and loans | Monthly |
 | [H.15](https://www.federalreserve.gov/releases/h15/) | Treasury yields, Treasury bills, prime rate, discount rate, federal funds and commercial paper. The 10-year yield starts in 1953 by month and in 1962 by day | Each business day |
+| [H.6](https://www.federalreserve.gov/releases/h6/current/default.htm) | Money stock (M1 and M2), their parts, and the monetary base, adjusted for season or not. Monthly averages, from 1959 | Monthly |
+| [H.10](https://www.federalreserve.gov/releases/h10/current/) | Exchange rates of 23 currencies, from 1971, and the nominal dollar indexes, from 2006. By day, month and year | Weekly |
 
 - The first call for G.17 downloads about 9 MB, and for H.15 about 4 MB. Results are cached for six hours, or until the release is due.
 - Series the Board stopped are left out: electric power use in G.17, and the H.15 rates that ended by 2016. Some of those, such as mortgage rates and Moody's bond yields, belong to other companies.
-- The archive below does not keep H.15, because market rates are not revised.
+- The archive below does not keep H.15, because market rates are not revised. It does not keep H.10 either, although its dollar indexes are revised.
+- M1 counts savings deposits since May 2020, so it cannot be compared across that month. M2 can.
+- Exchange rates are noon buying rates in New York, not a rate anyone is offered. The euro, the pound and the Australian and New Zealand dollars are in U.S. dollars per unit; all others are units per U.S. dollar. A holiday has no rate and is left out.
+- Not covered: the weekly money stock, M3 (which the Board stopped), and exchange rates or dollar indexes adjusted for inflation.
+
+`frb_get_wealth_distribution` reads the [Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html), by quarter from the third of 1989.
+
+- They are estimates: the Board splits the totals of its Financial Accounts with the Survey of Consumer Finances, taken every three years. Each new survey revises past quarters, and there is no margin of error.
+- Dollars are of the time, not adjusted for inflation. A group's average is not what a typical household has.
+- The top 1%, the top 10% and all households are added up from the Board's groups, and marked `combined`.
+- Not covered: the median household, which is in the Survey of Consumer Finances, wealth by state, and the finest components of the detail files.
 - The Board's information is in the [public domain](https://www.federalreserve.gov/disclaimer.htm) and it asks to be cited as the source.
 
 ## Energy
@@ -537,10 +594,10 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 |---|---|
 | `bls` | The BLS ID: `LNS14000000`, or `ENU4820110010` for the jobs of Harris County, Texas |
 | `census` | `acs1/B19013_001/Texas`, `acs5/B19013_001/Texas`, `trade/balance/Ecuador`, `population/births/Texas`, `saipe/poverty_rate/Harris County, Texas`, `report/1/Median income/All households`, `indicator/MARTS/44X72/SM/US/SA` |
-| `nyfed` | `SOFR`, `EFFR/target_high` |
+| `nyfed` | `SOFR`, `EFFR/target_high`, `hhdc/balance/mortgage`, `hhdc-state/debt_per_person/Texas` |
 | `treasury` | `debt/total`, `budget/deficit`, `breakdown/outlays/Net Interest`, `rates/Treasury Bills`, `interest/total` |
 | `fhfa` | `purchase-only/TX`, or `purchase-only-nsa/TX` if not seasonally adjusted |
-| `frb` | The series name: `IP.B50001.S`, `RIFLGFCY10_N.B` |
+| `frb` | The series name: `IP.B50001.S`, `RIFLGFCY10_N.B`, `M2.M`, `RXI_N.B.JA`; `wealth/net_worth/share/Top 1%` |
 | `dhs` | `permanent_residents/Ecuador`, `naturalizations/Ecuador`, `green-card-class/Refugees and asylees/Ecuador`, `encounters/southwest/Ecuador`, `refugee_arrivals/Syria`, `asylum_grants/Venezuela`, `removals/Mexico` |
 | `cms` | `medicare/beneficiaries/Texas`, `medicare/medicare_advantage/Harris County, Texas`, `medicaid-updated/total/Texas`, `medicaid-preliminary/children/Texas` |
 | `cdc` | `deaths/Texas`, `births/Texas`, `death-rate/Suicide`, `birth-rate/Teen Birth Rates/15-19 years`, `infant-mortality/Infant mortality`, `state-death-rate/Suicide/Texas`, `final-deaths/Cancer/Texas`, `life-expectancy/Texas/Female`, `health/obesity/Texas`, `county-health/obesity/Harris County, Texas` (`health-age-adjusted` and `county-health-age-adjusted` for those rates) |
@@ -551,15 +608,17 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 | `irs` | `income/wages/amount/Texas`, `migration/net_people/Texas`, `migration/net_people/Texas/California` |
 | `phillyfed` | `payrolls/2026-11`, payroll jobs as the report published in that month gave them; `gdp-growth/2026-11`, GDP growth as it stood in the middle of that month |
 | `fna` | `snap/persons/Texas`, `snap/benefits/United States`, `snap-costs/total_costs` |
+| `whd` | `state/Texas` for the rate in force, `state/New York/remainder` where a state has several, `history/Texas` by year, `federal`, `tipped/Texas` |
 | `bts` | `traffic_deaths`, `gasoline_price` and the other series of the tool; `air_passengers-adjusted` if seasonally adjusted |
 | `eia` | `electricity_price/residential/Texas`, `electricity_generation/coal/United States`, `gasoline_price/Florida`: a measure, its category if it has them, and a place |
 | `usdm` | `area_percent/D1/Texas` for D1 or worse, `area_percent/D1-only/Texas` for D1 alone, `people/D1/US`, by the date of the map |
 | `hmda` | `originated/Texas`, `denial_rate/United States`, `denial_rate/race/Asian/Texas` |
 | `epa` | `aqi/days_over_100/Houston, TX`, `aqi/median_aqi/Harris County, Texas` |
-| `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period` |
+| `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period`; `graduation/all_students/Texas`, with `2021-2022` as the period of the school year 2021-22 |
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
 | `scorecard` | `graduation_rate/204796`, a measure and the college's ID |
 | `fbi` | `yearly/homicide/US`, `yearly_rate/burglary/Texas`, `city/robbery/Chicago, Illinois` or `city_rate/...`, by year. With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |
+| `dol` | `initial_claims/United States`, or `initial_claims-nsa/United States` if not seasonally adjusted; `insured_unemployment/Texas`, `insured_unemployment_rate/Texas`; by the Saturday the week ends on |
 | `usaspending` | `total/all`, `contracts/agency/NASA`, `total/country/Ecuador`, `grants/recipient-state/Texas` |
 
 It also checks the change in a figure from the period before or from a year earlier. It does not check rankings, or shares and sums that no tool gives.
@@ -678,6 +737,49 @@ The `fna_` tools read the [SNAP data tables](https://www.fna.usda.gov/pd/supplem
 - Puerto Rico, American Samoa and the Northern Mariana Islands have a separate grant and are not in the file.
 - USDA revises the newest months. The archive below does not keep these files, so an earlier version of a figure is not available.
 
+## Weekly claims for unemployment insurance
+
+`dol_get_weekly_claims` reads two files of the Department of Labor (DOL). They need no key. The figures are in the [public domain](https://www.dol.gov/general/aboutdol/copyright), and DOL asks to be credited. Results are cached for six hours, or until the next release is due.
+
+| Data | File | From | Seasonal adjustment |
+|---|---|---|---|
+| Initial claims, insured unemployment (continuing claims), their 4-week averages and the insured unemployment rate, for the nation | [Weekly news release](https://www.dol.gov/ui/data.pdf), a PDF | The last year, about 53 weeks | Adjusted, as the news reports them |
+| Initial claims, insured unemployment and its rate for the states, the District of Columbia, Puerto Rico and the Virgin Islands | [Report ETA 539](https://oui.doleta.gov/unemploy/csv/ar539.csv), and the release for the newest week | February 1986 | None: DOL adjusts only the nation |
+
+- The newest week is an advance figure, which the next release revises. Insured unemployment comes out a week after initial claims. Results give the date of the release and mark the advance figures.
+- There are no older national weeks. The tool says so, and warns against building them from the states.
+- The release also has a few national weeks without seasonal adjustment. They are in a list of their own.
+- The numbers in the PDF are compared with each other before any is given: dates, changes from week to week, averages, the summary table, the first paragraph, and the sum of the states. If one does not agree, the tool gives an error and no figure. If only the table of the states cannot be read, as in the release of January 8, 2026, states come from their own reports, with a warning.
+- The states do not add up to the national headline, which is adjusted for season. The advance week also counts claims by the state that pays them, and earlier weeks by the state where the person lives. For the week ending December 12, 2026 the reports of the states add up to 207,261 claims. DOL's 208,440 also has its estimate of 1,179 for Mississippi, whose report is missing.
+- State figures add the workshare equivalents to the claims (columns c3 and c7, and c8 and c12), as DOL's release does. The rate is insured unemployment over covered jobs (c18). Column c19 is an average of 13 weeks, not the rate of the week.
+- A zero in the files stands for a report that did not arrive. The tool gives it as missing and names the state. A report can also arrive incomplete: Puerto Rico has 377 weeks claimed for August 22, 2026, and about 17,000 two weeks later.
+- The insured unemployment rate is not the unemployment rate, which is from BLS. The special programs of the pandemic are not in these figures.
+- `reproduce_code` has scripts for the states. There is none for the nation, whose PDF needs all the checks above.
+- `check_answer` compares a week with the same week a year earlier, 364 days before.
+- The archive below does not keep these files.
+- Not covered: who gets the insurance, for how long, and how much it pays.
+
+UnitedStats is not affiliated with or endorsed by the U.S. Department of Labor.
+## Minimum wage
+
+The `whd_` tools read five web pages of the [Wage and Hour Division](https://www.dol.gov/agencies/whd/minimum-wage) of the Department of Labor. They need no key and are [in the public domain](https://www.dol.gov/general/aboutdol/copyright). Results are cached for six hours. UnitedStats is not affiliated with or endorsed by the Department of Labor, and does not give legal advice.
+
+| Page | Years | Updated, as read on December 25, 2026 |
+|---|---|---|
+| [State laws](https://www.dol.gov/agencies/whd/minimum-wage/state), compared with the [consolidated table](https://www.dol.gov/agencies/whd/mw-consolidated) | In force | November 5, 2026 |
+| [Tipped workers](https://www.dol.gov/agencies/whd/state/minimum-wage/tipped) | In force | November 5, 2026 |
+| [Changes by state](https://www.dol.gov/agencies/whd/state/minimum-wage/history) | 1968 to 2024, with gaps before 2000 | January 2025 |
+| [Federal changes](https://www.dol.gov/agencies/whd/minimum-wage/history/chart) | Since October 24, 1938 | Not given; the last change is of July 24, 2009 |
+
+- They cover the 50 states, the District of Columbia and five territories. The history leaves out American Samoa and the Northern Mariana Islands.
+- Many states change their rate on January 1, and the page can take weeks to follow. Every result gives the date of the page and says when a usual day of change is near or has passed since then.
+- Where a state has no law or a lower rate, the federal minimum applies to most workers. Results give both.
+- New York, Oregon and others have several rates, by region or size of employer. The history has only one for some of them: New York's leaves out New York City.
+- The pages are read strictly: if a state is missing or the layout changes, the tool fails and gives no wage. If the two pages of current rates disagree, the result says so.
+- Three figures of the history are likely misprints, and results leave them out and say so: $12.00 for Florida and $5.15 for Georgia in 1981, and a federal $1.00 for some jobs in 1970.
+- Amounts are in the dollars of their time. `calc_real_values` adjusts `federal` and `history/Texas` for inflation.
+- Not covered: the minimum wages of cities and counties, except for the regions on the page of the states; the rates of 2025; lower rates for young workers and students; overtime; and how many people earn the minimum, which BLS publishes.
+
 ## Transport
 
 `bts_get_transport` reads two datasets of the Bureau of Transportation Statistics: [Monthly Transportation Statistics](https://data.bts.gov/d/crem-w557) and the one of its [Transportation Services Index](https://data.bts.gov/d/bw6n-ddqk). They need no key and are marked as public domain. Results are cached for six hours. BTS collects many of these figures from other agencies, and results name them.
@@ -717,7 +819,24 @@ The `nces_` tools read the [NAEP Data Service](https://www.nationsreportcard.gov
 - Until 1996 the tests gave no accommodations to students with disabilities or learning English. From 1996 to 2000 some years have both versions. Rows say which one they are.
 - NCES prints whole numbers, rounded from more decimals than it shows. `published_as` has that number.
 - A place that did not take part, a figure below NCES's reporting standards and one that rounds to zero are each marked as such, never given as zero.
-- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment and high school graduation rates are not covered either.
+- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment is not covered either.
+
+## High school graduation rates
+
+`nces_get_graduation_rates` and `nces_compare_graduation_rates` read table 219.46 of the [Digest of Education Statistics](https://nces.ed.gov/programs/digest/), from NCES, with no key. The Digest is in the [public domain](https://nces.ed.gov/pubs2021/2021009.pdf) unless it says otherwise, and the Institute of Education Sciences asks to be [cited](https://nces.ed.gov/help/copyright.asp). The tools look for the newest edition on the Digest's [list of current tables](https://nces.ed.gov/programs/digest/current_tables.asp), at most once a day.
+
+| Data | School years in the 2023 edition, the newest on December 25, 2026 |
+|---|---|
+| All students: the nation, the states, the District of Columbia, Puerto Rico and the Bureau of Indian Education | 2011-12 to 2021-22 |
+| Eight groups by race and ethnicity, students with disabilities, English learners, economically disadvantaged, homeless and in foster care | 2020-21 and 2021-22 |
+
+- The figure is the adjusted cohort graduation rate: the percent of public school students who got a regular diploma within 4 years of starting 9th grade. It is not the averaged freshman graduation rate, the dropout rate, or the share of people who completed high school.
+- States set their own requirements for a diploma and decide whom they count in each group. Since 2017-18 the rate also counts alternate diplomas for students with the most significant cognitive disabilities. Some states changed their requirements during the pandemic.
+- To protect privacy, NCES rounds some rates to a whole number and gives others only as "at least 90 percent". Those come in `bound`, in words. A missing rate says whether it is not available or below the reporting standards. Neither is ever given as a number, and the comparison lists those states apart.
+- NCES prints whole numbers. `published_as` has that number.
+- The table's footnotes come with the figures they are about, such as the states whose data were imputed in the national rate, and NCES's warning about Alabama's rates up to 2013-14.
+- In the 2023 edition, Maine and Hawaii have the same figures for both of the last two years in almost every group. The table does not say why, and results warn of it.
+- Not covered: school districts and single schools, the number of graduates, rates after 5 or 6 years, dropout rates, and graduation from college.
 
 ## Colleges
 
@@ -901,7 +1020,7 @@ Agencies replace old figures when they revise them. The `Archive` workflow downl
 
 To repeat the figures of a paper after the agency revises them, pass `as_of` to `reproduce_code`, with a date such as `2026-12-23`. The script then downloads the copy that was current that day, compares its checksum, and gives the same figures every time. It needs neither this server nor a key.
 
-- It works for `bls_get_series` and `bls_get_latest` (headline series), `census_get_trade`, `census_get_indicators`, the two FHFA price tools, `frb_get_series` (G.17 and G.19), the two NOAA tools (states, average temperature and precipitation), and `calc_real_values` with any of BLS, Census trade and FHFA.
+- It works for `bls_get_series` and `bls_get_latest` (headline series), `census_get_trade`, `census_get_indicators`, the two FHFA price tools, `frb_get_series` (G.17, G.19 and H.6), `frb_get_wealth_distribution`, the two NOAA tools (states, average temperature and precipitation), and `calc_real_values` with any of BLS, Census trade and FHFA.
 - Anything else is refused with the reason, so a script never mixes a dated copy with current figures.
 - It needs the public copies on GitHub, so it is off when `UNITEDSTATS_ARCHIVE_DIR` is set.
 
@@ -975,9 +1094,10 @@ Each November, copy the next year there from the [BLS](https://www.bls.gov/sched
 
 | Agency | Documents |
 |---|---|
-| Census Bureau | ACS subject definitions and accuracy of the data, CPS subject definitions, population estimates methods, foreign trade definitions |
+| Census Bureau | ACS subject definitions and accuracy of the data, CPS subject definitions, population estimates methods, foreign trade definitions, business formation definitions, methods of housing starts and new home sales |
 | Bureau of Economic Analysis | Glossary, and the 14 chapters of the NIPA Handbook on the national accounts |
-| Federal Reserve Board | Methods of industrial production (G.17) and consumer credit (G.19) |
+| Federal Reserve Board | Methods of industrial production (G.17), consumer credit (G.19), the money stock (H.6), exchange rates (H.10) and the distribution of household wealth |
+| New York Fed | Data dictionary and technical notes of the household debt report |
 | FHFA | House price index questions and answers |
 
 - BLS refuses cloud machines on its website, so its Handbook of Methods is not copied. The search names the chapter to open.

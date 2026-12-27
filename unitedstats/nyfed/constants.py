@@ -128,3 +128,12 @@ COPYRIGHT = (
     "© {year} Federal Reserve Bank of New York. Content from the New York Fed subject "
     "to the Terms of Use at newyorkfed.org."
 )
+
+# The same terms, under "Household Debt and Credit Reports", read 2026-12-25: "the proper
+# attribution format is 'New York Fed Consumer Credit Panel / Equifax'". The line on the
+# trademark is the report's own.
+DEBT_NOTICE = (
+    "Source of the household debt figures: New York Fed Consumer Credit Panel / Equifax. "
+    "Equifax is a registered trademark of Equifax Inc. The New York Fed does not endorse "
+    "UnitedStats or its use of the data, and has no liability for it."
+)

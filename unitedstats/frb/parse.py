@@ -10,8 +10,11 @@ from typing import NamedTuple
 
 from unitedstats.core.errors import UpstreamError
 from unitedstats.frb.constants import (
+    DOLLARS_PER_UNIT,
     G17_MEASURES,
+    H10_NAMES,
     H15_NAMES,
+    OLD_INDEX,
     SKIPPED_DATASETS,
     SKIPPED_FREQUENCIES,
 )
@@ -63,6 +66,27 @@ def _period(day: str, frequency: str) -> str:
     return f"{year}-{month}"
 
 
+def _exchange_units(name: str, description: str) -> str:
+    """H.10's own units are wrong for some series, so they come from the description.
+
+    The file gives the pound a multiplier of 0.01 and calls January 1997 the base of the
+    dollar indexes. Its values are dollars per pound, and average 100 in January 2006, as
+    the release says.
+    """
+    if name.startswith(DOLLARS_PER_UNIT):
+        # "EMU Members Euro (USD per EUR)"
+        code = re.search(r"\(USD per ([A-Z]{3})\)", description)
+        if code is None:
+            raise ValueError(f"unknown currency {description!r}")
+        return f"U.S. dollars per {code[1]}"
+    if name.startswith("RXI"):
+        return f"{description} per U.S. dollar"
+    if name.startswith(OLD_INDEX + "N"):
+        return "Index, March 1973=100"
+    old = name.startswith(OLD_INDEX)
+    return f"Index, January {1997 if old else 2006}=100"
+
+
 def _units(name: str, unit: str, multiplier: float) -> str:
     if unit in ("Percent", "Percentage", "Percent:_Per_Year"):
         return "Percent"
@@ -89,9 +113,17 @@ def _title(name: str, descriptions: list[str]) -> str:
         # yield. A few of the long ones hold a stray "^".
         return " ".join(descriptions[-1].replace("^", " ").split())
     description = descriptions[0]
+    if name.startswith("RXI"):
+        return f"Exchange rate, {description}"
+    if name.startswith(H10_NAMES):
+        # The long description still has the names of the old indexes.
+        old = name.startswith(OLD_INDEX)
+        return description + (", discontinued after 2019" if old else "")
     measure = G17_MEASURES.get(name.split(".")[0])
     if measure is None:
-        return description
+        # H.6: "Travelers Checks; Seasonally adjusted;  *Discontinued after Dec 2018"
+        first, *rest = (part.strip(" *") for part in description.split(";"))
+        return ", ".join([first, *(part[:1].lower() + part[1:] for part in rest)])
     # "Mining  (NAICS = 21); s.a. IP": the ending repeats the name and adjustment.
     subject = " ".join(description.rsplit("; ", 1)[0].split())
     return f"{measure}: {subject}"
@@ -102,9 +134,10 @@ def _adjusted(attributes: dict[str, str], description: str) -> bool | None:
         return None
     # The terms of credit carry no SA attribute, only the words. Market rates have
     # neither: they are not adjusted, and nobody says so.
-    if "SA" not in attributes:
+    adjusted = attributes.get("SA") or attributes.get("ADJUSTED")
+    if adjusted is None:
         return False if "not seasonally adjusted" in description else None
-    return attributes["SA"] == "SA"
+    return adjusted == "SA"
 
 
 def _series(
@@ -121,7 +154,11 @@ def _series(
     return Series(
         name=name,
         title=_title(name, descriptions),
-        units=_units(name, attributes["UNIT"], float(attributes["UNIT_MULT"])),
+        units=(
+            _exchange_units(name, descriptions[0])
+            if name.startswith(H10_NAMES)
+            else _units(name, attributes["UNIT"], float(attributes["UNIT_MULT"]))
+        ),
         frequency=frequency,
         seasonally_adjusted=_adjusted(attributes, descriptions[0]),
         periods=calendars.setdefault(periods, periods),

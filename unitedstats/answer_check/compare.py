@@ -7,7 +7,7 @@ it: '159.5' million agrees with 159,543 thousand. Adapted from MapleStats.
 import math
 import re
 from collections.abc import Callable
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import NamedTuple, get_args
 
@@ -113,6 +113,9 @@ def base_period(series: ReadSeries, period: str, measure: Measure) -> str:
     if kind == "D":
         # The last day with a figure: there is none for weekends and holidays.
         target = year_before(period) if yearly else date.fromisoformat(period)
+        if yearly and series.weekly:
+            # The same week of the year before ends 364 days earlier, not 365.
+            target += timedelta(days=3)
         days = [
             p
             for p in series.observations
@@ -461,10 +464,12 @@ def _check_period(
 
     `cited`: the periods of every figure from this series.
     """
-    year, kind, _ = parts(period)
+    year, kind, size = parts(period)
     months = asked(question, kind)
     if not months:
-        if str(year) in question:
+        # "2021-22" names the school year 2021-2022.
+        short = kind == "R" and f"{year - size}-{year % 100:02d}" in question
+        if short or str(year) in question:
             return True, None
         return False, _other_year(period, series, question, cited)
     latest = latest_like(series, period) or period
@@ -752,7 +757,11 @@ def compare(
         problem(
             "not_published",
             f"{text}."
-            + (" There is none for weekends and holidays." if kind == "D" else "")
+            + (
+                " There is none for weekends and holidays."
+                if kind == "D" and not series.weekly
+                else ""
+            )
             + (f" The latest is {latest}." if latest else ""),
             "Say it is not published. Do not estimate it.",
         )

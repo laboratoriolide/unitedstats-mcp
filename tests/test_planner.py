@@ -45,7 +45,9 @@ def test_the_unauthorized_population_is_not_a_count():
 
 
 def test_minimum_wage_is_not_answered_with_average_pay():
-    assert plan_query("What is the minimum wage?").not_covered
+    plan = plan_query("What is the minimum wage?")
+    tools = [s.tool for t in plan.topics for s in t.steps]
+    assert tools == ["whd_get_minimum_wages"] and not plan.not_covered
 
 
 def test_new_york_fed_is_not_the_state():

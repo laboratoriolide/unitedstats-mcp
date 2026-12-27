@@ -1,4 +1,4 @@
-"""Reads New York Fed rates again for check_answer."""
+"""Reads New York Fed figures again for check_answer."""
 
 from typing import cast
 
@@ -12,7 +12,7 @@ from unitedstats.answer_check.schemas import (
 )
 from unitedstats.core.errors import InvalidInput, NotFound
 from unitedstats.core.models import Provenance
-from unitedstats.nyfed import client
+from unitedstats.nyfed import client, debt_checks
 from unitedstats.nyfed.constants import RATES, RateId
 
 FIELDS = {
@@ -25,11 +25,14 @@ FIELDS = {
 
 async def _read(series_id: str, wanted: Wanted) -> tuple[ReadSeries, list[Provenance]]:
     name, _, field = (part.strip() for part in series_id.partition("/"))
+    if name.lower() in (debt_checks.NATION_ID, debt_checks.STATE_ID):
+        return await debt_checks.read(series_id)
     name, field = name.upper(), field.lower() or "value"
     if name not in RATES or field not in FIELDS:
         raise InvalidInput(
             f"{series_id!r} is not a New York Fed rate. Use one of {', '.join(RATES)}, "
-            "alone or with /target_low, /target_high or /volume_billions."
+            "alone or with /target_low, /target_high or /volume_billions. For household "
+            f"debt write {debt_checks.FORM}."
         )
     rate = cast(RateId, name)
     newest = await client.get_rates([rate])

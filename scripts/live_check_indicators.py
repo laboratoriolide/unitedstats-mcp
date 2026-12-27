@@ -16,6 +16,7 @@ from pathlib import Path
 
 from unitedstats.census import archive, indicators
 from unitedstats.core.cache import approximate_size
+from unitedstats.irs.constants import STATES
 from unitedstats.reproduce.tools import reproduce_code
 
 SAVE = {
@@ -31,12 +32,31 @@ RELEASED = {
     "RESCONST/ASTARTS/SINGLE/US/SA": 786,
     "RESCONST/ACOMPLETIONS/TOTAL/US/SA": 1_109,
     "RESCONST/STARTS/TOTAL/US/NSA": 90.6,
+    # In the releases of 2026-12-23 (CB26-205) and 2026-12-11 (CB26-200).
+    "RESSALES/ASOLD/TOTAL/US/SA": 562,
+    "RESSALES/SOLD/TOTAL/US/NSA": 38,
+    "RESSALES/FORSALE/TOTAL/US/SA": 471,
+    "RESSALES/FORSALE/MONSUP/US/SA": 10.1,
+    "RESSALES/SOLD/MEDIAN/US/NSA": 411_800,
+    "RESSALES/SOLD/AVERAG/US/NSA": 525_200,
+    "BFS/TOTAL/BA_BA/US/SA": 513_508,
+    "BFS/TOTAL/BA_HBA/US/SA": 143_993,
+    "BFS/TOTAL/BF_SBF4Q/US/SA": 27_360,
+    "BFS/NAICS72/BA_BA/US/SA": 25_206,
 }
 # The release said 1,191. The file of 2026-12-23 has 1,214: Census revises permits a few
 # days after the release, by 3.8 percent or less on average.
 PERMITS = 1_191
 # How old the newest period may be, in days from its first one.
-MAX_AGE = {"MARTS": 85, "MRTS": 115, "RESCONST": 95, "VIP": 125, "HV": 230}
+MAX_AGE = {
+    "MARTS": 85,
+    "MRTS": 115,
+    "RESCONST": 95,
+    "VIP": 125,
+    "HV": 230,
+    "RESSALES": 100,
+    "BFS": 90,
+}
 
 
 def script_values(names: list[str], language: str) -> dict[tuple[str, str], float]:
@@ -129,6 +149,17 @@ async def main() -> None:
     adds_up("VIP/AXXXX/T/US/SA", ["VIP/A00XX/T/US/SA", "VIP/ANRXX/T/US/SA"], 2)
     regions = [f"RESCONST/STARTS/TOTAL/{r}/NSA" for r in ("NO", "MW", "SO", "WE")]
     adds_up("RESCONST/STARTS/TOTAL/US/NSA", regions, 0.3)
+    regions = [f"RESSALES/SOLD/TOTAL/{r}/NSA" for r in ("NO", "MW", "SO", "WE")]
+    adds_up("RESSALES/SOLD/TOTAL/US/NSA", regions, 2)
+    regions = [f"BFS/TOTAL/BA_BA/{r}/NSA" for r in ("NO", "MW", "SO", "WE")]
+    adds_up("BFS/TOTAL/BA_BA/US/NSA", regions, 0)
+    states = [f"BFS/TOTAL/BA_BA/{code}/SA" for code in STATES]
+    adds_up("BFS/TOTAL/BA_BA/US/SA", states, 60)
+    supply = every["RESSALES/FORSALE/MONSUP/US/SA"].published()
+    for_sale = every["RESSALES/FORSALE/TOTAL/US/SA"].published()
+    sold = every["RESSALES/ASOLD/TOTAL/US/SA"].published()
+    gap = max(abs(12 * for_sale[p] / sold[p] - supply[p]) for p in supply if p > "2015")
+    check("months' supply is houses for sale over houses sold", gap < 0.11, True)
     owners = every["HV/ESTIMATE/OWNOCC/US/NSA"].published()
     homes = every["HV/ESTIMATE/OCC/US/NSA"].published()
     rate = every["HV/RATE/HOR/US/NSA"].published()
@@ -144,13 +175,14 @@ async def main() -> None:
 
     names = ["MARTS/44X72/SM/US/SA", "MARTS/44X72/MPCSM/US/SA", "MRTS/45111/SM/US/NSA"]
     names += ["RESCONST/ASTARTS/TOTAL/US/SA", "VIP/XXXX/T/US/NSA", "HV/RATE/HOR/NE/NSA"]
+    names += ["RESSALES/ASOLD/TOTAL/US/SA", "BFS/TOTAL/BA_BA/TX/SA"]
     result = await indicators.get_indicators(names, 2020, 2025)
     values = {
         (s.indicator, f"{first_day(o.period)}"): o.value
         for s in result.series
         for o in s.observations
     }
-    check("values", len(values), 5 * 72 + 24)
+    check("values", len(values), 7 * 72 + 24)
     for language in RUNNER:
         same = script_values(names, language) == values
         check(f"the {language} script agrees with the tool", same, True)
@@ -161,7 +193,7 @@ async def main() -> None:
         lines = indicators.unzip(raw.content).decode().splitlines()
         codes: dict[str, set[str]] = {}
         for line in lines[lines.index("DATA") + 2 :]:
-            _, _, kind, error, _, _, value = line.split(",")
+            _, _, kind, *error, _, _, value = line.split(",")
             if value.strip("().").isalpha():
                 codes.setdefault(value, set()).add(f"type {kind} error {error}")
         print(program, "codes:", codes)

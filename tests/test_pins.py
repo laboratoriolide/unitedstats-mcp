@@ -17,7 +17,13 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from scripts import live_check_copies as live
-from tests import census_files, frb_files, indicator_files, noaa_files
+from tests import (
+    census_files,
+    frb_files,
+    frb_wealth_files,
+    indicator_files,
+    noaa_files,
+)
 from tests.test_fhfa import CONTENT as FHFA
 from unitedstats.archive import store
 from unitedstats.archive.files import FILES
@@ -58,7 +64,12 @@ def content(file):
     if file.file_id.startswith("census-indicators-"):
         return indicators.unzip(indicator_files.FILES[file.url])
     if file.file_id.startswith("frb-"):
-        return frb_files.G17 if file.file_id == "frb-g17" else frb_files.G19
+        return {
+            "frb-g17": frb_files.G17,
+            "frb-g19": frb_files.G19,
+            "frb-h6": frb_files.H6,
+            "frb-dfa": frb_wealth_files.DFA,
+        }[file.file_id]
     rain = file.file_id.endswith("precipitation")
     text = noaa_files.STATE_RAIN if rain else noaa_files.STATE_TEMPERATURE
     return text.encode()
@@ -167,6 +178,8 @@ def test_years_left_out_count_from_the_date_and_not_from_today(copies):
         ("bls_get_latest", {"series_ids": ["LNS14000000"]}),
         ("census_get_indicators", {"indicators": ["MARTS/44X72/SM/US/SA"]}),
         ("frb_get_series", {"series_names": ["DTCTL.M"]}),
+        ("frb_get_series", {"series_names": ["M2.M"]}),
+        ("frb_get_wealth_distribution", {"by": "age"}),
     ):
         assert "END_YEAR = 2024\n" in script(tool, arguments, older, day="2024-06-01")
 
@@ -182,6 +195,7 @@ def test_years_left_out_count_from_the_date_and_not_from_today(copies):
             "starts in 2017",
         ),
         ("frb_get_series", {"series_names": ["RIFLGFCY10_N.B"]}, "H15"),
+        ("frb_get_series", {"series_names": ["RXI_N.B.JA"]}, "H10"),
         ("noaa_get_climate", {"places": ["48201"]}, "county figures"),
         ("noaa_rank_places", {"level": "county", "state": "TX"}, "county figures"),
         (

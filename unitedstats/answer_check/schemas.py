@@ -55,13 +55,17 @@ SERIES_IDS = (
     "'cbp/all/pay_per_job/Harris County, Texas': an industry and a measure of "
     "census_get_county_business; "
     "'indicator/MARTS/44X72/SM/US/SA', the name census_get_indicators uses. "
-    "nyfed: 'SOFR', 'EFFR' or another rate; 'EFFR/target_low', 'EFFR/target_high'. "
+    "nyfed: 'SOFR', 'EFFR' or another rate; 'EFFR/target_low', 'EFFR/target_high'; "
+    "'hhdc/balance/mortgage' (or total, home_equity_line, auto_loan, credit_card, "
+    "student_loan, other) and 'hhdc-state/debt_per_person/Texas', with a measure of "
+    "nyfed_get_household_debt or nyfed_get_state_debt, by quarter. "
     "treasury: 'debt/total' (or held_by_public, intragovernmental); 'budget/deficit' "
     "(or receipts, outlays); 'breakdown/outlays/Net Interest'; 'rates/Treasury Bills'; "
     "'interest/total' (or public_issues, government_accounts). "
     "fhfa: 'purchase-only/TX', index and place; add -nsa to the index if it is not "
     "seasonally adjusted. "
-    "frb: the series name, such as IP.B50001.S or RIFLGFCY10_N.B. "
+    "frb: the series name, such as IP.B50001.S or RIFLGFCY10_N.B; for wealth, "
+    "'wealth/net_worth/share/Top 1%' (by, component, level or share, group). "
     "noaa: 'average_temperature/month/Texas' (measure, span and place of "
     "noaa_get_climate); add -departure or -percent_of_normal to the measure. "
     "usdm: 'area_percent/D1/Texas' for D1 or worse, 'area_percent/D1-only/Texas' for "
@@ -115,6 +119,9 @@ SERIES_IDS = (
     "fna: 'snap/persons/Texas' (or households, benefits, benefit_per_person, "
     "benefit_per_household), by month or fiscal year; 'snap-costs/total_costs' (or "
     "benefits, other_costs). "
+    "whd: 'state/Texas', the minimum wage in force, by the month or day it was read; "
+    "'state/New York/remainder' where a state has several; 'history/Texas' by year up to "
+    "2024; 'federal' since 1938; 'tipped/Texas', the cash wage of tipped workers. "
     "bts: the series of bts_get_transport, such as 'traffic_deaths' (by quarter) or "
     "'gasoline_price'; 'air_passengers-adjusted' if seasonally adjusted. "
     "hmda: 'denial_rate/Texas' (or applications, originated, originated_amount, denied, "
@@ -123,7 +130,8 @@ SERIES_IDS = (
     "nces: 'scores/reading/4/average_score/Texas' (or below_basic, at_or_above_basic, "
     "at_or_above_proficient, advanced); for a change, "
     "'change/reading/4/average_score/2019/Texas' has the first year, and `period` the "
-    "last. "
+    "last. 'graduation/all_students/Texas' (or black, english_learners), with `period` "
+    "'2021-2022' for the school year 2021-22. "
     "bjs: 'redesigned/rate/Robbery' (or number) for 2024 and 2025 in the report for "
     "2025; 'victimization/rate/Robbery' (or number, percent_reported) for the reports up "
     "to 2024; 'violent-crime/all' (or reported) since 1993; 'victimization-by/age/Total "
@@ -134,6 +142,10 @@ SERIES_IDS = (
     "'city/robbery/Chicago, Illinois' (or city_rate) for a city; with its key, by "
     "month, 'offenses/homicide/US' (or rate, clearances, share_solved), or with a state "
     "or an agency's code such as RI0040900. "
+    "dol: 'initial_claims/United States' (or insured_unemployment, "
+    "insured_unemployment_rate, initial_claims_4_week_average), seasonally adjusted; add "
+    "-nsa to the measure if not; 'initial_claims/Texas', never adjusted. Its periods are "
+    "the Saturdays that weeks end on. "
 )
 
 
@@ -284,6 +296,8 @@ class ReadSeries(NamedTuple):
     # report that first had each period cited.
     release: str | None = None
     first_releases: dict[str, str] | None = None
+    # A figure for each week, by the day it ends on.
+    weekly: bool = False
 
 
 class Wanted(NamedTuple):
