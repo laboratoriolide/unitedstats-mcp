@@ -7,7 +7,15 @@ from typing import NamedTuple
 
 from unitedstats.bts import constants
 from unitedstats.bts.client import Table, fetch
-from unitedstats.bts.constants import MISPLACED, SERIES, Dataset, Name, Series
+from unitedstats.bts.constants import (
+    MISPLACED,
+    OLD_DEATHS,
+    REVISED_DEATHS,
+    SERIES,
+    Dataset,
+    Name,
+    Series,
+)
 from unitedstats.bts.schemas import Observation, TransportResult, TransportSeries
 from unitedstats.core.errors import InvalidInput, NotFound
 from unitedstats.core.shared import together
@@ -207,6 +215,10 @@ async def get_transport(
         }
         if name == "traffic_deaths" and missing & {"2025", "2025-Q2"}:
             urgent.append(MISPLACED)
+        if name == "traffic_deaths" and OLD_DEATHS in zip(
+            periods, (value for _, value in kept), strict=True
+        ):
+            urgent.append(REVISED_DEATHS)
         notes += chosen.notes
         results.append(
             TransportSeries(

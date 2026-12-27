@@ -49,7 +49,8 @@ INTERVALS = (
 )
 NOT_NATIONAL = (
     "CDC gives no national percentage in this survey. The figure for the country is the "
-    "median of the 50 states and DC, without an interval: call it the median state, not "
+    "median of the states and DC with a figure, without an interval: call it the median "
+    "state, not "
     "the U.S. rate. cdc_get_county_health has a modelled figure for the United States."
 )
 
@@ -183,6 +184,22 @@ def _gaps(rows: list[StateHealthRow], asked: Asked) -> list[str]:
     return warnings
 
 
+async def _older(measure: StateMeasure, asked: Asked, newest: str) -> list[str]:
+    """Whether CDC has a newer year, without the states asked for."""
+    if asked.window.start or asked.window.end or not asked.named:
+        return []
+    median = await fetch(resolve(measure, [NATION]).request)
+    last = max((text(row, "year") for row in median.rows), default=newest)
+    if last <= newest:
+        return []
+    older = (
+        f"These figures are for {newest}. The survey has {last}, but CDC published no "
+        f"{last} figure for {', '.join(asked.named)}. Say so, and do not compare "
+        f"{newest} here with {last} elsewhere."
+    )
+    return [older]
+
+
 def cite(dataset: Dataset, through: str, provenance: Provenance) -> str:
     return (
         f"Centers for Disease Control and Prevention, {dataset.title}, {dataset.page}, "
@@ -214,6 +231,8 @@ async def get_state_health(
             years[0] if len(years) == 1 else f"{years[0]} to {years[-1]}",
             reply.provenance,
         ),
-        warnings=static_warnings(measure, by, rate_type, asked) + _gaps(rows, asked),
+        warnings=await _older(measure, asked, years[-1])
+        + static_warnings(measure, by, rate_type, asked)
+        + _gaps(rows, asked),
         provenance=reply.provenance.model_copy(update={"notice": NOTICE}),
     )

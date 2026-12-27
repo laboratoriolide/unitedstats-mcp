@@ -1,7 +1,8 @@
 """Read real figures with your own Census key, in CENSUS_API_KEY.
 
-No workflow runs this: a key belongs to one person. It compares census_get_api_data
-with census_get_acs, which reads the same figures from files that need no key.
+It does nothing without a key, as in the weekly workflow: a key belongs to one person.
+It compares census_get_api_data with census_get_acs, which reads the same figures from
+files that need no key.
 """
 
 import asyncio
@@ -15,6 +16,9 @@ INCOME = "B19013_001"
 
 
 async def main() -> None:
+    if not os.environ.get(api_data.KEY):
+        print(f"::warning::Not checked: {api_data.KEY} is not set.")
+        return
     keys.hold({api_data.KEY: os.environ[api_data.KEY].strip()})
     asked = await api_data.get_data(
         "acs/acs1", [f"{INCOME}E"], None, "state:06,48", None, None, {}

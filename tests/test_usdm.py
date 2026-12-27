@@ -417,3 +417,11 @@ def test_scripts_take_no_free_text():
     for place in ("Harris County, Texas", '"); import os #', "4820１"):
         with pytest.raises(InvalidInput, match="FIPS"):
             reproduce_code("usdm_get_drought", {"places": [place]})
+
+
+def test_counties_that_the_service_spells_out():
+    missouri = places.state("MO")
+    names = ["Saint Louis County, MO", "Saint Louis City, MO"]
+    counties = [places.county("29189", names[0]), places.county("29510", names[1])]
+    found = places.pick_county("St. Louis County", missouri, counties)
+    assert found.name == names[0]

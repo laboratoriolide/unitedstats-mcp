@@ -375,3 +375,8 @@ def test_questions_that_are_not_about_the_health_of_adults(question):
 def test_the_health_of_children_is_missing():
     for question in ("What is the childhood obesity rate?", "How many teens vape?"):
         assert "children" in plan_query(question).not_covered[0].label
+
+
+def test_an_older_year_is_not_passed_off_as_the_newest():
+    assert said(state(states=["California"]), "published no 2025 figure for California")
+    assert not said(state(states=["Texas"]), "published no 2025")
