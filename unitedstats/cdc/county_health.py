@@ -234,8 +234,14 @@ async def get_county_health(
         why = [w for w in static_warnings(asked, rate_type) if w in ABSENT]
         raise NotFound(" ".join(["PLACES has no figures for that request.", *why]))
     total = len({r.fips for r in rows})
+    tied = []
     if rank_by:
-        rows = _rank(rows, rank_by, lowest, keep)
+        rows, more = _rank(rows, rank_by, lowest, keep)
+        if more:
+            tied.append(
+                f"{more} more counties have the same {rank_by} figure as the last one, so "
+                "the list stops in the middle of a tie."
+            )
     if len(rows) > MAX_ROWS:
         raise InvalidInput(
             f"That is {len(rows)} figures, and the limit is {MAX_ROWS}. Ask for one "
@@ -248,15 +254,17 @@ async def get_county_health(
         rows=rows,
         total_places=total,
         citation=cite(PLACES, " and ".join(years), reply.provenance),
-        warnings=static_warnings(asked, rate_type) + _gaps(rows, asked),
+        warnings=tied + static_warnings(asked, rate_type) + _gaps(rows, asked),
         provenance=reply.provenance.model_copy(update={"notice": NOTICE}),
     )
 
 
 def _rank(
     rows: list[CountyHealthRow], rank_by: CountyMeasure, lowest: bool, keep: int
-) -> list[CountyHealthRow]:
-    """Every figure of the first counties, in the order of one measure."""
+) -> tuple[list[CountyHealthRow], int]:
+    """Every figure of the first counties, in the order of one measure.
+
+    And how many counties after them have the same figure as the last."""
     sign = 1 if lowest else -1
     valued = sorted(
         (sign * r.percent, r.fips)
@@ -265,4 +273,6 @@ def _rank(
     )
     place = {fips: n for n, (_, fips) in enumerate(valued[:keep])}
     kept = [r for r in rows if r.fips in place]
-    return sorted(kept, key=lambda r: (place[r.fips], r.measure))
+    values = [value for value, _ in valued]
+    more = values[keep:].count(values[keep - 1]) if len(values) > keep else 0
+    return sorted(kept, key=lambda r: (place[r.fips], r.measure)), more

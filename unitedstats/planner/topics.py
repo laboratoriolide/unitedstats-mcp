@@ -35,7 +35,11 @@ from unitedstats.census.small_area import FIRST_YEAR as SMALL_AREA_FIRST_YEAR
 from unitedstats.census.small_area import KNOWN_YEAR as SMALL_AREA_KNOWN_YEAR
 from unitedstats.dhs.constants import DEMONYMS, EDITION
 from unitedstats.dhs.flow_tables import PROTECTION_EDITION
+from unitedstats.eia.constants import MEASURES, MeasureName
+from unitedstats.fbi import constants as fbi
 from unitedstats.fdic.constants import FIRST_YEAR as BANKS_FIRST_YEAR
+from unitedstats.fec.constants import FIRST_YEAR as CAMPAIGNS_FIRST_YEAR
+from unitedstats.fec.constants import Office
 from unitedstats.hmda.constants import FIRST_YEAR as HOME_LOANS_FIRST_YEAR
 from unitedstats.irs.constants import (
     INCOME_FIRST_YEAR,
@@ -81,6 +85,10 @@ class Topic(NamedTuple):
     takes: tuple[str, ...] = ()
     # The steps give one total, even if the question names a group or an industry.
     overall: bool = False
+    # The key of `core/keys.py` that its tools need. Without it, the plan says so.
+    key: str = ""
+    # As in Gap, for when there is no key.
+    on_fred: bool = False
 
 
 class Gap(NamedTuple):
@@ -91,6 +99,8 @@ class Gap(NamedTuple):
     # As in Topic.
     asks: Callable[[str], str] | None = None
     unless: str = ""
+    # FRED has series on it, seen on its site.
+    on_fred: bool = False
 
 
 def _series(purpose: str, *series_ids: str) -> PlanStep:
@@ -119,6 +129,7 @@ COUNTY_BUSINESS = Source(
 DISASTERS = Source("The FEMA tools", 1953)
 TAX_RETURNS = Source("irs_get_state_income", INCOME_FIRST_YEAR, INCOME_KNOWN_YEAR)
 MOVES = Source("The IRS migration tools", MIGRATION_FIRST_YEAR, MIGRATION_KNOWN_YEAR)
+CAMPAIGNS = Source("The FEC tools", CAMPAIGNS_FIRST_YEAR - 1)
 BANK_FAILURES = Source("fdic_get_failures", BANKS_FIRST_YEAR)
 BANKS = Source("fdic_get_industry", BANKS_FIRST_YEAR)
 LOCAL_DEPOSITS = Source("fdic_get_local_deposits", 1994)
@@ -148,9 +159,14 @@ CRASH_DEATHS = Source("bts_get_transport", 2008)
 CRASH_RATE = Source("This rate", 2013)
 TRAVEL = Source("bts_get_transport", 2000)
 FUEL = Source("bts_get_transport", 1991)
+# The newest year of emissions when this was written.
+EMISSIONS_KNOWN_YEAR = 2024
 TEST_SCORES = Source("nces_get_test_scores", 1990)
 MEDICARE = Source("cms_get_medicare_enrollment", 2013)
 MEDICAID = Source("cms_get_medicaid_enrollment", 2017)
+REPORTED_CRIME = Source("fbi_get_reported_crime", fbi.FIRST_YEAR)
+YEARLY_CRIME = Source("fbi_get_yearly_crime", fbi.FIRST_ESTIMATE)
+CITY_CRIME = Source("fbi_get_city_crime", fbi.FIRST_CITY_YEAR)
 CRIME = Source("bjs_get_victimization", bjs.FIRST_EDITION - 4, bjs.NEWEST)
 VIOLENCE = Source("bjs_get_violent_crime_trend", bjs.FIRST_TREND_YEAR, bjs.LAST_EARLIER)
 HOUSE_PRICES = Source("fhfa_get_house_prices", 1991)
@@ -183,6 +199,18 @@ def _calendar(question: str) -> tuple[PlanStep, ...]:
             "The dates of the next releases. Shorten the query to the topic, or leave "
             "it out to list them all",
             {"query": " ".join(question.split())[:300]},
+        ),
+    )
+
+
+def _place_profile(question: str) -> tuple[PlanStep, ...]:
+    _, place = wording.about_a_place(question.lower())
+    return (
+        PlanStep(
+            "us_get_place_profile",
+            "The key figures of the place beside those of the nation, from several "
+            "agencies",
+            {"place": place},
         ),
     )
 
@@ -608,7 +636,8 @@ def _poverty(question: str) -> tuple[PlanStep, ...]:
             question,
             places[0] if len(places) == 1 and places != ["all states"] else None,
         )
-        if not {*places} <= {*STATE_FIPS, "all states"}:
+        # That table has no Puerto Rico.
+        if not {*places} <= {*STATE_FIPS, "all states"} - {"Puerto Rico"}:
             return _with_small_areas(small, rates)
         if supplemental:
             return (average, *rates)
@@ -1118,6 +1147,83 @@ def _home_loans(question: str) -> tuple[PlanStep, ...]:
     )
 
 
+OFFICES: dict[Office, str] = {
+    "president": r"\b(?:president|presidential|white house)\b",
+    "senate": r"\bsenat(?:e|ors?)\b",
+    "house": r"\bhouse (?:of representatives|races?|seats?|candidates?|elections?"
+    r"|campaigns?|districts?)\b|\bcongress(?:ional|m[ae]n|wom[ae]n)\b|\bdistrict \d"
+    r"|\b\d{1,2}(?:st|nd|rd|th) district\b",
+}
+DISTRICT = (
+    r"\b(\d{1,2})(?:st|nd|rd|th) (?:congressional )?district\b|\bdistrict (\d{1,2})\b"
+)
+# How a question names the committees of fec_get_committee_money.
+COMMITTEES = {
+    r"\b(?:dnc|democratic national committee)\b": {"name": "DNC"},
+    r"\b(?:rnc|republican national committee)\b": {"name": "RNC"},
+    r"\bdccc\b": {"name": "DCCC"},
+    r"\bnrcc\b": {"name": "NRCC"},
+    r"\bdscc\b": {"name": "DSCC"},
+    r"\bnrsc\b": {"name": "NRSC"},
+    r"\bsuper pacs?\b": {"kind": "super_pac"},
+    r"(?<!super )\bpacs?\b|\bpolitical action committees?\b": {"kind": "pac"},
+    r"\b(?:democrats?|republicans?|gop|part(?:y|ies))\b": {"kind": "party"},
+}
+
+
+def _campaign_money(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    when, note = CAMPAIGNS.one_year(question)
+    year = {"year": when["years"][0]} if when else {}
+    offices = [office for office, words in OFFICES.items() if re.search(words, text)]
+    office = offices[0] if offices else None
+    # Totals for president are for the whole country.
+    state = {} if office == "president" else _in_state(question)
+    if named := re.search(wording.NAMED_CANDIDATE, question):
+        return (
+            PlanStep(
+                "fec_get_candidate_money",
+                "Money raised, spent and left over two years, and any PAC that may have "
+                "part of it",
+                {"candidate": named[1] or named[2]}
+                | ({"office": office} if office else {})
+                | state
+                | year,
+                note,
+            ),
+        )
+    groups = [asked for words, asked in COMMITTEES.items() if re.search(words, text)]
+    if groups and (office is None or "name" in groups[0]):
+        return tuple(
+            PlanStep(
+                "fec_get_committee_money",
+                "Money raised, spent and left over two years. For another committee, "
+                "give its `name` in place of `kind`",
+                asked | year,
+                note,
+            )
+            for asked in groups[:2]
+        )
+    office = office or "president"
+    purpose = "Candidates of the race, most raised first, over two years"
+    district = {}
+    if office != "president" and not state:
+        purpose += ". Add `state` for one state"
+    if office == "house" and state:
+        found = re.search(DISTRICT, text)
+        district = {"district": int(found[1] or found[2])} if found else {}
+        if not found:
+            purpose += ". Add `district` for one seat: 7, or 0 if the state has one"
+    return (
+        PlanStep(
+            "fec_get_candidate_money",
+            purpose,
+            {"office": office} | state | district | year,
+            note,
+        ),
+    )
+
+
 def _credit_unions(question: str) -> tuple[PlanStep, ...]:
     if named := re.search(wording.NAMED_CREDIT_UNION, question, re.IGNORECASE):
         return (
@@ -1412,6 +1518,146 @@ def _fuel_prices(question: str) -> tuple[PlanStep, ...]:
     )
 
 
+ENERGY_REGIONS = (
+    "West Coast", "East Coast", "Gulf Coast", "Midwest", "New England", "Rocky Mountain",
+)  # fmt: skip
+
+
+def _energy(
+    measure: MeasureName,
+    purpose: str,
+    question: str,
+    **more: Any,
+) -> PlanStep:
+    """The places, and the years if it names no month and they are over."""
+    known = MEASURES[measure].places
+    newest = EMISSIONS_KNOWN_YEAR if measure.startswith("co2") else None
+    source = Source("eia_get_energy", MEASURES[measure].since, newest)
+    text = question.lower()
+    named = questions.states_alone(question)
+    if measure in ("gasoline_price", "diesel_price"):
+        cities = [city.name for city in questions.cities(question)]
+        named += [place for place in cities if place not in named]
+    regions = [place for place in ENERGY_REGIONS if place.lower() in text]
+    if not regions and re.search(r"\b(?:by|each|every|per|which|what) region\b", text):
+        regions = ["United States", *ENERGY_REGIONS]
+    named += regions
+    places = [place for place in named if place in known]
+    if questions.asks_which(question, "state") or questions.asks_each_state(question):
+        places = ["all states"] if len(set(STATES.values()) & known.keys()) > 1 else []
+    where: dict[str, Any] = {"places": places} if places else {}
+    asked = questions.dates(question)
+    yearly = (
+        asked is not None
+        and asked.unit == "year"
+        and (asked.first is None or asked.first.year < today().year)
+        and "annual" in MEASURES[measure].frequencies
+    )
+    when, note = source.dates(question, "year" if yearly else "month")
+    if yearly:
+        when = {"frequency": "annual"} | when
+    if absent := [place for place in named if place not in known]:
+        note = f"EIA has no {measure} for {', '.join(absent)}: say so. {note}".strip()
+    arguments = {"measure": measure} | where | more | when
+    return PlanStep("eia_get_energy", purpose, arguments, note)
+
+
+def _named(text: str, words: dict[str, str]) -> list[str]:
+    return [name for name, pattern in words.items() if re.search(pattern, text)]
+
+
+CUSTOMERS = {
+    "residential": r"\bresiden\w+|\bhomes?\b|\bhouseholds?\b",
+    "commercial": r"\bcommercial\b|\bbusiness(?:es)?\b|\bstores?\b",
+    "industrial": r"\bindustr\w+|\bfactor(?:y|ies)\b",
+}
+
+
+def _power_prices(question: str) -> tuple[PlanStep, ...]:
+    kinds = _named(question.lower(), CUSTOMERS)
+    more = {"categories": kinds} if kinds else {}
+    purpose = "The average price of electricity by kind of customer"
+    return (_energy("electricity_price", purpose, question, **more),)
+
+
+POWER_FUELS = {
+    "coal": r"\bcoal\b",
+    "natural_gas": r"\bnatural gas\b",
+    "nuclear": r"\bnuclear\b",
+    "wind": r"\bwind\b|\brenewable",
+    "solar": r"\bsolar\b|\brenewable",
+    "hydro": r"\bhydro|\brenewable",
+    "geothermal": r"\bgeothermal\b|\brenewable",
+    "wood": r"\brenewable",
+    "other_biomass": r"\brenewable",
+}
+
+
+def _power_made(question: str) -> tuple[PlanStep, ...]:
+    fuels = _named(question.lower(), POWER_FUELS)
+    more = {"categories": ["all", *fuels]} if fuels else {}
+    purpose = "Net generation of electricity by fuel, and by all fuels"
+    return (_energy("electricity_generation", purpose, question, **more),)
+
+
+def _local_fuel(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    others = re.search(r"\bgas(?:oline)?\b|\bfuel\b", text)
+    measures: list[MeasureName] = ["gasoline_price"]
+    if "diesel" in text:
+        measures = ["gasoline_price", "diesel_price"] if others else ["diesel_price"]
+    purpose = "The price of a gallon by region, state or city, by week"
+    return tuple(_energy(name, purpose, question) for name in measures)
+
+
+def _oil(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    steps = []
+    if re.search(r"\bproduc|\boutput\b|\bdrill", text):
+        purpose = "Crude oil produced a day"
+        steps.append(_energy("crude_oil_production", purpose, question))
+    if re.search(r"\bstocks?\b|\binventor|\bstorage\b|\breserves?\b", text):
+        purpose = "Commercial stocks of crude oil, by week"
+        steps.append(_energy("crude_oil_stocks", purpose, question))
+    if not steps or re.search(r"\bprices?\b|\bcosts?\b|\bwti\b|\bbrent\b", text):
+        purpose = "The spot prices of WTI and Brent crude"
+        steps.append(_energy("crude_oil_price", purpose, question))
+    return tuple(steps)
+
+
+def _natural_gas(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    if re.search(r"\bstor(?:age|ed?)\b|\bstocks?\b|\binventor", text):
+        purpose = "Natural gas in storage, by week"
+        return (_energy("natural_gas_storage", purpose, question),)
+    kinds = _named(text, CUSTOMERS)
+    more = {"categories": kinds} if kinds else {}
+    purpose = "What customers pay for natural gas"
+    steps = [_energy("natural_gas_price", purpose, question, **more)]
+    if not kinds and "places" not in steps[0].arguments:
+        purpose = "The wholesale price, at the Henry Hub"
+        steps.append(_energy("natural_gas_spot_price", purpose, question))
+    return tuple(steps)
+
+
+def _carbon(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    if re.search(r"\bper (?:person|capita|head)\b", text):
+        purpose = "Energy-related carbon dioxide per person"
+        return (_energy("co2_emissions_per_person", purpose, question),)
+    words = {
+        "coal": r"\bcoal\b",
+        "natural_gas": r"\bnatural gas\b",
+        "petroleum": r"\bpetroleum\b|\boil\b",
+        "transportation": r"\btransport\w*|\bcars?\b|\bdriving\b",
+        "electric_power": r"\bpower (?:plants?|sector)\b|\belectric",
+    }
+    kinds = _named(text, words)
+    more = {"categories": ["all", *kinds]} if kinds else {}
+    purpose = "Energy-related carbon dioxide, in million metric tons"
+    return (_energy("co2_emissions", purpose, question, **more),)
+
+
 def _air_quality(question: str) -> tuple[PlanStep, ...]:
     text = question.lower()
     counties = questions.counties(question)
@@ -1526,6 +1772,93 @@ def _test_scores(question: str) -> tuple[PlanStep, ...]:
             )
             steps.append(PlanStep("nces_get_test_scores", purpose, what, note))
     return tuple(steps)
+
+
+# The measure of the College Scorecard that a question means. A ranking goes by the first.
+COLLEGE_MEASURES = (
+    (r"\b(?:admissions?|admit\w*|accept\w*|get into)\b", ("admission_rate",)),
+    (
+        r"\b(?:graduation|graduate|finish\w*|complet\w*)\b",
+        ("graduation_rate", "award_rate_8_years"),
+    ),
+    (r"\btuition\b", ("tuition_in_state", "tuition_out_of_state", "tuition_program")),
+    (
+        r"\b(?:costs?|cheap\w*|expensive|prices?|pay|afford\w*)\b",
+        ("average_net_price", "cost_of_attendance"),
+    ),
+    (
+        r"\b(?:debt|borrow\w*|loans?|owe)\b",
+        ("median_debt_of_graduates", "federal_loan_rate"),
+    ),
+    (
+        r"\b(?:earn\w*|salar(?:y|ies)|make after|income)\b",
+        ("earnings_4_years_after_completing", "earnings_10_years_after_entry"),
+    ),
+    (
+        r"\b(?:enroll\w*|students|undergraduates?|big\w*|large\w*|size)\b",
+        ("undergraduates",),
+    ),
+)
+_CAPITAL = r"[A-Z][\w.'&-]*"
+COLLEGE_NAME = re.compile(
+    rf"(?:University|College) of (?:the )?{_CAPITAL}(?:,? (?:at )?{_CAPITAL})*"
+    rf"|(?:{_CAPITAL} )+(?:University|College|Institute of Technology)\b"
+)
+# How a question starts, before the name of the college.
+FIRST_WORDS = re.compile(
+    r"^(?:(?:What|Which|How|Is|Are|Was|Do|Does|Did|Can|Compare|Will|At|In|The|For|US) )+"
+)
+
+
+def _colleges(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    measures = [m for p, found in COLLEGE_MEASURES if re.search(p, text) for m in found]
+    dated = re.search(r"\b(?:19|20)\d\d\b", text) or "since" in text.split()
+    note = (
+        "The College Scorecard tools give only the newest figure of each measure, not "
+        "past years. Say so if the question asks for others."
+        if dated
+        else ""
+    )
+    names = [FIRST_WORDS.sub("", name) for name in COLLEGE_NAME.findall(question)]
+    names = [name for name in names if name not in ("University", "College", "")]
+    states = questions.states(question)
+    if re.search(wording.SEVERAL_COLLEGES, text) and states and not names:
+        lowest = r"\b(?:cheap\w*|lowest|least|afford\w*|smallest|worst)\b"
+        what: dict[str, Any] = {
+            "measure": measures[0] if measures else "graduation_rate"
+        }
+        if re.search(r"\b(?:community|junior|two-year|2-year) colleges?\b", text):
+            what["degree"] = "associate"
+        elif re.search(r"\btrade schools?\b", text):
+            what["degree"] = "certificate"
+        if re.search(r"\bpublic\b", text):
+            what["control"] = "public"
+        if re.search(lowest, text):
+            what["order"] = "lowest"
+        purpose = (
+            "The colleges of the state in the order of one measure, which is not a "
+            "ranking of quality. Change `measure` and `degree` to fit the question"
+        )
+        return tuple(
+            PlanStep("scorecard_compare_state", purpose, {"state": state} | what, note)
+            for state in states[:3]
+        )
+    purpose = (
+        "The college's ID. Write its official name in full. If several fit, ask the "
+        "person which one they mean"
+    )
+    searches: list[dict[str, Any]] = [{"name": name} for name in names[:3]] or [{}]
+    return (
+        *(PlanStep("scorecard_search_colleges", purpose, one) for one in searches),
+        PlanStep(
+            "scorecard_get_colleges",
+            "The figures of up to 10 colleges side by side. Fill `ids` from the step "
+            "before",
+            {"measures": measures} if measures else {},
+            note,
+        ),
+    )
 
 
 POPULATION_SHARE = re.compile(
@@ -1758,6 +2091,121 @@ def _crime(question: str) -> tuple[PlanStep, ...]:
     asked = questions.period(question)
     early = asked and asked.first and asked.first < CRIME.first
     return (trend, by_kind) if early else (by_kind, trend)
+
+
+# The same for the FBI's names.
+REPORTED_CRIMES = (
+    (r"homicides?|murder(?:s|ed)?", "homicide"),
+    (r"rap(?:e[ds]?|ists?)|sexual(?:ly)? assault\w*", "rape"),
+    (r"robb\w+|mugg\w+", "robbery"),
+    (r"(?<!sexual )assaults?", "aggravated_assault"),
+    (r"burglar\w*|break-?ins?|home invasions?", "burglary"),
+    (
+        {name: words for words, name in CRIMES}["Motor vehicle theft"],
+        "motor_vehicle_theft",
+    ),
+    (r"(?<!car )(?<!auto )(?<!vehicle )thefts?|larceny|shoplifting", "larceny"),
+    (r"arsons?", "arson"),
+    (r"property crimes?", "property_crime"),
+    (r"violent crimes?|violence", "violent_crime"),
+)
+
+
+def _crimes_named(question: str) -> list[str]:
+    text = question.lower()
+    return [n for words, n in REPORTED_CRIMES if re.search(rf"\b(?:{words})\b", text)]
+
+
+def _yearly_crime(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    # The FBI's figures of a year come out in the next one.
+    newest = date.today().year - 1
+    steps = []
+    when, note = CITY_CRIME.years(question)
+    if len(years := when.get("years", [])) > fbi.MAX_CITY_YEARS:
+        when = {"years": years[-fbi.MAX_CITY_YEARS :]}
+        note += f" It takes {fbi.MAX_CITY_YEARS} years: call it again for the others."
+    for city in questions.cities(question):
+        name, state = city.acs_names[0].rsplit(", ", 1)
+        steps.append(
+            PlanStep(
+                "fbi_get_city_crime",
+                f"The crimes the police of {city.name} reported, by year and kind",
+                {"city": name.removesuffix(" city"), "state": state} | when,
+                note.strip(),
+            )
+        )
+    if steps:
+        return tuple(steps)
+    when, note = YEARLY_CRIME.span(question, newest)
+    states = questions.states_alone(question)
+    if re.search(r"\bcit(?:y|ies)\b|\btowns?\b", text):
+        note += " For a city, call fbi_get_city_crime with its name and state."
+    elif not states and re.search(r"\bstates?\b", text):
+        note += " For a state, add `state`."
+    named = [c for c in _crimes_named(question) if c != "arson"]
+    return tuple(
+        PlanStep(
+            "fbi_get_yearly_crime",
+            "Crimes known to police each year, as the FBI estimates them",
+            {"crime": crime} | place | when,
+            note.strip(),
+        )
+        for place in [{"state": state} for state in states] or [{}]
+        for crime in (named or ["violent_crime", "property_crime"])
+    )
+
+
+def _reported_crime(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    named = _crimes_named(question)
+    when, note = REPORTED_CRIME.dates(question, "month")
+    cities, states = questions.cities(question), questions.states_alone(question)
+    counties = questions.counties(question)
+    # The police of a city or the sheriff of a county, and the state each is in.
+    local = [
+        (name.split(",")[0], place.rsplit(", ", 1)[1])
+        for name, places in [
+            *((city.name, city.acs_names) for city in cities),
+            *((county, (county,)) for county in counties),
+        ]
+        for place in places
+    ]
+    steps = [
+        PlanStep(
+            "fbi_search_agencies",
+            f"The code of the police of {name}, {state}",
+            {"state": state, "name": name.removesuffix(" County")},
+        )
+        for name, state in local
+    ]
+    places: list[dict[str, Any]] = [{"state": state} for state in states]
+    purpose = (
+        "Crimes reported to police by month, how many were solved, and the part of the "
+        "population whose police reported"
+    )
+    if local:
+        purpose += (
+            ". Add `agency`, the code from fbi_search_agencies: without it the figures "
+            "are of the nation"
+        )
+    elif not states and re.search(r"\bcit(?:y|ies)\b", text):
+        note += " For a city, find its police with fbi_search_agencies first."
+    elif not states and re.search(r"\bstates?\b", text):
+        note += " For a state, add `state`."
+    return (
+        *steps,
+        *(
+            PlanStep(
+                "fbi_get_reported_crime",
+                purpose,
+                {"crime": crime} | place | when,
+                note.strip(),
+            )
+            for place in places or [{}]
+            for crime in (named or ["violent_crime", "property_crime"])
+        ),
+    )
 
 
 def _climate(question: str) -> tuple[PlanStep, ...]:
@@ -2539,6 +2987,179 @@ def _asks_for_revised_gdp(text: str) -> str:
     return match[0].strip() if match else ""
 
 
+# BEA's national accounts, and the first year of each of its tables by state.
+NATIONAL_ACCOUNTS = Source("bea_get_table", 1929)
+STATE_GDP = Source("BEA's GDP by state", 1997)
+STATE_INCOME = Source("BEA's personal income by state", 1929)
+STATE_PRICES = Source("BEA's price levels by state", 2008)
+STATE_SPENDING = Source("BEA's consumer spending by state", 1997)
+CHECK_LINES = (
+    "BEA can number the lines of a table again. Before giving a figure, check that the "
+    "`label` in the result is what the question asks for."
+)
+NAMES_A_QUARTER = re.compile(r"\b(?:quarter(?:s|ly)?|q[1-4])\b")
+
+
+def _bea_table(
+    question: str,
+    purpose: str,
+    table: str,
+    lines: tuple[int, ...],
+    frequency: str = "",
+    **more: Any,
+) -> PlanStep:
+    """For the years of the question, if any. A whole year has its own figure."""
+    when, note = NATIONAL_ACCOUNTS.span(question)
+    quarters = NAMES_A_QUARTER.search(question.lower()) or not when
+    arguments: dict[str, Any] = {"table": table}
+    if lines:
+        arguments["lines"] = list(lines)
+    arguments["frequency"] = frequency or ("Q" if quarters else "A")
+    return PlanStep("bea_get_table", purpose, arguments | (when or more), note)
+
+
+def _bea_states(question: str) -> dict[str, Any] | None:
+    """The `states` of a question about states, or None if it is about the nation."""
+    named = [s for s in questions.states_alone(question) if s != "Puerto Rico"]
+    if named:
+        return {"states": [*named, "US"]}
+    every = questions.asks_which(question, "state") or questions.names_level(
+        question, "state"
+    )
+    return {} if every else None
+
+
+def _by_state(
+    question: str,
+    source: Source,
+    purpose: str,
+    table: str,
+    line: int,
+    **more: Any,
+) -> PlanStep:
+    when, note = source.span(question)
+    arguments = {"table": table, "line": line, **(_bea_states(question) or {})}
+    return PlanStep("bea_get_state_data", purpose, arguments | when | more, note)
+
+
+def _gdp(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    grew = re.search(
+        r"\b(?:gr[eo]w\w*|shr[aiu]nk\w*|contract\w*|expan\w+|fast\w*)", text
+    )
+    if _bea_states(question) is not None:
+        purpose = "Growth of real GDP over the year, in percent"
+        growth = [_by_state(question, STATE_GDP, purpose, "SAGDP11", 1)]
+        if NAMES_A_QUARTER.search(text) or not questions.period(question):
+            purpose = "Growth of real GDP in the quarter, in percent at an annual rate"
+            growth.insert(0, _by_state(question, STATE_GDP, purpose, "SQGDP11", 1))
+        purpose = "GDP in current dollars, by year"
+        size = _by_state(question, STATE_GDP, purpose, "SAGDP2", 1)
+        return (*growth, size) if grew else (size, *growth)
+    if re.search(r"\bper (?:person|capita|head)\b", text):
+        purpose = "GDP per person, among other amounts per person"
+        return (_bea_table(question, purpose, "T70100", (), last_n=1),)
+    pace = _bea_table(question, "Growth of real GDP, in percent", "T10101", (1,))
+    size = _bea_table(question, "GDP in current dollars", "T10105", (1,))
+    return (pace, size) if grew else (size, pace)
+
+
+def _consumer_spending(question: str) -> tuple[PlanStep, ...]:
+    text = question.lower()
+    if _bea_states(question) is not None:
+        return tuple(
+            _by_state(question, STATE_SPENDING, purpose, table, 1)
+            for purpose, table in (
+                ("Consumer spending, in current dollars", "SAPCE1"),
+                ("Consumer spending per person, in current dollars", "SAPCE2"),
+            )
+        )
+    spending = (
+        _bea_table(question, "Growth of real consumer spending", "T10101", (2,)),
+        _bea_table(question, "Consumer spending in current dollars", "T10105", (2,)),
+    )
+    if not re.search(r"\b(?:pce|prices?|inflation)\b", text):
+        return spending
+    prices = [
+        _bea_table(
+            question,
+            "Change of the PCE price index: all items (line 1), and without food and "
+            "energy, or core (line 25)",
+            "T20307",
+            (1, 25),
+        )
+    ]
+    if not questions.period(question):
+        monthly = _bea_table(
+            question,
+            "The PCE price index by month, all items and core, with enough months for "
+            "a 12-month change",
+            "T20804",
+            (1, 25),
+            "M",
+            last_n=13,
+        )
+        prices.insert(0, monthly)
+    asks_spending = re.search(r"\b(?:spend\w*|spent|consumption)\b", text)
+    return (*prices, *spending) if asks_spending else tuple(prices)
+
+
+def _personal_income(question: str) -> tuple[PlanStep, ...]:
+    if _bea_states(question) is not None:
+        return (
+            _by_state(
+                question,
+                STATE_PRICES,
+                "Real personal income, adjusted for national inflation and for the "
+                "prices of each state, with its change over the year",
+                "SARPI",
+                1,
+                percent_change=True,
+            ),
+            _by_state(
+                question,
+                STATE_INCOME,
+                "Personal income in current dollars, with its change over the year",
+                "SAINC1",
+                1,
+                percent_change=True,
+            ),
+            _by_state(
+                question,
+                STATE_INCOME,
+                "Personal income per person, in current dollars",
+                "SAINC1",
+                3,
+            ),
+        )
+    steps = [
+        _bea_table(
+            question,
+            "Personal income (line 1), disposable income (line 27) and saving as a "
+            "percentage of it (line 35)",
+            "T20100",
+            (1, 27, 35),
+        )
+    ]
+    if not questions.period(question):
+        purpose = "The same by month, which is what the headlines give"
+        steps.append(_bea_table(question, purpose, "T20600", (), "M", last_n=2))
+    return tuple(steps)
+
+
+def _price_levels(question: str) -> tuple[PlanStep, ...]:
+    return (
+        _by_state(
+            question,
+            STATE_PRICES,
+            "Regional price parities: the price level of each state, US = 100. Above "
+            "100 is more expensive than the country",
+            "SARPP",
+            1,
+        ),
+    )
+
+
 def _market_rates(question: str) -> tuple[PlanStep, ...]:
     text = question.lower()
     named = [
@@ -3263,7 +3884,7 @@ TOPICS = (
         ),
         _deaths,
         asks=said(wording.KILLED),
-        unless=wording.DIED_IN_TRAFFIC,
+        unless=f"{wording.DIED_IN_TRAFFIC}|{wording.SINCE_COVID}",
     ),
     Topic(
         "Population and origin",
@@ -3474,6 +4095,10 @@ TOPICS = (
                 "total or by function, use treasury_get_budget."
             ),
             (
+                "No tool here ranks companies. usaspending_rank_awards orders agencies, "
+                "places and industries: do not present that as the largest contractors."
+            ),
+            (
                 "Say whether a place is where the money is used or where the recipient "
                 "is: the two totals can differ widely."
             ),
@@ -3672,7 +4297,10 @@ TOPICS = (
         ),
         _house_prices,
         takes=("state", "city"),
-        asks=said(wording.HOME_COSTS),
+        # "Denied a loan to buy a house" is about the loan.
+        asks=lambda text: (
+            "" if re.search(wording.A_LOAN, text) else said(wording.HOME_COSTS)(text)
+        ),
     ),
     Topic(
         "Infant and maternal mortality",
@@ -3996,6 +4624,9 @@ TOPICS = (
             "mortgage approval",
             "mortgage origination",
             "mortgage borrower",
+            "denial rate",
+            "homebuyer",
+            "home buyer",
             "home loan",
             "home lending",
             "redlining",
@@ -4017,6 +4648,51 @@ TOPICS = (
         ),
         build=_home_loans,
         asks=said(wording.HOME_LOANS),
+        takes=("state",),
+    ),
+    Topic(
+        "Election campaigns: money raised, spent and left",
+        (
+            "campaign finance",
+            "campaign fund",
+            "campaign money",
+            "campaign contribution",
+            "campaign donation",
+            "campaign spending",
+            "political contribution",
+            "political donation",
+            "political action committee",
+            "super pac",
+            "fec",
+            "federal election commission",
+            "democratic national committee",
+            "republican national committee",
+            "dnc",
+            "rnc",
+            "dccc",
+            "nrcc",
+            "dscc",
+            "nrsc",
+        ),
+        (),
+        (
+            (
+                "Say that the figures cover two years, and the day they run to. A "
+                "campaign for president lasts up to four years and one for the Senate "
+                "six: for all of it, ask for each two years."
+            ),
+            (
+                "Money of a campaign whose committee became a PAC is in `linked_pacs`, "
+                "not in `candidates`. Give both, and do not rank without it. Spending by "
+                "super PACs and other outside groups is in neither."
+            ),
+            (
+                "There is no total here for a whole party or election, and nothing on "
+                "who the donors are. Report the figures without comment on anyone."
+            ),
+        ),
+        build=_campaign_money,
+        asks=said(wording.CAMPAIGN_MONEY),
         takes=("state",),
     ),
     Topic(
@@ -4069,6 +4745,11 @@ TOPICS = (
             (
                 "A forecast is not a published price. Give its interval, and do not "
                 "mix the 12-month change with the change in the yearly average."
+            ),
+            (
+                "These are changes in percent. For what a dozen eggs or a gallon of milk "
+                "costs in dollars, say that this server has no figure: BLS publishes "
+                "average prices."
             ),
         ),
         _food_prices,
@@ -4183,6 +4864,20 @@ TOPICS = (
         unless=wording.RIDE_TO_WORK,
     ),
     Topic(
+        "Gasoline and diesel prices by region, state or city, or by week",
+        (),
+        (),
+        (
+            (
+                "EIA has gasoline prices for the regions of the petroleum market, nine "
+                "states and ten cities, and diesel for the regions and California. Do "
+                "not give a region's price as that of a state."
+            ),
+        ),
+        build=_local_fuel,
+        asks=wording.local_fuel_price,
+    ),
+    Topic(
         "Gasoline and diesel prices",
         (),
         (),
@@ -4195,6 +4890,72 @@ TOPICS = (
         ),
         build=_fuel_prices,
         asks=said(wording.FUEL_PRICES),
+    ),
+    Topic(
+        "Electricity prices by state and kind of customer",
+        (),
+        (),
+        (
+            (
+                "This is the average paid for a kilowatt hour, not a plan's rate. Say "
+                "for which customers it is: homes pay more than industry."
+            ),
+        ),
+        build=_power_prices,
+        asks=wording.power_price,
+    ),
+    Topic(
+        "How electricity is generated: coal, gas, nuclear, wind, solar",
+        (),
+        (),
+        (
+            (
+                "For a share, divide a fuel by 'all' in the same place and period, and "
+                "say that you computed it. 'all' leaves out small-scale solar."
+            ),
+            "A state's generation is not its consumption: states trade electricity.",
+        ),
+        build=_power_made,
+        asks=wording.power_made,
+    ),
+    Topic(
+        "Crude oil: prices, production and stocks",
+        (),
+        (),
+        (
+            (
+                "Production is in thousand barrels a day. Stocks leave out the "
+                "Strategic Petroleum Reserve."
+            ),
+        ),
+        build=_oil,
+        asks=said(wording.OIL),
+    ),
+    Topic(
+        "Natural gas: prices and storage",
+        (),
+        (),
+        (
+            (
+                "What homes pay, per thousand cubic feet, is several times the "
+                "wholesale price, per million Btu. Say which one it is."
+            ),
+        ),
+        build=_natural_gas,
+        asks=said(wording.NATURAL_GAS),
+    ),
+    Topic(
+        "Carbon dioxide emissions from energy, by state",
+        (),
+        (),
+        (
+            (
+                "Only carbon dioxide from the use of energy. The total of greenhouse "
+                "gases is from the Environmental Protection Agency."
+            ),
+        ),
+        build=_carbon,
+        asks=said(wording.CARBON),
     ),
     Topic(
         "School test scores in reading and mathematics",
@@ -4226,6 +4987,36 @@ TOPICS = (
         asks=said(wording.HOW_STUDENTS_DO),
         unless=wording.OTHER_SCORES,
         takes=("state",),
+    ),
+    Topic(
+        "Colleges: costs, admission, graduation, debt and later earnings",
+        (
+            "college scorecard",
+            "acceptance rate",
+            "admission rate",
+            "net price",
+            "cost of attendance",
+            "tuition",
+        ),
+        (),
+        (
+            (
+                "Each figure has its own year and group of students. Give both, and do "
+                "not present figures of different years as one year."
+            ),
+            (
+                "Earnings, debt and net price cover only students with federal aid. "
+                "At a public college the net price is for residents of the state."
+            ),
+            (
+                "These are figures of single colleges. There is no total or average "
+                "for the country, and no order of colleges by quality."
+            ),
+        ),
+        build=_colleges,
+        asks=said(wording.COLLEGE_FACTS),
+        unless=wording.NOT_ONE_COLLEGE,
+        takes=("state", "city"),
     ),
     Topic(
         "Medicare enrollment",
@@ -4304,7 +5095,8 @@ TOPICS = (
             (
                 "This survey counts crimes that were and were not reported to police, "
                 "and leaves out homicide and children under 12. FBI figures count crimes "
-                "known to police. Name the source, and do not mix them."
+                "known to police, homicide included, by state and city "
+                "(fbi_get_yearly_crime). Name the source, and do not mix them."
             ),
             (
                 "Say that crime rose or fell only where change_since is significant. "
@@ -4314,11 +5106,72 @@ TOPICS = (
                 "The figures for 2025 come from a redesigned survey that finds more "
                 "crime. Never compare them with those of the reports up to 2024."
             ),
-            "For homicides use the deaths of the CDC: cdc_get_death_rates.",
+            (
+                "For homicides use fbi_get_yearly_crime, from police reports, or "
+                "cdc_get_death_rates, from death certificates."
+            ),
         ),
         build=_crime,
         asks=said(wording.STOLEN),
         unless=wording.OTHER_CRIMES,
+    ),
+    Topic(
+        "Crimes known to police each year, from the FBI",
+        ("fbi",),
+        (),
+        (
+            (
+                "These are crimes that police learned of, homicide included. The survey "
+                "of victims (bjs_get_victimization) also counts crimes nobody reported, "
+                "but only for the nation and without homicide. The two can move in "
+                "different directions: name the source, and do not mix them."
+            ),
+            (
+                "The CDC counts homicides from death certificates (cdc_get_death_rates), "
+                "and the FBI from police reports. Give one, and say which."
+            ),
+            (
+                "Do not compare 2021 with other years: too few agencies reported. Do "
+                "not measure a change in rape across 2013, when its definition changed."
+            ),
+            (
+                "Do not rank states or cities by crime, and do not call one safer than "
+                "another: the FBI advises against it."
+            ),
+            (
+                "With a free key, fbi_get_reported_crime adds months, single police "
+                "agencies and the share of crimes solved."
+            ),
+        ),
+        build=_yearly_crime,
+        asks=wording.crime_by_year,
+        unless=wording.OTHER_CRIMES,
+        takes=("state", "city"),
+    ),
+    Topic(
+        "Crimes by month or police agency, and the share solved, from the FBI",
+        ("arson",),
+        (),
+        (
+            (
+                "Give coverage_percent with each figure of the nation or a state. Where "
+                "low_coverage or uneven_year is true, do not give the count as that of "
+                "the whole place."
+            ),
+            (
+                "Do not add months into a year: the sums differ from the FBI's yearly "
+                "figures. For a year use fbi_get_yearly_crime or fbi_get_city_crime."
+            ),
+            (
+                "Do not rank states or cities by crime, and do not call one safer than "
+                "another: the FBI advises against it."
+            ),
+        ),
+        build=_reported_crime,
+        asks=wording.crime_in_detail,
+        unless=wording.OTHER_CRIMES,
+        takes=("city", "county"),
+        key="DATA_GOV_API_KEY",
     ),
     Topic(
         "Temperature and precipitation",
@@ -4433,6 +5286,96 @@ TOPICS = (
         overall=True,
     ),
     Topic(
+        "GDP and economic growth, as they stand now",
+        (
+            "gdp",
+            "gross domestic product",
+            "economic growth",
+            "economic output",
+            "national accounts",
+        ),
+        (),
+        (
+            (
+                "Quarterly growth is at an annual rate. It is not the growth over the "
+                "quarter, which is about a quarter of it."
+            ),
+            (
+                "BEA revises each quarter twice, and all of them every September. Do not "
+                "repeat an earlier estimate as if it still stood."
+            ),
+            "Quarterly GDP in dollars is at an annual rate too: do not add quarters up.",
+            CHECK_LINES,
+        ),
+        _gdp,
+        asks=said(wording.THE_ECONOMY_GREW),
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
+        "Consumer spending and PCE inflation",
+        ("pce", "consumer spending", "personal consumption"),
+        (),
+        (
+            (
+                "The PCE price index is BEA's, and the Federal Reserve's goal of 2 percent "
+                "refers to it. The CPI is another index, of BLS: say which one it is."
+            ),
+            (
+                "Table T20804 has index levels. Compute the 12-month change from the "
+                "newest month and the same month a year before, and say it is computed."
+            ),
+            CHECK_LINES,
+        ),
+        _consumer_spending,
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
+        "Personal income and saving",
+        (
+            "personal income",
+            "disposable income",
+            "saving rate",
+            "savings rate",
+            "personal saving",
+        ),
+        (),
+        (
+            (
+                "Personal income is the total of all residents, with employer benefits "
+                "and government transfers. It is not the income of a median household, "
+                "which the Census Bureau publishes."
+            ),
+            (
+                "Say whether the figure is adjusted for prices: the two can move in "
+                "opposite directions."
+            ),
+            CHECK_LINES,
+        ),
+        _personal_income,
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
+        "Price levels by state",
+        ("price level", "price parity", "price parities"),
+        (),
+        (
+            (
+                "They compare places within one year. Their change between years is not "
+                "inflation."
+            ),
+            "The ranking has the District of Columbia, which is not a state.",
+            CHECK_LINES,
+        ),
+        _price_levels,
+        asks=said(wording.EXPENSIVE_STATES),
+        unless=r"\bunited states\b",
+        key="BEA_API_KEY",
+        on_fred=True,
+    ),
+    Topic(
         "Revisions and past versions of a figure",
         (
             "revision",
@@ -4493,6 +5436,23 @@ TOPICS = (
         asks=said(wording.NEXT_RELEASE),
     ),
     Topic(
+        "Key figures of a state or county",
+        (),
+        (),
+        (
+            (
+                "Say that a place is above or below the nation only where `comparison` "
+                "says so. Each figure has its own period: give it."
+            ),
+            (
+                "Say what `missing` lists. Unemployment is not in the profile: it "
+                "comes from bls_get_series."
+            ),
+        ),
+        _place_profile,
+        asks=lambda text: wording.about_a_place(text)[0],
+    ),
+    Topic(
         "Definitions and methods",
         (
             "definition",
@@ -4544,7 +5504,7 @@ TOPICS = (
 NOT_COVERED = (
     Gap(
         "Greenhouse gas emissions",
-        ("carbon emission", "greenhouse gas"),
+        ("greenhouse gas",),
         "Environmental Protection Agency",
         "https://www.epa.gov/ghgemissions",
     ),
@@ -4556,9 +5516,8 @@ NOT_COVERED = (
         asks=said(wording.CHILD_HEALTH),
     ),
     Gap(
-        "Crime by state or city, FBI counts, hate crimes, police and prisons",
+        "Hate crimes, identity theft, police and prisons",
         (
-            "fbi",
             "hate crime",
             "identity theft",
             "prison",
@@ -4568,7 +5527,6 @@ NOT_COVERED = (
         ),
         "Bureau of Justice Statistics and the FBI",
         "https://bjs.ojp.gov/",
-        asks=wording.crime_in_a_place,
     ),
     Gap(
         "Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)",
@@ -4576,7 +5534,15 @@ NOT_COVERED = (
         "National Center for Education Statistics",
         "https://nces.ed.gov/",
         asks=said(wording.HOW_MANY_STUDENTS),
-        unless=wording.ENROLLED,
+        unless=f"{wording.ENROLLED}|{wording.OF_ONE_COLLEGE}",
+    ),
+    Gap(
+        "College tuition and costs in past years (here, only the newest of each college)",
+        (),
+        "National Center for Education Statistics",
+        "https://nces.ed.gov/programs/digest/d24/tables/dt24_330.10.asp",
+        asks=said(wording.COLLEGE_COSTS_OVER_TIME),
+        on_fred=True,
     ),
     Gap(
         "Weather forecasts, daily or city weather, and snowfall",
@@ -4589,6 +5555,7 @@ NOT_COVERED = (
         ("home sale", "house sale", "homes sold", "houses sold"),
         "Census Bureau (new homes) and National Association of Realtors (existing)",
         "https://www.census.gov/construction/nrs/",
+        on_fred=True,
     ),
     Gap(
         "Weekly claims for unemployment insurance, and who gets it",
@@ -4596,6 +5563,7 @@ NOT_COVERED = (
         "Department of Labor",
         "https://www.dol.gov/ui/data.pdf",
         asks=said(wording.JOBLESS_CLAIMS),
+        on_fred=True,
     ),
     Gap(
         "Unauthorized immigrant population (an estimate, not a count)",
@@ -4613,31 +5581,28 @@ NOT_COVERED = (
         ("minimum wage",),
         "Department of Labor",
         "https://www.dol.gov/agencies/whd/minimum-wage",
-    ),
-    Gap(
-        "GDP and national accounts, as they stand now",
-        (
-            "gdp",
-            "gross domestic product",
-            "economic growth",
-            "pce",
-            "consumer spending",
-        ),
-        "Bureau of Economic Analysis",
-        "https://www.bea.gov/",
-        asks=said(wording.THE_ECONOMY_GREW),
+        on_fred=True,
     ),
     Gap(
         "Recessions: when they start and end",
         ("recession",),
         "National Bureau of Economic Research, which is not a government agency",
         "https://www.nber.org/research/business-cycle-dating",
+        on_fred=True,
     ),
     Gap(
-        "Personal income and price levels by state",
-        ("personal income", "price level", "price parity", "price parities"),
-        "Bureau of Economic Analysis",
-        "https://www.bea.gov/",
+        "Stock market indexes",
+        ("s&p 500", "sp500", "dow jones", "nasdaq", "vix"),
+        "the companies that own the indexes, not a government agency",
+        "https://fred.stlouisfed.org/categories/32255",
+        on_fred=True,
+    ),
+    Gap(
+        "Money supply and exchange rates",
+        ("money supply", "money stock", "m2", "exchange rate"),
+        "Federal Reserve Board",
+        "https://www.federalreserve.gov/data.htm",
+        on_fred=True,
     ),
     Gap(
         "Trade in services",
@@ -4663,6 +5628,7 @@ NOT_COVERED = (
         ("corporate bond",),
         "Department of the Treasury",
         "https://home.treasury.gov/data/treasury-coupon-issues-and-corporate-bond-yield-curve/corporate-bond-yield-curve",
+        on_fred=True,
     ),
     Gap(
         "Mortgage rates",
@@ -4670,5 +5636,6 @@ NOT_COVERED = (
         "Freddie Mac",
         "https://www.freddiemac.com/pmms",
         unless=wording.NOT_MORTGAGE_RATES,
+        on_fred=True,
     ),
 )

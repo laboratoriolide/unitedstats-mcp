@@ -290,3 +290,9 @@ def test_python_script_gives_the_same_rows(arguments, tmp_path, monkeypatch, sta
 def test_scripts_refuse_what_the_tool_refuses():
     with pytest.raises(InvalidInput):
         transport_scripts(series=["gasoline_price"], yearly=True)
+
+
+def test_deaths_that_nhtsa_has_revised_say_so(api):
+    assert "revised that to 7,715" in " ".join(get("traffic_deaths").warnings)
+    # And so does check_answer.
+    assert "7,715" in str(cited("traffic_deaths", "7770", "2026-Q1"))

@@ -211,6 +211,13 @@ MISPLACED = (
     "of November 2026 (DOT HS 813 875) has 9,055 for 2025-Q2 and 36,640 for the year "
     f"2025, both projections: {DEATHS_REPORT}. Cite NHTSA if you use them."
 )
+# What BTS had on 2026-12-26 for the quarter that the same report revised.
+OLD_DEATHS = ("2026-Q1", 7770.0)
+REVISED_DEATHS = (
+    "BTS still has 7,770 traffic deaths for 2026-Q1. NHTSA's report of November 2026 "
+    "(DOT HS 813 875) revised that to 7,715 and has 9,035 for 2026-Q2, both projections: "
+    f"{DEATHS_REPORT}. Give NHTSA's figures, and cite its report."
+)
 
 DEFAULT_MONTHS = 13
 DEFAULT_QUARTERS = 9

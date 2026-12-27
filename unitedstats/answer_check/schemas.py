@@ -68,6 +68,9 @@ SERIES_IDS = (
     "D1 alone (or people, people_percent), by the date of the map. "
     "epa: 'aqi/days_over_100/Houston, TX' or 'aqi/median_aqi/Harris County, Texas', by "
     "year, with a measure of epa_get_air_quality. "
+    "eia: 'electricity_price/residential/Texas', "
+    "'electricity_generation/coal/United States', 'gasoline_price/Florida': a measure of "
+    "eia_get_energy, its category if it has them, and a place. "
     "cdc: 'deaths/Texas'; 'death-rate/Suicide'; 'birth-rate/Teen Birth Rates/15-19 "
     "years'; 'infant-mortality/Infant mortality'; 'state-death-rate/Suicide/Texas'; "
     "'births/Texas'; 'final-deaths/Cancer/Texas'; 'life-expectancy/Texas' (add /Male "
@@ -90,6 +93,9 @@ SERIES_IDS = (
     "fdic: 'industry/net_income/United States', 'bank/628/assets' (certificate), "
     "'failures/count/United States', 'deposits/Miami-Dade, Florida'; "
     "'commercial/institutions/United States' for yearly commercial bank totals. "
+    "fec: 'S6OH00163/raised' (candidate_id) or 'C00010603/spent' (committee_id), or "
+    "cash_left, debts or another amount of the result, with two years as the period: "
+    "2023-2024. "
     "ncua: 'assets/Texas' (or credit_unions, members, shares_and_deposits, loans, "
     "net_income_year_to_date, net_income_annual_rate), or 'assets/5536' for the credit "
     "union with that charter number, by quarter. "
@@ -103,6 +109,9 @@ SERIES_IDS = (
     "phillyfed: 'payrolls/2026-11', payroll jobs as the report published that month gave "
     "them, before later revisions; 'gdp-growth/2026-11', growth of real GDP at an annual "
     "rate as it stood in the middle of that month, as a level. "
+    "bea: 'national/T10101/1', table and line of bea_get_table (a change that BEA "
+    "publishes in percent is a level); 'state/SARPP/1/California', table, line and place "
+    "of bea_get_state_data. "
     "fna: 'snap/persons/Texas' (or households, benefits, benefit_per_person, "
     "benefit_per_household), by month or fiscal year; 'snap-costs/total_costs' (or "
     "benefits, other_costs). "
@@ -119,6 +128,12 @@ SERIES_IDS = (
     "2025; 'victimization/rate/Robbery' (or number, percent_reported) for the reports up "
     "to 2024; 'violent-crime/all' (or reported) since 1993; 'victimization-by/age/Total "
     "violent crime/18-24'. "
+    "scorecard: 'graduation_rate/204796', a measure of "
+    "scorecard_get_colleges and the college's ID, by the `period` of the figure. "
+    "fbi: 'yearly/homicide/US' or 'yearly_rate/burglary/Texas' for years, "
+    "'city/robbery/Chicago, Illinois' (or city_rate) for a city; with its key, by "
+    "month, 'offenses/homicide/US' (or rate, clearances, share_solved), or with a state "
+    "or an agency's code such as RI0040900. "
 )
 
 
@@ -143,7 +158,7 @@ class CitedFigure(BaseModel):
         pattern=PATTERN,
         description="Reference period: '2026-11', '2026-Q3', '2026-H1', '2026', "
         "'2026-11-30' for a day, 'FY2026' for a federal fiscal year, '2020-2024' for "
-        "a 5-year ACS estimate, or '2023-2024' for IRS migration.",
+        "a 5-year ACS estimate, or '2023-2024' for IRS migration or two years of FEC.",
     )
     series_id: str | None = Field(
         default=None, description="Which series, written by source. " + SERIES_IDS
@@ -152,8 +167,8 @@ class CitedFigure(BaseModel):
         default="bls",
         description="The agency: 'bls', 'census', 'nyfed', 'treasury', 'fhfa', 'frb', "
         "'cdc', 'dhs', 'fema', 'fdic', 'irs', 'usaspending', 'noaa', 'ers', "
-        "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms' or "
-        "'bjs'.",
+        "'phillyfed', 'fna', 'bts', 'usdm', 'hmda', 'epa', 'ncua', 'nces', 'cms', "
+        "'bjs', 'fec', 'bea', 'eia', 'scorecard' or 'fbi'.",
     )
     unit: str | None = Field(
         default=None,

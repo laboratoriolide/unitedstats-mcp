@@ -4,6 +4,7 @@ from fastmcp.tools import tool
 
 from unitedstats.census import (
     acs,
+    api_data,
     county_business,
     population,
     small_area,
@@ -19,6 +20,7 @@ from unitedstats.census.indicator_schemas import (
 from unitedstats.census.schemas import (
     AcsResult,
     AcsSearchResult,
+    ApiDataResult,
     BusinessIndustry,
     BusinessMeasure,
     BusinessResult,
@@ -33,6 +35,7 @@ from unitedstats.census.schemas import (
     TradeResult,
     VariableSearchResult,
 )
+from unitedstats.core import keys
 
 READ_ONLY = {"readOnlyHint": True}
 
@@ -281,4 +284,34 @@ async def census_search_variables(
     Keywords: variable, codebook, data dictionary, question wording, answer codes,
     survey weight, microdata, what does this variable mean.
     """
-    return await variables.search_variables(query, dataset, year)
+    return await variables.search_variables(
+        query, dataset, year, has_key=keys.has(api_data.KEY)
+    )
+
+
+@tool(annotations=READ_ONLY)
+async def census_get_api_data(
+    dataset: str,
+    variables: list[str],
+    year: int | None = None,
+    geography: str | None = None,
+    within: str | None = None,
+    time: str | None = None,
+    filters: dict[str, str] | None = None,
+) -> ApiDataResult:
+    """Get figures from any Census Bureau dataset, with the person's own Census key.
+
+    Prefer another census_get_ tool if one has the figure: they check more. Take
+    `dataset` from census_search_datasets and `variables` from census_search_variables.
+    `year` defaults to the latest. `geography` is a level and its codes, such as "us",
+    "state:06" or "county:*", and `within` the places that hold it, such as "state:06".
+    Every county of the country is too long for one answer: ask by state.
+    A time series takes `time` in place of `year`: "2025-01" or "from 2024-01 to
+    2025-06". `filters` keep one category, such as {"NAICS2017": "44-45"}. A margin of
+    error comes with its estimate where the dataset pairs them; others hold it as a
+    variable of its own, to ask for by name. A withheld figure is empty, with the reason.
+    Keywords: Census API, economic census, any Census table, tract, block group.
+    """
+    return await api_data.get_data(
+        dataset, variables, year, geography, within, time, filters or {}
+    )

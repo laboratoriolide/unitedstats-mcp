@@ -43,19 +43,24 @@ AGENCIES = {
     "noaa": "National Oceanic and Atmospheric Administration",
     "usdm": "U.S. Drought Monitor",
     "epa": "U.S. Environmental Protection Agency",
+    "eia": "U.S. Energy Information Administration",
     "cdc": "Centers for Disease Control and Prevention",
     "cms": "Centers for Medicare & Medicaid Services",
     "dhs": "U.S. Department of Homeland Security",
     "fema": "Federal Emergency Management Agency",
     "fdic": "Federal Deposit Insurance Corporation",
     "ncua": "National Credit Union Administration",
+    "fec": "Federal Election Commission",
     "irs": "Internal Revenue Service",
     "usaspending": "USAspending.gov",
     "ers": "USDA Economic Research Service",
     "fna": "USDA Food and Nutrition Administration",
     "bts": "Bureau of Transportation Statistics",
     "hmda": "FFIEC and Consumer Financial Protection Bureau",
+    "scorecard": "U.S. Department of Education, College Scorecard",
     "nces": "National Center for Education Statistics",
+    "fbi": "Federal Bureau of Investigation",
+    "bea": "U.S. Bureau of Economic Analysis",
     "bjs": "Bureau of Justice Statistics",
     "phillyfed": "Federal Reserve Bank of Philadelphia",
 }
@@ -466,6 +471,12 @@ def _check_total(found: Input) -> None:
         raise InvalidInput(
             "SAIPE publishes the poverty rate itself, over the people whose poverty "
             "status is known. Take it from census_get_small_areas."
+        )
+    if source == "fbi":
+        raise InvalidInput(
+            "The FBI's figures come with their rate per 100,000 people, and those of "
+            "some months cover only part of the population. Take the rate from the tool "
+            "that gave the figure."
         )
     if (
         (units and NOT_A_TOTAL.search(units))

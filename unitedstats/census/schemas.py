@@ -266,6 +266,25 @@ class VariableMatch(BaseModel):
     codes_left_out: int
 
 
+class ApiColumn(BaseModel):
+    name: str
+    label: str = Field(description="What it measures, with the headings above it.")
+
+
+class ApiDataResult(BaseModel):
+    dataset: str
+    title: str
+    year: int | None
+    columns: list[ApiColumn] = Field(description="The variables asked for.")
+    rows: list[dict[str, str | float | None]] = Field(
+        description="One per place, period or category. The columns not in `columns` "
+        "are the codes of the place and the filters."
+    )
+    citation: str
+    warnings: list[str]
+    provenance: Provenance
+
+
 class VariableSearchResult(BaseModel):
     dataset: str
     title: str

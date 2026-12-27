@@ -1,12 +1,8 @@
 """Offline tests of home loans, from the HMDA Data Browser API."""
 
 import asyncio
-import csv
 import json
-import os
 import shutil
-import subprocess
-import sys
 import threading
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -14,6 +10,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from hmda_api import READ_ON, Api, reply
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -258,14 +255,6 @@ def site():
 
 @pytest.mark.parametrize("language", ["python", "r"])
 def test_scripts_match_the_tool(tmp_path, site, language):
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if runner is None:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
-    save = {
-        "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-    }
     for places, by, year in (
         (["TX", "metro 31080", "Harris County, Texas"], None, 2024),
         (["Loving County, Texas", "US"], "race", 2024),
@@ -284,26 +273,14 @@ def test_scripts_match_the_tool(tmp_path, site, language):
             place = f"{kind}={request.place.code}" if kind else "nationwide"
             url = urlsplit(request.url)
             replies[f"{url.path}?{url.query}"] = reply(place, year, field)
-        path = tmp_path / "script"
         code = code.replace(
             f"{real.scheme}://{real.netloc}{real.path}", address + real.path
         )
-        path.write_text(code + save[language], encoding="utf-8")
         shutil.rmtree(tmp_path / "data", ignore_errors=True)
-        done = subprocess.run(
-            [runner, str(path)],
-            cwd=tmp_path,
-            check=False,
-            env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        assert done.returncode == 0, done.stderr
+        rows = script_rows(code, language, tmp_path)
         raw = tmp_path / "data/raw/hmda_get_home_loans"
         assert len(list(raw.iterdir())) == len(requests)
-        with open(tmp_path / "out.csv", encoding="utf-8") as file:
-            theirs = {(r["place"], r["group"]): r for r in csv.DictReader(file)}
+        theirs = {(r["place"], r["group"]): r for r in rows}
         ours = get(places, by, year, year).rows
         assert len(theirs) == len(ours)
         for row in ours:
@@ -315,3 +292,10 @@ def test_scripts_match_the_tool(tmp_path, site, language):
                 assert other["denial_rate"] == "NA"
             else:
                 assert float(other["denial_rate"]) == pytest.approx(row.denial_rate)
+
+
+def test_a_city_read_as_a_county_says_so():
+    warned = client.city_warnings(["Houston, Texas", "Harris County, Texas", "48201"])
+    assert len(warned) == 1
+    assert "read as Houston County, Texas" in warned[0]
+    assert client.city_warnings(["Texas", "all states"]) == []

@@ -10,6 +10,7 @@ from unitedstats.answer_check.schemas import (
     ReadSeries,
     Wanted,
 )
+from unitedstats.bea.checks import read_series as read_bea
 from unitedstats.bjs.checks import read_series as read_bjs
 from unitedstats.bls.checks import read_series as read_bls
 from unitedstats.bts.checks import read_series as read_bts
@@ -23,9 +24,12 @@ from unitedstats.core.errors import (
     UpstreamUnavailable,
 )
 from unitedstats.dhs.checks import read_series as read_dhs
+from unitedstats.eia.checks import read_series as read_eia
 from unitedstats.epa.checks import read_series as read_epa
 from unitedstats.ers.checks import read_series as read_ers
+from unitedstats.fbi.checks import read_series as read_fbi
 from unitedstats.fdic.checks import read_series as read_fdic
+from unitedstats.fec.checks import read_series as read_fec
 from unitedstats.fema.checks import read_series as read_fema
 from unitedstats.fhfa.checks import read_series as read_fhfa
 from unitedstats.fna.checks import read_series as read_fna
@@ -37,6 +41,7 @@ from unitedstats.ncua.checks import read_series as read_ncua
 from unitedstats.noaa.checks import read_series as read_noaa
 from unitedstats.nyfed.checks import read_series as read_nyfed
 from unitedstats.phillyfed.checks import read_series as read_phillyfed
+from unitedstats.scorecard.checks import read_series as read_scorecard
 from unitedstats.treasury.checks import read_series as read_treasury
 from unitedstats.usaspending.checks import read_series as read_usaspending
 from unitedstats.usdm.checks import read_series as read_usdm
@@ -54,11 +59,13 @@ READERS: dict[str, Reader] = {
     "noaa": read_noaa,
     "usdm": read_usdm,
     "epa": read_epa,
+    "eia": read_eia,
     "cdc": read_cdc,
     "cms": read_cms,
     "dhs": read_dhs,
     "fema": read_fema,
     "fdic": read_fdic,
+    "fec": read_fec,
     "ncua": read_ncua,
     "irs": read_irs,
     "usaspending": read_usaspending,
@@ -68,7 +75,10 @@ READERS: dict[str, Reader] = {
     "hmda": read_hmda,
     "nces": read_nces,
     "bjs": read_bjs,
+    "fbi": read_fbi,
     "phillyfed": read_phillyfed,
+    "bea": read_bea,
+    "scorecard": read_scorecard,
 }
 
 

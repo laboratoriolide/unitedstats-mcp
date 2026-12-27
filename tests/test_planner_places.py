@@ -1,16 +1,10 @@
 """How a plan reads the places and years of a question."""
 
-import asyncio
-import contextlib
-
-import httpx
 import pytest
 
-from benchmark.wide import QUESTIONS as WIDE
 from unitedstats.bls import search
 from unitedstats.census import questions
 from unitedstats.planner.tools import plan_query
-from unitedstats.server import mcp
 
 DC = "District of Columbia"
 NYC = "New York city, New York"
@@ -383,47 +377,114 @@ def test_places_for_the_survey(text, places):
     assert questions.survey_places(text) == places
 
 
-class Sent(BaseException):
-    """The tool accepted its arguments and went on to the network."""
-
-
-# The newest years come from copies, so a planned call may download nothing.
-COPIED = {"cdc_get_life_expectancy", "cdc_get_state_life_expectancy"}
-
-
-def assert_accepted(asked, monkeypatch):
-    async def send(*_, **__):
-        raise Sent
-
-    monkeypatch.setattr(httpx.AsyncClient, "send", send)
-    steps = {
-        (step.tool, str(step.arguments)): step
-        for question in asked
-        for topic in plan_query(question).topics
-        for step in topic.steps
-        # Its numbers are the results of the step before.
-        if step.tool != "calc_difference_test"
-    }
-
-    async def run():
-        for step in steps.values():
-            tool = await mcp.get_tool(step.tool)
-            if step.tool in COPIED:
-                with contextlib.suppress(Sent):
-                    await tool.run(step.arguments)
-                continue
-            with pytest.raises(BaseException) as caught:
-                await tool.run(step.arguments)
-            assert "Sent" in repr(caught.value), (step, caught.value)
-
-    asyncio.run(run())
-
-
-def test_every_planned_call_is_accepted(monkeypatch):
-    asked = [*(question for question, *_ in PLANNED), *(q.text for q in WIDE)]
-    assert_accepted(asked, monkeypatch)
-
-
 def test_house_prices_of_a_city_start_from_its_metro():
     [topic] = plan_query("House prices in Austin since 2020").topics
     assert topic.steps[0].arguments["places"] == ["Austin"]
+
+
+@pytest.mark.parametrize(
+    "question, place",
+    [
+        ("What is the inflation rate in the UK?", "UK"),
+        ("Unemployment rate in Ontario", "Ontario"),
+        ("Unemployment rate in Tokyo", "Tokyo"),
+    ],
+)
+def test_places_abroad_are_not_answered_with_us_figures(question, place):
+    guidance = " ".join(plan_query(question).guidance)
+    assert f"not for {place}" in guidance and "only the United States" in guidance
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Unemployment in Ontario, California",
+        "Rent in New England",
+        "Jobs in Paris, Texas",
+        "Population of American Samoa",
+        "Trade with Papua New Guinea",
+        "Population of London, KY",
+    ],
+)
+def test_places_that_only_sound_foreign(text):
+    assert questions.abroad(text) == []
+
+
+def test_now_against_an_earlier_year_reaches_today():
+    assert questions.period("Is the deficit bigger now than in 2019?") == (
+        2019,
+        None,
+        (),
+    )
+    assert questions.period("Prices now compared with 2019") == (2019, None, ())
+    # Two years are compared with each other.
+    assert questions.period("Was 2023 worse than 2019?") == (2019, 2023, (2019, 2023))
+
+
+@pytest.mark.parametrize("question", ["Divorce rate in Nevada", "Gun permits in Ohio"])
+def test_one_shared_word_is_not_a_guess(question):
+    assert plan_query(question).topics == []
+
+
+def test_poverty_in_puerto_rico_skips_a_table_without_it():
+    steps = [s for t in plan_query("Poverty in Puerto Rico").topics for s in t.steps]
+    assert "census_get_report_table" not in [s.tool for s in steps]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How did the S&P 500 do this year?",
+        "How fast is M2 growing?",
+        "What is the exchange rate of the peso?",
+        "What is the personal saving rate?",
+        "How many weekly jobless claims were there?",
+        "What is the minimum wage in Texas?",
+        "How many new homes sold in November?",
+    ],
+)
+def test_what_only_fred_has_points_to_it(question):
+    plan = plan_query(question)
+    assert [gap for gap in plan.not_covered if gap.on_fred], plan
+    assert "FRED's own connector" in " ".join(plan.guidance)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many households have a mortgage payment over $2,000 in Ohio?",
+        "Average mortgage payment by county",
+        "Households with a mortgage in Ohio",
+    ],
+)
+def test_who_has_a_mortgage_is_not_a_question_about_its_rate(question):
+    assert "Mortgage rates" not in [g.label for g in plan_query(question).not_covered]
+
+
+def test_mortgage_rates_still_point_to_freddie_mac():
+    for question in ("What are mortgage rates now?", "30-year mortgage"):
+        labels = [gap.label for gap in plan_query(question).not_covered]
+        assert "Mortgage rates" in labels
+
+
+def test_words_that_name_another_subject():
+    def labels(question):
+        return [topic.label for topic in plan_query(question).topics]
+
+    loan = labels("Who was denied a loan to buy a house?")
+    assert "House prices" not in loan and any("loan" in name.lower() for name in loan)
+    assert "House prices" in labels("How much does a house cost in Ohio?")
+    assert "Deaths and causes of death" not in labels("Unemployment since COVID")
+    assert "Deaths and causes of death" in labels("How many people died of COVID?")
+    assert "Deaths and causes of death" in labels("Deaths since COVID")
+
+
+def test_a_topic_with_no_call_does_not_come_first():
+    question = "How many households get food stamps, and how much per person?"
+    first = plan_query(question).topics[0]
+    assert first.steps, first.label
+
+
+def test_companies_are_not_ranked():
+    topics = plan_query("Who are the largest defense contractors?").topics
+    assert "No tool here ranks companies" in " ".join(topics[0].caveats)

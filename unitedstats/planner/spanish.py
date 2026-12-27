@@ -28,6 +28,7 @@ que condados | which counties
 que (?:pais) | which country
 que paises | which countries
 que agencia | which agency
+que bancos quebraron | which banks failed
 que bancos | which banks
 (?:estado) | state
 estados | states
@@ -86,6 +87,8 @@ otono | fall
 
 # Amounts and comparisons
 tasa | rate
+grafic@ | chart
+grafic@ de (?:barras|lineas) | chart
 porcentaje | percent
 por ciento | percent
 promedio | average
@@ -326,6 +329,15 @@ politica monetaria | monetary policy
 (?:sub|aument)(?:o|e|a|io|ieron|aron|ir|ar) (?:las tasas|los tipos|la tasa)(?! hipotec) | raised rates
 (?:alza|aumento|subida) (?:de|en) (?:las? )?tasas? | rate hike
 tasa preferencial | prime rate
+(?:tasas?|tipos?) de cambio | exchange rate
+(?:oferta|masa) monetaria | money supply
+tasa de ahorro | saving rate
+bolsa de valores | nasdaq
+indices? bursatil(?:es)? | nasdaq
+precios? del petroleo | oil price
+petroleo crudo | crude oil
+barril de petroleo | barrel of oil
+barriles de petroleo | barrels of oil
 curva de rendimientos? | yield curve
 letras? del tesoro | Treasury bill
 notas? del tesoro | Treasury note
@@ -434,6 +446,20 @@ ingresos? del gobierno(?: federal)? | government revenue
 (?:recaudacion|recaud(?:a|o|aron)|ingresos?) (?:por |de |con |en )?(?:los )?aranceles | tariff revenue
 derechos de aduana | customs duties
 recaudacion | tax revenue
+recaud(?:a|o|aron) (?:mas |menos )?(?:dinero|fondos) | raised money
+(?:dinero|fondos) recaud(?:a|o|aron) | money raised
+recaud(?:a|o|aron) (?:el |la |los |las )?candidat@ | raised by candidate
+recaud(?:a|o|aron) (?:el |la |los |las )?candidat[oa]s? (?:a la presidencia|a presidente|presidencial(?:es)?) | raised by presidential candidates
+recaudacion de fondos | fundraising
+financiamiento (?:de (?:la |las )?campanas?|electoral|politico) | campaign finance
+campanas? (?:electoral|electorales|politicas?) | election campaign
+donaciones politicas | political donations
+candidat@ | candidate
+senado | Senate
+camara de representantes | House of Representatives
+partido democrata | Democratic Party
+partido republicano | Republican Party
+elecciones | elections
 recaud(?:a|o|aron) | tax revenue
 impuestos? (?:sobre|a) (?:la renta|el ingreso|los ingresos) | income tax
 impuestos? (?:corporativos?|de sociedades|a las (?:empresas|corporaciones)) | corporate tax
@@ -544,9 +570,39 @@ calidad del aire | air quality
 contaminacion (?:del aire|atmosferica) | air pollution
 aire (?:mas )?contaminado | polluted air
 aire (?:mas )?limpio | clean air
+limpio (?:esta|es) el aire | clean is the air
 esmog | smog
 (?:emision(?:es)? de )?gases de efecto invernadero | greenhouse gas emissions
 emision(?:es)? de carbono | carbon emissions
+emision(?:es)? de co2 | CO2 emissions
+(?:emision(?:es)? de )?dioxido de carbono | carbon dioxide emissions
+electricidad | electricity
+(?:precio|costo|tarifa)s? de (?:la )?(?:electricidad|luz|energia electrica) | electricity prices
+(?:cuesta|vale) la (?:electricidad|luz) | is the price of electricity
+(?:recibo|factura|cuenta)s? de (?:la )?(?:electricidad|luz) | electricity bills
+kilovatios?[- ]?hora | kilowatt hour
+(?:generacion|produccion) de (?:electricidad|energia electrica) | electricity generation
+(?:se )?(?:genera|produce) la electricidad | is electricity generated from
+energia nuclear | nuclear energy
+energia solar | solar energy
+energia eolica | wind energy
+energias? renovables? | renewable energy
+centrales electricas | power plants
+carbon | coal
+petroleo | oil
+crudo | crude oil
+(?:precio|costo)s? del (?:petroleo|crudo) | crude oil prices
+produccion de (?:petroleo|crudo) | crude oil production
+barril | barrel
+gas natural | natural gas
+(?:precio|costo)s? del gas natural | natural gas prices
+almacenad@ | in storage
+almacenamiento | storage
+costa oeste | West Coast
+costa este | East Coast
+costa del golfo | Gulf Coast
+semana | week
+semanal | weekly
 obesidad | obesity
 obes[oa]s? | obese
 sobrepeso | overweight
@@ -589,6 +645,9 @@ violencia domestica | domestic violence
 violencia | violence
 asalto | robbery
 robo | robbery
+incendios? (?:provocados?|intencional(?:es)?) | arson
+resuelt[oa]s? | solved
+se (?:resuelven?|resolvieron) | solved
 robos? (?:de|en) (?:casas?|viviendas?|domicilios?) | burglary
 robos? de (?:autos?|carros?|coches?|vehiculos?) | car theft
 hurto | theft
@@ -598,6 +657,7 @@ agresiones sexuales | sexual assaults
 vandalismo | vandalism
 (?:denunciad@s?|reportad@s?|denuncian|denuncia) a la policia | reported to police
 carcel(?:es)? | prison
+pres[oa]s | prisoners
 prision(?:es)? | prison
 (?:obtuvieron|obtienen|consiguieron) (?:la )?ciudadania | became citizens
 mur(?:io|ieron) | died
@@ -705,6 +765,12 @@ economia | economy
 crec(?:e|io) la economia | economy grew
 recesion | recession
 (?:gasto|consumo) (?:de los consumidores|personal|privado) | consumer spending
+ingresos? disponibles? | disposable income
+tasa de ahorro (?:personal|de los hogares|de las familias) | personal saving rate
+(?:ahorro|ahorros) personal(?:es)? | personal saving
+paridad(?:es)? (?:regional(?:es)? )?de precios | price parities
+mas car@s? para vivir | most expensive to live
+mas barat@s? para vivir | cheapest to live
 
 # Revisions and definitions
 revision | revisions
@@ -726,6 +792,13 @@ como se (?:calcula|calculan) | how is calculated
 como se (?:mide|miden) | how is measured
 como (?:cuenta|cuentan|se cuenta|se cuentan) | how does the count as
 glosario | glossary
+
+# About a place
+(?:hablame|cuentame)(?: algo| mas)? | tell me about
+que sabes | what do you know about
+perfil | profile
+panorama | overview
+(?:datos|cifras) (?:clave|principales|basic[oa]s) | key facts
 
 # Weather, food and farms
 temperatura | temperature
@@ -787,6 +860,10 @@ cosecha | harvest
 ganado | livestock
 
 # Education
+universidad | university
+universidades | universities
+matricula(?: universitaria)? | tuition
+tasas? de (?:admision|aceptacion) | acceptance rate
 titulos? universitarios? | college degree
 (?:graduad@s?|licenciad@s?) universitari@s? | college graduates
 maestria | master's degree

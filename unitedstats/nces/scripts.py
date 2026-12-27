@@ -114,7 +114,11 @@ print(data)
 """
 
 SCORES_PY = """
-data = pl.concat([fetch("data", place, ",".join(SAMPLES)) for place in PLACES])
+# A place without figures has whole numbers where the others have decimals.
+data = pl.concat(
+    [fetch("data", place, ",".join(SAMPLES)) for place in PLACES],
+    how="vertical_relaxed",
+)
 
 # 2. Prepare. A figure that NCES does not publish comes as 999 ----
 

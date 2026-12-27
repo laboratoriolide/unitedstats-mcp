@@ -276,6 +276,42 @@ def countries(question: str) -> list[str]:
     return found
 
 
+# Places abroad that are not partners in the trade data under that name.
+ABROAD = tuple(
+    sorted(
+        """UK|Britain|Great Britain|England|Scotland|Wales|Northern Ireland|Holland|
+        Yemen|Sudan|Gaza|West Bank|Palestine|Vatican|Monaco|Andorra|Liechtenstein|
+        North Macedonia|Macedonia|Congo|Niger|Guinea|Burundi|Djibouti|Gambia|Eswatini|
+        Maldives|Bhutan|Czechia|Samoa|Tonga|Europe|Asia|Africa|South America|
+        Latin America|Central America|Middle East|Eurozone|Euro area|OECD|G7|G20|
+        London|Paris|Berlin|Madrid|Tokyo|Beijing|Shanghai|Mumbai|Delhi|Toronto|
+        Montreal|Vancouver|Ontario|Quebec|Alberta|British Columbia|
+        Buenos Aires|Sao Paulo|Quito|Guayaquil|Bogota|Lima|Sydney|Melbourne|Moscow|
+        Dubai|Seoul""".replace("\n        ", "").split("|"),
+        key=len,
+        reverse=True,
+    )
+)
+# Cities of the United States with the same name, and what else the words can mean.
+NOT_ABROAD = re.compile(
+    r"\bnew england\b|\bnew london\b|\bprince of wales\b|\bamerican samoa\b"
+    r"|\blima beans?\b"
+    r"|\b(?:london|paris|berlin|madrid|moscow|melbourne|vancouver|toronto|lima|delhi"
+    r"|ontario|sydney)(?:,? (?:"
+    + "|".join(re.escape(name.lower()) for name in STATE_FIPS)
+    + r")\b|, [a-z]{2}\b)"
+)
+
+
+def abroad(question: str) -> list[str]:
+    """Places outside the United States that a question names, besides `countries`."""
+    text = NOT_ABROAD.sub(" ", question.lower())
+    # "Papua New Guinea" is not Guinea.
+    for name in PARTNERS:
+        text = text.replace(name.lower(), " ")
+    return _find(ABROAD, text)
+
+
 def partners(question: str) -> list[str]:
     return countries(question) or ["World"]
 
@@ -375,6 +411,13 @@ SINCE = re.compile(
 BEFORE = re.compile(rf"\b(before|prior to|until|till|through|up to) {_FILL}{_YEAR}")
 
 
+# "Higher now than in 2019" needs the years since then too.
+COMPARED = re.compile(
+    rf"\b(?:than|compared (?:with|to)|versus|vs\.?|relative to)"
+    rf" (?:it was |they were )?(?:back )?(?:in )?{_FILL}{_YEAR}"
+)
+
+
 def period(question: str) -> Period | None:
     text = question.lower()
     # "in the 1980s" is ten years; "since the 1980s" starts with the first of them.
@@ -391,6 +434,8 @@ def period(question: str) -> Period | None:
         return Period(years[0], years[-1])
     since, before = SINCE.search(text), BEFORE.search(text)
     if not since and not before:
+        if len(years) == 1 and COMPARED.search(text):
+            return Period(years[0], None)
         return Period(years[0], years[-1], tuple(years))
     # A year named besides the range, as in "since 2010, compared with 2005", widens it.
     first = last = None

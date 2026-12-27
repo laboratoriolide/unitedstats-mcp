@@ -1,4 +1,4 @@
-"""Python and R scripts for the IRS tools.
+"""Python and R scripts for the IRS tools, and Stata do-files for income.
 
 States and items are turned into codes from fixed lists and years are numbers, so
 nothing a caller types can become code.
@@ -14,6 +14,7 @@ from unitedstats.core.errors import InvalidInput
 from unitedstats.irs import constants, files, income, migration
 from unitedstats.irs.constants import CLASSES, FIPS_TO_POSTAL, ITEMS, STATES, ItemName
 from unitedstats.irs.schemas import IncomeRank, MigrationRank
+from unitedstats.reproduce import stata
 from unitedstats.reproduce.schemas import ReproductionCode, Script
 
 STRICT = ConfigDict(extra="forbid")
@@ -143,6 +144,66 @@ read_year <- function(year) {{
 # Amounts are in thousands of current dollars, averages in dollars.
 data <- bind_rows(lapply(years, read_year))
 {finish}print(data)
+"""
+
+INCOME_STATA = """
+* 1. Fetch, keeping the files as published, and prepare
+
+* The file of each year. Of each item, the columns with the number of returns and the
+* amount.
+
+{settings}
+tempfile data
+local first = 1
+foreach year in {years} {{
+    copy "{folder}/`file_`year''" "data/raw/`file_`year''", replace
+
+    * All as text first, since some numbers have commas.
+
+    import delimited using "data/raw/`file_`year''", ///
+        varnames(1) case(lower) stringcols(_all) bindquote(strict) encoding("utf-8") clear
+    replace state = strtrim(state)
+    keep if strpos(" {states} ", " " + state + " ") > 0
+    generate class = real(agi_stub)
+    keep if inlist(class, {classes})
+    generate double all_returns = real(subinstr(n1, ",", "", .))
+    generate double individuals = real(subinstr(n2, ",", "", .))
+    generate double agi = real(subinstr(a00100, ",", "", .))
+    foreach item in {items} {{
+        generate double n_`item' = .
+        generate double a_`item' = .
+        capture confirm variable `a_`item'', exact
+        if _rc == 0 {{
+            replace n_`item' = real(subinstr(`n_`item'', ",", "", .))
+            replace a_`item' = real(subinstr(`a_`item'', ",", "", .))
+        }}
+    }}
+    keep state class all_returns individuals agi n_* a_*
+    reshape long n_ a_, i(state class) j(item) string
+    generate year = `year'
+    if !`first' append using "`data'"
+    save "`data'", replace
+    local first = 0
+}}
+rename (n_ a_) (returns_with_item amount)
+
+* An amount is missing only where the file of that year does not have the item.
+
+drop if missing(amount)
+
+* Amounts are in thousands of current dollars, averages in dollars.
+
+generate double average = 1000 * amount / returns_with_item
+generate double percent_of_agi = 100 * amount / agi if agi > 0
+
+* Size of adjusted gross income. uchar(36) is the dollar sign: Stata would read $1 as
+* the name of a macro.
+
+generate income_class = ""
+{class_names}
+{finish}
+drop class
+order state year income_class item returns_with_item amount average percent_of_agi
 """
 
 MIGRATION_PYTHON = """
@@ -331,7 +392,13 @@ def _finish(column: str | None, label: str, top: int, lowest: bool) -> tuple[str
 
 
 def _code(
-    tool: str, url: str, python: str, r: str, note: str, warnings: list[str]
+    tool: str,
+    url: str,
+    python: str,
+    r: str,
+    note: str,
+    warnings: list[str],
+    do: Script | None = None,
 ) -> ReproductionCode:
     return ReproductionCode(
         tool=tool,
@@ -339,6 +406,7 @@ def _code(
         scripts=[
             Script(language="python", code=python, packages=["polars"]),
             Script(language="r", code=r, packages=["dplyr", "httr2"]),
+            *([do] if do else []),
         ],
         notes=[
             "Units: amounts in thousands of current dollars, averages in dollars.",
@@ -413,6 +481,34 @@ def income_scripts(
         + f"class_codes <- c({', '.join(f'{code}L' for code in classes)})\n"
         + f"class_names <- {_r_strings(list(classes.values()))}\n",
     ) + INCOME_R.format(finish=finish[1])
+    order = "gsort state -year class item"
+    if rank_by:
+        order = (
+            f"drop if missing({rank_by})\n"
+            f"gsort {'' if lowest else '-'}{rank_by} state\nkeep if _n <= {top}"
+        )
+    do = INCOME_STATA.format(
+        settings="".join(
+            f"local file_{year} {constants.income_url(year).rsplit('/', 1)[1]}\n"
+            for year in asked
+        )
+        # Short names, because the name of a macro has at most 31 letters.
+        + "".join(
+            f"local n_{item} {ITEMS[item].returns.lower()}\n"
+            f"local a_{item} {ITEMS[item].amount.lower()}\n"
+            for item in items
+        ),
+        folder=constants.FILES,
+        years=" ".join(map(str, asked)),
+        states=" ".join(codes),
+        items=" ".join(items),
+        classes=", ".join(map(str, classes)),
+        class_names="\n".join(
+            f"replace income_class = {stata.text(name)} if class == {code}"
+            for code, name in classes.items()
+        ),
+        finish=order,
+    )
     return _code(
         "irs_get_state_income",
         constants.income_url(asked[0]),
@@ -423,6 +519,7 @@ def income_scripts(
             *([income.CLASS_WARNING] if by_income_class else []),
             *constants.item_warnings(items, asked),
         ],
+        stata.script(header, do),
     )
 
 

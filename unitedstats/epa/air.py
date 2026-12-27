@@ -110,9 +110,14 @@ def _absent(wanted: Wanted, files: dict[int, YearFile]) -> NotFound:
     }
     others = sorted(known)[:40]
     return NotFound(
-        f"EPA's files have no {kind} {wanted.text!r} for those years. If the name is "
-        "right, no monitor reported from it, which does not mean that its air was "
-        "clean. A county needs the word County, as in 'Harris County, Texas'."
+        f"EPA's files have no {kind} {wanted.text!r} for those years. "
+        + (
+            ""
+            if wanted.level == "county"
+            else "It may be part of one named after a larger city: ask for its county. "
+        )
+        + "If the name is right, no monitor reported from it, which does not mean that "
+        "its air was clean. A county needs the word County, as in 'Harris County, Texas'."
         + (f" Those of {wanted.state}: {'; '.join(others)}." if others else "")
     )
 
@@ -203,6 +208,19 @@ async def get_air_quality(
             warnings.append(
                 f"{group[0].place} has far fewer days with an index in "
                 f"{', '.join(few)} than in its fullest year ({most})."
+            )
+        # The ranking leaves these out.
+        least = ENOUGH_DAYS * 365
+        thin = [
+            f"{row.year} ({row.days_with_aqi})"
+            for row in group
+            if row.days_with_aqi < least and listing.is_complete(row.year)
+        ]
+        if thin and not few:
+            warnings.append(
+                f"{group[0].place} has an index on few days of {', '.join(thin)}. Its "
+                "days cannot be compared with those of other places, and a low count of "
+                "bad days does not mean clean air."
             )
     used = sorted({row.year for row in rows})
     newest = files[rows[0].level][max(used)]

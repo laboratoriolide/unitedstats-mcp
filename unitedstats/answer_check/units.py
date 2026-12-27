@@ -6,6 +6,17 @@ from unitedstats.answer_check.schemas import CitedFigure, Measure
 
 SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 SHORT_SCALES = {"mn": 1e6, "mln": 1e6, "bn": 1e9, "bln": 1e9, "tn": 1e12, "trn": 1e12}
+# "Miles" alone is a distance. In Spanish "miles de millones" is a billion, and "billones" are trillions.
+SPANISH_SCALES = {
+    "mil": 1e3, "miles de": 1e3, "millon": 1e6, "millón": 1e6, "millones": 1e6,
+    "billon": 1e12, "billón": 1e12, "billones": 1e12,
+}  # fmt: skip
+# "Per 100 million miles" is a rate, not a scale.
+RATE = re.compile(
+    r"\b(?:per|por|por cada) (?:(?:\d[\d,.]*|an?|one|ten|hundred|cien|un) )*"
+    r"(?:thousand|million|billion|trillion|mil|mill[oó]n(?:es)?)\b",
+    re.IGNORECASE,
+)
 # Hundredths of the unit the series is in.
 HUNDREDTHS = re.compile(
     r"\bbasis points?\b|\bbps?\b|(?<!\bper )\bcents?\b", re.IGNORECASE
@@ -27,11 +38,13 @@ NAMES = {PERCENT: "a percent", INDEX: "an index"}
 
 def scale_word(unit: str | None) -> float | None:
     """What the unit multiplies the number by: 1,000,000 for 'million jobs'."""
-    text = unit or ""
+    text = RATE.sub("per", unit or "")
     word = 0.01 if HUNDREDTHS.search(text) else 1.0
     for name, scale in (SCALES | SHORT_SCALES).items():
-        # "per thousand" is a rate, not a scale.
-        if re.search(rf"(?<!\bper )\b{name}s?\b", text, re.IGNORECASE):
+        if re.search(rf"\b{name}s?\b", text, re.IGNORECASE):
+            word *= scale
+    for name, scale in SPANISH_SCALES.items():
+        if re.search(rf"\b{name}\b", text, re.IGNORECASE):
             word *= scale
     return None if word == 1 else word
 

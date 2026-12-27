@@ -145,6 +145,9 @@ HINTS: dict[str, str] = {
         "mortgage loan lender lending borrow borrower homebuyer applicant deny denied "
         "approve approved refinance redlining"
     ),
+    "Election campaigns: money raised, spent and left": (
+        "campaign candidate fundraising donation donor senator politician pac"
+    ),
     "Food prices": (
         "food grocery supermarket egg milk meat beef chicken bread fruit vegetable "
         "coffee price cost eat restaurant meal"
@@ -167,9 +170,26 @@ HINTS: dict[str, str] = {
         "road highway traffic subway bus train metro transit rider freight"
     ),
     "Gasoline and diesel prices": "gasoline gas diesel fuel pump gallon fill tank",
+    "Electricity prices by state and kind of customer": (
+        "electricity electric power bill kilowatt utility"
+    ),
+    "How electricity is generated: coal, gas, nuclear, wind, solar": (
+        "electricity power plant grid coal nuclear wind solar renewable turbine reactor"
+    ),
+    "Crude oil: prices, production and stocks": (
+        "oil crude petroleum barrel drilling rig well"
+    ),
+    "Natural gas: prices and storage": "natural gas heating pipeline methane",
+    "Carbon dioxide emissions from energy, by state": (
+        "carbon dioxide co2 emission emit polluter"
+    ),
     "School test scores in reading and mathematics": (
         "test score exam student pupil kid child school learn learning reading math "
         "mathematics grader grade proficient literacy"
+    ),
+    "Colleges: costs, admission, graduation, debt and later earnings": (
+        "college university campus tuition admission admitted accepted attend degree "
+        "undergraduate freshman dorm scholarship ivy harvard yale princeton stanford"
     ),
     "Crime, from a survey of victims": (
         "crime criminal victim steal stolen thief robber burglar rob attack violence "
@@ -198,7 +218,10 @@ HINTS: dict[str, str] = {
     "Minimum wage (the wage series here are averages, not the legal minimum)": (
         "minimum wage legal floor"
     ),
-    "GDP and national accounts, as they stand now": "gdp economy economic growth size",
+    "GDP and economic growth, as they stand now": "gdp economy economic growth size",
+    "Consumer spending and PCE inflation": "consumer spend pce",
+    "Personal income and saving": "personal income save saving",
+    "Price levels by state": "expensive cheap state live",
     "Recessions: when they start and end": "recession downturn crash slump",
     "Mortgage rates": "mortgage refinance",
     "Harvests, acres, yields, animals and numbers of farms": (
@@ -241,4 +264,7 @@ def nearest(question: str) -> tuple[Topic | Gap, list[str]] | None:
     if scores[first] < ENOUGH or scores[first] < SHARE * scores[second]:
         return None
     shared = [w for w in query_words(question) if _INDEX.counts[first][w]]
+    # One word in common, such as "rate" or "permit", says too little.
+    if len(set(shared)) < 2:
+        return None
     return ENTRIES[first], shared

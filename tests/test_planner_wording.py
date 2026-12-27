@@ -1,11 +1,15 @@
 """Needs asked in several everyday wordings, in English and Spanish, and their dates."""
 
+import asyncio
+import contextlib
 import re
 
+import httpx
 import pytest
 
 from benchmark.questions import QUESTIONS
-from tests.test_planner_places import assert_accepted
+from benchmark.wide import QUESTIONS as WIDE
+from tests.test_planner_places import PLANNED
 from unitedstats import server
 from unitedstats.planner import topics
 from unitedstats.planner.everyday import plain
@@ -519,8 +523,45 @@ How many poor people do Texas and Ohio add up to?
 """.strip().splitlines()
 
 
+class Sent(BaseException):
+    """The tool accepted its arguments and went on to the network."""
+
+
+# The newest years come from copies, so a planned call may download nothing.
+COPIED = {"cdc_get_life_expectancy", "cdc_get_state_life_expectancy"}
+
+
 def test_every_planned_call_is_accepted(monkeypatch):
-    assert_accepted([*OTHERS, *(question for *_, question in CASES)], monkeypatch)
+    async def send(*_, **__):
+        raise Sent
+
+    monkeypatch.setattr(httpx.AsyncClient, "send", send)
+    asked = [*OTHERS, *(question for *_, question in CASES)]
+    asked += [question for question, *_ in PLANNED]
+    asked += [q.text for q in (*WIDE, *QUESTIONS)]
+    planned = {
+        (step.tool, str(step.arguments)): step
+        for question in dict.fromkeys(asked)
+        for step in steps(question)
+        # Its numbers are the results of the step before.
+        if step.tool != "calc_difference_test"
+    }
+
+    async def run():
+        for step in planned.values():
+            if step.tool == "census_search_acs":
+                # A few words, and not the whole question.
+                assert len(re.findall(r"\w+", step.arguments["query"])) <= 6
+            tool = await server.mcp.get_tool(step.tool)
+            if step.tool in COPIED:
+                with contextlib.suppress(Sent):
+                    await tool.run(step.arguments)
+                continue
+            with pytest.raises(BaseException) as caught:
+                await tool.run(step.arguments)
+            assert "Sent" in repr(caught.value), (step, caught.value)
+
+    asyncio.run(run())
 
 
 def test_places_are_compared_with_a_test_and_one_place_is_not():
@@ -799,14 +840,6 @@ def test_the_target_is_not_called_the_current_one():
     purposes = " ".join(s.purpose for s in plan.topics[0].steps)
     assert "target now" not in purposes and "covers_to" in purposes
     assert "two days after" in " ".join(plan.topics[0].caveats)
-
-
-def test_no_search_uses_the_whole_question():
-    asked = [question for *_, question in CASES] + [q.text for q in QUESTIONS]
-    for question in asked:
-        for step in steps(question):
-            if step.tool == "census_search_acs":
-                assert len(re.findall(r"\w+", step.arguments["query"])) <= 6
 
 
 @pytest.mark.parametrize(

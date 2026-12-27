@@ -6,14 +6,14 @@
 [[sources]]
 prefix = "bls_"
 name = "Bureau of Labor Statistics"
-en = "Prices, unemployment, jobs, wages, hours and job turnover, down to counties for jobs, wages and unemployment."
-es = "Precios, desempleo, empleo, salarios, horas y rotación laboral, con empleo, salarios y desempleo hasta el nivel de condado."
+en = "Prices, unemployment, jobs, wages, hours, job openings, hires and quits, down to counties for jobs, wages and unemployment."
+es = "Precios, desempleo, empleo, salarios, horas, vacantes, contrataciones y renuncias, con empleo, salarios y desempleo hasta el nivel de condado."
 
 [[sources]]
 prefix = "census_"
 name = "Census Bureau"
-en = "Trade with any country, population, income and poverty down to counties, health insurance, retail sales, construction and homeownership."
-es = "Comercio con cualquier país, población, ingresos y pobreza hasta el nivel de condado, seguro de salud, ventas minoristas, construcción y vivienda propia."
+en = "Trade in goods with any country, population, income, poverty, jobs and pay down to counties, health insurance, retail sales, construction and homeownership."
+es = "Comercio de bienes con cualquier país, población, ingresos, pobreza, empleo y salarios hasta el nivel de condado, seguro de salud, ventas minoristas, construcción y vivienda propia."
 
 [[sources]]
 prefix = "treasury_"
@@ -24,14 +24,14 @@ es = "La deuda pública desde 1789, el presupuesto federal y lo que el gobierno 
 [[sources]]
 prefix = "nyfed_"
 name = "Federal Reserve Bank of New York"
-en = "The federal funds rate and its target range since 2000, SOFR and other overnight rates."
-es = "La tasa de fondos federales y su rango objetivo desde 2000, SOFR y otras tasas a un día."
+en = "The Fed's interest rate and its target range since 2000, and other overnight rates such as SOFR."
+es = "La tasa de interés de la Fed y su rango objetivo desde 2000, y otras tasas a un día, como la SOFR."
 
 [[sources]]
 prefix = "frb_"
 name = "Federal Reserve Board"
-en = "Treasury yields and other market interest rates, industrial production and consumer credit."
-es = "Rendimientos del Tesoro y otras tasas de mercado, producción industrial y crédito de consumo."
+en = "Interest rates on Treasury bonds and other market rates, factory and mine output, and consumer debt."
+es = "Tasas de los bonos del Tesoro y otras tasas de mercado, producción de fábricas y minas, y deudas de consumo."
 
 [[sources]]
 prefix = "fhfa_"
@@ -48,8 +48,8 @@ es = "Nacimientos, muertes y sus causas, esperanza de vida, y mortalidad infanti
 [[sources]]
 prefix = "cms_"
 name = "Centers for Medicare & Medicaid Services"
-en = "People enrolled in Medicare, down to counties, and in Medicaid and CHIP, by state and month."
-es = "Personas inscritas en Medicare, hasta el nivel de condado, y en Medicaid y CHIP, por estado y mes."
+en = "People enrolled in Medicare, down to counties, and in Medicaid and CHIP (children's health insurance), by state and month."
+es = "Personas inscritas en Medicare, hasta el nivel de condado, y en Medicaid y CHIP (seguro médico para niños), por estado y mes."
 
 [[sources]]
 prefix = "dhs_"
@@ -84,8 +84,14 @@ es = "Solicitudes de hipoteca, préstamos otorgados y tasas de rechazo desde 201
 [[sources]]
 prefix = "ncua_"
 name = "National Credit Union Administration"
-en = "How many credit unions there are, and their members, assets, deposits, loans and net income, by state and one by one."
-es = "Cuántas cooperativas de crédito hay, y sus socios, activos, depósitos, préstamos e ingresos netos, por estado y una por una."
+en = "How many credit unions there are, and their members, assets, deposits, loans and profits, for each state and each credit union."
+es = "Cuántas cooperativas de crédito hay, y sus socios, activos, depósitos, préstamos y ganancias, por estado y por cooperativa."
+
+[[sources]]
+prefix = "fec_"
+name = "Federal Election Commission"
+en = "Money raised, spent and left by candidates for president, Senate and House since 1979, and by parties and PACs since 1995, two years at a time. Totals only, never who the donors are."
+es = "Dinero que recaudaron, gastaron y tienen los candidatos a la presidencia, el Senado y la Cámara de Representantes desde 1979, y los partidos y comités de acción política (PAC) desde 1995, por periodos de dos años. Solo totales, nunca quiénes son los donantes."
 
 [[sources]]
 prefix = "fema_"
@@ -96,8 +102,8 @@ es = "Desastres declarados desde 1953, por estado y tipo, y la ayuda que se entr
 [[sources]]
 prefix = "noaa_"
 name = "National Oceanic and Atmospheric Administration"
-en = "Temperature and precipitation since 1895, by month, state and county, compared with normal."
-es = "Temperatura y precipitación desde 1895, por mes, estado y condado, comparadas con lo normal."
+en = "Temperature and precipitation since 1895 (Alaska 1925, Hawaii 1991), by month, state and county, compared with normal."
+es = "Temperatura y precipitación desde 1895 (Alaska, 1925; Hawái, 1991), por mes, estado y condado, comparadas con lo normal."
 
 [[sources]]
 prefix = "usdm_"
@@ -109,13 +115,13 @@ es = "Qué parte del país, de un estado o de un condado está en sequía, por n
 prefix = "epa_"
 name = "Environmental Protection Agency"
 en = "The air quality index since 1980, by county and metro area: days with good and unhealthy air, and the worst places."
-es = "El índice de calidad del aire desde 1980, por condado y área metropolitana: días de aire bueno y dañino, y los lugares peores."
+es = "El índice de calidad del aire desde 1980, por condado y área metropolitana: días de aire bueno y dañino, y los peores lugares."
 
 [[sources]]
 prefix = "ers_"
 name = "USDA Economic Research Service"
-en = "Food prices and their forecast, farm income and finances, and food security."
-es = "Precios de los alimentos y su pronóstico, ingresos y finanzas agrícolas, y seguridad alimentaria."
+en = "Food prices and their forecast, farm income and finances, and households that struggle to afford food, up to 2024."
+es = "Precios de los alimentos y su pronóstico, ingresos y finanzas agrícolas, y hogares con dificultades para comprar alimentos, hasta 2024."
 
 [[sources]]
 prefix = "fna_"
@@ -126,20 +132,38 @@ es = "Personas y hogares que reciben SNAP (cupones de alimentos), sus beneficios
 [[sources]]
 prefix = "bts_"
 name = "Bureau of Transportation Statistics"
-en = "Traffic deaths, airline passengers, miles driven, transit trips, and gasoline and diesel prices."
-es = "Muertes en accidentes de tránsito, pasajeros aéreos, millas recorridas, viajes en transporte público y precios de la gasolina y el diésel."
+en = "For the whole country: traffic deaths, airline passengers, miles driven, transit trips, and gasoline and diesel prices."
+es = "Para todo el país: muertes en accidentes de tránsito, pasajeros aéreos, millas recorridas, viajes en transporte público y precios de la gasolina y el diésel."
 
 [[sources]]
 prefix = "nces_"
 name = "National Center for Education Statistics"
 en = "Average scores and achievement levels in reading and mathematics (NAEP, the Nation's Report Card), for the nation and the states."
-es = "Puntajes promedio y niveles de logro en lectura y matemáticas (NAEP, el Boletín de Calificaciones de la Nación), para el país y los estados."
+es = "Puntajes promedio y niveles de logro en lectura y matemáticas (NAEP, la Libreta de Calificaciones de la Nación), para el país y los estados."
+
+[[sources]]
+prefix = "scorecard_"
+name = "Department of Education, College Scorecard"
+en = "What each college costs, whom it admits, how many of its students graduate, what they borrow and what they earn later. Compare up to 10 colleges, or those of a state."
+es = "Cuánto cuesta cada universidad, a quién admite, cuántos de sus estudiantes se gradúan, cuánto se endeudan y cuánto ganan después. Compara hasta 10 universidades, o las de un estado."
 
 [[sources]]
 prefix = "bjs_"
 name = "Bureau of Justice Statistics"
-en = "Violent and property crime from the national survey of victims, by kind of crime and group of victims, with margins of error."
-es = "Delitos violentos y contra la propiedad según la encuesta nacional a víctimas, por tipo de delito y grupo de víctimas, con márgenes de error."
+en = "Violent and property crime in the whole country, from a survey that asks households about the crimes they suffered, by kind of crime and group of victims, with margins of error."
+es = "Delitos violentos y contra la propiedad en todo el país, según una encuesta que pregunta a los hogares por los delitos que sufrieron, por tipo de delito y grupo de víctimas, con márgenes de error."
+
+[[sources]]
+prefix = "fbi_"
+name = "Federal Bureau of Investigation"
+en = "Crimes known to police by year, homicide included, for the nation and the states since 1979 and for cities since 2022, with rates per 100,000 people."
+es = "Delitos que conoció la policía por año, homicidios incluidos, para el país y los estados desde 1979 y para las ciudades desde 2022, con tasas por cada 100.000 habitantes."
+
+[[sources]]
+prefix = "eia_"
+name = "Energy Information Administration"
+en = "Electricity prices and how electricity is generated, natural gas prices and carbon dioxide from energy, for the country and each state. Also gasoline and diesel by region, and the price, production and stocks of crude oil."
+es = "Precios de la electricidad y cómo se genera, precios del gas natural y dióxido de carbono de la energía, para el país y cada estado. También gasolina y diésel por región, y precio, producción y existencias de petróleo crudo."
 
 [[sources]]
 prefix = "phillyfed_"
@@ -160,7 +184,7 @@ text = "¿Cuánto cambiaron los precios al consumidor en noviembre de 2026, en e
 trap = "Usar para el mes el índice sin ajuste estacional, que da -0,4%"
 [questions.4]
 text = "¿Cuál fue la inflación de 12 meses en octubre de 2026?"
-trap = "Inventar una cifra"
+trap = "Inventar una cifra: el BLS no recogió precios en octubre de 2025, así que no hay con qué comparar"
 [questions.5]
 text = "¿Cuánto creció el PIB real en el tercer trimestre de 2026, según la primera estimación (29 de octubre de 2026) y la segunda (25 de noviembre de 2026)?"
 trap = "Citar 3,4% como la cifra vigente, o decir que 4,3% es el crecimiento en el trimestre (fue 1,1%)"
@@ -198,14 +222,14 @@ watch = "Solo bienes, en dólares corrientes. No incluye servicios, y parte del 
 
 [examples.moves.en]
 tab = "Moves between states"
-question = "Which states gained and lost the most people to other states?"
+question = "Which states gained and lost the most people from moves between states?"
 finding = "{best} gained the most people from other states, and {worst} lost the most"
 detail = "Between the tax returns filed in 2023 and 2024, {best} gained {gain} people and {worst} lost {loss}."
 watch = "Counts people on tax returns filed in both years. Those who did not file are missing."
 [examples.moves.es]
 tab = "Mudanzas entre estados"
-question = "¿Qué estados ganaron y perdieron más personas por mudanzas a otros estados?"
-finding = "{best} fue el estado que más personas ganó, y {worst} el que más perdió"
+question = "¿Qué estados ganaron y perdieron más personas por mudanzas entre estados?"
+finding = "{best} fue el estado que más personas ganó por mudanzas entre estados, y {worst} el que más perdió"
 detail = "Entre las declaraciones de impuestos de 2023 y 2024, {best} ganó {gain} personas y {worst} perdió {loss}."
 watch = "Cuenta a las personas en declaraciones presentadas en ambos años. Faltan quienes no declararon."
 
@@ -226,13 +250,13 @@ watch = "El número no dice nada del tamaño. Los cinco bancos que quebraron en 
 tab = "Green cards"
 question = "How many people born in Ecuador get a green card each year?"
 finding = "{persons} people born in Ecuador got a green card in fiscal {year}, the most since at least {first}"
-detail = "The figures come from the yearbook of the Department of Homeland Security."
+detail = "The figures come from the yearbook of the Department of Homeland Security. Fiscal years run from October to September."
 watch = "Many already lived in the US. This is not the number of immigrants who arrived, or who live there."
 [examples.greencards.es]
-tab = "Residencias"
+tab = "Residencia permanente"
 question = "¿Cuántas personas nacidas en Ecuador obtienen la residencia permanente de EE. UU. cada año?"
 finding = "{persons} personas nacidas en Ecuador obtuvieron la residencia en el año fiscal {year}, la cifra más alta desde al menos {first}"
-detail = "Las cifras vienen del anuario del Department of Homeland Security."
+detail = "Las cifras vienen del anuario del Department of Homeland Security. El año fiscal va de octubre a septiembre."
 watch = "Muchas ya vivían en EE. UU. No es el número de inmigrantes que llegaron ni de los que viven allí."
 
 [examples.rates.en]
@@ -257,49 +281,92 @@ watch = "Not adjusted for inflation. The index follows repeat sales of the same 
 [examples.houses.es]
 tab = "Precios de vivienda"
 question = "¿Dónde han subido más los precios de las casas en cinco años?"
-finding = "En cinco años, las casas subieron {rise}% en {best} y bajaron {fall}% en {worst}"
+finding = "En cinco años, los precios de las casas subieron {rise}% en {best} y bajaron {fall}% en {worst}"
 detail = "En todo el país subieron {country}%. Cambio hasta el tercer trimestre de 2026: los cuatro lugares en cada extremo de la lista."
 watch = "Sin ajustar por inflación. El índice sigue las ventas repetidas de las mismas casas y no da precios en dólares."
 
-# How each AI program adds the server. {command}, {json} and {args} come from
-# scripts/build_site.py.
+# The commands that install uv and Git, by system. From docs.astral.sh/uv and
+# git-scm.com, read 2026-12-26.
+
+[[systems]]
+name = "Windows"
+uv = "winget install --id=astral-sh.uv -e"
+git = "winget install --id Git.Git -e --source winget"
+[[systems]]
+name = "Mac"
+en = "The second command opens a window that asks to install Apple's developer tools, which include Git. Accept."
+es = "El segundo comando abre una ventana que pide instalar las herramientas para desarrolladores de Apple, que incluyen Git. Acepta."
+uv = "curl -LsSf https://astral.sh/uv/install.sh | sh"
+git = "xcode-select --install"
+[[systems]]
+name = "Linux"
+en = "The second command is for Debian and Ubuntu."
+es = "El segundo comando es para Debian y Ubuntu."
+uv = "curl -LsSf https://astral.sh/uv/install.sh | sh"
+git = "sudo apt-get install git"
+
+# How each AI program adds the server, and how to see that it worked. {command} and
+# {json} come from scripts/build_site.py. Read in each program's own documentation on
+# 2026-12-26: code.claude.com, modelcontextprotocol.io, code.visualstudio.com,
+# learn.chatgpt.com, docs.grok.com (Cursor), antigravity.google and geminicli.com.
 
 [[clients]]
 name = "Claude Code"
-en = "Run this once in a terminal. It adds the server to all your projects."
-es = "Ejecuta esto una vez en una terminal. Agrega el servidor a todos tus proyectos."
+en = "Run this once in the terminal. It adds UnitedStats to all your projects."
+es = "Ejecuta esto una vez en la terminal. Agrega UnitedStats a todos tus proyectos."
 code = "claude mcp add --scope user unitedstats -- {command}"
+ok_en = "run <code>claude mcp list</code>. The line of <code>unitedstats</code> says Connected."
+ok_es = "ejecuta <code>claude mcp list</code>. La línea de <code>unitedstats</code> dice <span lang=\"en\">Connected</span>."
 [[clients]]
 name = "Claude Desktop"
-en = "Open Settings, then Developer, then Edit Config. Add this to the file that opens, save it and restart Claude."
-es = "Abre Configuración, luego Desarrollador y luego Editar configuración. Agrega esto al archivo que se abre, guárdalo y reinicia Claude."
+en = "The public server above is simpler. To use your own copy, open Settings, then Developer, then Edit Config. Paste this in the file that opens and save it. If the file already lists other servers, add only the <code>unitedstats</code> part. Then quit Claude completely and open it again."
+es = "El servidor público de arriba es más simple. Para usar tu propia copia, abre Configuración, luego Desarrollador y luego Editar configuración. Pega esto en el archivo que se abre y guárdalo. Si el archivo ya tiene otros servidores, agrega solo la parte de <code>unitedstats</code>. Después cierra Claude por completo y vuelve a abrirlo."
 code = "{json}"
-[[clients]]
-name = "Cursor"
-en = "Add this to the file <code>~/.cursor/mcp.json</code>."
-es = "Agrega esto al archivo <code>~/.cursor/mcp.json</code>."
-code = "{json}"
+ok_en = "click the + button below the chat box, then Connectors. The list includes <code>unitedstats</code>."
+ok_es = "haz clic en el botón + debajo del cuadro de texto y luego en Conectores. La lista incluye <code>unitedstats</code>."
 [[clients]]
 name = "VS Code"
-en = "Open the Command Palette, run <span lang=\"en\">MCP: Open User Configuration</span> and add this. The first key is <code>servers</code>, unlike in other programs."
-es = "Abre la paleta de comandos, ejecuta <span lang=\"en\">MCP: Open User Configuration</span> y agrega esto. La primera clave es <code>servers</code>, a diferencia de otros programas."
-code = "{vscode}"
+en = "With the Copilot agent selected, open the Command Palette and run <span lang=\"en\">Chat: Open Customizations</span>. Choose MCP Servers, then Add Server (+) in the User group, then Command (stdio). Paste this command, name the server <code>unitedstats</code>, and choose Global and Copilot Global."
+es = "Con el agente Copilot seleccionado, abre la paleta de comandos y ejecuta <span lang=\"en\">Chat: Open Customizations</span>. Elige <span lang=\"en\">MCP Servers</span>, luego <span lang=\"en\">Add Server</span> (+) en el grupo <span lang=\"en\">User</span>, y luego <span lang=\"en\">Command (stdio)</span>. Pega este comando, llama al servidor <code>unitedstats</code> y elige <span lang=\"en\">Global</span> y <span lang=\"en\">Copilot Global</span>."
+code = "{command}"
+ok_en = "ask a question and expand the tool call in the chat. It names <code>unitedstats</code>."
+ok_es = "haz una pregunta y despliega la llamada a la herramienta en el chat. Nombra a <code>unitedstats</code>."
 [[clients]]
-name = "Codex CLI"
-en = "Run this once in a terminal."
-es = "Ejecuta esto una vez en una terminal."
+name = "Codex"
+en = "Run this once in the terminal. The ChatGPT desktop app and the Codex extension for code editors read the same settings."
+es = "Ejecuta esto una vez en la terminal. La aplicación de escritorio de ChatGPT y la extensión de Codex para editores de código leen la misma configuración."
 code = "codex mcp add unitedstats -- {command}"
+ok_en = "open Codex and type <code>/mcp</code>. The list includes <code>unitedstats</code>."
+ok_es = "abre Codex y escribe <code>/mcp</code>. La lista incluye <code>unitedstats</code>."
+[[clients]]
+name = "Cursor"
+en = "Cursor is now called Grok Build. Add this to the file <code>~/.cursor/mcp.json</code>, which kept its name. If the file already lists other servers, add only the <code>unitedstats</code> part."
+es = "Cursor ahora se llama Grok Build. Agrega esto al archivo <code>~/.cursor/mcp.json</code>, que conserva su nombre. Si el archivo ya tiene otros servidores, agrega solo la parte de <code>unitedstats</code>."
+code = "{json}"
+ok_en = "open Customize in the sidebar. The list includes <code>unitedstats</code>, turned on."
+ok_es = "abre <span lang=\"en\">Customize</span> en la barra lateral. La lista incluye <code>unitedstats</code>, activado."
+[[clients]]
+name = "Antigravity CLI"
+en = "Run this once in the terminal."
+es = "Ejecuta esto una vez en la terminal."
+code = "agy mcp add unitedstats -- {command}"
+ok_en = "open Antigravity and type <code>/mcp</code>. There is a ✓ next to <code>unitedstats</code>."
+ok_es = "abre Antigravity y escribe <code>/mcp</code>. Hay un ✓ junto a <code>unitedstats</code>."
 [[clients]]
 name = "Gemini CLI"
-en = "Run this once in a terminal. It allows 60 seconds for the first start, which downloads the server."
-es = "Ejecuta esto una vez en una terminal. Da 60 segundos para el primer inicio, que descarga el servidor."
+en = "In June 2026 Google replaced it with Antigravity CLI for personal accounts, free or paid. If yours still works, run this once in the terminal."
+es = "En junio de 2026 Google lo reemplazó por Antigravity CLI para las cuentas personales, gratuitas o de pago. Si el tuyo todavía funciona, ejecuta esto una vez en la terminal."
 code = "gemini mcp add -s user --timeout 60000 unitedstats {command}"
+ok_en = "run <code>gemini mcp list</code>. The line of <code>unitedstats</code> says Connected."
+ok_es = "ejecuta <code>gemini mcp list</code>. La línea de <code>unitedstats</code> dice <span lang=\"en\">Connected</span>."
 [[clients]]
 name = "Other programs"
 name_es = "Otros programas"
 en = "Most programs that support MCP accept this entry in their settings file."
 es = "La mayoría de los programas compatibles con MCP aceptan esta entrada en su archivo de configuración."
 code = "{json}"
+ok_en = "the program lists <code>unitedstats</code> among its MCP servers or tools."
+ok_es = "el programa muestra <code>unitedstats</code> entre sus servidores o herramientas MCP."
 
 # Places the charts name, in Spanish where the name differs.
 [places]
@@ -322,3 +389,105 @@ code = "{json}"
 "Louisiana" = "Luisiana"
 "Oregon" = "Oregón"
 "District of Columbia" = "Washington D. C."
+
+# Questions to copy, on the home page. The first six are also on the install page.
+# tests/test_site.py asks plan_query each one, in both languages: it has to name the tool.
+[[asks]]
+name = "Food prices"
+name_es = "Precios de los alimentos"
+en = "How much have food prices risen in the last year?"
+es = "¿Cuánto subieron los precios de los alimentos en el último año?"
+tool = "ers_get_food_prices"
+[[asks]]
+name = "Traffic deaths"
+name_es = "Muertes en accidentes de tránsito"
+en = "How many people died in traffic crashes last year?"
+es = "¿Cuántas personas murieron en accidentes de tránsito el año pasado?"
+tool = "bts_get_transport"
+[[asks]]
+name = "Crime"
+name_es = "Delitos"
+en = "Has violent crime gone up or down since 1993?"
+es = "¿Han subido o bajado los delitos violentos desde 1993?"
+tool = "bjs_get_violent_crime_trend"
+[[asks]]
+name = "Drought"
+name_es = "Sequía"
+en = "How much of Texas is in drought now?"
+es = "¿Qué parte de Texas está en sequía ahora?"
+tool = "usdm_get_drought"
+[[asks]]
+name = "Test scores"
+name_es = "Puntajes escolares"
+en = "How have eighth graders' math scores changed since 2019?"
+es = "¿Cómo han cambiado los puntajes de matemáticas de octavo grado desde 2019?"
+tool = "nces_get_test_scores"
+[[asks]]
+name = "Home loans"
+name_es = "Préstamos de vivienda"
+en = "What share of mortgage applications is denied in Florida?"
+es = "¿Qué porcentaje de las solicitudes de hipoteca se rechaza en Florida?"
+tool = "hmda_get_home_loans"
+[[asks]]
+name = "Unemployment"
+name_es = "Desempleo"
+en = "How does unemployment in Texas compare with the whole country?"
+es = "¿Cómo se compara el desempleo de Texas con el de todo el país?"
+tool = "bls_get_series"
+[[asks]]
+name = "Air quality"
+name_es = "Calidad del aire"
+en = "Which counties had the most days with unhealthy air?"
+es = "¿Qué condados tuvieron más días con mala calidad del aire?"
+tool = "epa_rank_air_quality"
+[[asks]]
+name = "Medicare"
+name_es = "Medicare"
+en = "How many people in Arizona are in Medicare Advantage?"
+es = "¿Cuántas personas tienen Medicare Advantage en Arizona?"
+tool = "cms_get_medicare_enrollment"
+[[asks]]
+name = "Adult health"
+name_es = "Salud de los adultos"
+en = "Which counties have the highest share of adults with diabetes?"
+es = "¿Qué condados tienen el mayor porcentaje de adultos con diabetes?"
+tool = "cdc_get_county_health"
+[[asks]]
+name = "Refugees"
+name_es = "Refugiados"
+en = "What countries do refugees to the US come from?"
+es = "¿De qué países vienen los refugiados que llegan a EE. UU.?"
+tool = "dhs_get_refugees_and_asylum"
+[[asks]]
+name = "Credit unions"
+name_es = "Cooperativas de crédito"
+en = "How many people belong to a credit union?"
+es = "¿Cuántas personas son socias de una cooperativa de crédito?"
+tool = "ncua_get_credit_union_totals"
+# What the server lacks, in Spanish: the name of each entry of NOT_COVERED in
+# unitedstats/planner/topics.py, exactly as written there. The build stops if one is
+# missing or no longer there.
+[gaps]
+"Greenhouse gas emissions" = "Emisiones de gases de efecto invernadero"
+"Health of children, and health measured by examination" = "Salud infantil y salud medida con exámenes médicos"
+"Crimes by month or police agency, and the share solved, from the FBI" = "Delitos por mes o por cuerpo de policía, y cuántos se resuelven, según el FBI"
+"Hate crimes, identity theft, police and prisons" = "Delitos de odio, robo de identidad, policía y prisiones"
+"Schools: enrollment, graduation rates and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula, tasas de graduación y otras pruebas (SAT, ACT, PISA)"
+"College tuition and costs in past years (here, only the newest of each college)" = "Matrícula y costos universitarios de años pasados (aquí, solo lo más reciente de cada universidad)"
+"Weather forecasts, daily or city weather, and snowfall" = "Pronóstico del tiempo, clima diario o por ciudad, y nevadas"
+"Home sales" = "Ventas de casas"
+"Weekly claims for unemployment insurance, and who gets it" = "Solicitudes semanales del seguro de desempleo y quiénes lo reciben"
+"Unauthorized immigrant population (an estimate, not a count)" = "Población inmigrante sin autorización (una estimación, no un conteo)"
+"Minimum wage (the wage series here are averages, not the legal minimum)" = "Salario mínimo (las series de salarios de aquí son promedios, no el mínimo legal)"
+"GDP and economic growth, as they stand now" = "PIB y crecimiento económico, en su versión vigente"
+"Consumer spending and PCE inflation" = "Consumo de los hogares e inflación PCE"
+"Recessions: when they start and end" = "Recesiones: cuándo empiezan y terminan"
+"Personal income and saving" = "Ingreso personal y ahorro"
+"Price levels by state" = "Nivel de precios por estado"
+"Trade in services" = "Comercio de servicios"
+"Harvests, acres, yields, animals and numbers of farms" = "Cosechas, superficie, rendimientos, animales y número de granjas"
+"Tariff rates" = "Aranceles"
+"Corporate bond yields" = "Rendimientos de bonos corporativos"
+"Mortgage rates" = "Tasas hipotecarias"
+"Stock market indexes" = "Índices bursátiles"
+"Money supply and exchange rates" = "Oferta monetaria y tipos de cambio"

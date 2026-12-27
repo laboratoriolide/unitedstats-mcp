@@ -33,6 +33,7 @@ from unitedstats.answer_check.units import (
 from unitedstats.calc.adjust import calc_per_person, calc_real_values
 from unitedstats.calc.schemas import AdjustedFigure, AdjustedResult, CombinedEstimate
 from unitedstats.calc.survey import calc_acs_total
+from unitedstats.census.questions import states
 from unitedstats.core.errors import InvalidInput
 
 Result = AdjustedResult | CombinedEstimate
@@ -219,6 +220,16 @@ def _title(calculation: Calculation, result: Result) -> str:
     return "; ".join(k for k in known if k)
 
 
+def _elsewhere(result: CombinedEstimate, figure: CitedFigure) -> str | None:
+    """The label of the figure, if it names only states that were not added up.
+
+    A person may call several counties what they like, such as "the Houston area".
+    """
+    named = set(states(figure.geography or ""))
+    added = {s for i in result.inputs for s in states(i.geography)}
+    return figure.geography if named and added and not named & added else None
+
+
 def _misplaced(
     result: AdjustedResult, figure: CitedFigure, question: str
 ) -> str | None:
@@ -293,6 +304,13 @@ def compare_calculated(
     elif figure.margin_of_error is not None:
         note("The calculation gives no margin of error for this figure.")
 
+    if isinstance(result, CombinedEstimate) and (wrong := _elsewhere(result, figure)):
+        added = ", ".join(dict.fromkeys(i.geography for i in result.inputs))
+        problem(
+            "geography",
+            f"The calculation adds up {added}, not {wrong}.",
+            f"Do it for {wrong}, or label the figure with the places it covers.",
+        )
     if isinstance(result, AdjustedResult):
         if wrong := _misplaced(result, figure, question):
             problem(

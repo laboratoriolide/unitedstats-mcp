@@ -1,0 +1,129 @@
+{en}Barometer: the US economy now · UnitedStats{es}Barómetro: la economía de EE. UU. ahora · UnitedStats{/}
+{en}Jobs, prices, interest rates, housing, sales, trade and the federal budget of the United States on one page, from official sources, with the exact calls behind each figure.{es}Empleo, precios, tasas de interés, vivienda, ventas, comercio y presupuesto federal de Estados Unidos en una página, con fuentes oficiales y la consulta exacta detrás de cada cifra.{/}
+<link rel="stylesheet" href="{{root}}assets/barometer.css">
+<section class="top field">
+  <h1>{en}Barometer: the US economy now{es}Barómetro: la economía de EE. UU. ahora{/}</h1>
+  <p class="intro">{en}Data as of {{b_date}}. Every figure came from UnitedStats tools, and you can open the exact call in each section.{es}Datos al {{b_date}}. Todas las cifras salieron de las herramientas de UnitedStats, y puedes abrir la consulta exacta en cada sección.{/}</p>
+  <ul class="gauges">{{b_tiles}}</ul>
+</section>
+
+<section id="jobs">
+  <h2>{en}Jobs and pay{es}Empleo y salarios{/}</h2>
+  {{b_jobs}}
+  <div class="example">
+    {{b_jobs_chart}}
+    <div class="notes">{{b_jobs_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}these are survey estimates, seasonally adjusted. The data BLS sends carry no margin of error, so a small change from one month to the next may not be real. BLS explains it in its <a href="https://www.bls.gov/news.release/empsit.tn.htm">technical note</a>.{es}son estimaciones de encuestas, con ajuste estacional. Los datos que envía BLS no traen margen de error, así que un cambio pequeño de un mes a otro puede no ser real. BLS lo explica en su <a href="https://www.bls.gov/news.release/empsit.tn.htm">nota técnica</a>.{/}</p>
+    </div>
+  </div>
+  {{b_jobs_sources}}
+</section>
+
+<section id="prices" class="tint">
+  <h2>{en}Prices{es}Precios{/}</h2>
+  {{b_prices}}
+  <div class="example">
+    {{b_prices_chart}}
+    <div class="notes">{{b_prices_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}this is the consumer price index (CPI). The Fed sets its inflation goal on another index, the PCE, which UnitedStats does not cover.{es}este es el índice de precios al consumidor (CPI). La Fed fija su meta de inflación con otro índice, el PCE, que UnitedStats no cubre.{/}</p>
+    </div>
+  </div>
+  {{b_prices_sources}}
+</section>
+
+<section id="rates">
+  <h2>{en}Interest rates{es}Tasas de interés{/}</h2>
+  {{b_rates}}
+  <div class="example">
+    {{b_rates_chart}}
+    <div class="notes">{{b_rates_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}the Fed sets its target, and the market sets the 10-year yield. A Fed decision shows here about two days later.{es}la Fed fija su objetivo, y el mercado fija el rendimiento a 10 años. Una decisión de la Fed aparece aquí unos dos días después.{/}</p>
+    </div>
+  </div>
+  {{b_rates_sources}}
+</section>
+
+<section id="housing" class="tint">
+  <h2>{en}Housing{es}Vivienda{/}</h2>
+  {{b_housing}}
+  <div class="example">
+    {{b_housing_chart}}
+    <div class="notes">{{b_housing_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}an annual rate is the month's pace kept up for a year, seasonally adjusted. House prices are for homes with mortgages that Fannie Mae and Freddie Mac bought or guaranteed, without subtracting inflation.{es}un ritmo anual es el del mes mantenido por un año, con ajuste estacional. Los precios son de casas con hipotecas que Fannie Mae y Freddie Mac compraron o garantizaron, sin descontar la inflación.{/}</p>
+    </div>
+  </div>
+  {{b_housing_sources}}
+</section>
+
+<section id="retail">
+  <h2>{en}Store and restaurant sales{es}Ventas de tiendas y restaurantes{/}</h2>
+  {{b_retail}}
+  <div class="example">
+    {{b_retail_chart}}
+    <div class="notes">{{b_retail_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}these are dollars, seasonally adjusted but not adjusted for inflation, so sales can rise only because prices did. The newest month is an advance estimate that Census revises.{es}son dólares con ajuste estacional pero sin descontar la inflación, así que las ventas pueden subir solo porque subieron los precios. El último mes es un dato adelantado que Census revisa.{/}</p>
+    </div>
+  </div>
+  {{b_retail_sources}}
+</section>
+
+<section id="trade" class="tint">
+  <h2>{en}Foreign trade{es}Comercio exterior{/}</h2>
+  {{b_trade}}
+  <div class="example">
+    {{b_trade_chart}}
+    <div class="notes">{{b_trade_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}this is goods only. The trade deficit in the news also counts services, so it is a different number. These figures have no seasonal adjustment, so the page adds up 12 months at a time.{es}son solo bienes. El déficit comercial de las noticias también cuenta los servicios, así que es otra cifra. Estas cifras no tienen ajuste estacional, así que la página suma 12 meses cada vez.{/}</p>
+    </div>
+  </div>
+  {{b_trade_sources}}
+</section>
+
+<section id="budget">
+  <h2>{en}Federal budget and debt{es}Presupuesto y deuda federal{/}</h2>
+  {{b_budget}}
+  <div class="example">
+    {{b_budget_chart}}
+    <div class="notes">{{b_budget_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}these are dollars of each date, not adjusted for inflation or for the size of the economy. The debt includes what the government owes to its own funds, such as Social Security's.{es}son dólares de cada fecha, sin descontar la inflación ni comparar con el tamaño de la economía. Un billón es un millón de millones. La deuda incluye lo que el gobierno debe a sus propios fondos, como el del Seguro Social.{/}</p>
+    </div>
+  </div>
+  {{b_budget_sources}}
+</section>
+
+<section id="states" class="tint">
+  <h2>{en}House prices in the 50 states{es}Precios de las casas en los 50 estados{/}</h2>
+  {{b_states}}
+  <div class="example">
+    {{b_states_chart}}
+    <div class="notes">{{b_states_notes}}
+      <p class="watch"><strong>{en}Keep in mind:{es}Ten en cuenta:{/}</strong> {en}FHFA gives no margin of error for this index, so do not read much into a small gap between two states. The map shows Washington, D.C. too, which is not counted as a state.{es}FHFA no da margen de error para este índice, así que no saques conclusiones de una diferencia pequeña entre dos estados. El mapa muestra también Washington D. C. (DC), que no se cuenta como estado.{/}</p>
+    </div>
+  </div>
+  {{b_states_sources}}
+</section>
+
+<section id="next">
+  <div class="split">
+    <div>
+      <h2>{en}What comes out next{es}Qué se publica pronto{/}</h2>
+      <p class="intro">{en}Next release of these figures, in Eastern Time. An agency can move a date.{es}Próxima publicación de estas cifras, en hora del este de EE. UU. Una agencia puede cambiar la fecha.{/}</p>
+      {{b_next}}
+    </div>
+    <div id="missing">
+      <h2>{en}What is not here{es}Qué falta aquí{/}</h2>
+      <ul class="plain">
+        <li>{en}<strong>GDP.</strong> UnitedStats does not have its current level. The Bureau of Economic Analysis <a href="https://www.bea.gov/data/gdp/gross-domestic-product">publishes it</a>. The tool <a href="tools.html#phillyfed_get_gdp_revisions"><code>phillyfed_get_gdp_revisions</code></a> only shows how each growth estimate was revised.{es}<strong>PIB.</strong> UnitedStats no tiene su nivel actual. Lo <a href="https://www.bea.gov/data/gdp/gross-domestic-product">publica</a> el Bureau of Economic Analysis. La herramienta <a href="tools.html#phillyfed_get_gdp_revisions"><code>phillyfed_get_gdp_revisions</code></a> solo muestra cómo se revisó cada estimación del crecimiento.{/}</li>
+        <li>{en}<strong>Mortgage rates.</strong> Freddie Mac <a href="https://www.freddiemac.com/pmms">publishes them</a> each week.{es}<strong>Tasas hipotecarias.</strong> Freddie Mac las <a href="https://www.freddiemac.com/pmms">publica</a> cada semana.{/}</li>
+        <li>{en}<strong>Trade in services.</strong> It is in the <a href="https://www.bea.gov/data/intl-trade-investment/international-trade-goods-and-services">monthly report</a> of BEA and Census.{es}<strong>Comercio de servicios.</strong> Está en el <a href="https://www.bea.gov/data/intl-trade-investment/international-trade-goods-and-services">informe mensual</a> de BEA y Census.{/}</li>
+        <li>{en}<strong>Unemployment by state.</strong> BLS publishes it, but the data come without the margins of error a fair comparison needs.{es}<strong>Desempleo por estado.</strong> BLS lo publica, pero los datos vienen sin los márgenes de error que pide una comparación justa.{/}</li>
+      </ul>
+    </div>
+  </div>
+  {{b_next_sources}}
+</section>
+
+<section class="tint">
+  <h2>{en}How this page is made{es}Cómo se hace esta página{/}</h2>
+  <p class="intro">{en}A script asks UnitedStats {{b_calls}} questions, saves the answers and writes each sentence from them. If an agency does not answer, its part keeps the last good answer and shows the date. You can <a href="install.html">install UnitedStats</a> and ask the same questions, or your own.{es}Un programa le hace {{b_calls}} consultas a UnitedStats, guarda las respuestas y escribe cada frase a partir de ellas. Si una agencia no responde, su parte conserva la última respuesta válida y muestra la fecha. Puedes <a href="install.html">instalar UnitedStats</a> y hacer las mismas preguntas, o las tuyas.{/}</p>
+</section>

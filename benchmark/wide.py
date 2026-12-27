@@ -1,4 +1,4 @@
-"""Questions 11 to 66, over every agency the server reads.
+"""Questions 11 to 66, over the agencies the server read when they were written.
 
 The answers were read on the agencies' own pages on 2026-12-24, before the questions
 were run, and never taken from this server. The questions are worded as a person would

@@ -49,7 +49,9 @@ COVERAGE = (
     "counts crimes that were and were not reported to police, attempts and threats "
     "too. It leaves out homicide, crimes against children under 12 and crimes against "
     "businesses. FBI figures count crimes known to police: do not compare the two as "
-    "if they were the same measure."
+    "if they were the same measure. A year is the one of the interviews, which ask about "
+    "the six months before: the figures of 2024 cover crimes from July 2023 to November "
+    "2024."
 )
 TESTS = (
     "Say that a figure rose or fell only where change_since says significant: that is "

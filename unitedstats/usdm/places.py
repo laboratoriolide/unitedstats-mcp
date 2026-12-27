@@ -95,16 +95,22 @@ def split_county(text: str) -> tuple[str, Place]:
     return plain(name), state(ending)
 
 
+def _key(name: str) -> str:
+    """ "St. Louis County" -> "saintlouiscounty", which the service writes "Saint"."""
+    name = re.sub(r"\bst(e?)\b\.?", r"saint\1", plain(name))
+    return name.replace(" ", "")
+
+
 def pick_county(text: str, inside: Place, counties: Iterable[Place]) -> Place:
     """The county of that name among those of its state."""
-    wanted = plain(text)
+    wanted = _key(text)
     names = [(plain(p.name.rpartition(",")[0]), p) for p in counties]
-    exact = [p for name, p in names if name == wanted]
+    exact = [p for name, p in names if _key(name) == wanted]
     # "Harris" is enough unless a city and a county share the name.
-    short = [p for name, p in names if KINDS.sub("", name) == wanted]
+    short = [p for name, p in names if _key(KINDS.sub("", name)) == wanted]
     found = exact or short
     if len(found) == 1:
         return found[0]
-    near = found or [p for name, p in names if wanted in name]
+    near = found or [p for name, p in names if wanted in _key(name)]
     hint = f" Did you mean {'; '.join(p.name for p in near[:8])}?" if near else ""
     raise NotFound(f"{inside.name} has no county {text!r} in the data.{hint}")

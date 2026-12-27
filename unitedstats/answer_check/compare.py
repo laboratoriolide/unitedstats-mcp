@@ -15,12 +15,13 @@ from unitedstats.answer_check.periods import (
     GAP,
     PER_YEAR,
     asked,
+    asked_years,
     parts,
     period_end,
     write,
     year_before,
 )
-from unitedstats.answer_check.places import UNNAMED, question_misfit, said_fits
+from unitedstats.answer_check.places import NATION, UNNAMED, question_misfit, said_fits
 from unitedstats.answer_check.schemas import (
     Check,
     CitedFigure,
@@ -156,6 +157,12 @@ def _partial(series: ReadSeries, period: str) -> str | None:
     return seen.partial if seen else None
 
 
+def _unfinished(covers: str) -> str:
+    # A month can be long past and still lack the reports of many agencies.
+    state = "complete" if covers.startswith("only ") else "over"
+    return f"is not {state}: it covers {covers}"
+
+
 def measured(series: ReadSeries, period: str, measure: Measure) -> float | None:
     now = value_at(series, period)[0]
     if measure == "level" or now is None:
@@ -170,7 +177,8 @@ def measured(series: ReadSeries, period: str, measure: Measure) -> float | None:
         return None
     if not measure.startswith("percent"):
         return now - before
-    return (now / before - 1) * 100 if before else None
+    # A percent of a base below zero has no meaning, as in calc_real_values.
+    return (now / before - 1) * 100 if before > 0 else None
 
 
 def _overlaps(period: str) -> bool:
@@ -212,7 +220,8 @@ def read_cited(figure: CitedFigure) -> Cited:
 
 def agrees(cited: Cited, published: float, factor: float = 1) -> bool:
     tolerance = cited.precision / 2
-    if cited.word:
+    # "0.3 trillion" already says how far it is rounded.
+    if cited.word and cited.precision >= 1:
         tolerance = min(tolerance, MAX_RELATIVE_TOLERANCE * abs(cited.value))
     scale = (cited.word or 1) * factor
     slack = 1e-9 * max(1.0, abs(published))
@@ -455,13 +464,27 @@ def _check_period(
     year, kind, _ = parts(period)
     months = asked(question, kind)
     if not months:
-        return str(year) in question, None
+        if str(year) in question:
+            return True, None
+        return False, _other_year(period, series, question, cited)
+    latest = latest_like(series, period) or period
 
     def names(other: str) -> bool:
         year, kind, number = parts(other)
         if kind == "D":
             number //= 100
-        return bool({(year, number), (None, number)} & asked(question, kind))
+        if (year, number) in months:
+            return True
+        # "In November" is the last one, unless the question names the year elsewhere
+        # or asks about the past.
+        newest = parts(latest)
+        last = newest.number // 100 if kind == "D" else newest.number
+        recent = newest.year if number <= last else newest.year - 1
+        return (None, number) in months and (
+            year >= recent
+            or str(year) in question
+            or bool(HISTORY.search(question) or RELEASE.search(question))
+        )
 
     if names(period):
         return True, None
@@ -471,7 +494,6 @@ def _check_period(
     if RELEASE.search(question):
         # The month or quarter before is the one that came out then.
         return any(names(_next(period, n)) for n in (1, 2)), None
-    latest = latest_like(series, period) or period
     unit = "M" if kind == "D" else kind
     wanted = [
         write(y or parts(latest).year, unit, n)
@@ -485,6 +507,28 @@ def _check_period(
         ):
             return False, other
     return False, None
+
+
+def _other_year(
+    period: str, series: ReadSeries, question: str, cited: set[str]
+) -> str | None:
+    """The one year a question asks for, when no figure from this series covers it."""
+    years = asked_years(question)
+    if len(years) != 1 or HISTORY.search(question) or LATEST.search(question):
+        return None
+    if RELEASE.search(question) or FIRST_RELEASE.search(question):
+        return None
+    (year,) = years
+    for one in {period, *cited}:
+        last, kind, length = parts(one)
+        if last - (length if kind == "R" else 0) <= year <= last:
+            return None
+    latest = latest_like(series, period) or period
+    held = [o for p, o in series.observations.items() if parts(p).year == year]
+    # The series may say that there is no figure, and then the one before will do.
+    if year > parts(latest).year or (held and all(o.value is None for o in held)):
+        return None
+    return str(year)
 
 
 def _check_unit(
@@ -581,10 +625,16 @@ def _check_margin(
             problem(
                 "margin_of_error",
                 f"The published margin of error is ±{shown}, not "
-                f"±{figure.margin_of_error}.",
+                f"±{figure.margin_of_error}"
+                + (", which is read in the unit of the value." if cited.word else "."),
                 f"Use ±{shown}.",
             )
         return
+    if figure.margin_of_error is not None:
+        note(
+            "The margin of error of the change was not checked. Take it from "
+            "calc_difference_test."
+        )
     if not series.separate_samples:
         return
     before = series.observations.get(base_period(series, figure.period, measure))
@@ -654,7 +704,7 @@ def compare(
             if covers := _partial(series, part):
                 problem(
                     "period",
-                    f"{part} is not over: it covers {covers}. A change against a full "
+                    f"{part} {_unfinished(covers)}. A change against a full "
                     "period is not valid.",
                     "Compare the same months of both years, or full periods only.",
                 )
@@ -756,7 +806,7 @@ def compare(
 
     _check_margin(figure, series, measure, cited, problem, note)
     if (covers := _partial(series, period)) and same:
-        note(f"{period} is not over: it covers {covers}. The answer must say so.")
+        note(f"{period} {_unfinished(covers)}. The answer must say so.")
 
     if series.seasonally_adjusted is not None and kind in "MQ":
         actual_sa = "" if series.seasonally_adjusted else "not "
@@ -794,6 +844,11 @@ def compare(
             unsure = (
                 f"The value agrees, but the series is for {series.place}, and this "
                 f"server cannot tell whether that is {figure.geography}."
+            )
+        asked_place = question_misfit(series, question, others)
+        if fit != "other" and series.place != NATION and asked_place:
+            note(
+                f"The question is about {asked_place}, and this figure is for {label}."
             )
     else:
         wrong = question_misfit(series, question, others)

@@ -316,14 +316,19 @@ def medicare_scripts(
     requests: list[list[Filter]] = []
     if selection.nation:
         requests.append([*medicare.NATIONAL, *dates])
-    if selection.states:
-        requests.append([*medicare.of_states(selection.states), *dates])
     first_year = max(int(start[:4]), medicare.FIRST_YEAR)
     last_year = min(int(end[:4]), datetime.now(UTC).year)
+    if selection.states:
+        requests += [
+            [*medicare.of_states(selection.states), *medicare.when(first, last)]
+            for year in range(first_year, last_year + 1)
+            for first, last in [_ends(year, start, end)]
+        ]
     for state in dict.fromkeys(
         [*(state for _, state in selection.counties), *selection.all_counties]
     ):
-        # The API gives 5,000 rows at a time, which a year of any state's counties fits.
+        # The API gives 5,000 rows at a time, which a year of any state's counties fits,
+        # and a year of all states.
         requests += [
             [*medicare.of_counties([state]), *medicare.when(first, last)]
             for year in range(first_year, last_year + 1)

@@ -10,6 +10,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 
+from fastmcp import Context
 from fastmcp.server.transforms.search import BM25SearchTransform
 from fastmcp.tools import Tool
 
@@ -153,6 +154,7 @@ SPANISH = {
     "bono": "bond",
     "calor": "heat",
     "caluroso": "hottest",
+    "cambio": "change",
     "carne": "meat beef",
     "casa": "house",
     "causa": "cause",
@@ -249,6 +251,8 @@ SPANISH = {
     "pib": "gdp",
     "poblacion": "population",
     "pobreza": "poverty",
+    "porcentaje": "percent",
+    "porcentual": "percent",
     "precio": "price",
     "precipitacion": "precipitation",
     "prestamo": "loan",
@@ -289,6 +293,7 @@ SPANISH = {
     "trabajo": "job",
     "trimestral": "quarterly",
     "vacante": "vacancy opening",
+    "variacion": "change",
     "vehiculo": "vehicle",
     "venta": "sales",
     "verificar": "verify check",
@@ -389,6 +394,15 @@ closest = Closest()
 class ToolSearch(BM25SearchTransform):
     _texts: Sequence[str] = ()
     _ranking: Index
+
+    async def get_tool_catalog(
+        self, ctx: Context, *, run_middleware: bool = False
+    ) -> Sequence[Tool]:
+        """Without the middleware, which would rewrite every schema on each call.
+
+        `describe` resolves those of the few tools it shows.
+        """
+        return await super().get_tool_catalog(ctx, run_middleware=False)
 
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
         by_name = {tool.name: tool for tool in tools}

@@ -2,10 +2,10 @@
 {en}An open-source server that gives AI assistants US official statistics with citations, margins of error and a way to check the answer. A LIDE project.{es}Un servidor de código abierto que da a los asistentes de IA estadísticas oficiales de EE. UU. con citas, márgenes de error y una forma de verificar la respuesta. Un proyecto de LIDE.{/}
 <section class="hero">
   <div class="hero-text">
-    <h1>{en}Official US statistics your AI can back up{es}Estadísticas oficiales de EE. UU. que tu IA puede respaldar{/}</h1>
-    <p class="lede">{en}Ask a question in plain words. UnitedStats gets the figure from one of {{source_count}} official sources, with its citation, and gives your assistant a way to check its answer.{es}Haz una pregunta con tus palabras. UnitedStats busca la cifra en una de {{source_count}} fuentes oficiales, con su cita, y le da a tu asistente una forma de verificar su respuesta.{/}</p>
-    <p class="actions"><a class="button" href="install.html">{en}Install it{es}Instálalo{/}</a> <a href="#examples">{en}See real answers{es}Ver respuestas reales{/}</a></p>
-    <p class="byline">{en}Free and open source, in early development. Main developer: <a href="#about">Daniel Sánchez Pazmiño</a>. A project of <a href="#about">LIDE</a>.{es}Gratis y de código abierto, en desarrollo inicial. Desarrollador principal: <a href="#about">Daniel Sánchez Pazmiño</a>. Un proyecto de <a href="#about">LIDE</a>.{/}</p>
+    <h1>{en}Official US statistics your AI can back up{es}Estadísticas oficiales de EE. UU. para que tu IA responda con fuentes{/}</h1>
+    <p class="lede">{en}UnitedStats is a free add-on for AI assistants such as Claude and ChatGPT. Ask in plain words: it gets the figure from one of {{source_count}} official sources, with its citation, and gives your assistant a way to check its answer.{es}UnitedStats es un complemento gratuito para asistentes de IA como Claude y ChatGPT. Pregunta con tus palabras: busca la cifra en una de {{source_count}} fuentes oficiales, con su cita, y le da a tu asistente una forma de verificar su respuesta.{/}</p>
+    <p class="actions"><a class="button" href="install.html">{en}Add it to your assistant{es}Agrégalo a tu asistente{/}</a> <a href="#examples">{en}See real answers{es}Ver respuestas reales{/}</a></p>
+    <p class="byline">{en}Open source, in early development. An independent project of <a href="#about">LIDE</a>, a research center, not a government service. Main developer: <a href="#about">Daniel Sánchez Pazmiño</a>.{es}De código abierto, todavía en una etapa inicial. Un proyecto independiente de <a href="#about">LIDE</a>, un centro de investigación, no un servicio del gobierno. Desarrollador principal: <a href="#about">Daniel Sánchez Pazmiño</a>.{/}</p>
   </div>
   <figure class="stripes">
     <figcaption>{en}The 13 countries that sell the most goods to the US, 2025, in billions of dollars{es}Los 13 países que más bienes le venden a EE. UU., 2025, en miles de millones de dólares{/}</figcaption>
@@ -14,12 +14,20 @@
   </figure>
 </section>
 
+<section id="ask" class="tint">
+  <h2>{en}What you can ask{es}Qué puedes preguntar{/}</h2>
+  <p class="intro">{en}Copy a question and paste it into your assistant, once you have <a href="install.html">added UnitedStats</a>. It also covers trade, prices, jobs, population, taxes, banks, immigration, disasters and climate, among other <a href="#sources">subjects</a>.{es}Copia una pregunta y pégala en tu asistente, cuando ya hayas <a href="install.html">agregado UnitedStats</a>. También cubre comercio, precios, empleo, población, impuestos, bancos, inmigración, desastres y clima, entre otros <a href="#sources">temas</a>.{/}</p>
+  <ul class="ask-list">
+{{asks}}
+  </ul>
+</section>
+
 <section id="how">
   <h2>{en}One question, from start to finish{es}Una pregunta, de principio a fin{/}</h2>
   <p class="intro">{en}“How did consumer prices change in November 2026?” These are the server's real replies, from data saved in December 2026.{es}«¿Cómo cambiaron los precios al consumidor en noviembre de 2026?» Estas son las respuestas reales del servidor, en inglés, con datos guardados en diciembre de 2026.{/}</p>
   <ol class="trace">
     <li>
-      <div><h3>{en}It plans{es}Planifica{/}</h3><p>{en}<code>plan_query</code> names the data to fetch and the usual mistake.{es}<code>plan_query</code> indica qué datos buscar y cuál es el error común.{/}</p></div>
+      <div><h3>{en}It plans{es}Planifica{/}</h3><p>{en}<code>plan_query</code> names the data to fetch and the usual mistake. Here, the monthly change and the yearly change need different series.{es}<code>plan_query</code> indica qué datos buscar y cuál es el error común. Aquí, el cambio del mes y el del año usan series distintas.{/}</p></div>
       <blockquote lang="en">{{plan_warning}}</blockquote>
     </li>
     <li>
@@ -27,19 +35,19 @@
       <div class="values">{{cpi_rows}}</div>
     </li>
     <li>
-      <div><h3>{en}It checks the draft{es}Revisa el borrador{/}</h3><p>{en}Suppose the assistant uses the wrong series and writes that prices fell 0.4%, seasonally adjusted. <code>check_answer</code> reads the source again and objects.{es}Supón que el asistente usa la serie equivocada y escribe que los precios bajaron 0,4%, con ajuste estacional. <code>check_answer</code> vuelve a leer la fuente y lo corrige.{/}</p></div>
+      <div><h3>{en}It checks the draft{es}Revisa el borrador{/}</h3><p>{en}Suppose the assistant uses the wrong series and writes that prices fell 0.4%, seasonally adjusted. <code>check_answer</code> reads the source again and objects.{es}Supón que el asistente usa la serie equivocada y escribe que los precios bajaron 0,4%, con ajuste estacional. <code>check_answer</code> vuelve a leer la fuente y señala el error.{/}</p></div>
       <dl class="problems" lang="en">{{problems}}</dl>
     </li>
     <li>
-      <div><h3>{en}You get the right figure{es}Recibes la cifra correcta{/}</h3><p>{en}The other figure mixed in the usual seasonal swing.{es}La otra cifra incluía el cambio normal de la temporada.{/}</p></div>
+      <div><h3>{en}You get the right figure{es}Recibes la cifra correcta{/}</h3><p>{en}The other figure included the price changes that repeat every year in the same month. Seasonal adjustment removes them.{es}La otra cifra incluía los cambios de precios que se repiten cada año en el mismo mes. El ajuste estacional los quita.{/}</p></div>
       <p class="answer">{en}Consumer prices fell <strong>{{cpi_change}}%</strong> in November 2026, seasonally adjusted.{es}Los precios al consumidor bajaron <strong>{{cpi_change}}%</strong> en noviembre de 2026, con ajuste estacional.{/} <span class="cite">{en}Bureau of Labor Statistics, series CUSR0000SA0{es}Bureau of Labor Statistics, serie CUSR0000SA0{/}</span></p>
     </li>
   </ol>
 </section>
 
 <section id="examples" class="tint">
-  <h2>{en}Six questions it answers{es}Seis preguntas que responde{/}</h2>
-  <p class="intro">{en}Every figure below came from the server on {{captured}}. Open the call to see what it ran, or copy the script to get the same data yourself.{es}Todas estas cifras salieron del servidor el {{captured}}. Abre la consulta para ver qué ejecutó, o copia el código para obtener los mismos datos por tu cuenta.{/}</p>
+  <h2>{en}Six answers, with their charts{es}Seis respuestas, con sus gráficos{/}</h2>
+  <p class="intro">{en}Every figure below came from the server on {{captured}}. Open the call to see what it ran, or, where there is one, copy the script to get the same data yourself.{es}Todas estas cifras salieron del servidor el {{captured}}. Abre la consulta para ver qué ejecutó, o, cuando lo hay, copia el código para obtener los mismos datos por tu cuenta.{/}</p>
   <div class="tabs examples">
 {{examples}}
   </div>
@@ -50,7 +58,7 @@
     <div>
       <h2>{en}It also says when the data cannot tell{es}También dice cuándo los datos no alcanzan{/}</h2>
       <p class="intro">{en}Did the Ecuadorian-origin population of the US grow in 2025? The estimate rose by {{diff}}. But it comes from a survey, and the change is smaller than the survey can detect.{es}¿Creció en 2025 la población de origen ecuatoriano en EE. UU.? La estimación subió en {{diff}}. Pero viene de una encuesta, y el cambio es menor de lo que la encuesta puede detectar.{/}</p>
-      <p class="intro">{en}UnitedStats gives survey figures with their margin of error and runs the test, so the assistant does not report a growth that may not exist.{es}UnitedStats da las cifras de encuestas con su margen de error y hace la prueba, para que el asistente no reporte un crecimiento que quizás no existe.{/}</p>
+      <p class="intro">{en}For surveys like this one, UnitedStats gives the margin of error and can test the change, so the assistant does not report a growth that may not exist.{es}En encuestas como esta, UnitedStats da el margen de error y puede comprobar si el cambio es real, para que el asistente no anuncie un crecimiento que quizás no existe.{/}</p>
     </div>
     <figure class="ranges">
       {{range_rows}}
@@ -59,10 +67,12 @@
     </figure>
   </div>
   <div class="features">
-    <div><h3>{en}Work you can repeat{es}Trabajo que puedes repetir{/}</h3><p>{en}{{script_count}} tools also write a Python or R script that gets the same data from the agency, without UnitedStats. A script can also use a dated copy, so its figures never change.{es}{{script_count}} herramientas también escriben un código en Python o R que obtiene los mismos datos de la agencia, sin UnitedStats. El código también puede usar una copia fechada, para que las cifras nunca cambien.{/}</p></div>
+    <div><h3>{en}Work you can repeat{es}Trabajo que puedes repetir{/}</h3><p>{en}For {{script_count}} tools, it also writes a Python or R script that gets the same data from the agency, without UnitedStats. Ten of them also have a Stata version. For some, the script can use a dated copy, so its figures never change.{es}Para {{script_count}} herramientas, también escribe un código en Python o R que obtiene los mismos datos de la agencia, sin UnitedStats. Diez de ellas también tienen una versión en Stata. En algunas, el código puede usar una copia fechada, para que las cifras nunca cambien.{/}</p></div>
     <div><h3>{en}Figures as first published{es}Cifras como se publicaron{/}</h3><p>{en}Agencies revise their data. Since December 23, 2026, dated copies of the main revised files show what a figure was on a past date. For jobs and GDP growth, the record goes back to the 1960s.{es}Las agencias revisan sus datos. Desde el 23 de diciembre de 2026, copias fechadas de los principales archivos muestran cuál era una cifra en una fecha pasada. Para el empleo y el crecimiento del PIB, el registro empieza en los años 60.{/}</p></div>
-    <div><h3>{en}Official definitions{es}Definiciones oficiales{/}</h3><p>{en}It searches the agencies' glossaries and methods, so the assistant explains a term in the agency's words.{es}Busca en los glosarios y métodos de las agencias, para que el asistente explique un término con las palabras de la agencia.{/}</p></div>
-    <div><h3>{en}Excel files{es}Archivos de Excel{/}</h3><p>{en}Any table can become a workbook, with a sheet for its sources and warnings.{es}Cualquier tabla puede convertirse en un libro de Excel, con una hoja para sus fuentes y advertencias.{/}</p></div>
+    <div><h3>{en}Official definitions{es}Definiciones oficiales{/}</h3><p>{en}It searches definitions and methods of the Census Bureau, the Bureau of Economic Analysis, the Federal Reserve Board and the housing agency FHFA, so the assistant explains a term in their words.{es}Busca en las definiciones y métodos del Census Bureau, el Bureau of Economic Analysis, la Junta de la Reserva Federal y la agencia de vivienda FHFA, para que el asistente explique un término con sus palabras.{/}</p></div>
+    <div><h3>{en}Excel files{es}Archivos de Excel{/}</h3><p>{en}It can put the data in a workbook, with a sheet for sources and warnings. In a copy on your computer, <a href="install.html#excel">choose a folder</a> first.{es}Puede poner los datos en un libro de Excel, con una hoja para las fuentes y advertencias. En una copia en tu computadora, primero <a href="install.html#excel">elige una carpeta</a>.{/}</p></div>
+    <div><h3>{en}Charts{es}Gráficos{/}</h3><p>{en}Ask for a chart: it comes with its unit, source and margins of error.{es}Pide un gráfico: viene con su unidad, su fuente y sus márgenes de error.{/}</p></div>
+    <div><h3>{en}A state or county at a glance{es}Un estado o condado de un vistazo{/}</h3><p>{en}One question brings its key figures, each beside the figure for the nation.{es}Una sola pregunta trae sus cifras principales, cada una junto a la del país.{/}</p></div>
     <div><h3>{en}Inflation and population{es}Inflación y población{/}</h3><p>{en}It adjusts dollar figures for inflation and divides totals by the number of people, and shows the formula.{es}Ajusta los montos por inflación y divide los totales por el número de personas, y muestra la fórmula.{/}</p></div>
     <div><h3>{en}The next release{es}La próxima publicación{/}</h3><p>{en}It knows when the next jobs report, inflation figure or Fed decision comes out.{es}Sabe cuándo sale el próximo informe de empleo, dato de inflación o decisión de la Fed.{/}</p></div>
   </div>
@@ -77,13 +87,20 @@
 </section>
 
 <section class="start">
+  <h2>{en}Two ways to start{es}Dos formas de empezar{/}</h2>
   <div class="split">
     <div>
-      <h2>{en}Install it with one command{es}Instálalo con un comando{/}</h2>
-      <p class="intro">{en}For Claude Code, with <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://git-scm.com/downloads">Git</a> installed. It runs on your computer. There is no hosted version yet.{es}Para Claude Code, con <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> y <a href="https://git-scm.com/downloads">Git</a> instalados. Funciona en tu computadora. Todavía no hay una versión en línea.{/}</p>
-      <p class="more"><a href="install.html">{en}Steps for Claude Desktop, Cursor, VS Code and others{es}Pasos para Claude Desktop, Cursor, VS Code y otros{/}</a></p>
+      <h3>{en}With nothing to install{es}Sin instalar nada{/}</h3>
+      <p>{en}Give Claude the address of our public server. Everyone who uses it shares 25 queries a day for jobs, wages and prices, so those figures can run out.{es}Dale a Claude la dirección de nuestro servidor público. Todos los que lo usan comparten 25 consultas al día sobre empleo, salarios y precios, así que esas cifras pueden agotarse.{/}</p>
+      {{server_code}}
+      <p class="more"><a href="install.html#public">{en}Where to paste it, in Claude and ChatGPT{es}Dónde pegarla, en Claude y ChatGPT{/}</a></p>
     </div>
-    <div>{{install_code}}</div>
+    <div>
+      <h3>{en}On your computer{es}En tu computadora{/}</h3>
+      <p>{en}You need a terminal and two free programs, <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://git-scm.com/downloads">Git</a>. Then this command adds it to Claude Code, with a daily limit of your own.{es}Necesitas una terminal y dos programas gratuitos, <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> y <a href="https://git-scm.com/downloads">Git</a>. Con eso, este comando lo agrega a Claude Code, con un límite diario solo para ti.{/}</p>
+      {{install_code}}
+      <p class="more"><a href="install.html#computer">{en}Every step, also for VS Code, Codex and others{es}Todos los pasos, también para VS Code, Codex y otros{/}</a></p>
+    </div>
   </div>
 </section>
 
@@ -98,8 +115,8 @@
     </div>
     <div>
       <h3>LIDE</h3>
-      <p class="role">{en}Publisher{es}Responsable del proyecto{/}</p>
-      <p>{en}LIDE, the Ecuadorian Development Research Lab, is an independent, nonpartisan research center founded in 2020. It evaluates public policy and trains young researchers.{es}LIDE, el Laboratorio de Investigación para el Desarrollo del Ecuador, es un centro de investigación independiente y no partidista fundado en 2020. Evalúa políticas públicas y forma a jóvenes investigadores.{/}</p>
+      <p class="role">{en}Publisher{es}Institución que lo publica{/}</p>
+      <p>{en}LIDE, the Ecuadorian Development Research Lab, is an independent, nonpartisan research center founded in 2020. It evaluates public policy and trains young researchers.{es}LIDE, el Laboratorio de Investigación para el Desarrollo del Ecuador, es un centro de investigación independiente y apartidista fundado en 2020. Evalúa políticas públicas y forma a jóvenes investigadores.{/}</p>
       <p><a href="{en}https://laboratoriolide.org/en/{es}https://laboratoriolide.org/es/{/}">laboratoriolide.org</a></p>
     </div>
   </div>

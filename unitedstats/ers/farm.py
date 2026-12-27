@@ -14,6 +14,7 @@ from typing import NamedTuple
 
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
+from unitedstats.core.shared import large_file
 from unitedstats.ers import constants
 from unitedstats.ers.constants import (
     DEFAULT_YEARS,
@@ -237,13 +238,14 @@ async def get_series(
     newest = catalogue.last_estimate if set(codes) != {"US"} else None
     last = end_year or newest or catalogue.last_estimate + 2
     first = start_year or last - (0 if ranking else DEFAULT_YEARS - 1)
-    found = await asyncio.to_thread(
-        lambda: [
-            row
-            for row in rows(file.content, set(names), set(codes))
-            if first <= row.year <= last
-        ]
-    )
+    async with large_file():
+        found = await asyncio.to_thread(
+            lambda: [
+                row
+                for row in rows(file.content, set(names), set(codes))
+                if first <= row.year <= last
+            ]
+        )
     if not found:
         spans = "; ".join(
             f"{name}: national {_span(i.years) if i.years else 'none'}, "

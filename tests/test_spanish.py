@@ -9,6 +9,7 @@ from benchmark.questions import QUESTIONS
 from unitedstats.bls.search import named_occupations
 from unitedstats.census.constants import STATE_FIPS
 from unitedstats.census.questions import PARTNERS, counties
+from unitedstats.core import keys
 from unitedstats.planner import spanish
 from unitedstats.planner.spanish import to_english
 from unitedstats.planner.tools import plan_query
@@ -18,6 +19,7 @@ from unitedstats.planner.topics import NOT_COVERED, TOPICS
 FIRST_TOPIC = {
     "Health of adults": "¿Qué estado tiene más obesidad?",
     "Dates of the next releases": "¿Cuándo sale el próximo dato de inflación?",
+    "Key figures of a state": "Háblame de Texas",
     "Consumer prices": "¿Cuánto subieron los precios al consumidor?",
     "Retail sales": "¿Cuánto crecieron las ventas el mes pasado?",
     "Home building": "¿Cuántas viviendas iniciadas hubo en noviembre?",
@@ -59,6 +61,7 @@ FIRST_TOPIC = {
     "Bank failures": "¿Cuántos bancos quebraron en 2009?",
     "Banks: number": "¿Cuáles son los bancos más grandes?",
     "Bank deposits": "¿Quién tiene más depósitos bancarios en Texas?",
+    "Election campaigns": "¿Quién recaudó más dinero para el Senado en Ohio?",
     "Credit unions": "¿Cuántas cooperativas de crédito hay?",
     "Temperature": "¿Cuál fue el año más caluroso?",
     "Drought": "¿Dónde hay sequía?",
@@ -71,15 +74,27 @@ FIRST_TOPIC = {
     "Gasoline": "¿A cuánto está el precio de la gasolina?",
     "Home loans": "¿Cuántas solicitudes de hipoteca se rechazaron en Florida?",
     "Air quality": "¿Cómo está la calidad del aire en Ohio?",
+    "Colleges": "¿Cuánto cuesta la matrícula en la Universidad de Harvard?",
     "School test scores": "¿Subieron los puntajes de los exámenes?",
     "Medicare enrollment": "¿Cuántos beneficiarios de Medicare hay en Texas?",
     "Medicaid and CHIP": "¿Cuántos niños están inscritos en Medicaid?",
     "Crime, from a survey": "¿Cuántos robos de autos hubo en 2025?",
+    "Crimes known to police": "¿Cuántos crímenes hubo en Chicago?",
     "Amounts per person": "¿Cuánta deuda pública hay por habitante?",
     "Real values": "¿Los sueldos reales son más altos que en 2019?",
     "Sums and shares": "¿Cuánta gente pobre suman Texas y Ohio?",
     "Revisions": "¿Cómo se publicó originalmente la cifra?",
+    "GDP and economic growth": "¿Cuánto creció el PIB?",
+    "Consumer spending and PCE": "¿Cuánto subió el PCE?",
+    "Personal income": "¿Cuál es el ingreso personal en Iowa?",
+    "Price levels by state": "¿Cuál es el estado más caro para vivir?",
     "Definitions": "¿Cuál es la definición de alquiler bruto?",
+    "Gasoline and diesel prices by region": "¿Cuál es el precio de la gasolina en Florida?",
+    "Electricity prices": "¿Cuánto cuesta la electricidad en Texas?",
+    "How electricity is generated": "¿Cómo se genera la electricidad en Ohio?",
+    "Crude oil": "¿A cuánto está el barril de petróleo?",
+    "Natural gas": "¿Cuál es el precio del gas natural?",
+    "Carbon dioxide": "¿Cuántas emisiones de dióxido de carbono tiene Texas?",
     "Education, rent and age": "¿Cuántas personas tienen título universitario en Texas?",
 }
 GAPS = {
@@ -88,8 +103,8 @@ GAPS = {
     "Home sales": "¿Cuántas ventas de casas hubo el mes pasado?",
     "Unauthorized immigrant": "¿Cuántos inmigrantes indocumentados hay?",
     "Minimum wage": "¿Cuál es el salario mínimo?",
-    "GDP": "¿Cuánto creció el PIB?",
-    "Personal income": "¿Cuál es el ingreso personal en Iowa?",
+    "Stock market": "¿Cómo le fue a la bolsa de valores?",
+    "Money supply": "¿Cuál es el tipo de cambio del peso?",
     "Trade in services": "¿Cuánto suman las exportaciones de servicios?",
     "Tariff rates": "¿Qué arancel paga el acero?",
     "Mortgage rates": "¿Cuánto subió la tasa hipotecaria?",
@@ -98,13 +113,18 @@ GAPS = {
     "Harvests": "¿De qué tamaño fue la cosecha de maíz?",
     "Greenhouse gas": "¿Cuántos gases de efecto invernadero emite el país?",
     "Schools": "¿Cuál es la tasa de graduación?",
-    "Crime by state": "¿Cuántos crímenes hubo en Chicago?",
+    "College tuition": "¿Cuánto ha subido la matrícula universitaria desde 2010?",
+    # A topic that needs a key is missing without it.
+    "Crimes by month": "¿Qué porcentaje de los asesinatos se resuelve?",
+    "Hate crimes": "¿Cuántos presos hay en Texas?",
     "Health of children": "¿Cuántos niños tienen obesidad?",
 }
 
 
 @pytest.mark.parametrize("label, question", FIRST_TOPIC.items())
-def test_best_topic(label, question):
+def test_best_topic(label, question, monkeypatch):
+    # Some topics need the key of their agency.
+    monkeypatch.setattr(keys, "_held", dict.fromkeys(keys.KEYS, "made-up"))
     assert plan_query(question).topics[0].label.startswith(label)
 
 
@@ -116,7 +136,8 @@ def test_what_the_server_lacks(label, question):
 
 def test_every_topic_has_a_question_in_spanish():
     """A new topic needs its words in planner/spanish.py and a question above."""
-    asked = [(t.label, FIRST_TOPIC) for t in TOPICS]
+    # Without its key, a topic is one of the gaps.
+    asked = [(t.label, FIRST_TOPIC | (GAPS if t.key else {})) for t in TOPICS]
     asked += [(gap.label, GAPS) for gap in NOT_COVERED]
     assert [name for name, known in asked if not name.startswith(tuple(known))] == []
 

@@ -1,17 +1,13 @@
 """Offline tests on small files in the layout of NOAA's."""
 
 import asyncio
-import csv
 import math
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import noaa_files
 import pytest
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -25,11 +21,6 @@ from unitedstats.core.errors import (
 from unitedstats.noaa import archive, client, constants, places, tools
 from unitedstats.planner.tools import plan_query
 from unitedstats.reproduce.tools import reproduce_code
-
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture(autouse=True)
@@ -367,25 +358,8 @@ def server():
 @pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize("tool, arguments", CASES)
 def test_scripts_match_the_tool(tool, arguments, language, server, tmp_path):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
-    path = tmp_path / "script"
-    path.write_text(code.replace(constants.FILES, server) + SAVE[language])
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
+    rows = script_rows(code.replace(constants.FILES, server), language, tmp_path)
     wanted = flat(asyncio.run(getattr(tools, tool)(**arguments)))
     assert len(rows) == len(wanted)
     for row, expected in zip(rows, wanted, strict=True):

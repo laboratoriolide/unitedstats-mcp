@@ -256,7 +256,7 @@ def test_scripts_match_the_tools(tool, arguments, language, server, tmp_path):
     expected = asyncio.run(getattr(health_tools, tool)(**arguments)).rows
     code = reproduce_code(tool, arguments, language)
     assert "National Center for Health Statistics" not in code.scripts[0].code
-    rows = test_cdc.script_rows(code, server, tmp_path)
+    rows = test_cdc.rows_of(code, server, tmp_path)
     assert len(rows) == len(expected) > 0
     for row, wanted in zip(rows, expected, strict=True):
         # The county script has CDC's names of the county and the state.
@@ -375,3 +375,8 @@ def test_questions_that_are_not_about_the_health_of_adults(question):
 def test_the_health_of_children_is_missing():
     for question in ("What is the childhood obesity rate?", "How many teens vape?"):
         assert "children" in plan_query(question).not_covered[0].label
+
+
+def test_an_older_year_is_not_passed_off_as_the_newest():
+    assert said(state(states=["California"]), "published no 2025 figure for California")
+    assert not said(state(states=["Texas"]), "published no 2025")

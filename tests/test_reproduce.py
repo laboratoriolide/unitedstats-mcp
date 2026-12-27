@@ -1,15 +1,11 @@
 """The scripts are run for real, against a local server that answers like BLS."""
 
-import csv
 import json
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from script_runner import script_rows
 
 from unitedstats.bls import constants
 from unitedstats.core.errors import InvalidInput
@@ -20,10 +16,6 @@ from unitedstats.reproduce.tools import (
 )
 
 IDS = ["LNS14000000", "CUSR0000SA0"]
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture
@@ -67,28 +59,8 @@ def fake_bls():
 
 
 def run_script(result, language, url, folder):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        # CI sets REQUIRE_R, so a missing R cannot pass unnoticed there.
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = next(s.code for s in result.scripts if s.language == language)
-    path = folder / "script"
-    path.write_text(code.replace(constants.V1.url, url) + SAVE[language])
-    command = [sys.executable if language == "python" else rscript, str(path)]
-    env = {**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
-    done = subprocess.run(
-        command,
-        check=False,
-        cwd=folder,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(folder / "out.csv") as file:
-        return list(csv.DictReader(file))
+    return script_rows(code.replace(constants.V1.url, url), language, folder)
 
 
 @pytest.mark.parametrize("language", ["python", "r"])
@@ -133,6 +105,9 @@ def test_python_script_prints_where_windows_saves_output(
 
 
 REQUIRED = {
+    "bea_get_table": {"table": "T10101"},
+    "bea_get_state_data": {"table": "SARPP", "line": 1},
+    "eia_get_energy": {"measure": "electricity_price"},
     "bls_get_series": {"series_ids": ["CES0000000001", "XYZ123"]},
     "bls_get_latest": {"series_ids": ["LNU04000000"]},
     "census_get_trade": {"partners": ["Ecuador"]},
@@ -146,11 +121,16 @@ REQUIRED = {
     "nyfed_get_rates": {"rates": ["SOFR", "SOFRINDEX"]},
     "usaspending_rank_awards": {"by": "state"},
     "bjs_get_victimization_by_group": {"by": "age"},
+    "fbi_get_yearly_crime": {"crime": "homicide"},
+    "fbi_get_city_crime": {"city": "Chicago", "state": "IL"},
+    "fbi_get_reported_crime": {"crime": "homicide"},
     "fhfa_get_house_prices": {"places": ["TX"]},
     "fdic_get_bank_financials": {"certs": [628]},
     "fdic_get_local_deposits": {"state": "TX"},
     "bts_get_transport": {"series": ["traffic_deaths"]},
     "ncua_get_credit_union_totals": {"places": ["TX"]},
+    "fec_get_candidate_money": {"candidate": "S6OH00163"},
+    "fec_get_committee_money": {"name": "DNC"},
     "frb_get_series": {"series_names": ["IP.B50001.S"]},
     "dhs_get_immigration": {"measure": "naturalizations"},
     "dhs_get_refugees_and_asylum": {"kind": "asylum"},
@@ -161,6 +141,8 @@ REQUIRED = {
     "ers_get_farm_finances": {"series_ids": ["FIANTFI--P"]},
     "nces_get_test_scores": {"subject": "reading", "grade": 4},
     "nces_compare_states": {"subject": "reading", "grade": 4},
+    "scorecard_get_colleges": {"ids": [204796]},
+    "scorecard_compare_state": {"state": "Ohio", "measure": "graduation_rate"},
     "noaa_get_climate": {"places": ["TX"]},
     "epa_get_air_quality": {"places": ["Houston, TX"]},
     "calc_real_values": {

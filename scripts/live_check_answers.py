@@ -1,4 +1,6 @@
-"""Run check_answer against every agency but BLS, which live_check.py covers.
+"""Run check_answer against every agency but BLS and BEA.
+
+live_check.py covers BLS, and live_check_bea.py covers BEA, which needs a key.
 
 Figures read on the agencies' own pages must be confirmed, and usual mistakes must be
 caught. Then the newest figure of one series of each kind is read, cited as it is and
@@ -271,6 +273,7 @@ NEWEST = [
     ("bts", "gasoline_price"),
     ("hmda", "originated/Texas"),
     ("hmda", "denial_rate/race/Asian/United States"),
+    ("scorecard", "graduation_rate/204796"),
     ("nces", "scores/reading/4/average_score/Texas"),
     ("nces", "scores/mathematics/8/at_or_above_proficient/United States"),
     ("nces", "change/reading/4/average_score/2019/Texas"),
@@ -304,6 +307,12 @@ async def known() -> None:
 async def newest() -> None:
     for source, series_id in NEWEST:
         reading = await READERS[source]({series_id: Wanted(set(), False)})
+        if source == "scorecard" and "HTTP 403" in str(reading.unavailable):
+            # The site refuses some cloud machines and accepts others.
+            print(
+                f"::warning::{series_id} was not checked: the site refused this machine"
+            )
+            continue
         if series_id not in reading.series:
             problems.append(f"{series_id}: {reading.errors or reading.unavailable}")
             continue

@@ -8,7 +8,7 @@ UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research
 
 ## Status
 
-Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), and crime victimization from the Bureau of Justice Statistics (BJS). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
+Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, the reference rates of the New York Fed, industrial production (G.17), consumer credit (G.19) and market interest rates (H.15) from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), school test scores from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), crimes known to police from the FBI, the money of campaigns, parties and PACs from the Federal Election Commission (FEC), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
 
 ## Tools
 
@@ -16,7 +16,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 
 | Tool | What it does |
 |---|---|
-| `plan_query` | Names the calls that answer a question, the mistakes to avoid, and what this server cannot answer yet. Takes English or Spanish. When it recognizes nothing, it lists the tools whose descriptions come closest |
+| `plan_query` | Names the calls that answer a question, the mistakes to avoid, and what this server cannot answer yet. For some of that, such as mortgage rates, it points to [FRED's own connector](https://fred.stlouisfed.org/help/data/connecting-fred-to-ai-services/FRED-MCP-Connector), and copies nothing from FRED. Takes English or Spanish. When it recognizes nothing, it lists the tools whose descriptions come closest |
 | `search_tools` | Finds a tool from a plain description |
 | `call_tool` | Runs a tool |
 
@@ -50,6 +50,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `cms_get_medicare_enrollment` | Returns people enrolled in Medicare, in Original Medicare and in Medicare Advantage, for the nation, states and counties, by month or year |
 | `cms_get_medicaid_enrollment` | Returns people enrolled in Medicaid and CHIP, and the children among them, for the nation and each state, by month |
 | `calc_difference_test` | Says whether two survey estimates really differ, given their margins of error |
+| `calc_change` | Works out how much figures changed, in units, percent, percentage points and per year, and ranks up to 60 of them |
 | `calc_acs_total` | Adds up ACS estimates over places or lines, or divides them, with the margin of error of the result |
 | `calc_real_values` | Puts dollar figures of any agency in the prices of one period, and gives the change before and after inflation |
 | `calc_per_person` | Divides a total of any agency by the population of its year, for the nation, a state or a county |
@@ -73,6 +74,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `fdic_get_local_deposits` | Returns deposits, branches and market shares in a state or county |
 | `hmda_get_home_loans` | Returns mortgage applications, loans made and denial rates since 2018, for the nation, states, counties or metro areas, also by loan purpose or type, race, ethnicity or sex |
 | `ncua_get_credit_union_totals` | Returns the number of credit unions and their members, assets, deposits, loans and net income, for the nation or states |
+| `fec_get_candidate_money` | Returns what candidates for president, Senate or House raised, spent, have left and owe over two years, for one person or a race |
+| `fec_get_committee_money` | Returns the same for party committees, PACs and super PACs, by name or the largest |
 | `ncua_search_credit_unions` | Finds a credit union by name, or lists the largest of the country or a state, with its figures |
 | `frb_search_series` | Finds a Federal Reserve Board series on industrial production, capacity utilization, consumer credit, Treasury yields or other interest rates |
 | `frb_get_series` | Returns observations for those series, with a citation |
@@ -96,9 +99,15 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `bts_get_transport` | Returns national traffic deaths, airline passengers, flights on time, vehicle miles, transit trips, fuel prices or the Transportation Services Index, by month, quarter or year |
 | `nces_get_test_scores` | Returns scores or achievement levels in reading or mathematics over the years, for the nation or states, and whether the change is significant |
 | `nces_compare_states` | Compares the scores of all states in one year, and says which differ significantly from the nation or from one state |
+| `scorecard_search_colleges` | Finds a college by name, with its ID, city, type and campuses |
+| `scorecard_get_colleges` | Returns the costs, admission, graduation, debt and later earnings of 1 to 10 colleges side by side |
+| `scorecard_compare_state` | Puts the colleges of one state in the order of one measure |
 | `bjs_get_victimization` | Returns how common each kind of crime is, violent and property, with margins of error, or the share reported to police |
 | `bjs_get_violent_crime_trend` | Returns the rate of violent crime each year from 1993 to 2024 |
 | `bjs_get_victimization_by_group` | Returns rates of violent crime by sex, race, age, income, marital status or type of area of the victim |
+| `fbi_get_yearly_crime` | Returns a crime known to police by year since 1979, for the nation or a state, with its rate per 100,000 people |
+| `fbi_get_city_crime` | Returns the crimes that a city's police reported, by kind and year since 2022, with their rates |
+| `eia_get_energy` | Returns electricity prices, sales and generation, gasoline, diesel, oil and natural gas prices, oil production, stocks, gas storage or carbon dioxide emissions, for the nation, states or regions. |
 | `noaa_get_climate` | Returns temperature or precipitation for the US, states or counties, with the normal, the departure and the rank |
 | `noaa_rank_places` | Ranks states or counties by temperature or precipitation, and counts records |
 | `usdm_get_drought` | Returns how much of the US, a state or a county is in drought, by level, week by week or in the worst week of each year |
@@ -107,13 +116,30 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `epa_rank_air_quality` | Ranks counties or metro areas by air quality in one year, for the nation or a state |
 | `phillyfed_get_payroll_revisions` | Returns the jobs added in a month as BLS first published them, and as revised, since 1964 |
 | `phillyfed_get_gdp_revisions` | Returns real GDP growth of a quarter as BEA first estimated it, and as revised, since 1965 |
+| `bea_search_tables`, `bea_get_table`, `bea_get_state_data` | With a [BEA key](#gdp-and-income-with-a-bea-key) only: find and return GDP, personal income, consumer spending, PCE prices and price levels, for the nation or states |
 | `us_list_archive` | Lists the files kept with their past versions, and since when |
 | `us_get_vintage` | Returns a figure as it was published on a past date, or every version kept |
 | `us_get_release_calendar` | Lists when the next figures come out: BLS, BEA, Census indicators, and the main Federal Reserve releases and meetings |
+| `us_get_place_profile` | Returns the key figures of a state or a county in one call, [each beside the national figure](#profile-of-a-place) |
 | `us_search_docs` | Finds how an agency defines or measures something, in its own words, with a citation |
 | `us_read_doc` | Returns the full text of a section that `us_search_docs` found |
-| `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
+| `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key, or a [Stata do-file](#stata-do-files) for ten of the tools. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
 | `export_excel` | Puts the result of a data tool in an Excel workbook, with a sheet for its sources |
+| `make_chart` | Draws the result of a data tool as a [chart](#charts): lines over time, one panel for each place, or ranked bars |
+
+## Prompts
+
+Some clients, such as Claude Desktop, show the prompts of a server as ready-made actions. Pick one and fill in its fields. It writes a request that takes the assistant through the right tools, in order. This server has five:
+
+| Prompt | What you give | What you get |
+|---|---|---|
+| `check_text` | A text, up to 10,000 characters | Each US figure in it next to the official one: right, wrong, revised since, or not checked |
+| `profile_place` | A state or county, and a focus if you want one | Its population, income, poverty, unemployment, housing and health, next to the nation's |
+| `compare_places` | Two places, and a topic if you want one | Which differences are statistically significant |
+| `explain_release` | An indicator, such as inflation | Its newest figure, how it compares, what was revised, and the next date |
+| `prepare_data` | The data you need for a paper or story | The figures, a script, a workbook, and a dated copy where one is kept |
+
+Each also takes `language`: `en` (the default) or `es`, for an answer in Spanish. What you type is marked as material, and the assistant is told not to follow instructions inside it. That lowers the risk with a text you do not trust, but does not remove it.
 
 ## Run it
 
@@ -177,6 +203,9 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `UNITEDSTATS_PUBLIC_URL` | the address called | Start of the download links for Excel files. Set it behind a proxy, as in `https://stats.example.org` |
 | `UNITEDSTATS_EXPORT_DIR` | none | Local use only: the folder where `export_excel` saves its files. Without it the tool is off |
 | `BLS_API_KEY` | none | A free BLS key, for 500 queries a day in place of 25. Applies to local use too |
+| `CENSUS_API_KEY` | none | Local use only: your own free Census key. It turns on [`census_get_api_data`](#any-census-dataset-with-your-own-key) |
+| `BEA_API_KEY` | none | Your own free BEA key. It turns on the [`bea_` tools](#gdp-and-income-with-a-bea-key). A web server may hold it too, and then all its callers share it |
+| `DATA_GOV_API_KEY` | none | Local use only: your own free key of api.data.gov. It turns on [`fbi_get_reported_crime` and `fbi_search_agencies`](#crimes-reported-to-police-with-your-own-key) |
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
 
@@ -269,7 +298,7 @@ Two CDC projects give the percent of adults with a health condition or habit, al
 
 ## Census files
 
-The Census tools read public files and need no key.
+The Census tools read public files and need no key, except [one that is off without yours](#any-census-dataset-with-your-own-key).
 
 | Source | Reach |
 |---|---|
@@ -299,11 +328,29 @@ The official poverty rate, the Supplemental Poverty Measure and the ACS poverty 
 - `pay_per_job` is the payroll of the year divided by the jobs of mid-March, computed by this server. A ranking by it leaves out counties with fewer than 10,000 jobs, or 1,000 in one industry, unless `min_jobs` says otherwise, and the result says how many were left out.
 - Census changes each figure slightly to protect employers. The result carries its flag for how much: under 2 percent, 2 to 5, or more.
 
-`census_search_datasets` and `census_search_variables` read the lists of the [Census data API](https://api.census.gov/data.html), which are open. The figures behind them need a key, so those two tools return definitions only.
+`census_search_datasets` and `census_search_variables` read the lists of the [Census data API](https://api.census.gov/data.html), which are open. The figures behind them need a key, so those two tools return definitions only. [With your own key](#any-census-dataset-with-your-own-key), a third tool reads the figures.
 
 Census publishes each new year of state population in December or January, and of counties in March. The server finds the newest files by itself.
 
 Each September, when Census publishes the new reports, update the `REPORT_`, `POVERTY_` and `INSURANCE_` lines in `unitedstats/census/constants.py`.
+
+### Any Census dataset, with your own key
+
+Since 2026 Census asks for a key in every request for figures to its data API. The key is free and belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
+
+1. Ask for a key at <https://api.census.gov/data/key_signup.html>, and open the link in the email that brings it.
+2. Set it as `CENSUS_API_KEY` in the settings of your AI program, and restart the server.
+
+`census_get_api_data` then reads any dataset that `census_search_datasets` finds, such as the economic census, or census tracts in the ACS. Four things to know:
+
+- It gives the figures as the API does, with fewer checks and warnings than the other `census_get_` tools. Use those when they have the figure.
+- It adds the margin of error of each ACS estimate. A code that Census writes in place of a figure becomes an empty value with its meaning.
+- Datasets with one record per person or household are refused, because an estimate from them needs survey weights.
+- `reproduce_code` and `check_answer` do not cover it. The address in the citation repeats the request once you add your key.
+
+The key is never in a result, an error or a log. A web server refuses to start with one. `scripts/live_check_census_key.py` checks the tool with your key.
+
+This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
 
 ### Census economic indicators
 
@@ -406,6 +453,22 @@ The `ncua_` tools read the [quarterly Call Report files](https://ncua.gov/analys
 - Each quarter is a file of about 8 MB, so a call reads at most 20. Results are cached for a day.
 - Corporate credit unions, branches, failures, delinquency and capital ratios are not covered. `reproduce_code` writes the totals, not the search.
 
+## Election campaign money
+
+The `fec_` tools read three [bulk files](https://www.fec.gov/data/browse-data/?tab=bulk-data) of the Federal Election Commission (FEC), which need no key: totals of candidates since 1979, totals of PACs and party committees since 1995, and the links between committees and candidates since 1999. FEC writes them again every night, and each result names the day of its file.
+
+- Only totals. None of these files has donors, treasurers or addresses, and the tools never download the ones that do. Filers that are not committees are dropped when reading, because some are one person. [Federal law](https://www.fec.gov/updates/sale-or-use-contributor-information/) forbids using contributors' names and addresses to ask for money or for business.
+- Each figure covers two years, such as 2023-2024. A campaign for president lasts up to four and one for the Senate six. Figures run up to the last report, whose day comes with each one, and change when a report is amended.
+- When a campaign committee becomes a PAC, the FEC moves its money of those two years to the PACs, and the candidate's row loses it. `linked_pacs` has the PACs that the FEC links to the candidates, and `pac_before` says whether each was already a PAC in the two years before. The files do not say when a committee changed.
+- Transfers between committees can count the same money twice, as the FEC [explains](https://www.fec.gov/campaign-finance-data/all-candidates-file-description/).
+- What super PACs spend for or against a candidate is not in that candidate's figures.
+- The FEC publishes what is filed without correcting it. `adds_up` is false where the cash at the start, plus the money raised, minus the money spent, is over 5 percent away from the cash left.
+- A race has the people whose election is in those two years. For president it is the next election.
+- The FEC's [robots.txt](https://www.fec.gov/robots.txt) asks for ten seconds between requests, so the first call can take 40 seconds. Results are cached for 12 hours.
+- Not covered: donors, single contributions, outside spending by candidate, totals of a whole party or election, and state and local elections.
+
+The FEC forbids [commercial use](https://github.com/fecgov/FEC/blob/master/ACCEPTABLE-USE-POLICY.md) of this information, which for it includes training AI models. It does not endorse this product.
+
 ## Home loans (HMDA)
 
 `hmda_get_home_loans` reads the [HMDA Data Browser API](https://ffiec.cfpb.gov/documentation/api/data-browser/) of the Federal Financial Institutions Examination Council and the Consumer Financial Protection Bureau (CFPB). Lenders file these reports under the Home Mortgage Disclosure Act. The API needs no key. The data are in the [public domain](https://www.consumerfinance.gov/privacy/website-privacy-policy/), and the CFPB asks to be cited. Results are cached for six hours.
@@ -435,6 +498,34 @@ The `ncua_` tools read the [quarterly Call Report files](https://ncua.gov/analys
 - The archive below does not keep H.15, because market rates are not revised.
 - The Board's information is in the [public domain](https://www.federalreserve.gov/disclaimer.htm) and it asks to be cited as the source.
 
+## Energy
+
+`eia_get_energy` reads the open files of the Energy Information Administration (EIA). They need no key, and EIA lets programs [read them](https://www.eia.gov/robots.txt).
+
+| Measure | Reach | Units | File |
+|---|---|---|---|
+| Electricity prices and sales, by kind of customer | Nation and states, by month or year from 1990 | Cents per kilowatthour, million kilowatthours | [State electricity data](https://www.eia.gov/electricity/data/state/) |
+| Net generation of electricity, by fuel | Nation and states, by year from 1990 or by month from 2001 | Thousand megawatthours | The same page |
+| Regular gasoline | Nation, regions, nine states and ten cities, by week, month or year | Dollars per gallon | [Petroleum tables](https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm) |
+| Diesel | Nation, regions and California, by week, month or year | Dollars per gallon | The same |
+| Crude oil: WTI and Brent | Spot prices by day, week, month or year | Dollars per barrel | [Spot prices](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm) |
+| Crude oil production | Nation, producing states and the Gulf, by month or year | Thousand barrels per day | [Production](https://www.eia.gov/dnav/pet/pet_crd_crpdn_adc_mbblpd_m.htm) |
+| Crude oil stocks | Nation, by week | Thousand barrels | [Weekly stocks](https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm) |
+| Natural gas prices, by kind of customer | Nation and states, by month or year | Dollars per thousand cubic feet | [Prices by state](https://www.eia.gov/dnav/ng/ng_pri_sum_a_epg0_prs_dmcf_m.htm) |
+| Natural gas at the Henry Hub | Spot prices by day, week, month or year | Dollars per million Btu | [Henry Hub](https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm) |
+| Natural gas in storage | 48 states and five regions, by week | Billion cubic feet | [Weekly storage](https://www.eia.gov/dnav/ng/ng_stor_wkly_s1_w.htm) |
+| Carbon dioxide from energy, total, by fuel or sector, and per person | Nation and states, by year from 1960 | Million metric tons, metric tons | [State emissions](https://www.eia.gov/environment/emissions/state/) |
+
+- The price of electricity is the revenue of utilities divided by their sales. It is not the rate of a plan. EIA writes 0 where a group had no customers, and the tool shows it as missing.
+- Until 2002 EIA had a kind of electricity customer called Other, and none for transportation. The tool leaves Other out and says so for those years.
+- Net generation is what a place makes, not what it uses. The total leaves out small-scale solar, such as panels on roofs.
+- Monthly electricity figures of the newest year are preliminary, and `preliminary_from` says from which month. The months of 2011 to 2022 do not add up to EIA's figure for the year in some states, so ask for annual figures for a year.
+- Each result gives the day of EIA's file in `edition`. Files are kept for an hour. Generation by month comes from a file of 20 MB, with at most ten years in one call.
+- `bts_get_transport` has the national monthly price of gasoline and diesel too. For how much energy prices rose for consumers, use the Consumer Price Index.
+- Not covered: Census divisions, quarters, small-scale solar, forecasts, coal, imports and exports, hourly electricity, single power plants, and greenhouse gases other than carbon dioxide. A person can find most of them in [EIA's data browser](https://www.eia.gov/opendata/browser).
+
+EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse.php), and it asks to be named with the date.
+
 ## Checking an answer
 
 `check_answer` takes the user's question and each figure of a draft answer, with its period and its series. It reads the figures from the agency again and returns the wrong ones with a fix. A figure it cannot read comes back as not checked, never as confirmed. So does one that the question wants as first published, because the check reads only current figures, unless its `source` is `phillyfed`. For each confirmed figure it names the series and says what it could not compare.
@@ -452,16 +543,20 @@ The `ncua_` tools read the [quarterly Call Report files](https://ncua.gov/analys
 | `cdc` | `deaths/Texas`, `births/Texas`, `death-rate/Suicide`, `birth-rate/Teen Birth Rates/15-19 years`, `infant-mortality/Infant mortality`, `state-death-rate/Suicide/Texas`, `final-deaths/Cancer/Texas`, `life-expectancy/Texas/Female`, `health/obesity/Texas`, `county-health/obesity/Harris County, Texas` (`health-age-adjusted` and `county-health-age-adjusted` for those rates) |
 | `fema` | `total_assistance/Texas` and `declarations/Texas/Hurricane`, by the year of the declaration; `disaster/4827/public_assistance` |
 | `fdic` | `industry/net_income/United States`, `bank/628/assets`, `commercial/branches/Texas`, `failures/count/United States`, `deposits/Miami-Dade, Florida` |
+| `fec` | `S6OH00163/raised` for a candidate and `C00010603/spent` for a committee, by FEC's number and two years: `2023-2024` |
 | `ncua` | `credit_unions/United States`, `assets/Texas`, `members/5536` for the credit union with that charter number |
 | `irs` | `income/wages/amount/Texas`, `migration/net_people/Texas`, `migration/net_people/Texas/California` |
 | `phillyfed` | `payrolls/2026-11`, payroll jobs as the report published in that month gave them; `gdp-growth/2026-11`, GDP growth as it stood in the middle of that month |
 | `fna` | `snap/persons/Texas`, `snap/benefits/United States`, `snap-costs/total_costs` |
 | `bts` | `traffic_deaths`, `gasoline_price` and the other series of the tool; `air_passengers-adjusted` if seasonally adjusted |
+| `eia` | `electricity_price/residential/Texas`, `electricity_generation/coal/United States`, `gasoline_price/Florida`: a measure, its category if it has them, and a place |
 | `usdm` | `area_percent/D1/Texas` for D1 or worse, `area_percent/D1-only/Texas` for D1 alone, `people/D1/US`, by the date of the map |
 | `hmda` | `originated/Texas`, `denial_rate/United States`, `denial_rate/race/Asian/Texas` |
 | `epa` | `aqi/days_over_100/Houston, TX`, `aqi/median_aqi/Harris County, Texas` |
 | `nces` | `scores/reading/4/average_score/Texas`; `change/reading/4/average_score/2019/Texas`, the change from 2019 to the year in `period` |
 | `bjs` | `redesigned/rate/Robbery` for the report for 2025, `victimization/rate/Robbery` for those up to 2024, `violent-crime/all`, `victimization-by/age/Total violent crime/18-24` |
+| `scorecard` | `graduation_rate/204796`, a measure and the college's ID |
+| `fbi` | `yearly/homicide/US`, `yearly_rate/burglary/Texas`, `city/robbery/Chicago, Illinois` or `city_rate/...`, by year. With your own key: `offenses/homicide/US`, `rate/burglary/Texas`, `clearances/robbery/RI0040900`, `share_solved/homicide/US`, by month |
 | `usaspending` | `total/all`, `contracts/agency/NASA`, `total/country/Ecuador`, `grants/recipient-state/Texas` |
 
 It also checks the change in a figure from the period before or from a year earlier. It does not check rankings, or shares and sums that no tool gives.
@@ -470,10 +565,11 @@ For the result of a `calc_` tool, `calculation` takes the place of `source` and 
 
 ## Calculations
 
-The `calc_` tools read their inputs from the agencies again, so no number is copied by hand. Each result has the formula and a citation for every input. `calc_difference_test` is the exception: it takes the numbers you give it.
+The `calc_` tools read their inputs from the agencies again, so no number is copied by hand. Each result has the formula and a citation for every input. `calc_difference_test` and `calc_change` are the exceptions: they take the numbers you give them, so the citations are those of the figures.
 
 | Tool | Formula | Limits |
 |---|---|---|
+| `calc_change` | Last - first; 100 × (last - first) / first; and 100 × ((last / first)^(1 / years) - 1) for average annual growth | Up to 60 figures in one unit, for the same two periods. A percent or a share changes in percentage points. No percent change from zero or a negative number |
 | `calc_acs_total` | The Census Bureau's, from [chapter 8 of its ACS handbook](https://www.census.gov/content/dam/Census/library/publications/2018/acs/acs_general_handbook_2018_ch08.pdf). Of several estimates of zero, only the largest margin counts | Refuses medians and averages, places of different levels, and a line together with its own parts |
 | `calc_real_values` | Figure × index of the chosen period / index of its own period, with the CPI-U or the chained C-CPI-U | Dollar figures, house price indexes and employment cost indexes only |
 | `calc_per_person` | Total / population on July 1 of the same year | From 2020. Refuses averages, rates and indexes |
@@ -482,6 +578,7 @@ The `calc_` tools read their inputs from the agencies again, so no number is cop
 - A monthly figure adjusted for season uses the adjusted CPI-U, as BLS does in [Real Earnings](https://www.bls.gov/news.release/realer.tn.htm). The others use the one not adjusted.
 - BLS has no index for October 2025. Averages leave it out, [as BLS's own do](https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm), and a figure for that month alone cannot be adjusted.
 - Series are written as in the table of `check_answer` above.
+- `calc_change` warns when the periods are at different times of the year and the figures are not seasonally adjusted, when dollars include inflation, and when a change is within its margin of error, with the test of `calc_difference_test`. Between months or quarters less than a year apart, its growth per year is an annual rate, and it says so. `check_answer` does not run it again: pass it the two figures.
 - `reproduce_code` writes scripts that read every input again and repeat the calculation. For `calc_real_values` and `calc_per_person` it covers BLS, Census (`acs1`, `acs5`, `trade`, `population`), Treasury (`debt`, `budget`, `interest`), FHFA and USAspending. The scripts need the periods of the result, not `latest`, and an amount per person also needs its `population_vintage`, passed as `vintage`.
 
 ## Immigration data
@@ -617,7 +714,32 @@ The `nces_` tools read the [NAEP Data Service](https://www.nationsreportcard.gov
 - Until 1996 the tests gave no accommodations to students with disabilities or learning English. From 1996 to 2000 some years have both versions. Rows say which one they are.
 - NCES prints whole numbers, rounded from more decimals than it shows. `published_as` has that number.
 - A place that did not take part, a figure below NCES's reporting standards and one that rounds to zero are each marked as such, never given as zero.
-- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment and graduation rates are not covered either.
+- Not covered: other subjects, student groups such as sex, race or income, school districts, percentiles, the long-term trend tests, and states in grade 12. School enrollment and high school graduation rates are not covered either.
+
+## Colleges
+
+The `scorecard_` tools read the [open file](https://collegescorecard.ed.gov/data/) of the College Scorecard, which the U.S. Department of Education publishes for each of some 6,300 colleges. It needs no key. The tools find the newest edition on that page once a day, and each result says its date.
+
+| Measure | Whom it covers |
+|---|---|
+| Undergraduates, and the shares with Pell grants and federal loans | All undergraduates |
+| Admission rate | Applicants. Colleges with open admission report none |
+| Tuition and fees, in state and out of state | The published price, before aid |
+| Cost of attendance and average net price | Full-time students in college for the first time who get federal aid. At public colleges the net price is only for those who pay in-state tuition |
+| Graduation rate | Full-time students in college for the first time, within 150 percent of the normal time |
+| Award rate within 8 years | All entering undergraduates, with part-time and transfer students |
+| Median debt of graduates | Those who borrowed federal loans. Private and Parent PLUS loans are left out |
+| Earnings 4 years after completing, and 10 years after entry | Those who got federal aid, work and are not studying |
+
+- The newest figure of each measure is from a different year. Each one carries its year and its group of students, read from the department's [data dictionary](https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx) at the time of the question.
+- The department withholds figures that rest on few students. Results tell a withheld figure from one that the college did not report. Neither is a zero.
+- Campuses of one university are separate colleges with their own costs and graduation rate, but debt and earnings are one figure for all of them. Results say so.
+- When several colleges fit a name, `scorecard_search_colleges` lists them and says to ask you which one.
+- The order of `scorecard_compare_state` is not a ranking of quality, and there is none for the whole country. It compares the colleges that mostly give the same kind of degree, leaves out graduation, debt and earnings figures of fewer than 30 students, and names the colleges without a figure.
+- The department says that the current earnings 4 years after completing [include some graduate students by mistake](https://collegescorecard.ed.gov/files/GraduateStudentsEarningsErrata.pdf). Results for colleges with graduate degrees repeat it.
+- Not covered: past years, fields of study, net price by income, loan repayment, the sex, race and age of students, SAT and ACT scores, national totals, and high schools. For tuition over the years, `plan_query` points to the [table](https://nces.ed.gov/programs/digest/d24/tables/dt24_330.10.asp) of the National Center for Education Statistics.
+
+The department lists the data on [data.gov](https://catalog.data.gov/dataset/college-scorecard) under the Creative Commons Attribution licence, so results name the source. UnitedStats is not affiliated with or endorsed by the Department of Education.
 
 ## Medicare, Medicaid and CHIP enrollment
 
@@ -651,11 +773,56 @@ The `bjs_` tools read the tables of the [Bureau of Justice Statistics](https://b
 
 - The rates, the standard errors and the tests of each change are the ones BJS publishes. UnitedStats only multiplies the standard error by 1.96, as BJS does, for a margin of error at the 95 percent level. BJS tests each year against the last one of the report, and publishes no test between other years or between groups.
 - The survey was redesigned, and the new questionnaire finds more crime: 28.7 violent victimizations per 1,000 persons in 2024, against 23.3 with the earlier one. BJS says the two are not comparable, so results never join them.
-- The survey leaves out homicide, children under 12 and crimes against businesses, and counts crimes that nobody reported to police. FBI figures count crimes known to police.
+- The survey leaves out homicide, children under 12 and crimes against businesses, and counts crimes that nobody reported to police. The [FBI's figures](#crimes-known-to-police) count crimes known to police.
 - BJS gives no figure for 2006.
 - BJS also has an API with the answers of each household. It is not used: its `robots.txt` closes it to programs that fetch for the users of AI assistants.
 - A new report is added by hand, because its tables can change. The live check fails when the final report for 2025, due in 2027, comes out.
-- Not covered: crime by state or city, FBI counts, hate crimes, identity theft, police and prisons. Homicides are in the CDC data.
+- Not covered: hate crimes, identity theft, police and prisons.
+
+### Crimes known to police
+
+`fbi_get_yearly_crime` and `fbi_get_city_crime` read files that the FBI puts on its [downloads page](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads). They need no key. Results are cached for six hours, and say which year's file they come from.
+
+| File | Years | Used for |
+|---|---|---|
+| Estimated crimes, 1979 to 2025 | 1979 to 2025 | Every state, and the nation up to 2005 |
+| Reported Crimes in the Nation, Table 1 | 2006 to 2025 | The nation, with the corrections the FBI has made since |
+| Offenses known to law enforcement, Table 8 | 2022 to 2025, a file for each | Cities |
+
+- The crimes are homicide, rape, robbery, aggravated assault, burglary, larceny and motor vehicle theft, and all violent and all property crime. UnitedStats computes the rates per 100,000 people from the FBI's count and population. All 180 that the FBI also publishes in Table 1 are equal.
+- They count crimes that police learned of, homicide included. The `bjs_` survey also counts crimes that nobody reported, but only for the nation and without homicide. The CDC counts homicides from death certificates. The three do not match, and answers should name the one they use.
+- The FBI corrects the file of the nation and that of the states at different times. In 2019 the states add up to 3.4 percent more violent crime than the nation.
+- Its older reports and press releases can have other figures. It said in 2025 that violent crime fell 4.5 percent in 2024; its table now has a fall of 3.4 percent.
+- The FBI says that its estimate for the nation in 2021 is not comparable with other years, because too few agencies reported while they changed systems.
+- The definition of rape was widened in 2013. Rape and violent crime use the old one up to 2012 and the new one since.
+- The FBI's notes on a state, such as limited data for Florida in 2025, come with its figures. Three things in the file are put right: a row of North Dakota with the letters of North Carolina, notes on New Hampshire that stand beside Nebraska, and a note on Florida and North Dakota that stands only beside one of them.
+- A city's figures are what its own police reported, with nothing estimated. A city whose police did not send a full year is not in the table, and that is not zero crime.
+- The FBI [advises against](https://ucr.fbi.gov/ucr-statistics-their-proper-use) ranking places by these figures, so no tool ranks them.
+- Not covered: arrests, hate crimes, details of victims and offenders, police employees, and cities before 2022.
+
+The FBI's information [may be distributed or copied](https://www.fbi.gov/privacy-policy). UnitedStats is not approved, endorsed or authorized by the FBI.
+
+### Crimes reported to police, with your own key
+
+This part is for what the files above lack: months, single police agencies and the share of crimes solved. The FBI's [Crime Data API](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/docApi) gives the crimes that police agencies report to it, to anyone with a free key from api.data.gov. The key belongs to one person, so the public server has none. If you run UnitedStats on your own computer:
+
+1. Ask for a key at <https://api.data.gov/signup/>. It allows 1,000 requests an hour, shared by every agency that uses the service.
+2. Set it as `DATA_GOV_API_KEY` in the settings of your AI program, and restart the server.
+
+`fbi_get_reported_crime` then returns, for each month since January 2021 and for the nation, a state or one police agency:
+
+- the offenses reported and the rate per 100,000 people, for violent crime, homicide, rape, robbery, aggravated assault, property crime, burglary, larceny, motor vehicle theft and arson;
+- the clearances, which are offenses solved by an arrest or by exceptional means, and the share they are of the offenses;
+- the population served by the agencies that reported, and the share it is of the place.
+
+`fbi_search_agencies` finds the code of a police department or sheriff. What the [files above](#crimes-known-to-police) say of the figures also holds here. What to know besides:
+
+- Agencies report late or not at all. Those that reported covered 74 to 80 percent of the nation in 2021, when they had to change to a new system, and 93 to 97 percent since. Months under 80 percent are marked, and the newest ones are left out unless you ask for them.
+- There are no yearly totals: the files above have them. Added up, the months of the nation have 1.6 percent fewer violent crimes than the FBI's own figure for 2025, and 24 percent fewer for 2021. Those of Florida have 19 percent fewer than its estimate for 2025. In the city of Providence they have 548 for 2024, and the FBI's table 536.
+- Some agencies send the whole year as one report, and the FBI counts it all in December. Florida has 29,959 violent crimes in December 2022, and about 2,800 in each other month, while the coverage reads 85 percent all year. UnitedStats marks such years, by comparing December with the other months. Before 2021 this happened in the nation as a whole, so those months are refused.
+- `scripts/live_check_fbi.py` checks these tools too if you set your key. That part has not run in full yet: the national homicide figures, and the kinds of crime other than violent crime, were never read from the real API while this was written.
+
+The key is never in a result, an error, a script or a log, and a web server refuses to start with one.
 
 ## NOAA climate
 
@@ -699,6 +866,26 @@ The `epa_` tools read the [yearly files of the air quality index](https://aqs.ep
 
 UnitedStats is not affiliated with or endorsed by EPA.
 
+## Profile of a place
+
+`us_get_place_profile` answers "tell me about Cook County" in one call. It takes one state or county and reads the same files as the agencies' own tools:
+
+| Figure | State | County |
+|---|---|---|
+| Population, growth, and migration within the country and from abroad | Population Estimates | Population Estimates |
+| Household income, rent, home values, homeowners, bachelor's degrees, foreign-born people | ACS | ACS |
+| Poverty | ACS | SAIPE |
+| Adults with obesity and who smoke | CDC survey (BRFSS) | CDC model (PLACES) |
+| Area in drought | Drought Monitor | Drought Monitor |
+| House prices over a year | FHFA | None published in this index |
+| Days with good air | None published | EPA |
+
+- Each figure has the national one of the same period beside it, its own citation, and what to pass to `check_answer` and `reproduce_code`. CDC's survey of the states has no national rate, so its median of the states takes that place and says so.
+- `comparison` says above or below only if the margins of error allow it: a test at the 90 percent level for the ACS, and intervals that do not overlap for SAIPE and PLACES. Figures without a margin are compared only where they are counts from records or areas on a map.
+- The ACS figures are from the newest year. A county too small for it, under 65,000 people, gets the five-year average, and so does the nation beside it.
+- A source that fails, or takes more than 60 seconds, is listed in `missing` with the reason, and the rest is returned.
+- Unemployment is not in it, because of the [daily limit of BLS](#bls-limits). The answer gives the series to ask `bls_get_series` for.
+
 ## Past versions of figures
 
 Agencies replace old figures when they revise them. The `Archive` workflow downloads the files listed in `unitedstats/archive/files.py` twice a day and keeps a dated copy of each one that changed. The copies are attached to one GitHub release per year (`archive-2026`), and the index is `index.json` on the `archive` branch. The server reads both with no account.
@@ -730,11 +917,46 @@ To keep copies in your own folder, run `uv run python -m unitedstats.archive.col
 
 `phillyfed_get_gdp_revisions` reads the [file for real GDP](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/routput) of the same data set, under the same terms. It gives growth from the quarter before, at an annual rate, in BEA's first (advance), second and third estimates and in the newest version.
 
-- It has past estimates only. It is not a source of current GDP: BEA may have published since the file was updated, and `plan_query` still lists current GDP as not covered.
+- It has past estimates only. It is not a source of current GDP: BEA may have published since the file was updated, and without a [BEA key](#gdp-and-income-with-a-bea-key) `plan_query` lists current GDP as not covered.
 - Each version is what stood in the middle of a month, before BEA's release at the end of it. The advance estimate for the third quarter is the version of mid-November.
 - After a government shutdown BEA publishes late, so a quarter has no first, second and third estimate. The result says so and gives the month of each version.
 - Levels are in the prices of the base year of their time. Compare growth between versions, not levels.
 - Until November 1991 the figures are for gross national product (GNP), BEA's headline measure then.
+
+## GDP and income, with a BEA key
+
+The Bureau of Economic Analysis asks for a key in every request to its [data API](https://apps.bea.gov/API/). It is free:
+
+1. Ask for it at <https://apps.bea.gov/API/signup/>, and open the link in the email that brings it. It does not work before that.
+2. Set it as `BEA_API_KEY` in the settings of your AI program, and restart the server.
+
+Three tools then appear:
+
+- `bea_search_tables` finds a table by its subject, with no request to BEA, and lists the numbered lines of one.
+- `bea_get_table` returns lines of the 310 national tables: GDP, personal income and saving, consumer spending, PCE prices, investment, profits, government, foreign transactions. By year, quarter or month.
+- `bea_get_state_data` returns one line of a table for the states, the District of Columbia, BEA's eight regions and the nation: GDP, personal income, consumer spending, price levels and income adjusted for prices.
+
+`reproduce_code` writes scripts that read your key from `BEA_API_KEY`, and `check_answer` reads the figures again.
+
+- **Units.** BEA gives the scale of each figure apart, as a power of ten. The results join both, as in "Millions of dollars".
+- **Annual rates.** Most quarterly and monthly amounts, and the growth of real GDP, are at annual rates. The results warn about it.
+- **Computed.** `percent_change` in `bea_get_state_data` is computed by this server, not published by BEA.
+- **Missing.** Codes such as (NA) or (D) become an empty value with their meaning, never zero.
+- **Limits.** BEA grants each key 100 requests, 100 MB and 30 errors a minute, and blocks it above that. The server stays under them for all its callers together, sends one request at a time, keeps each answer until the next release, and says how long to wait. Several copies of the server with one key do not know of each other.
+- **Not covered.** Counties and metro areas, Puerto Rico and the other territories, industry accounts, trade in services, and earlier estimates. For those of GDP growth, see [GDP growth since 1965](#gdp-growth-since-1965).
+
+BEA's terms allow this use and ask for its notice, which every result carries: "This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or certified by BEA."
+
+**Not verified without a key.** This was written from BEA's [API guide](https://apps.bea.gov/api/_pdf/bea_web_service_api_user_guide.pdf) and the pages of its [Python program](https://us-bea.github.io/beaapi/). No answer of the real API has been read, so these are still to be proved:
+
+- the names of the fields, the text of the units, the format of months and the encoding of the answers;
+- the codes of the errors, and whether they come with HTTP 200;
+- how long BEA blocks a key: its guide says about a minute, and its program an hour;
+- that the API serves `SARPI` and `SAIRPD`, which BEA's releases name and its guide does not, and each of the other listed tables;
+- the line numbers that `plan_query` asks for;
+- every figure.
+
+`scripts/live_check_bea.py` checks them with a key, and the "Live BEA check" workflow runs it once the repository has the secret `BEA_API_KEY`.
 
 ## Release calendar
 
@@ -759,18 +981,56 @@ Each November, copy the next year there from the [BLS](https://www.bls.gov/sched
 
 To build the library yourself, run `uv run python -m unitedstats.docs.collect library.json.gz` and set `UNITEDSTATS_DOCS_FILE` to that file.
 
+## Charts
+
+`make_chart` takes a data tool and its arguments, fetches the figures and returns a [Vega-Lite](https://vega.github.io/vega-lite/) chart with the data inside, so no one retypes a number. Any program that draws Vega-Lite can show it. Without one, paste `spec` in the [Vega editor](https://vega.github.io/editor/).
+
+- The title has the measure and the period, the axis has the unit, and the source and the agency's notice are under the chart.
+- Bars start at zero. The axis of a line may not, and then the chart says so.
+- The line stops where a figure is missing. A place with no figure stays in the ranking as "no figure".
+- Margins of error are drawn when the answer has them. A margin made from a standard error is 1.96 times that error, and the chart says so.
+- Hollow points and pale bars are preliminary figures, forecasts or periods that are not over. The line does not join a period that is not over to the ones before it.
+- Up to three lines share a chart, in colors that people with color blindness can tell apart. From four to twelve, each gets a panel with the same scale. Bars hold up to 60 places.
+- It refuses series with different units, a single figure, and answers over 1,000 points or 80 KB, and says what to ask for instead.
+- It does not draw maps, or the tools whose answers are a table with several units, a test or a list.
+
+To add a tool, describe its answer in `unitedstats/chart/shapes.py`. `tests/test_chart.py` fails until each data tool is there or in `NOT_DRAWN` with a reason.
+
+## Stata do-files
+
+`reproduce_code` with `language` set to `stata` writes a do-file for these tools. It uses only commands that come with Stata, with no package and no Python, and needs Stata 18 or newer.
+
+- `census_get_trade`
+- `fhfa_get_house_prices`, `fhfa_rank_house_prices`
+- `irs_get_state_income`
+- `nyfed_get_rates`
+- `treasury_get_debt`, `treasury_get_budget`, `treasury_get_budget_breakdown`, `treasury_get_interest_rates`, `treasury_get_interest_expense`
+
+For any other tool it says that there is no Stata version and offers Python or R. Some of them cannot have one:
+
+- `www2.census.gov`, which has the population estimates, the American Community Survey, SAIPE and County Business Patterns, refuses Stata's own downloads. We do not hide what is asking.
+- BLS answers in JSON and the Federal Reserve in XML, which plain Stata does not read.
+- The zip files of the Census indicators hold a file that Stata would write outside your folder.
+- The dated copies that `as_of` reads are packed with gzip, which Stata cannot open.
+
+The rest are not written yet.
+
+`all`, the default, gives Python and R. Ask for `stata` by name. The tests check the text of the do-files but do not run Stata. After changing one, run it and compare its figures with the tool's.
+
 ## Adding an agency
 
 Each agency is a folder like `unitedstats/bls/`: `client.py` fetches and checks, `schemas.py` defines the results, `tools.py` holds the tools and `scripts.py` writes the code for `reproduce_code`. Then:
 
 1. Add the tools to `unitedstats/server.py`, with the everyday words for them in each docstring. `search_tools` matches on those words.
-2. Add the script builders to `BUILDERS` in `unitedstats/reproduce/tools.py`.
+2. Add the script builders to `BUILDERS` in `unitedstats/reproduce/tools.py`. If plain Stata can read the files, and the agency answers it, add a do-file with `unitedstats/reproduce/stata.py` and name the tool in `WITH_STATA`.
 3. Write a reader that returns its series in the shape `Reading` in `unitedstats/answer_check/schemas.py`, as `unitedstats/frb/checks.py` does, and add it to `READERS` in `unitedstats/answer_check/tools.py`. Say how its series are written in `SERIES_IDS`, and add one of each kind to `scripts/live_check_answers.py`. Until then `check_answer` lists the agency's figures as not checked.
 4. Add its topics to `unitedstats/planner/topics.py`, any everyday words for them to `wording.py`, and remove them from `NOT_COVERED` there. Add their Spanish words to `unitedstats/planner/spanish.py` and a question to `tests/test_spanish.py`, which fails until each topic has one.
 5. If it publishes files that get revised, describe them in an `archive.py` like `unitedstats/bls/archive.py` and add them to `unitedstats/archive/files.py`. Let its script builders take `pins`, as `unitedstats/fhfa/scripts.py` does, and add a case to `scripts/live_check_copies.py`; `tests/test_pins.py` fails until each file has one.
 6. Add its glossary and methods to `unitedstats/docs/documents.py`, with a question in `scripts/live_check_docs.py`.
 7. In `benchmark/questions.py`, replace `waiting_for` with `compute` in the checks the agency can now answer.
 8. Describe it in English and Spanish in `site/content.toml`, for the website. Its tools and its `NOTICE` appear there by themselves.
+9. Say how its answers are drawn in `unitedstats/chart/shapes.py`.
+10. Give each new topic a block in `site/coverage.toml`: its name in Spanish, a question to ask, its places and its years. The website is not built without it. If a gap is new, or a topic needs a person's own key, add its Spanish name to `[gaps]` in `site/content.toml`; if one is gone, remove it there.
 
 Every result with figures carries a `Provenance` block and a citation. Searches, which only name series, places or datasets, need not. The weekly workflow runs every `scripts/live_check*.py`, so a new one needs no other setup. Errors are raised, never returned.
 
@@ -792,7 +1052,7 @@ uv run python -m benchmark --live FILE    # asks the four BLS questions now, sav
 | REVISED | The live figure differs by no more than a revision could explain, after a date on which the agency announced one |
 | PENDING | The server has no data for it yet |
 
-`benchmark/wide.py` adds questions 11 to 66, over every agency the server reads, worded as a person would ask them. Each one is judged on two things: the plan (does `plan_query` name the right tool, give the warning, or say it has no data?) and the figures. If the plan's own calls do not return a figure, the run asks the right tool directly, so a bad plan is not mistaken for a wrong figure.
+`benchmark/wide.py` adds questions 11 to 66, over the agencies added first, worded as a person would ask them. Each one is judged on two things: the plan (does `plan_query` name the right tool, give the warning, or say it has no data?) and the figures. If the plan's own calls do not return a figure, the run asks the right tool directly, so a bad plan is not mistaken for a wrong figure.
 
 ```bash
 uv run python -m benchmark --wide plan    # only the plans, no network
@@ -803,11 +1063,45 @@ The `Live benchmark` workflow runs the second one and shows the table on its run
 
 `benchmark/fresh.py` holds more questions that judge only the plan. There were 120 of them, written before any of them was run, because a question used to correct `plan_query` no longer says how it does with a new one. The first 60 scored 42 and were then corrected against. The other 60, never seen before those corrections, scored 37 after them and 33 on the code before them. So `plan_query` was changed to go to the nearest topic, and to say that it is a guess, when it recognizes no phrase. Another 60 new questions scored 43 with that and 35 on the code before it, so about three in ten new wordings were still missed. Some of those misses were then corrected as well. Once seen, the questions only guard against going back, so the file keeps one for each tool and language. To measure it again, write new questions.
 
+### Examination
+
+`benchmark/exam` holds 133 newer questions, 92 in English and 41 in Spanish, over every agency the server read at the time. Energy, colleges, crimes known to police and campaign money came later and have none. Their answers were read in the agencies' own files and pages and saved in Git before any question was asked of the server. An answer counts only if a second page or a recomputation agrees, so 15 are shown and not counted: the four BLS questions, because bls.gov refuses programs and a person has to check them, and 11 others.
+
+The examination has three scores, and they are never added:
+
+| Score | What it asks | Command |
+|---|---|---|
+| Plan | Does `plan_query` name the right tools, or say that the server has no data? | `uv run python -m benchmark.exam plan` |
+| Data | Do the right tools return the figure, unit, period and warning? | `uv run python -m benchmark.exam data` |
+| Reply | Is what an assistant writes right? | `uv run python -m benchmark.exam reply FILE` |
+
+Results of December 26, 2026, on the questions that count:
+
+| Score | Open part | Held-out part |
+|---|---|---|
+| Plan | 65 of 79, 82% (72 to 89%) | 34 of 39, 87% (73 to 94%) |
+| Data | 59 of 65, 91% (81 to 96%) | 32 of 34, 94% (81 to 98%) |
+| Reply | no assistant has been examined yet | no assistant has been examined yet |
+
+The range is a 95% interval. The commands also give each class and source, but most have fewer than ten questions, so a small difference there proves nothing. Two of the wrong answers in the open part of the data score are not faults of the server's figures: FEMA's count of its records was wrong that day, which the server now allows for, and the Federal Highway Administration has revised a figure since the answer was read. The 6 questions that need BLS or USDA are counted apart and asked only with `--ask BLS USDA`. The 13 questions with no answer on the server have no data to check. One of them, `bjs-5`, has data since the FBI's cities were added, and counts as a wrong plan.
+
+A third of the questions, drawn at random, is in `held_out.toml`. The commands show only their total. Do not correct the server against them: a question used for that no longer says how the server does with a new one.
+
+To examine an assistant:
+
+1. `uv run python -m benchmark.exam sheet with.json` writes the questions without answers. Make a second copy, `without.json`.
+2. Ask each question in a new conversation, with the server connected, and paste the reply in `with.json`. Do the same with the same model and no server for `without.json`, and set `with_server` to `false` there. Give both the same other tools. Keep this repository and web search out of reach, because the answers are here.
+3. `uv run python -m benchmark.exam reply with.json --without without.json` grades both. It counts the questions right only with the server and right only without it.
+
+No AI model does the grading. The rules look for the figure within its rounding, its unit and direction, and the conclusion, and count apart whether the reply gives the period, the source and the margin of error. They can be fooled by a reply that lists many figures, so read some replies too.
+
 CI runs the saved version of the first ten, and the plans of the rest, in `tests/test_benchmark.py`. The saved replies are from December 2026 and stay fixed, so the answers do not move when an agency revises them.
 
 ## Website
 
-`site/pages/` holds the text in English and Spanish, and `site/layout.html` what every page shares. The logo is `unitedstats/logo.svg`, which the server also sends to its clients. The tools, counts and benchmark results come from the code, so they follow it.
+`site/pages/` holds the text in English and Spanish, and `site/layout.html` what every page shares. The logo is `unitedstats/logo.svg`, which the server also sends to its clients. The tools, counts and benchmark results come from the code, so they follow it. `site/coverage.toml` says for which places and years each topic of the planner has figures, and `scripts/site_coverage.py` compares it with the code: the build stops, and lists what to change, if a topic is missing or a year is not the one in the code.
+
+A link can open the tools page already filtered: `tools.html?q=rent`, `?subject=health` or `?place=county`, or several together.
 
 ```bash
 uv run python -m scripts.build_site      # writes build/site, no network
@@ -815,7 +1109,19 @@ uv run python -m scripts.build_site      # writes build/site, no network
 
 The charts use answers saved in `site/examples/`, from the calls in `site/examples.toml`. The `Website examples` workflow runs those calls against the agencies again. If a new answer contradicts a sentence on the page, the build stops and says which one.
 
+The build also writes `sitemap.xml`, `404.html` and [`llms.txt`](https://laboratoriolide.github.io/unitedstats-mcp/llms.txt), a summary of the tools and sources for AI assistants, with `scripts/site_files.py`. `tests/test_site.py` stops a broken link or anchor, a page without a description or without its other language, a chart without its figures in text, and colors that are hard to read.
+
 The `Website` workflow publishes it on GitHub Pages after CI passes on `main`.
+
+### Barometer page
+
+`site/pages/barometer.html` shows how the US economy is doing. Its figures and sentences are computed by `scripts/barometer.py` from the answers in `site/barometer/`, and nothing is typed by hand. This asks the agencies again, with one BLS query:
+
+```bash
+uv run python -m scripts.capture_barometer          # all of it, or name some parts, such as: retail trade
+```
+
+A part is saved whole or not at all. If its agency fails, the page keeps the last good answer and shows its date. The `Website` workflow does this on weekdays after the 8:30 Eastern releases. It keeps the answers in the cache of GitHub Actions and never commits them.
 
 ## Independence
 

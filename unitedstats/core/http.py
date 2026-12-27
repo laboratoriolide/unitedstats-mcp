@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import math
 import time
 from collections import defaultdict
@@ -16,10 +17,16 @@ import httpx
 from unitedstats.core.errors import (
     NotFound,
     NotPublic,
+    Refused,
     UpstreamError,
     UpstreamUnavailable,
 )
 from unitedstats.core.shared import once, spent_limit
+
+# They log the whole address of each request, or the headers of its answer, and some
+# hold a key.
+for name in ("httpx", "httpcore"):
+    logging.getLogger(name).setLevel(logging.WARNING)
 
 USER_AGENT = "unitedstats-mcp (+https://github.com/laboratoriolide/unitedstats-mcp)"
 ATTEMPTS = 3
@@ -103,7 +110,8 @@ async def _send(
     host.check(name)
     try:
         response = await _attempt(method, url, timeout, past_end, **kwargs)
-    except httpx.TransportError as exc:
+    # Also an answer that cannot be unpacked, and a site that redirects for ever.
+    except httpx.RequestError as exc:
         host.failed()
         # A timeout has no text of its own.
         why = str(exc) or type(exc).__name__
@@ -121,8 +129,12 @@ async def _send(
         raise UpstreamUnavailable(f"{url} answered HTTP {response.status_code}.")
     if response.status_code == 404:
         raise NotFound(f"{url} does not exist (HTTP 404).")
+    if response.status_code == 204:
+        raise NotFound(f"{url} has no figures for this request (HTTP 204).")
     if response.status_code == 401:
         raise NotPublic(f"{url} is not open to the public (HTTP 401).")
+    if response.status_code == 403:
+        raise Refused(f"{url} answered HTTP 403.")
     if response.status_code != 200:
         raise UpstreamError(f"{url} answered HTTP {response.status_code}.")
     return response
@@ -256,9 +268,20 @@ def _download(response: httpx.Response, url: str, page: bool = False) -> Downloa
     )
 
 
-async def get_page(url: str) -> Download:
-    """Get a web page that holds data. The caller checks that the data is there."""
-    response = await _request("GET", url)
+async def get_page(
+    url: str,
+    params: dict[str, str] | None = None,
+    headers: dict[str, str] | None = None,
+) -> Download:
+    """Get a web page that holds data. The caller checks that the data is there.
+
+    `params` and `headers` can hold a key: errors name `url` only.
+    """
+    sent: dict[str, Any] = {"params": params} if params else {}
+    if headers:
+        # A redirect would hand the headers, and a key in them, to another site.
+        sent |= {"headers": headers, "follow_redirects": False}
+    response = await _request("GET", url, **sent)
     return Download(response.content, datetime.now(UTC))
 
 

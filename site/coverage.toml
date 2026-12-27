@@ -1,0 +1,807 @@
+# What the tools page says that the code does not hold: the Spanish names, a question to
+# ask, and the places and years of each topic of unitedstats/planner/topics.py.
+# scripts/site_coverage.py reads it. The build stops if a topic has no block here, if a
+# block has no topic, or if a year or a place is not what the code says.
+#
+# Each block is named after the topic's label. Its places are nation, region, state,
+# metro, county, city, country and bank, and each has its years:
+#   "LIFE"          the first year of that Source in topics.py. With `ends = true`, its
+#                   last year too, for figures that do not reach today.
+#   1984            a year that the text of one of the topic's tools gives.
+#   [1892, 2024]    two of those years: the first and the last.
+#   "series"        it depends on the series, and the code does not say.
+#   "newest"        one year only, the newest.
+# `words` adds what a visitor may type and neither the topic nor the questions say.
+# A block with `tools` is not a topic of the planner: it is about those tools.
+
+[subjects]
+prices = { en = "Prices", es = "Precios" }
+jobs = { en = "Jobs and pay", es = "Empleo y salarios" }
+income = { en = "Income and poverty", es = "Ingresos y pobreza" }
+people = { en = "Population", es = "Población" }
+immigration = { en = "Immigration", es = "Inmigración" }
+health = { en = "Health", es = "Salud" }
+housing = { en = "Housing", es = "Vivienda" }
+food = { en = "Food and farms", es = "Alimentos y agricultura" }
+government = { en = "Government money", es = "Dinero del gobierno" }
+banks = { en = "Interest rates and banks", es = "Tasas de interés y bancos" }
+trade = { en = "Trade, industry and stores", es = "Comercio e industria" }
+safety = { en = "Schools and crime", es = "Escuelas y delitos" }
+transport = { en = "Transport", es = "Transporte" }
+energy = { en = "Energy", es = "Energía" }
+nature = { en = "Weather, air and disasters", es = "Clima, aire y desastres" }
+work = { en = "Working with the figures", es = "Trabajar con las cifras" }
+
+# Prices
+
+["Consumer prices and inflation"]
+subject = "prices"
+es = "Precios al consumidor e inflación"
+words = "inflation inflation inflation inflation price price"
+ask_en = "How much did consumer prices rise in the last year?"
+ask_es = "¿Cuánto subieron los precios al consumidor en el último año?"
+nation = "bls_get_series"
+also = ["bls_search_series"]
+
+["Rents over time"]
+subject = "prices"
+es = "Alquileres a lo largo del tiempo"
+words = "arriendo renta"
+ask_en = "How much did rents rise?"
+ask_es = "¿Cuánto subió el alquiler?"
+nation = "series"
+also = ["bls_search_series"]
+
+["Producer prices"]
+subject = "prices"
+es = "Precios al productor"
+ask_en = "Are producer prices rising?"
+ask_es = "¿Cómo van los precios al productor?"
+nation = "series"
+also = ["bls_search_series"]
+
+# Jobs and pay
+
+["Unemployment and participation"]
+subject = "jobs"
+es = "Desempleo y participación laboral"
+ask_en = "What is the unemployment rate in Texas?"
+ask_es = "¿Cuál es la tasa de desempleo en Texas?"
+nation = "series"
+state = "series"
+county = "series"
+also = ["bls_search_series"]
+
+["Payroll jobs"]
+subject = "jobs"
+es = "Empleo en nómina"
+ask_en = "How many jobs did the US add in September?"
+ask_es = "¿Cuántos empleos se crearon en septiembre?"
+nation = "series"
+county = "series"
+also = ["bls_search_series", "census_get_county_business"]
+
+["Wages and hours"]
+subject = "jobs"
+es = "Salarios y horas"
+words = "wage wage wage salary salary"
+ask_en = "How much does a registered nurse earn in California?"
+ask_es = "¿Cuánto gana una enfermera registrada en California?"
+nation = "HOURLY_EARNINGS"
+state = "newest"
+county = "series"
+note_en = "About 830 occupations, for the country or a state."
+note_es = "Unas 830 ocupaciones, para el país o un estado."
+also = ["bls_search_series"]
+
+["Job openings and quits"]
+subject = "jobs"
+es = "Vacantes y renuncias"
+ask_en = "How many job openings are there?"
+ask_es = "¿Cuántas vacantes hay?"
+nation = "series"
+state = "series"
+also = ["bls_search_series"]
+
+["Productivity"]
+subject = "jobs"
+es = "Productividad"
+ask_en = "How fast is labor productivity growing?"
+ask_es = "¿Cuánto creció la productividad laboral?"
+nation = "series"
+also = ["bls_search_series"]
+
+# Income and poverty
+
+["Household income"]
+subject = "income"
+es = "Ingreso de los hogares"
+ask_en = "What was median household income in 2025?"
+ask_es = "¿Cuál fue el ingreso mediano de los hogares en 2025?"
+nation = "INCOME_REPORT"
+state = "SMALL_AREAS"
+county = "SMALL_AREAS"
+metro = "ACS"
+city = "ACS"
+also = ["census_get_small_areas", "census_get_acs"]
+
+["Poverty"]
+subject = "income"
+es = "Pobreza"
+words = "poor poor poor pobre pobre pobre"
+ask_en = "What is the poverty rate?"
+ask_es = "¿Cuál es la tasa de pobreza?"
+nation = "POVERTY_REPORT"
+state = "SMALL_AREAS"
+county = "SMALL_AREAS"
+metro = "ACS"
+city = "ACS"
+also = ["census_get_small_areas", "census_get_acs"]
+
+["Income and tax on tax returns, by state"]
+subject = "income"
+es = "Ingresos e impuestos declarados, por estado"
+words = "taxes impuesto"
+ask_en = "Which state has the highest adjusted gross income?"
+ask_es = "¿Cuántos millonarios viven en Nueva York?"
+nation = "TAX_RETURNS"
+state = "TAX_RETURNS"
+
+# Population
+
+["Population and origin"]
+subject = "people"
+es = "Población y origen"
+ask_en = "What is the population of Texas?"
+ask_es = "¿Cuál es la población de Texas?"
+nation = "POPULATION"
+region = "POPULATION"
+state = "POPULATION"
+county = "POPULATION"
+metro = "ACS"
+city = "ACS"
+also = ["census_get_acs"]
+
+["Moves between states, from tax returns"]
+subject = "people"
+es = "Mudanzas entre estados, según las declaraciones de impuestos"
+ask_en = "Who is leaving California?"
+ask_es = "¿Quiénes se van de California?"
+state = "MOVES"
+
+["Education, rent and age"]
+subject = "people"
+es = "Educación, alquiler y edad"
+words = "universidad estudios bachelor age"
+ask_en = "How many people in Texas have a college degree?"
+ask_es = "¿Cuántas personas tienen título universitario en Texas?"
+nation = "ACS"
+state = "ACS"
+metro = "ACS"
+county = "ACS"
+city = "ACS"
+also = ["census_get_acs"]
+
+# Immigration
+
+["Green cards and naturalizations"]
+subject = "immigration"
+es = "Residencias permanentes y naturalizaciones"
+ask_en = "How many Ecuadorians got a green card?"
+ask_es = "¿Cuántos ecuatorianos recibieron la tarjeta verde?"
+nation = "IMMIGRATION"
+country = "IMMIGRATION"
+ends = true
+
+["Border encounters"]
+subject = "immigration"
+es = "Encuentros en la frontera"
+ask_en = "How many border encounters were there in 2026?"
+ask_es = "¿Cuántos encuentros hubo en la frontera sur en 2026?"
+nation = "ENCOUNTERS"
+country = "ENCOUNTERS"
+
+["Refugees and asylum"]
+subject = "immigration"
+es = "Refugiados y asilo"
+ask_en = "How many people were granted asylum in 2024?"
+ask_es = "¿Cuántas personas recibieron asilo en 2024?"
+nation = "REFUGEES"
+country = [2015, 2024]
+ends = true
+note_en = "The national total of asylum starts in 1990."
+note_es = "El total nacional de asilo empieza en 1990."
+
+["Deportations: removals and returns"]
+subject = "immigration"
+es = "Deportaciones: expulsiones y retornos"
+ask_en = "How many people were deported?"
+ask_es = "¿Cuántos ecuatorianos fueron deportados en 2023?"
+nation = [1892, 2024]
+country = [2014, 2024]
+
+# Health
+
+["Life expectancy"]
+subject = "health"
+es = "Esperanza de vida"
+ask_en = "What is life expectancy in the United States?"
+ask_es = "¿Cuál es la esperanza de vida?"
+nation = "LIFE"
+state = "STATE_LIFE"
+ends = true
+also = ["cdc_get_state_life_expectancy"]
+
+["Health of adults: obesity, smoking and chronic conditions"]
+subject = "health"
+es = "Salud de los adultos: obesidad, tabaquismo y enfermedades crónicas"
+ask_en = "Which state has the highest obesity rate?"
+ask_es = "¿Qué estado tiene más obesidad?"
+nation = "newest"
+state = "STATE_HEALTH"
+county = "newest"
+also = ["cdc_get_county_health"]
+
+["Deaths and causes of death"]
+subject = "health"
+es = "Muertes y sus causas"
+ask_en = "How many people died of an overdose in 2025?"
+ask_es = "¿Cuántas personas murieron por sobredosis en 2025?"
+nation = "DEATH_RATES"
+state = "DEATHS"
+also = ["cdc_get_deaths", "cdc_get_state_death_rates", "cdc_get_leading_causes"]
+note_en = "The ten leading causes, by state: 1999 to 2017."
+note_es = "Las diez causas principales, por estado: de 1999 a 2017."
+
+["Births and fertility"]
+subject = "health"
+es = "Nacimientos y fecundidad"
+ask_en = "What is the US fertility rate?"
+ask_es = "¿Cuál es la tasa de fecundidad?"
+nation = "BIRTH_RATES"
+state = "BIRTH_COUNTS"
+ends = true
+also = ["cdc_get_birth_death_counts"]
+
+["Infant and maternal mortality"]
+subject = "health"
+es = "Mortalidad infantil y materna"
+ask_en = "What is infant mortality now?"
+ask_es = "¿Cuál es la mortalidad infantil?"
+nation = "INFANT_RATES"
+
+["Health insurance"]
+subject = "health"
+es = "Seguro de salud"
+ask_en = "How many people have no health insurance?"
+ask_es = "¿Cuánta gente no tiene seguro de salud?"
+nation = "INSURANCE_REPORT"
+state = "ACS"
+metro = "ACS"
+county = "ACS"
+city = "ACS"
+also = ["census_get_acs"]
+
+["Medicare enrollment"]
+subject = "health"
+es = "Inscripción en Medicare"
+ask_en = "How many people are on Medicare in Texas?"
+ask_es = "¿Cuántos beneficiarios de Medicare hay en Texas?"
+nation = "MEDICARE"
+state = "MEDICARE"
+county = "MEDICARE"
+
+["Medicaid and CHIP enrollment"]
+subject = "health"
+es = "Inscripción en Medicaid y CHIP"
+ask_en = "How many children are enrolled in Medicaid?"
+ask_es = "¿Cuántos niños están inscritos en Medicaid?"
+nation = "MEDICAID"
+state = "MEDICAID"
+
+# Housing
+
+["House prices"]
+subject = "housing"
+es = "Precios de la vivienda"
+ask_en = "How much did home prices rise in Texas?"
+ask_es = "¿Cuánto subieron los precios de la vivienda en Texas?"
+nation = "HOUSE_PRICES"
+region = "HOUSE_PRICES"
+state = "HOUSE_PRICES"
+metro = "HOUSE_PRICES"
+note_en = "How much prices changed, not what a house costs."
+note_es = "Cuánto cambiaron los precios, no cuánto cuesta una casa."
+also = ["fhfa_search_places", "fhfa_rank_house_prices"]
+
+["Home loans: applications, loans made and denials"]
+subject = "housing"
+es = "Hipotecas: solicitudes, préstamos y rechazos"
+ask_en = "How many mortgage applications were denied in Florida?"
+ask_es = "¿Cuántas solicitudes de hipoteca se rechazaron en Florida?"
+nation = "HOME_LOANS"
+state = "HOME_LOANS"
+metro = "HOME_LOANS"
+county = "HOME_LOANS"
+
+["Homeownership and vacant homes"]
+subject = "housing"
+es = "Vivienda propia y viviendas vacías"
+ask_en = "What share of families own their home?"
+ask_es = "¿Qué porcentaje de familias tiene casa propia?"
+nation = "series"
+region = "series"
+state = "ACS"
+metro = "ACS"
+county = "ACS"
+city = "ACS"
+also = ["census_search_indicators", "census_get_acs"]
+
+["Home building: permits, starts and completions"]
+subject = "housing"
+es = "Construcción de viviendas: permisos, inicios y terminadas"
+ask_en = "How many housing starts were there in November?"
+ask_es = "¿Cuántas viviendas iniciadas hubo en noviembre?"
+nation = "series"
+region = "series"
+also = ["census_search_indicators"]
+
+["Construction spending"]
+subject = "housing"
+es = "Gasto en construcción"
+ask_en = "How much is spent on construction?"
+ask_es = "¿De cuánto es el gasto en construcción?"
+nation = "series"
+
+# Food and farms
+
+["Food prices"]
+subject = "food"
+es = "Precios de los alimentos"
+ask_en = "Will groceries cost more next year?"
+ask_es = "¿Cuánto subieron los precios de los alimentos?"
+nation = "FOOD_PRICES"
+note_en = "Also the government's forecast for this year and next."
+note_es = "También el pronóstico del gobierno para este año y el próximo."
+also = ["ers_get_food_price_forecasts"]
+
+["Food insecurity and hunger"]
+subject = "food"
+es = "Inseguridad alimentaria y hambre"
+ask_en = "How many households go hungry?"
+ask_es = "¿Cuántos hogares sufren inseguridad alimentaria?"
+nation = "FOOD_SECURITY"
+state = "FOOD_SECURITY"
+ends = true
+
+["SNAP (food stamps): people, benefits and cost"]
+subject = "food"
+es = "SNAP (cupones de alimentos): personas, beneficios y costo"
+ask_en = "How many people get food stamps?"
+ask_es = "¿Cuánta gente recibe cupones de alimentos?"
+nation = "SNAP_COSTS"
+state = "SNAP"
+also = ["fna_get_snap_costs"]
+
+["Farm income, sales, costs and subsidies"]
+subject = "food"
+es = "Ingresos, ventas, costos y subsidios agrícolas"
+ask_en = "What is farm income in Iowa?"
+ask_es = "¿Cuál fue el ingreso agrícola en Iowa?"
+nation = "FARM_FINANCES"
+state = "series"
+
+# Government money
+
+["National debt"]
+subject = "government"
+es = "Deuda pública"
+ask_en = "How big is the national debt?"
+ask_es = "¿De cuánto es la deuda pública de EE. UU.?"
+nation = "DEBT"
+
+["Federal budget: receipts, spending and the deficit"]
+subject = "government"
+es = "Presupuesto federal: ingresos, gastos y déficit"
+ask_en = "What was the US deficit last year?"
+ask_es = "¿Cuál fue el déficit fiscal el año pasado?"
+nation = "BUDGET"
+
+["Election campaigns: money raised, spent and left"]
+subject = "government"
+es = "Campañas electorales: dinero recaudado, gastado y disponible"
+words = "elecciones candidatos partidos donaciones"
+ask_en = "Who raised the most money for the Senate in Ohio?"
+ask_es = "¿Quién recaudó más dinero para el Senado en Ohio?"
+nation = "CAMPAIGNS"
+state = "CAMPAIGNS"
+also = ["fec_get_committee_money"]
+note_en = "Totals for two years at a time, not for a whole campaign. Never who the donors are."
+note_es = "Totales por periodos de dos años, no de toda la campaña. Nunca quiénes son los donantes."
+
+["Interest on the national debt"]
+subject = "government"
+es = "Intereses de la deuda pública"
+ask_en = "How much interest does the government pay on its debt?"
+ask_es = "¿Cuánto paga el gobierno en intereses de la deuda?"
+nation = "INTEREST_PAID"
+
+["Federal contracts, grants and aid"]
+subject = "government"
+es = "Contratos, subvenciones y ayuda federal"
+ask_en = "How much foreign aid goes to Ecuador?"
+ask_es = "¿Cuánta ayuda exterior recibió Ecuador en 2024?"
+nation = 2008
+state = 2008
+country = 2008
+
+# Interest rates and banks
+
+["Federal funds and overnight interest rates"]
+subject = "banks"
+es = "Tasa de la Reserva Federal y tasas a un día"
+ask_en = "What is the interest rate now?"
+ask_es = "¿Cuál es la tasa de interés de la Fed?"
+nation = "FED"
+
+["Treasury yields and other market interest rates"]
+subject = "banks"
+es = "Rendimientos del Tesoro y otras tasas de mercado"
+ask_en = "What is the 10-year Treasury yield?"
+ask_es = "¿Cuál es el rendimiento del bono del Tesoro a 10 años?"
+nation = "series"
+
+["Consumer credit"]
+subject = "banks"
+es = "Crédito de consumo"
+ask_en = "How much credit card debt is there?"
+ask_es = "¿Cuánta deuda de tarjetas de crédito hay?"
+nation = "series"
+
+["Banks: number, size and profits"]
+subject = "banks"
+es = "Bancos: número, tamaño y ganancias"
+ask_en = "What are the largest banks?"
+ask_es = "¿Cuáles son los bancos más grandes?"
+nation = "BANKS"
+state = "BANKS"
+bank = 1984
+also = ["fdic_get_industry", "fdic_get_bank_financials"]
+
+["Bank failures"]
+subject = "banks"
+es = "Quiebras de bancos"
+ask_en = "How many banks failed in 2009?"
+ask_es = "¿Cuántos bancos quebraron en 2009?"
+nation = "BANK_FAILURES"
+state = "BANK_FAILURES"
+bank = "BANK_FAILURES"
+
+["Bank deposits and branches by place"]
+subject = "banks"
+es = "Depósitos y sucursales bancarias por lugar"
+ask_en = "Who has the most bank deposits in Texas?"
+ask_es = "¿Quién tiene más depósitos bancarios en Texas?"
+state = "LOCAL_DEPOSITS"
+county = "LOCAL_DEPOSITS"
+
+["Credit unions: number, members, size and profits"]
+subject = "banks"
+es = "Cooperativas de crédito: número, socios, tamaño y ganancias"
+ask_en = "How many credit unions are there?"
+ask_es = "¿Cuántas cooperativas de crédito hay?"
+nation = "CREDIT_UNIONS"
+state = "CREDIT_UNIONS"
+bank = "CREDIT_UNIONS"
+also = ["ncua_search_credit_unions"]
+
+# Trade, industry and stores
+
+["Trade in goods"]
+subject = "trade"
+es = "Comercio de bienes"
+ask_en = "What was the US goods trade balance with Ecuador in 2025?"
+ask_es = "¿Cuál fue la balanza comercial con Ecuador en 2025?"
+nation = "TRADE"
+country = "TRADE"
+note_en = "Goods only, without services and without detail by product."
+note_es = "Solo bienes, sin servicios y sin detalle por producto."
+
+["Industrial production and capacity utilization"]
+subject = "trade"
+es = "Producción industrial y uso de la capacidad"
+ask_en = "Is factory output growing?"
+ask_es = "¿Está creciendo la producción industrial?"
+nation = "frb_get_series"
+
+["Retail sales"]
+subject = "trade"
+es = "Ventas minoristas"
+ask_en = "How much did retail sales grow last month?"
+ask_es = "¿Cuánto crecieron las ventas minoristas el mes pasado?"
+nation = "series"
+
+# Schools and crime
+
+["School test scores in reading and mathematics"]
+subject = "safety"
+es = "Puntajes escolares en lectura y matemáticas"
+ask_en = "Did school test scores rise?"
+ask_es = "¿Subieron los puntajes de los exámenes?"
+nation = "TEST_SCORES"
+state = "TEST_SCORES"
+also = ["nces_compare_states"]
+
+["Colleges: costs, admission, graduation, debt and later earnings"]
+subject = "safety"
+es = "Universidades: costos, admisión, graduación, deuda e ingresos posteriores"
+words = "tuition university scholarship matrícula colegiatura"
+ask_en = "What is the graduation rate of Ohio State University?"
+ask_es = "¿Cuánto cuesta la matrícula en la Universidad de Harvard?"
+state = "newest"
+also = ["scorecard_search_colleges", "scorecard_get_colleges", "scorecard_compare_state"]
+note_en = "Each college by itself. There are no national totals."
+note_es = "Cada universidad por separado. No hay totales del país."
+
+["Crime, from a survey of victims"]
+subject = "safety"
+es = "Delitos, según una encuesta a hogares"
+ask_en = "How many car thefts were there in 2025?"
+ask_es = "¿Cuántos robos de autos hubo en 2025?"
+nation = "VIOLENCE"
+also = ["bjs_get_violent_crime_trend", "bjs_get_victimization_by_group"]
+note_en = "No homicides, states or cities."
+note_es = "Sin homicidios, estados ni ciudades."
+
+["Crimes known to police each year, from the FBI"]
+subject = "safety"
+es = "Delitos que conoció la policía cada año, según el FBI"
+words = "homicide homicidios"
+ask_en = "How many murders were there in Texas in 2025?"
+ask_es = "¿Cuántos asesinatos hubo en Texas en 2025?"
+nation = "YEARLY_CRIME"
+state = "YEARLY_CRIME"
+city = "CITY_CRIME"
+also = ["fbi_get_city_crime"]
+note_en = "Only crimes that police learned of. Months, police agencies and the share solved need your own key."
+note_es = "Solo los delitos que conoció la policía. Los meses, las agencias policiales y la proporción de casos resueltos necesitan tu propia clave."
+
+# Transport
+
+["Deaths in traffic crashes"]
+subject = "transport"
+es = "Muertes en accidentes de tránsito"
+ask_en = "How many people died in car crashes?"
+ask_es = "¿Cuántas muertes por accidentes de tránsito hubo?"
+nation = "CRASH_DEATHS"
+
+["Travel: flights, driving and transit"]
+subject = "transport"
+es = "Viajes: vuelos, autos y transporte público"
+ask_en = "How many airline passengers were there in August?"
+ask_es = "¿Cuántos pasajeros aéreos hubo en agosto?"
+nation = "TRAVEL"
+
+["Gasoline and diesel prices"]
+subject = "transport"
+es = "Precios de la gasolina y el diésel"
+ask_en = "What is the price of gasoline?"
+ask_es = "¿A cuánto está el precio de la gasolina?"
+nation = "FUEL"
+
+# Energy
+
+["Gasoline and diesel prices by region, state or city, or by week"]
+subject = "energy"
+es = "Precios de la gasolina y el diésel por región, estado o ciudad, o por semana"
+ask_en = "What is the price of gasoline in Florida?"
+ask_es = "¿Cuál es el precio de la gasolina en Florida?"
+nation = 1990
+region = "series"
+state = "series"
+city = "series"
+note_en = "Gasoline for nine states and ten cities; diesel for regions and California."
+note_es = "Gasolina para nueve estados y diez ciudades; diésel para regiones y California."
+
+["Electricity prices by state and kind of customer"]
+subject = "energy"
+es = "Precios de la electricidad por estado y tipo de cliente"
+words = "luz"
+ask_en = "How much does electricity cost in Texas?"
+ask_es = "¿Cuánto cuesta la electricidad en Texas?"
+nation = 1990
+state = 1990
+
+["How electricity is generated: coal, gas, nuclear, wind, solar"]
+subject = "energy"
+es = "Cómo se genera la electricidad: carbón, gas, nuclear, viento, sol"
+words = "renewable energía renovable eólica"
+ask_en = "How is electricity generated in Ohio?"
+ask_es = "¿Cómo se genera la electricidad en Ohio?"
+nation = 1990
+state = 1990
+
+["Crude oil: prices, production and stocks"]
+subject = "energy"
+es = "Petróleo crudo: precios, producción y existencias"
+words = "WTI Brent"
+ask_en = "What is the price of a barrel of oil?"
+ask_es = "¿A cuánto está el barril de petróleo?"
+nation = 1900
+state = "series"
+note_en = "Production by state; prices and stocks for the country only."
+note_es = "Producción por estado; precios y existencias solo para el país."
+
+["Natural gas: prices and storage"]
+subject = "energy"
+es = "Gas natural: precios y almacenamiento"
+ask_en = "What is the price of natural gas?"
+ask_es = "¿Cuál es el precio del gas natural?"
+nation = 1967
+state = 1967
+
+["Carbon dioxide emissions from energy, by state"]
+subject = "energy"
+es = "Emisiones de dióxido de carbono de la energía, por estado"
+words = "CO2 climate change cambio climático"
+ask_en = "How much carbon dioxide does Texas emit?"
+ask_es = "¿Cuántas emisiones de dióxido de carbono tiene Texas?"
+nation = 1960
+state = 1960
+
+# Weather, air and disasters
+
+["Temperature and precipitation"]
+subject = "nature"
+es = "Temperatura y precipitación"
+ask_en = "What was the hottest year on record?"
+ask_es = "¿Cuál fue el año más caluroso?"
+nation = "CLIMATE"
+region = "CLIMATE"
+state = "CLIMATE"
+county = "CLIMATE"
+also = ["noaa_get_climate", "noaa_rank_places"]
+
+["Drought levels"]
+subject = "nature"
+es = "Niveles de sequía"
+ask_en = "Where is there a drought?"
+ask_es = "¿Dónde hay sequía?"
+nation = "DROUGHT"
+state = "DROUGHT"
+county = "DROUGHT"
+also = ["usdm_get_drought"]
+
+["Air quality"]
+subject = "nature"
+es = "Calidad del aire"
+ask_en = "How is the air quality in Ohio?"
+ask_es = "¿Cómo está la calidad del aire en Ohio?"
+metro = "AIR_QUALITY"
+county = "AIR_QUALITY"
+also = ["epa_get_air_quality"]
+
+["Disasters and federal disaster aid"]
+subject = "nature"
+es = "Desastres y ayuda federal"
+ask_en = "How much did FEMA pay in Florida?"
+ask_es = "¿Cuánto pagó FEMA en Florida por huracanes en 2022?"
+nation = "DISASTERS"
+state = "DISASTERS"
+
+# Working with the figures
+
+["Key figures of a state or county"]
+subject = "work"
+es = "Cifras principales de un estado o condado"
+ask_en = "Tell me about Travis County, Texas."
+ask_es = "Háblame del condado de Travis, Texas."
+state = "newest"
+county = "newest"
+
+["Definitions and methods"]
+subject = "work"
+es = "Definiciones y métodos"
+ask_en = "What is the definition of gross rent?"
+ask_es = "¿Cuál es la definición de alquiler bruto?"
+also = ["us_read_doc"]
+
+["Dates of the next releases"]
+subject = "work"
+es = "Fechas de las próximas publicaciones"
+ask_en = "When is the next CPI report?"
+ask_es = "¿Cuándo sale el próximo dato de inflación?"
+
+["Real values, adjusted for inflation"]
+subject = "work"
+es = "Valores reales, ajustados por inflación"
+ask_en = "Are real wages higher than in 2019?"
+ask_es = "¿Los sueldos reales son más altos que en 2019?"
+
+["Amounts per person"]
+subject = "work"
+es = "Montos por persona"
+ask_en = "How much is the national debt per person?"
+ask_es = "¿Cuánta deuda pública hay por habitante?"
+nation = "PER_PERSON"
+state = "PER_PERSON"
+county = "PER_PERSON"
+
+["Sums and shares of survey estimates"]
+subject = "work"
+es = "Sumas y porcentajes de cifras de encuestas"
+ask_en = "How many people are in poverty in Texas and Ohio combined?"
+ask_es = "¿Cuánta gente pobre suman Texas y Ohio?"
+nation = "ACS"
+state = "ACS"
+metro = "ACS"
+county = "ACS"
+city = "ACS"
+also = ["census_get_acs"]
+
+["Whether two survey estimates really differ"]
+subject = "work"
+es = "Si dos cifras de encuestas son realmente distintas"
+ask_en = "Is that rise larger than the margin of error?"
+ask_es = "¿Ese aumento supera el margen de error?"
+tools = ["calc_difference_test"]
+
+["Past estimates of GDP growth"]
+subject = "work"
+es = "Estimaciones pasadas del crecimiento del PIB"
+ask_en = "How was GDP growth revised?"
+ask_es = "¿Cómo se revisó el PIB?"
+nation = 1965
+
+["Revisions and past versions of a figure"]
+subject = "work"
+es = "Revisiones y versiones pasadas de una cifra"
+ask_en = "How was it originally reported?"
+ask_es = "¿Cómo se publicó originalmente la cifra?"
+also = ["us_get_vintage", "phillyfed_get_payroll_revisions"]
+note_en = "For jobs since 1964, and for the files whose copies this project keeps."
+note_es = "Para el empleo desde 1964, y para los archivos de los que este proyecto guarda copias."
+
+["Any other Census survey: what it asks and since when"]
+subject = "work"
+es = "Cualquier otra encuesta del Census Bureau: qué pregunta y desde cuándo"
+ask_en = "Which Census survey asks about voting?"
+ask_es = "¿Qué encuesta del Census Bureau pregunta por el voto?"
+tools = ["census_search_datasets", "census_search_variables"]
+
+["Checking a draft answer"]
+subject = "work"
+es = "Revisión de una respuesta antes de enviarla"
+ask_en = "Check the figures in this text against the agencies."
+ask_es = "Revisa las cifras de este texto con las agencias."
+tools = ["check_answer"]
+
+["Percent change, average yearly growth and rankings"]
+subject = "work"
+es = "Cambio porcentual, crecimiento anual promedio y clasificaciones"
+ask_en = "How fast did it grow each year, on average?"
+ask_es = "¿Cuánto creció al año, en promedio?"
+tools = ["calc_change"]
+
+["A chart of the figures"]
+subject = "work"
+es = "Un gráfico de las cifras"
+ask_en = "Draw a chart of these figures."
+ask_es = "Haz un gráfico de estas cifras."
+tools = ["make_chart"]
+
+["A script in R, Python or Stata with the same data"]
+subject = "work"
+es = "Un código en R, Python o Stata con los mismos datos"
+ask_en = "Give me an R script that gets these data."
+ask_es = "Dame un código en R que obtenga estos datos."
+tools = ["reproduce_code"]
+
+["An Excel file with the data"]
+subject = "work"
+es = "Un archivo de Excel con los datos"
+ask_en = "Save this table in Excel."
+ask_es = "Guarda esta tabla en Excel."
+tools = ["export_excel"]
+note_en = "On your own computer, choose the folder first: see Install."
+note_es = "En tu computadora, primero elige la carpeta: mira Instalar."

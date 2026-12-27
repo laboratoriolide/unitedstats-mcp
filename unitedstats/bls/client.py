@@ -170,6 +170,9 @@ async def _query(
     payload = await post_json(tier.url, body)
 
     messages = [str(m) for m in payload.get("message") or []]
+    if key:
+        # BLS may repeat it, and the message can reach the caller.
+        messages = [m.replace(key, "<BLS_API_KEY>") for m in messages]
     if payload.get("status") != "REQUEST_SUCCEEDED":
         detail = " ".join(messages) or str(payload.get("status"))
         if "daily threshold" in detail:

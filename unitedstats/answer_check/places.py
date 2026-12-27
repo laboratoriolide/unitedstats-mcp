@@ -28,6 +28,13 @@ ABBREVIATIONS = {
     "washington dc": "District of Columbia",
     "washington district of columbia": "District of Columbia",
     "nyc": "New York City",
+    # In Spanish, without accents.
+    "nuevo mexico": "New Mexico", "tejas": "Texas", "nueva york": "New York",
+    "nueva jersey": "New Jersey", "carolina del norte": "North Carolina",
+    "carolina del sur": "South Carolina", "dakota del norte": "North Dakota",
+    "dakota del sur": "South Dakota", "virginia occidental": "West Virginia",
+    "pensilvania": "Pennsylvania", "misisipi": "Mississippi", "misuri": "Missouri",
+    "luisiana": "Louisiana", "oregon": "Oregon",
 }  # fmt: skip
 SHORT = {code.lower(): name.lower() for name, code in POSTAL.items()} | {
     short: name.lower() for short, name in ABBREVIATIONS.items()
@@ -51,7 +58,7 @@ FED = re.compile(
 NEW_YORK_CITY = re.compile(r"\bNew York City\b|\bNYC\b", re.IGNORECASE)
 IS_NATION = re.compile(
     r"((united states( of america)?|usa?|america|national(ly)?|nationwide|nation"
-    r"|country|total|city average)\s*)+"
+    r"|country|total|city average|estados unidos|ee ?uu|nacional|el pais)\s*)+"
 )
 # "us" in small letters is a pronoun.
 NAMES_NATION = re.compile(

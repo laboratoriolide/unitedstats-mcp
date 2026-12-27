@@ -3,9 +3,9 @@
 import asyncio
 
 import pytest
-from fastmcp import Client
+from fastmcp import Client, FastMCP
 
-from unitedstats.server import mcp
+from unitedstats.server import WITH_KEY, mcp
 
 
 def ask(tool, **arguments):
@@ -31,12 +31,14 @@ def test_three_entry_tools():
         ("codebook answer codes of a variable", "census_search_variables"),
         ("when is the next CPI release", "us_get_release_calendar"),
         ("economic calendar this week", "us_get_release_calendar"),
+        ("profile of a county", "us_get_place_profile"),
         ("definition of a household", "us_search_docs"),
         ("methodology documentation", "us_search_docs"),
         ("inflation", "bls_get_series"),
         ("current jobless rate", "bls_get_latest"),
         ("find a series id", "bls_search_series"),
         ("R script to replicate", "reproduce_code"),
+        ("draw a line chart", "make_chart"),
         ("trade deficit with Ecuador", "census_get_trade"),
         ("median household income", "census_get_report_table"),
         ("official poverty rate", "census_get_report_table"),
@@ -52,6 +54,10 @@ def test_three_entry_tools():
         ("housing starts", "census_get_indicators"),
         ("homeownership rate", "census_get_indicators"),
         ("is the change statistically significant", "calc_difference_test"),
+        ("percent change between two years", "calc_change"),
+        ("average annual growth rate", "calc_change"),
+        ("rank my list from highest to lowest", "calc_change"),
+        ("cambio porcentual entre dos años", "calc_change"),
         ("combined margin of error of three counties", "calc_acs_total"),
         ("wages adjusted for inflation", "calc_real_values"),
         ("debt per person", "calc_per_person"),
@@ -210,3 +216,21 @@ def test_a_wrong_answer_from_an_agency_is_not_blamed_on_the_arguments():
     """Only the arguments' own check becomes 'It takes: ...'."""
     text = call("bls_get_series", series_ids=["no!"])
     assert "Not a BLS series ID" in text and "It takes" not in text
+
+
+def test_every_tool_but_the_export_only_reads():
+    # Tools that need a key are not in the server until a person gives it.
+    every = FastMCP("every tool")
+    for functions in WITH_KEY.values():
+        for function in functions:
+            every.add_tool(function)
+
+    async def run():
+        return [*await mcp._list_tools(), *await every._list_tools()]
+
+    tools = asyncio.run(run())
+    assert len(tools) > 100
+    writes = [
+        t.name for t in tools if not (t.annotations and t.annotations.read_only_hint)
+    ]
+    assert writes == ["export_excel"]

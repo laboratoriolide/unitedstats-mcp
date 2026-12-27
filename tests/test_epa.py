@@ -1,17 +1,13 @@
 """Offline tests of the air quality index, from EPA's yearly files."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 from epa_files import LIST, ROWS, SERVED, zipped
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -383,42 +379,20 @@ COLUMNS = ("code", "year", "days_with_aqi", "days_over_100", "percent_good", "ma
 def test_script_runs(
     fake_server, tmp_path, language, tool, arguments, length, expected
 ):
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if not runner:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
-    save = {
-        "python": '\ndata.write_csv("out.csv")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE, na = "")\n',
-    }
-    path = tmp_path / "script"
-    path.write_text(code.replace(FOLDER, fake_server) + save[language], "ascii")
-    done = subprocess.run(
-        [runner, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={
-            **os.environ,
-            "NO_PROXY": "127.0.0.1",
-            "no_proxy": "127.0.0.1",
-            "PYTHONIOENCODING": "utf-8",
-        },
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
+    assert code.isascii()
+    code = code.replace(FOLDER, fake_server)
 
     def plain(value):
         try:
             return float(value)
         except ValueError:
-            return value
+            return "" if value == "NA" else value
 
-    with open(tmp_path / "out.csv", encoding="utf-8", errors="replace") as file:
-        rows = [tuple(plain(row[c]) for c in COLUMNS) for row in csv.DictReader(file)]
+    rows = [
+        tuple(plain(row[c]) for c in COLUMNS)
+        for row in script_rows(code, language, tmp_path)
+    ]
     assert len(rows) == length
     assert tuple(map(plain, expected)) in rows
 

@@ -5,11 +5,14 @@ it, or in `unless` to leave out words that mean something else there.
 """
 
 import re
+from calendar import month_name
 from collections.abc import Callable
 
 from unitedstats.bls.search import named_occupations
 from unitedstats.census import questions
 from unitedstats.census.constants import STATE_FIPS
+from unitedstats.core.errors import InvalidInput, NotFound
+from unitedstats.profile import places
 
 # Any words of the same sentence, up to a length.
 NEAR = r"[^.?!]{0,40}?"
@@ -95,7 +98,7 @@ TAXPAYERS_WHO_MOVED = (
     r"|\b(?:los(?:e|es|t|ing)|gain\w*|attract\w*) (?:\w+ )?taxpayers?\b"
 )
 HOW_LONG_WE_LIVE = (
-    rf"\bhow (?:long|old|many years)\b{NEAR}\b(?:liv(?:e|es|ing)|get to be)\b"
+    r"\bhow (?:long|old|many years)\b[^.?!]{0,80}?\b(?:liv(?:e|es|ing)|get to be)\b"
     rf"|\bhow old do\b{NEAR}\bget\b|\blife ?spans?\b|\boutliv\w+"
     r"|\bliv(?:e|es|ing) (?:the )?(?:long(?:er|est)?|short(?:er|est))\b(?! hours)"
     r"|\b(?:long|short)(?:er|est) (?:lives|life)\b"
@@ -117,6 +120,38 @@ DIED_IN_TRAFFIC = (
     rf"|{TRAFFIC_DEATHS}"
 )
 DEATHS_PER_MILE = r"\b(?:rate|per (?:\w+ ){0,2}miles?|safer|deadlier|more dangerous)\b"
+_RAISED = (
+    r"\b(?:rais(?:e|es|ed|ing)(?! (?:the |its |their )?(?:minimum|debt|tax\w*|rates?"
+    r"|interest|tariffs?|wages?|prices?|ceiling|limit)\b)|fund-?rais\w+|spen[dt]\w*"
+    r"|donat\w+|contribut\w+|cash on hand)\b"
+)
+_RUNNING = (
+    r"\b(?:candidates?|(?:election|political|senate|presidential|house|re-?election)"
+    r" campaigns?|senate|senators?|congress(?:wom[ae]n|m[ae]n)"
+    r"|congressional (?:race|district|campaign|candidate)s?|presidential"
+    r"|elections?(?! year)|house races?"
+    r"|democrats?|republicans?|gop|(?:democratic|republican) party)\b"
+)
+# "How much did Jane Doe raise?" names nothing else.
+_SOMEBODY = (
+    r"\bhow much (?:money )?(?:did|has|have) "
+    rf"(?!(?:the|{US}|{STATES}|congress|\w+ (?:taxes|tariffs|prices|wages|rents))\b)"
+    r"(?:[\w.'-]+ ){2,4}raised?"
+    r"(?= (?:in (?:the )?(?:\d{4}|last)|for|and|so far)\b|\s*(?:\?|$))"
+    # In the order of a question in Spanish.
+    r"|\bhow much money raised (?!the\b)\w+"
+)
+CAMPAIGN_MONEY = rf"{_RAISED}{NEAR}{_RUNNING}|{_RUNNING}{NEAR}{_RAISED}|{_SOMEBODY}"
+_NAME = r"[A-Z][\w.-]*(?:['\u2019][A-Z][\w-]+)?"
+# Reads the question as written, with its capitals.
+NAMED_CANDIDATE = (
+    r"\b(?:did|has|have|does|by|for|candidate) (?:(?:Vice )?President |Senator |Sen\. "
+    r"|Rep\. |Representative |Congress(?:wo)?man )?"
+    r"((?!US\b|Democrat|Republican|Senate|House|President)"
+    rf"{_NAME}(?: {_NAME}){{0,3}})"
+    r"(?=(?:['\u2019]s? campaign)? (?:raised?|spen[dt]|have|received?|collect(?:ed)?)\b)"
+    rf"|\bmoney raised ({_NAME}(?: {_NAME}){{0,3}})"
+)
 PEOPLE_FLY = (
     r"\bair (?:passengers?|travel(?:ers?)?|traffic(?! control\w*))\b"
     r"|\bairline (?:passengers?|travel(?:ers?)?|traffic)\b|\b(?:passengers|people) on flights\b"
@@ -154,6 +189,81 @@ FUEL_PRICES = (
     rf"|\bgallon of (?:regular )?{_FUEL}\b"
     rf"|\bhow (?:much|expensive) (?:is|was|does|did) {_FUEL}\b"
 )
+# Where or how often EIA has fuel prices, and the national figures by month do not.
+_FUEL_AREAS = (
+    r"\b(?:west|east|gulf) coast\b|\bmidwest\b|\bnew england\b|\brocky mountains?\b"
+    r"|\b(?:by|each|every|per|which|what) (?:region|state|city)\b|\b(?:regions|states|cities)\b"
+    r"|\bweek(?:ly|s)?\b|\b(?:boston|chicago|cleveland|denver|houston|los angeles|miami"
+    r"|new york city|san francisco|seattle)\b"
+)
+_POWER = r"(?:electricity|electric power)"
+_POWER_PRICE = (
+    rf"\b{_POWER} (?:prices?|rates?|costs?|bills?)\b|\b(?:electric|power) bills?\b"
+    rf"|\b(?:prices?|costs?) (?:of|for) (?:residential )?{_POWER}\b"
+    rf"|\b(?:expensive|cheap(?:est|er)?|pays?|costs?|much (?:is|does|did)){NEAR}\b{_POWER}\b"
+    r"|\bkwhs?\b|\bkilowatt[- ]?hours?\b"
+)
+_FUELS = (
+    r"(?:coal|natural gas|nuclear|wind|solar|hydro\w*|geothermal|renewables?"
+    r"|renewable energy)"
+)
+_POWER_MADE = (
+    rf"\b{_POWER} (?:generation|production|mix|sources?|output)\b"
+    rf"|\b{_POWER}\b{NEAR}\b(?:generated?|produced?|made|comes?|came) (?:in|from|by|with)?\b"
+    rf"|\b(?:generat\w+|produc\w+|share|percent){NEAR}\b{_POWER}\b"
+    rf"|\b{_POWER}\b{NEAR}\b{_FUELS}\b|\b{_FUELS}\b{NEAR}\b{_POWER}\b"
+    rf"|\bpower (?:does|do|did|comes?|came)\b{NEAR}\b{_FUELS}\b"
+    r"|\b(?:coal|nuclear|wind|solar|hydro\w*|geothermal|renewable) "
+    r"(?:power|energy|generation|electricity)\b"
+)
+OIL = (
+    r"\b(?:crude(?: oil)?|petroleum|(?<!olive )(?<!cooking )(?<!palm )oil) "
+    r"(?:spot )?(?:prices?|production|output|stocks?|inventor(?:y|ies)|storage|reserves?)\b"
+    r"|\b(?:price|cost|barrel|production|output|stocks?|inventor(?:y|ies)) of "
+    r"(?:crude(?: oil)?|petroleum|oil)\b"
+    rf"|\bproduc(?:e|es|ed|ing)\b{NEAR}\b(?:crude|oil)\b"
+    rf"|\b(?:crude|oil)\b{NEAR}\b(?:in storage|(?:is|was|were) produced)\b"
+    r"|\bwti\b|\bwest texas intermediate\b|\bbrent\b|\bbarrel\b"
+)
+NATURAL_GAS = (
+    r"\bnatural gas (?:spot )?(?:prices?|costs?|bills?|storage|stocks?|inventor(?:y|ies))\b"
+    r"|\b(?:prices?|costs?) (?:of|for) natural gas\b|\bhenry hub\b"
+    rf"|\bnatural gas\b{NEAR}\b(?:storage|stored|costs?)\b"
+    rf"|\b(?:pays?|paid|expensive|cheap(?:est|er)?|stored?)\b{NEAR}\bnatural gas\b"
+)
+CARBON = r"\bcarbon (?:dioxide )?emissions?\b|\bcarbon dioxide\b|\bco2\b"
+# Said of electricity, these ask for the consumer price index.
+_CPI = r"\bcpi\b|\binflation\b|\bconsumer prices?\b|\bindex\b"
+_MOVED = r"\b(?:gone|went|go|going) (?:up|down)\b|\b(?:ris\w+|rose|rais\w+|increas\w+|fell|fall\w*)\b"
+
+
+def power_price(text: str) -> str:
+    """A price of electricity by place or customer, or in cents.
+
+    How much it rose in the nation is a question for the consumer price index.
+    """
+    local = questions.states(text) or re.search(r"\bstates?\b|\bregions?\b", text)
+    if re.search(_CPI, text) or (re.search(_MOVED, text) and not local):
+        return ""
+    match = re.search(_POWER_PRICE, text)
+    return match[0] if match else ""
+
+
+def power_made(text: str) -> str:
+    """How electricity is made, but not who works at it or what they earn."""
+    if re.search(r"\b(?:jobs?|work\w*|employ\w+|earn\w*|wages?|index)\b", text):
+        return ""
+    match = re.search(_POWER_MADE, text)
+    return match[0] if match else ""
+
+
+def local_fuel_price(text: str) -> str:
+    """A price at the pump by region, state or city, or by week."""
+    match = re.search(FUEL_PRICES, text)
+    local = questions.states(text) or re.search(_FUEL_AREAS, text)
+    return match[0] if match and local else ""
+
+
 # With the word before it, so that it is not read as an origin in the population.
 STOPPED_AT_THE_BORDER = (
     r"(?:\b\w+ )?(?:(?:were|was|are|been|have|has) ){0,2}\b(?:encounter(?:ed)?|caught"
@@ -303,8 +413,17 @@ THE_ECONOMY_GREW = (
     rf"\beconom(?:y|ic)\b{NEAR}\b(?:gr[eo]w\w*|shr[aiu]nk\w*|expand\w*|contracted)\b"
     rf"|\b(?:big|size|large)\b{NEAR}\beconomy\b"
 )
+# Where living costs more, which the consumer price index does not say.
+EXPENSIVE_STATES = (
+    r"\b(?:cost of living|expensive|cheap(?:est)?)\b[^?.]*\bstates?\b(?! tax)"
+    r"|\bstates?\b[^?.]*\b(?:cost of living|(?:most|least|more|less) expensive|cheapest)\b"
+)
 
-MORTGAGES = r"\b(?:mortgages?|home (?:equity )?loans?|house loans?)\b(?! (?:interest )?rates?\b)"
+MORTGAGES = (
+    r"\b(?:mortgages?|home (?:equity )?loans?|house loans?"
+    r"|loans? (?:to buy|for) (?:a |an |the |their )?(?:homes?|houses?))\b"
+    r"(?! (?:interest )?rates?\b)"
+)
 LENDING = (
     r"\b(?:deni\w+|deny\w*|reject\w*|turned down|refused|approv\w+|appl(?:y|ied|ying)"
     r"|applica\w+|originat\w+|get|got|getting|(?:take|taken|taking|took) out|lend\w*"
@@ -319,7 +438,9 @@ HOME_LOANS = (
 )
 # A question that also says "interest" is about both.
 NOT_MORTGAGE_RATES = (
-    rf"(?s)^(?!.*\binterest\b).*(?:{HOME_LOANS}|\bhome mortgage disclosure act\b"
+    # Who has one and what it costs a month, which the ACS asks.
+    r"\bwith (?:a |an |no )?mortgages?\b|\bmortgage payments?\b|"
+    rf"^(?![\s\S]*\binterest\b)[\s\S]*(?:{HOME_LOANS}|\bhome mortgage disclosure act\b"
     r"|\bmortgage (?:lend\w+|borrowers?|applica\w+|denials?|approvals?|originations?)\b)"
 )
 
@@ -331,6 +452,54 @@ NEXT_RELEASE = (
     r"\b(?:when|(?:what|which) (?:day|date|time))\b (?:will|do|does|is|are)\b"
     rf"{NEAR}\b(?:published?|released?|announced?|come out)\b"
 )
+
+# A state or a county by itself: nothing but the end of the question may follow its name.
+_A_PLACE = (
+    r"(?:of |on )?(?:the )?(?:state of )?"
+    rf"(?P<place>(?:{STATES})|(?:[a-z][\w.'-]* ){{1,4}}"
+    r"(?:county|parish|borough|municipality|census area|planning region)"
+    r"(?:(?:,| in|, in) [a-z][a-z. ]{1,20}?)?)(?: state)?"
+)
+_KEY_FACTS = (
+    r"(?:(?:quick |general |statistical |demographic |economic |brief )*"
+    r"(?:profile|overview|snapshot|fact ?sheet|portrait)"
+    r"|(?:key|main|quick|basic) (?:facts|figures|numbers|stat(?:istic)?s|data))"
+)
+_ASKS_ABOUT = (
+    r"(?:tell me (?:more |everything )?about|describe"
+    r"|(?:what|how much) (?:can you (?:say|tell me)|do you know|should i know"
+    r"|is there to know) about)"
+)
+_THE_NATION = (
+    rf"(?:the (?:rest of the )?(?:nation|country)|{US})(?: as a whole| overall)?"
+)
+_END = r"\s*(?:[.?!]|$)"
+_ABOUT_A_PLACE = [
+    re.compile(pattern + _END)
+    for pattern in (
+        rf"\b(?:{_ASKS_ABOUT}|{_KEY_FACTS} (?:about|for|of|on)) {_A_PLACE}",
+        rf"\bwhat(?:'s| is) {_A_PLACE} like",
+        rf"\bhow (?:does|do) {_A_PLACE} compare (?:to|with) {_THE_NATION}",
+        rf"\b{_A_PLACE}(?:'s)? (?:at a glance|{_KEY_FACTS})",
+    )
+]
+
+
+def about_a_place(text: str) -> tuple[str, str]:
+    """The words that ask for all about one place, and its name. Empty if none do."""
+    for pattern in _ABOUT_A_PLACE:
+        if match := pattern.search(text):
+            place = re.sub(r",? in (?=[a-z. ]+$)", ", ", match["place"])
+            try:
+                place = places.find(place).name
+            except NotFound:
+                continue
+            except InvalidInput:
+                # Several states have that county, and the tool names them.
+                place = place.title()
+            return match[0].strip(), place
+    return "", ""
+
 
 # A figure of an earlier report. "Published in November" may ask for one too.
 REVISED = (
@@ -352,6 +521,12 @@ HOME_COSTS = (
     r"\b(?:homes?|houses?|housing)\b[^.?!]{0,25}?"
     r"\b(?:cheap\w*|expensive|costs?|affordab\w+|pric\w+|worth)\b"
     r"|\b(?:cost|buy|cheap\w*|expensive) (?:of )?(?:a |an |the )?(?:homes?|houses?|housing)\b"
+)
+A_LOAN = r"\b(?:loans?|mortgages?)\b"
+# "Since COVID" gives a date, not a cause of death.
+SINCE_COVID = (
+    r"\b(?:since|before|during|after|until|pre-?|post-?)[ -]?(?:the )?"
+    r"(?:covid(?:-19)?|coronavirus)\b(?: pandemic)?(?! deaths?\b)"
 )
 FOOD_STAMPS = r"\b(?:snap|food stamps?|ebt)\b"
 # The program's own figures answer this, and the whole budget does not.
@@ -406,6 +581,50 @@ HOW_MANY_STUDENTS = (
     r"\bhow many (?:\w+ ){0,2}(?:students|pupils)\b"
     r"(?!.*\b(?:proficien\w+|basic|read|reading|math|scores?)\b)"
 )
+# Colleges, one by one. What adults studied is in the American Community Survey, and what
+# all college students pay or owe is not here.
+_COLLEGE = (
+    r"\b(?:college(?![- ](?:degree|graduate|educat|diploma|student))|university)\b"
+)
+_COLLEGES = (
+    r"\b(?:colleges?(?![- ](?:degree|graduate|educat|diploma|student))"
+    r"|universit(?:y|ies)|trade schools?)\b"
+)
+_COLLEGE_FACT = (
+    r"\b(?:tuition|costs?|cheap\w*|expensive|prices?|pay|afford\w*|admissions?"
+    r"|admit\w*|accept\w*|get into|graduat\w+|enroll\w*|undergraduates?|how big"
+    r"|students|debt|borrow\w*|loans?|earn\w*|salar(?:y|ies)|compare|best|worst"
+    r"|better)\b"
+)
+COLLEGE_FACTS = rf"{_COLLEGES}{NEAR}{_COLLEGE_FACT}|{_COLLEGE_FACT}{NEAR}{_COLLEGES}"
+# What the topic on schools would take for a high school.
+OF_ONE_COLLEGE = (
+    rf"{_COLLEGE}{NEAR}\b(?:graduation rates?|enroll\w*|students)\b"
+    rf"|\b(?:graduation rates?|enroll\w*|students)\b{NEAR}{_COLLEGE}"
+    rf"|{_COLLEGES}{NEAR}\bgraduation rates?\b|\bgraduation rates?\b{NEAR}{_COLLEGES}"
+)
+# The files have only the newest figure of each college.
+_COLLEGE_COSTS = (
+    r"\b(?:tuition|(?:college|university) (?:costs?|prices?)|cost of college)\b"
+)
+_OVER_TIME = (
+    r"\b(?:r[io]s(?:e|es|en|ing)|gone up|went up|go(?:ing)? up|increas\w*|inflation"
+    r"|growth|grown|chang(?:e|ed|es)|since (?:19|20)\d\d|over time|over the years"
+    r"|years ago|decades?)\b"
+)
+COLLEGE_COSTS_OVER_TIME = (
+    rf"{_COLLEGE_COSTS}{NEAR}{_OVER_TIME}|{_OVER_TIME}{NEAR}{_COLLEGE_COSTS}"
+)
+# Also what is only named after a university.
+NOT_ONE_COLLEGE = (
+    rf"{COLLEGE_COSTS_OVER_TIME}"
+    r"|\buniversity of michigan(?:'s)? (?:consumer|survey|index|sentiment)\w*"
+    r"|\buniversity hospitals?\b"
+)
+SEVERAL_COLLEGES = (
+    r"\b(?:colleges|universities|trade schools)\b"
+    r"|\b(?:which|what) (?:\w+ ){0,2}(?:college|university)\b"
+)
 FOURTH_GRADE = r"\b(?:fourth|4th)[- ]grade\w*|\bgrade 4\b|\belementary school"
 EIGHTH_GRADE = r"\b(?:eighth|8th)[- ]grade\w*|\bgrade 8\b|\bmiddle school"
 TWELFTH_GRADE = r"\b(?:twelfth|12th)[- ]grade\w*|\bgrade 12\b|\bhigh school"
@@ -440,7 +659,7 @@ OWN_A_HOME = (
 )
 UNINSURED = (
     rf"\b(?:no|without|lack\w*)\b{NEAR}\b(?:medical |health )(?:insurance|coverage)\b"
-    r"|\buninsured\b"
+    r"|\buninsured\b|\bcovered by (?:medicare|medicaid|medi-cal|(?:health )?insurance)\b"
 )
 UNINSURED_DEPOSITS = (
     rf"\buninsured (?:\w+ )?deposit(?:or)?s?\b|\bdeposit(?:or)?s?\b{NEAR}\buninsured\b"
@@ -502,18 +721,47 @@ OTHER_CRIMES = (
 CRIME = r"\b(?:crimes?|robber(?:y|ies)|burglar(?:y|ies)|assaults?|thefts?|rapes?)\b"
 
 
-def crime_in_a_place(text: str) -> str:
-    """The survey is national, so a crime in a state, county or city is not in it."""
-    match = re.search(CRIME, text)
-    local = (
-        questions.states(text)
-        or questions.cities(text)
-        or questions.counties(text)
-        or questions.names_level(text, "state")
-        or questions.names_level(text, "county")
-        or re.search(r"\b(?:which|what|my|each|by) (?:\w+ )?cit(?:y|ies)\b", text)
+MURDER = r"\b(?:homicides?|murder(?:s|ed)?)\b"
+SOLVED = r"\b(?:solved?|unsolved|clear(?:ed|ance)s?(?: rates?)?)\b"
+
+
+_MONTHS = "|".join(name.lower() for name in month_name[1:] if name != "May")
+# What the FBI's yearly files lack: months, one agency, and the share solved.
+CRIME_IN_DETAIL = (
+    rf"{SOLVED}|\b(?:arsons?|monthly|months?|this year|so far|sheriff'?s?|police "
+    rf"departments?|{_MONTHS}|may \d{{4}})\b"
+)
+# The survey of victims answers these.
+OF_VICTIMS = (
+    r"\bvictims?\b|\bvictimi[sz]\w*|\bsurvey\b|\bdomestic\b|\b(?:un)?reported\b.*\bpolice\b"
+    r"|\bunreported\b|\bvandali[sz]\w*|\b(?:fe)?male\b|\b(?:wo)?men\b|\bby (?:sex|race|age|income)\b"
+)
+
+
+def _crime(text: str) -> str:
+    match = re.search(
+        rf"(?:\b(?:violent|property) )?(?:{CRIME}|{STOLEN}|{MURDER})", text
     )
-    return match[0] if match and local else ""
+    return match[0] if match else ""
+
+
+def crime_by_year(text: str) -> str:
+    """Crime known to police by year: the nation, a state or a city."""
+    crime = _crime(text)
+    county = questions.counties(text) or questions.names_level(text, "county")
+    if not crime or county or re.search(f"{SOLVED}|{OF_VICTIMS}", text):
+        return ""
+    places = [city.name for city in questions.cities(text)] + questions.states(text)
+    # The longest match goes first, and the survey of victims has no places.
+    return f"{crime} known to police in {places[0]}" if places else crime
+
+
+def crime_in_detail(text: str) -> str:
+    """What needs the FBI's key: months, an agency, a county or the share solved."""
+    county = questions.counties(text) or questions.names_level(text, "county")
+    if not county and not re.search(CRIME_IN_DETAIL, text):
+        return ""
+    return _crime(text)
 
 
 _CHILD = r"(?:child\w*|kids?|teen\w*|adolescents?|youths?|students?|boys|girls)"

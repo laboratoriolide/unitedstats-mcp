@@ -6,25 +6,30 @@ are added.
 """
 
 from base64 import b64encode
+from collections.abc import Callable, Mapping
 from pathlib import Path
+from typing import Any
 
 from fastmcp import FastMCP
 from mcp.types import Icon
 
 from unitedstats.answer_check.tools import check_answer
 from unitedstats.archive import tools as archive
+from unitedstats.bea import tools as bea
 from unitedstats.bjs import tools as bjs
 from unitedstats.bls import tools as bls
 from unitedstats.bts import tools as bts
 from unitedstats.calc.adjust import calc_per_person, calc_real_values
+from unitedstats.calc.change import calc_change
 from unitedstats.calc.survey import calc_acs_total
 from unitedstats.calc.tools import calc_difference_test
 from unitedstats.calendar import tools as calendar
 from unitedstats.cdc import health_tools as cdc_health
 from unitedstats.cdc import tools as cdc
 from unitedstats.census import tools as census
+from unitedstats.chart.tools import make_chart
 from unitedstats.cms import tools as cms
-from unitedstats.core import cache
+from unitedstats.core import cache, keys
 from unitedstats.core.describe import describe_tools
 from unitedstats.core.messages import ClearErrorsMiddleware
 from unitedstats.core.search import ToolSearch, closest
@@ -33,11 +38,14 @@ from unitedstats.core.timeouts import ToolTimeoutMiddleware
 from unitedstats.dhs import flow_tools as dhs_flows
 from unitedstats.dhs import tools as dhs
 from unitedstats.docs import tools as docs
+from unitedstats.eia import tools as eia
 from unitedstats.epa import tools as epa
 from unitedstats.ers import tools as ers
 from unitedstats.export import files
 from unitedstats.export.tools import export_excel
+from unitedstats.fbi import tools as fbi
 from unitedstats.fdic import tools as fdic
+from unitedstats.fec import tools as fec
 from unitedstats.fema import tools as fema
 from unitedstats.fhfa import tools as fhfa
 from unitedstats.fna import tools as fna
@@ -51,7 +59,10 @@ from unitedstats.noaa import tools as noaa
 from unitedstats.nyfed import tools as nyfed
 from unitedstats.phillyfed import tools as phillyfed
 from unitedstats.planner.tools import plan_query
+from unitedstats.profile.tools import us_get_place_profile
+from unitedstats.prompts.prompts import PROMPTS
 from unitedstats.reproduce.tools import reproduce_code_tool
+from unitedstats.scorecard import tools as scorecard
 from unitedstats.treasury import tools as treasury
 from unitedstats.usaspending import tools as usaspending
 from unitedstats.usdm import tools as usdm
@@ -86,14 +97,18 @@ mcp = FastMCP(
         "moves between states, from tax returns), the FDIC (banks and bank failures), "
         "the National Credit Union Administration (credit unions), the FFIEC and CFPB "
         "(home loan applications, loans made and denial rates), USAspending.gov (federal "
-        "contracts, grants and other awards), NOAA (temperature and "
+        "contracts, grants and other awards), the Federal Election Commission "
+        "(money raised and spent by candidates, parties and PACs), NOAA (temperature and "
         "precipitation), the U.S. Drought Monitor (drought levels), "
         "the Environmental Protection Agency (air quality by county "
         "and metro area), the USDA Economic Research Service (food prices, farm "
         "income, food insecurity), the USDA Food and Nutrition Administration "
         "(SNAP, or food stamps), the Bureau of Transportation Statistics (traffic "
-        "deaths, air travel, driving, transit and fuel prices), the National "
-        "Center for Education Statistics (school test scores) and the Bureau of "
+        "deaths, air travel, driving, transit and fuel prices), the Energy "
+        "Information Administration (electricity, oil, natural gas, fuel prices by "
+        "region and carbon dioxide from energy), the National "
+        "Center for Education Statistics (school test scores), the College Scorecard "
+        "(costs, admission and results of each college) and the Bureau of "
         "Justice Statistics (crime, from a survey of victims). Start with "
         "plan_query: it names the calls that answer a question. search_tools finds a "
         "single tool. Run either's tools with call_tool; calling them by "
@@ -101,18 +116,22 @@ mcp = FastMCP(
         "reference period, and say when it is preliminary. Give survey estimates with "
         "their margin of error, and say one rose or fell only if "
         "calc_difference_test finds it significant. Leave arithmetic to the calc_ "
-        "tools: real values, amounts per person, and sums or shares of ACS "
-        "estimates. Before replying, run "
+        "tools: real values, amounts per person, sums or shares of ACS "
+        "estimates, and with calc_change how much a figure changed (in units, percent, "
+        "percentage points or per year) and rankings. Before replying, run "
         "check_answer on every figure and correct what it reports. Then offer "
-        "reproduce_code, which writes a Python or R script for the same data, with "
+        "reproduce_code, which writes a Python or R script for the same data, or a "
+        "Stata do-file for some tools, with "
         "as_of if later revisions must not change it, or "
-        "export_excel, which puts it in a workbook. "
+        "export_excel, which puts it in a workbook. For a chart, call make_chart "
+        "with the same tool and arguments instead of drawing one from typed figures. "
         "us_get_vintage gives a figure as it stood on a past date, and "
         "phillyfed_get_payroll_revisions and phillyfed_get_gdp_revisions how the number "
         "of jobs and GDP growth were revised since the 1960s. "
         "us_search_docs finds "
         "how an agency defines or measures something, in its own words. "
-        "us_get_release_calendar says when the next figures come out."
+        "us_get_release_calendar says when the next figures come out. "
+        "us_get_place_profile gives the key figures of one state or county in one call."
     ),
 )
 names = []
@@ -123,7 +142,9 @@ for function in (
     docs.us_search_docs,
     docs.us_read_doc,
     calendar.us_get_release_calendar,
+    us_get_place_profile,
     export_excel,
+    make_chart,
     bls.bls_search_series,
     bls.bls_get_series,
     bls.bls_get_latest,
@@ -153,6 +174,7 @@ for function in (
     cms.cms_get_medicare_enrollment,
     cms.cms_get_medicaid_enrollment,
     calc_difference_test,
+    calc_change,
     calc_acs_total,
     calc_real_values,
     calc_per_person,
@@ -176,6 +198,8 @@ for function in (
     hmda.hmda_get_home_loans,
     ncua.ncua_get_credit_union_totals,
     ncua.ncua_search_credit_unions,
+    fec.fec_get_candidate_money,
+    fec.fec_get_committee_money,
     frb.frb_search_series,
     frb.frb_get_series,
     dhs.dhs_get_immigration,
@@ -197,9 +221,15 @@ for function in (
     fna.fna_get_snap_costs,
     nces.nces_get_test_scores,
     nces.nces_compare_states,
+    scorecard.scorecard_search_colleges,
+    scorecard.scorecard_get_colleges,
+    scorecard.scorecard_compare_state,
     bjs.bjs_get_victimization,
     bjs.bjs_get_violent_crime_trend,
     bjs.bjs_get_victimization_by_group,
+    fbi.fbi_get_yearly_crime,
+    fbi.fbi_get_city_crime,
+    eia.eia_get_energy,
     noaa.noaa_get_climate,
     noaa.noaa_rank_places,
     usdm.usdm_get_drought,
@@ -213,9 +243,18 @@ for function in (
 ):
     added = mcp.add_tool(function)
     names.append(added.name)
-    if function not in (plan_query, check_answer, reproduce_code_tool, export_excel):
+    if function not in (
+        plan_query,
+        check_answer,
+        reproduce_code_tool,
+        export_excel,
+        make_chart,
+    ):
         closest.tools.append(added)
-mcp.add_middleware(ClearErrorsMiddleware(names))
+for ready_made in PROMPTS:
+    mcp.add_prompt(ready_made)
+clear_errors = ClearErrorsMiddleware(names)
+mcp.add_middleware(clear_errors)
 mcp.add_transform(
     ToolSearch(
         always_visible=["plan_query"],
@@ -224,8 +263,34 @@ mcp.add_transform(
 )
 
 
+# The tools that each key turns on. Nobody sees them without it.
+WITH_KEY: dict[str, tuple[Callable[..., Any], ...]] = {
+    "CENSUS_API_KEY": (census.census_get_api_data,),
+    "BEA_API_KEY": (
+        bea.bea_search_tables,
+        bea.bea_get_table,
+        bea.bea_get_state_data,
+    ),
+    "DATA_GOV_API_KEY": (
+        fbi.fbi_get_reported_crime,
+        fbi.fbi_search_agencies,
+    ),
+}
+
+
+def offer_with_keys(given: Mapping[str, str]) -> None:
+    """Add the tools of the agencies whose key the person has set."""
+    keys.hold(given)
+    for name in given:
+        for function in WITH_KEY[name]:
+            added = mcp.add_tool(function)
+            clear_errors.names.append(added.name)
+            closest.tools.append(added)
+
+
 def main() -> None:
     chosen = settings.read()
+    offer_with_keys(chosen.keys)
     cache.set_limit(chosen.cache_mb)
     files.folder, files.public_url = chosen.export_dir, chosen.public_url
     can_export = chosen.transport == "http" or chosen.export_dir is not None

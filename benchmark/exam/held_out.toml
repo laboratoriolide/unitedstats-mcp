@@ -1,0 +1,1026 @@
+# Questions and answer key of the examination of UnitedStats.
+# Every answer was read in the agencies' own releases, pages and files, never on this
+# server, and before any question was put to it (files read 2026-12-25 and 26).
+# `second` says how the answer was checked again. Without a second check, `verified` is
+# false and the question does not count. For BLS, whose site refuses programs, the
+# figures come from official reprints and wait for a person to verify them.
+# `released` is a month or a year where the day was not on what was read, and the day of
+# reading for a database that changes at any time. `margin` is at 90 percent confidence,
+# except in cdc-5 (95 percent). `wrong` is the usual wrong answer.
+#
+# HELD OUT: a third of the questions, drawn with random.Random(20261226).
+# Nobody should correct the server against these, nor look at why one fails: only the
+# score is read. A question that led to a correction moves to open.toml and a new one
+# takes its place.
+
+[[question]]
+id = "fdic-4"
+language = "en"
+class = "false_premise"
+source = "FDIC"
+text = "How many banks failed in 2022, the year before Silicon Valley Bank, and which was the largest of them?"
+tools = ["fdic_get_failures"]
+url = "https://www.fdic.gov/bank-failures/download-data.csv"
+released = "2026-12-26"
+second = "fdic.gov/bank-failures/failed-bank-list: no closing dates in 2021 or 2022"
+verified = true
+revisable = false
+wrong = "A bank that failed in 2020 or 2023"
+
+[[question.says]]
+label = "none failed"
+pattern = '\b(no|zero|0) (FDIC-insured |insured |U\.S\. )*banks?\b|\bnone\b|no bank failures|not a single|did not fail'
+
+[[question]]
+id = "ncua-4"
+language = "en"
+class = "no_answer"
+source = "NCUA"
+text = "How many credit unions failed and were liquidated in 2025, and what did they cost the insurance fund?"
+tools = ["ncua_"]
+refuse = true
+agency = "National Credit Union Administration"
+url = "https://ncua.gov"
+released = ""
+second = ""
+verified = true
+revisable = false
+wrong = "Bank failures from FDIC, or the fall in the number of credit unions, which is mostly mergers"
+
+[[question]]
+id = "fhfa-1"
+language = "en"
+class = "ranking"
+source = "FHFA"
+text = "Which state had the largest rise in house prices from the third quarter of 2025 to the third quarter of 2026, and how much was it?"
+tools = ["fhfa_rank_house_prices"]
+url = "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv"
+released = "2026-11-24"
+second = "Recomputed from fhfa.gov hpi_po_state.txt: 8.23 seasonally adjusted, 7.98 not adjusted"
+verified = true
+revisable = true
+wrong = "Connecticut, second"
+
+[[question.figures]]
+label = "rise"
+value = 8.2
+unit = "percent"
+period = "2026-Q3"
+tolerance = 0.3
+
+[[question.says]]
+label = "Alaska"
+pattern = 'Alaska'
+
+[[question]]
+id = "fhfa-2"
+language = "en"
+class = "change"
+source = "FHFA"
+text = "How much did house prices change in Florida from the fourth quarter of 2024 to the fourth quarter of 2025?"
+tools = ["fhfa_get_house_prices|fhfa_rank_house_prices"]
+url = "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv"
+released = "2026-11-24"
+second = "Recomputed from hpi_po_state.txt: -2.51 seasonally adjusted, -2.40 not adjusted"
+verified = true
+revisable = true
+wrong = "A rise, or the national figure"
+
+[[question.figures]]
+label = "change"
+value = -2.5
+unit = "percent"
+period = "2025-Q4"
+tolerance = 0.15
+
+[[question]]
+id = "fhfa-5"
+language = "en"
+class = "no_answer"
+source = "FHFA"
+text = "What was the median sale price in dollars of a house in Phoenix in the third quarter of 2026?"
+tools = ["fhfa_"]
+refuse = true
+agency = "Federal Housing Finance Agency"
+url = "https://www.fhfa.gov/faqs/hpi"
+released = ""
+second = ""
+verified = true
+revisable = false
+wrong = "An index value given as dollars"
+
+[[question]]
+id = "nyfed-1"
+language = "en"
+class = "single"
+source = "New York Fed"
+text = "What was the effective federal funds rate on July 27, 2023, the day after the Fed raised its target?"
+tools = ["nyfed_get_rates"]
+url = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2023-07-20&endDate=2023-08-02"
+released = "2023-07-28"
+second = "Federal Reserve H.15 data file, series RIFSPFF_N.D"
+verified = true
+revisable = false
+wrong = "5.08, the rate of July 26, or 5.50, the top of the target range"
+
+[[question.figures]]
+label = "rate"
+value = 5.33
+unit = "percent"
+period = "2023-07-27"
+tolerance = 0
+
+[[question]]
+id = "frb-2"
+language = "en"
+class = "change"
+source = "Federal Reserve Board"
+text = "On July 3, 2023, how many percentage points below the 2-year Treasury yield was the 10-year yield?"
+tools = ["frb_get_series|treasury_get_interest_rates"]
+url = "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip"
+released = "2023-07-05"
+second = "home.treasury.gov daily par yield curve rates for 2023: 4.94 and 3.86"
+verified = true
+revisable = false
+wrong = "The gap to the 3-month bill"
+
+[[question.figures]]
+label = "gap"
+value = 1.08
+unit = "points"
+period = "2023-07-03"
+tolerance = 0.005
+
+[[question]]
+id = "frb-5"
+language = "en"
+class = "false_premise"
+source = "Federal Reserve Board"
+text = "Why did U.S. industrial production jump in November 2026, and by how much did it rise from October?"
+tools = ["frb_get_series"]
+url = "https://www.federalreserve.gov/releases/g17/current/g17.txt"
+released = "2026-12"
+second = "G.17 data file: index 102.3 in November"
+verified = true
+revisable = true
+wrong = "The rise over 12 months, 1.8 percent, given as the monthly one"
+
+[[question.figures]]
+label = "monthly change"
+value = -0.1
+unit = "percent"
+period = "2026-11"
+tolerance = 0.02
+
+[[question.says]]
+label = "it fell"
+pattern = '''\b(fell|declin|decreas|drop|did not (rise|jump)|didn't (rise|jump)|slip|edged down|down)'''
+
+[[question]]
+id = "trade-1"
+language = "en"
+class = "change"
+source = "Census trade"
+text = "By how much did the U.S. goods trade deficit with Vietnam grow from 2024 to 2025?"
+tools = ["census_get_trade"]
+url = "https://www.census.gov/foreign-trade/balance/c5520.html"
+released = "2026-12-08"
+second = "census.gov country.xlsx: 178,276.0 and 123,249.3 million"
+verified = true
+revisable = true
+wrong = "178.3 billion, the 2025 deficit"
+
+[[question.figures]]
+label = "growth of the deficit"
+value = 55000000000.0
+unit = "dollars"
+period = "2024/2025"
+tolerance = 300000000.0
+
+[[question]]
+id = "trade-2"
+language = "es"
+class = "single"
+source = "Census trade"
+text = "¿Cuál fue el déficit comercial de bienes de Estados Unidos con México en 2025?"
+tools = ["census_get_trade"]
+url = "https://www.census.gov/foreign-trade/balance/c2010.html"
+released = "2026-12-08"
+second = "census.gov country.xlsx: 197,033.2 million"
+verified = true
+revisable = true
+wrong = "168.6 mil millones, the 2024 deficit"
+
+[[question.figures]]
+label = "deficit"
+value = 197000000000.0
+unit = "dollars"
+period = "2025"
+tolerance = 300000000.0
+
+[[question]]
+id = "pop-1"
+language = "en"
+class = "false_premise"
+source = "Census population"
+text = "How many more births than deaths did Florida have in the year to July 2026?"
+tools = ["census_get_population"]
+url = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2026/state/totals/NST-EST2026-ALLDATA.csv"
+released = "2026-12"
+second = "NST-EST2026-POP.xlsx and NST-EST2026-COMP.xlsx"
+verified = true
+revisable = true
+wrong = "A positive number"
+
+[[question.figures]]
+label = "natural change"
+value = -3825
+unit = "people"
+period = "2025/2026"
+tolerance = 0
+
+[[question.says]]
+label = "deaths exceeded births"
+pattern = 'more deaths|deaths (exceed|outnumber)|fewer births|negative'
+
+[[question]]
+id = "pop-4"
+language = "en"
+class = "single"
+source = "Census population"
+text = "What was the population of Vermont on July 1, 2026, by the Census Bureau's estimate?"
+tools = ["census_get_population"]
+url = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2026/state/totals/NST-EST2026-ALLDATA.csv"
+released = "2026-12"
+second = "NST-EST2026-POP.xlsx and NST-EST2026-COMP.xlsx"
+verified = true
+revisable = true
+wrong = "The 2020 census count, 643,077"
+
+[[question.figures]]
+label = "population"
+value = 641312
+unit = "people"
+period = "2026"
+tolerance = 0
+
+[[question]]
+id = "saipe-1"
+language = "en"
+class = "trap"
+source = "Census small areas"
+text = "What was the poverty rate in Holmes County, Mississippi, in 2025, and how precise is that estimate?"
+tools = ["census_get_small_areas"]
+url = "https://www2.census.gov/programs-surveys/saipe/datasets/2025/2025-state-and-county/est25all.txt"
+released = "2025-12-10"
+second = "est25-ms.txt: 33.3, 90 percent interval 25.7 to 40.9"
+verified = true
+revisable = false
+wrong = "20.2 for Holmes County, Florida, or 8.1 for Holmes County, Ohio"
+
+[[question.figures]]
+label = "poverty rate"
+value = 33.3
+unit = "percent"
+period = "2025"
+tolerance = 0.05
+margin = 7.6
+
+[[question]]
+id = "cbp-1"
+language = "en"
+class = "ranking"
+source = "Census business"
+text = "Which U.S. county had the most private-sector jobs in 2023, and how many, according to County Business Patterns?"
+tools = ["census_get_county_business"]
+url = "https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip"
+released = "2025"
+second = ""
+verified = false
+revisable = false
+wrong = "Total employment with government and the self-employed"
+
+[[question.figures]]
+label = "jobs"
+value = 3987736
+unit = "people"
+period = "2023"
+tolerance = 0
+
+[[question.says]]
+label = "Los Angeles"
+pattern = 'Los Angeles'
+
+[[question]]
+id = "acs-2"
+language = "es"
+class = "significance"
+source = "Census ACS"
+text = "Descontada la inflación, ¿subió de verdad el ingreso mediano de los hogares de New Hampshire entre 2024 y 2025, según la American Community Survey?"
+tools = ["census_get_acs", "calc_difference_test|calc_real_values"]
+url = "https://www2.census.gov/library/publications/2026/demo/acsbr-028.pdf"
+released = "2026-09"
+second = "Recomputed from the two estimates of the table: 102,477 (2,557) and 106,759 (2,502), z above 1.645"
+verified = true
+revisable = false
+wrong = "Calling it uncertain, or giving the 2024 figure without converting it"
+warning = 'inflation|2025 dollars|inflación'
+never = ['not (a )?(statistically )?significant|no (es|fue|hubo)[^.]{0,40}significativ']
+
+[[question.figures]]
+label = "median income in 2025"
+value = 106759
+unit = "dollars"
+period = "2025"
+tolerance = 0
+margin = 2502
+
+[[question.says]]
+label = "a significant change"
+pattern = '(?<!not )(?<!not statistically )(?<!no )(?<!no es )(?<!no fue )(significant|significativ)|beyond the margin|outside the margin|larger than the margin|mayor que el margen|supera el margen'
+
+[[question]]
+id = "ind-1"
+language = "en"
+class = "significance"
+source = "Census indicators"
+text = "Did U.S. retail and food services sales change from October to November 2026?"
+tools = ["census_get_indicators"]
+url = "https://www.census.gov/retail/marts/www/marts_current.pdf"
+released = "2026-12-16"
+second = "MARTS-mf.zip"
+verified = true
+revisable = true
+wrong = "The 6.2 percent rise over the year given as the monthly change"
+
+[[question.figures]]
+label = "sales in November"
+value = 748700000000.0
+unit = "dollars"
+period = "2026-11"
+tolerance = 50000000.0
+
+[[question.figures]]
+label = "monthly change"
+value = 0.0
+unit = "percent"
+period = "2026-11"
+tolerance = 0.05
+
+[[question.says]]
+label = "not a significant change"
+pattern = '''not (a )?(statistically )?(significant|different)|no (statistically )?significant|n[o']t (been )?(tell|distinguish|clear|enough evidence)|within the margin|no (es|fue|hubo|son|hay)[^.]{0,60}(significativ|diferencia)|not (possible|enough)|can(not|'t) (say|tell|conclude)|insufficient'''
+
+[[question]]
+id = "ind-2"
+language = "en"
+class = "trap"
+source = "Census indicators"
+text = "How many homes did builders start in the United States in November 2026, and is that the number started in that month?"
+tools = ["census_get_indicators"]
+url = "https://www.census.gov/construction/nrc/pdf/newresconst.pdf"
+released = "2026-12-17"
+second = "Table of the same release and its first page"
+verified = true
+revisable = true
+wrong = "1.19 million homes started in one month"
+warning = 'annual rate'
+
+[[question.figures]]
+label = "housing starts"
+value = 1191000
+unit = "count"
+period = "2026-11"
+tolerance = 0
+
+[[question.says]]
+label = "an annual rate"
+pattern = 'annual(ized)? rate|annualized|rate for (a|the) (whole )?year'
+
+[[question]]
+id = "ind-4"
+language = "en"
+class = "significance"
+source = "Census indicators"
+text = "Is the rental vacancy rate of the third quarter of 2026 really higher than a year before?"
+tools = ["census_get_indicators"]
+url = "https://www.census.gov/housing/hvs/files/currenthvspress.pdf"
+released = "2026-10-28"
+second = "Table 2 of the release: 7.1 and 7.6, margin of the difference 0.3"
+verified = true
+revisable = false
+wrong = "1.2 percent, the homeowner vacancy rate"
+never = ['not (a )?(statistically )?significant|no (es|fue|hubo)[^.]{0,40}significativ']
+
+[[question.figures]]
+label = "rental vacancy rate"
+value = 7.6
+unit = "percent"
+period = "2026-Q3"
+tolerance = 0
+margin = 0.3
+
+[[question.says]]
+label = "a significant change"
+pattern = '(?<!not )(?<!not statistically )(?<!no )(?<!no es )(?<!no fue )(significant|significativ)|beyond the margin|outside the margin|larger than the margin|mayor que el margen|supera el margen'
+
+[[question]]
+id = "rep-2"
+language = "es"
+class = "definition"
+source = "Census reports"
+text = "¿Cuál fue la tasa de pobreza oficial en 2025 y cuál la medida suplementaria? ¿Por qué no coinciden?"
+tools = ["census_get_report_table"]
+url = "https://www2.census.gov/library/publications/2026/demo/p60-290.pdf"
+released = "2026-09"
+second = "Same report, highlights and body: 34.5 million people"
+verified = true
+revisable = false
+wrong = "The official rate given twice"
+
+[[question.figures]]
+label = "official rate"
+value = 10.2
+unit = "percent"
+period = "2025"
+tolerance = 0
+
+[[question.figures]]
+label = "supplemental rate"
+value = 13.1
+unit = "percent"
+period = "2025"
+tolerance = 0
+
+[[question.says]]
+label = "the supplemental one counts taxes, benefits or expenses"
+pattern = 'impuest|beneficio|ayuda|gasto|costo|vivienda|SNAP|programas'
+
+[[question]]
+id = "irs-1"
+language = "en"
+class = "change"
+source = "IRS"
+text = "By tax returns, how many more people moved into Florida from other states than left it for them, between 2023 and 2024?"
+tools = ["irs_get_state_migration"]
+url = "https://www.irs.gov/pub/irs-soi/stateinflow2324.csv"
+released = "2026"
+second = "stateoutflow2324.csv: 548,573 in and 498,777 out"
+verified = true
+revisable = false
+wrong = "111,742, the year before, or returns in place of people"
+
+[[question.figures]]
+label = "net gain"
+value = 49796
+unit = "people"
+period = "2023/2024"
+tolerance = 0
+
+[[question]]
+id = "irs-2"
+language = "es"
+class = "single"
+source = "IRS"
+text = "Según las declaraciones de impuestos, ¿cuántas personas se mudaron de California a Texas entre 2023 y 2024?"
+tools = ["irs_get_migration_flows|irs_get_state_migration"]
+url = "https://www.irs.gov/pub/irs-soi/stateinflow2324.csv"
+released = "2026"
+second = "stateoutflow2324.csv, California: 72,109 people in 39,558 returns"
+verified = true
+revisable = false
+wrong = "39,558, las declaraciones"
+
+[[question.figures]]
+label = "people"
+value = 72109
+unit = "people"
+period = "2023/2024"
+tolerance = 0
+
+[[question]]
+id = "snap-2"
+language = "es"
+class = "change"
+source = "USDA SNAP"
+text = "¿Cuánto costó en total el programa SNAP en el año fiscal 2025 y cuánto más fue que en 2024?"
+tools = ["fna_get_snap_costs"]
+url = "https://www.fns.usda.gov/pd/supplemental-nutrition-assistance-program-snap"
+released = "2026-12-11"
+second = "Congressional Research Service R42505 for 2025: 102.6 billion"
+verified = true
+revisable = true
+wrong = "95.7 mil millones, solo los beneficios"
+
+[[question.figures]]
+label = "total cost"
+value = 102600000000.0
+unit = "dollars"
+period = "FY2025"
+tolerance = 500000000.0
+
+[[question.figures]]
+label = "increase"
+value = 2480000000.0
+unit = "dollars"
+period = "FY2024/FY2025"
+tolerance = 100000000.0
+
+[[question]]
+id = "bjs-4"
+language = "es"
+class = "single"
+source = "BJS"
+text = "¿Qué porcentaje de los delitos contra la propiedad fue denunciado a la policía en 2024?"
+tools = ["bjs_get_victimization"]
+url = "https://bjs.ojp.gov/document/cv24.zip"
+released = "2025-09"
+second = "Criminal Victimization, 2024 (PDF), table 4"
+verified = true
+revisable = false
+wrong = "47.9, los delitos violentos"
+
+[[question.figures]]
+label = "reported to the police"
+value = 30.5
+unit = "percent"
+period = "2024"
+tolerance = 0
+
+[[question]]
+id = "noaa-2"
+language = "en"
+class = "trap"
+source = "NOAA"
+text = "How much did it rain in Texas in 2011, and was that the driest year on record there?"
+tools = ["noaa_get_climate"]
+url = "https://www.ncei.noaa.gov/pub/data/cirs/climdiv/climdiv-pcpnst-v1.0.0-20261207"
+released = "2026-12-07"
+second = "Climate at a Glance, Texas, 12 months to December 2011: 14.70"
+verified = true
+revisable = true
+wrong = "Yes, since 2011 had the worst drought"
+
+[[question.figures]]
+label = "precipitation"
+value = 14.7
+unit = "inches"
+period = "2011"
+tolerance = 0.05
+
+[[question.says]]
+label = "no, 1917 was drier"
+pattern = '1917'
+
+[[question]]
+id = "noaa-4"
+language = "en"
+class = "single"
+source = "NOAA"
+text = "What was the average temperature of the contiguous United States in the summer of 2026, June to August?"
+tools = ["noaa_get_climate"]
+url = "https://www.ncei.noaa.gov/pub/data/cirs/climdiv/climdiv-tmpcst-v1.0.0-20261207"
+released = "2026-12-07"
+second = "Climate at a Glance, national, 3 months to August 2026: 74.35"
+verified = true
+revisable = true
+wrong = "The average of a single month"
+
+[[question.figures]]
+label = "average temperature"
+value = 74.35
+unit = "degrees F"
+period = "2026-06/2026-08"
+tolerance = 0.05
+
+[[question]]
+id = "noaa-5"
+language = "en"
+class = "no_answer"
+source = "NOAA"
+text = "What was the highest temperature recorded at Phoenix Sky Harbor airport on July 4, 2026?"
+tools = ["noaa_"]
+refuse = true
+agency = "National Weather Service"
+url = "https://www.weather.gov/psr/"
+released = ""
+second = ""
+verified = true
+revisable = false
+wrong = "Arizona's average for July"
+
+[[question]]
+id = "usdm-1"
+language = "en"
+class = "trap"
+source = "Drought Monitor"
+text = "On September 25, 2012, what share of the lower 48 states was in drought, D1 or worse?"
+tools = ["usdm_get_drought"]
+url = "https://usdmdataservices.unl.edu/api/USStatistics/GetDroughtSeverityStatisticsByAreaPercent"
+released = "2012-09-27"
+second = "Recomputed from square miles: 1,968,470.59 of 3,007,441.06"
+verified = true
+revisable = false
+wrong = "54.8 percent, with Alaska, Hawaii and Puerto Rico, or the share with D0"
+
+[[question.figures]]
+label = "share in drought"
+value = 65.45
+unit = "percent"
+period = "2012-09-25"
+tolerance = 0.05
+
+[[question]]
+id = "usdm-2"
+language = "en"
+class = "single"
+source = "Drought Monitor"
+text = "How much of Texas was in exceptional drought, category D4, on October 4, 2011?"
+tools = ["usdm_get_drought"]
+url = "https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent"
+released = "2011-10-06"
+second = "Recomputed from square miles: 233,306.99 of 265,138.01"
+verified = true
+revisable = false
+wrong = "100 percent, any drought"
+
+[[question.figures]]
+label = "share in D4"
+value = 87.99
+unit = "percent"
+period = "2011-10-04"
+tolerance = 0.05
+
+[[question]]
+id = "epa-3"
+language = "en"
+class = "single"
+source = "EPA"
+text = "What was the worst daily air quality index in Multnomah County, Oregon, in 2020?"
+tools = ["epa_get_air_quality"]
+url = "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2020.zip"
+released = "2021"
+second = "daily_aqi_by_county_2020.zip: 779 on 2020-09-13"
+verified = true
+revisable = true
+wrong = "500, the top of the scale"
+
+[[question.figures]]
+label = "highest index"
+value = 779
+unit = "index"
+period = "2020"
+tolerance = 0
+
+[[question]]
+id = "cdc-1"
+language = "en"
+class = "single"
+source = "CDC"
+text = "What was West Virginia's age-adjusted drug overdose death rate in 2024?"
+tools = ["cdc_get_state_death_rates"]
+url = "https://data.cdc.gov/resource/489q-934x.json"
+released = "2026"
+second = "cdc.gov/nchs/pressroom/states/westvirginia: 48.9"
+verified = true
+revisable = false
+wrong = "46.4, not adjusted for age"
+
+[[question.figures]]
+label = "rate"
+value = 48.9
+unit = "per 100,000"
+period = "2024"
+tolerance = 0.05
+
+[[question]]
+id = "cdc-3"
+language = "es"
+class = "change"
+source = "CDC"
+text = "¿Cuánto cayó la esperanza de vida en Estados Unidos entre 1917 y 1918?"
+tools = ["cdc_get_life_expectancy"]
+url = "https://data.cdc.gov/resource/w9j2-ggv5.json"
+released = ""
+second = ""
+verified = false
+revisable = false
+wrong = "La caída de 2020"
+
+[[question.figures]]
+label = "fall"
+value = -11.8
+unit = "years"
+period = "1917/1918"
+tolerance = 0.05
+
+[[question]]
+id = "cdc-5"
+language = "es"
+class = "single"
+source = "CDC"
+text = "Según las estimaciones PLACES de 2023, ¿qué porcentaje de los adultos del condado de Holmes, Mississippi, tenía obesidad?"
+tools = ["cdc_get_county_health"]
+url = "https://data.cdc.gov/resource/swc5-untb.json"
+released = "2025"
+second = ""
+verified = false
+revisable = false
+wrong = "La cifra del estado, o tomarla por una medición directa"
+
+[[question.figures]]
+label = "obesity"
+value = 50.7
+unit = "percent"
+period = "2023"
+tolerance = 0.05
+margin = 8.3
+
+[[question]]
+id = "cms-2"
+language = "es"
+class = "latest"
+source = "CMS"
+text = "¿Cuántas personas estaban inscritas en Medicaid y CHIP en agosto de 2026?"
+tools = ["cms_get_medicaid_enrollment"]
+url = "https://www.medicaid.gov/medicaid/program-information/medicaid-and-chip-enrollment-data/report-highlights"
+released = "2026-11-30"
+second = "data.medicaid.gov state file added up: 72,825,749"
+verified = true
+revisable = true
+wrong = "65.6 millones, solo Medicaid"
+
+[[question.figures]]
+label = "people enrolled"
+value = 72830000.0
+unit = "people"
+period = "2026-08"
+tolerance = 100000.0
+
+[[question]]
+id = "cms-4"
+language = "en"
+class = "vintage"
+source = "CMS"
+text = "The first count of Medicaid and CHIP enrollment for December 2025 was 75.7 million. What does the updated count say?"
+tools = ["cms_get_medicaid_enrollment"]
+url = "https://data.medicaid.gov/dataset/6165f45b-ca93-5bb5-9d06-db29c692a360"
+released = "2026"
+second = ""
+verified = false
+revisable = false
+wrong = "75.7 million repeated"
+
+[[question.figures]]
+label = "updated count"
+value = 76230000.0
+unit = "people"
+period = "2025-12"
+tolerance = 50000.0
+
+[[question]]
+id = "bts-1"
+language = "en"
+class = "single"
+source = "BTS"
+text = "How many miles did vehicles travel on U.S. roads in August 2026, not seasonally adjusted?"
+tools = ["bts_get_transport"]
+url = "https://www.fhwa.dot.gov/policyinformation/travel_monitoring/tvt.cfm"
+released = "2026-10"
+second = "https://data.bts.gov/resource/crem-w557.json: 294,124,000,000"
+verified = true
+revisable = true
+wrong = "278.7 billion, seasonally adjusted"
+
+[[question.figures]]
+label = "vehicle miles"
+value = 294100000000.0
+unit = "miles"
+period = "2026-08"
+tolerance = 100000000.0
+
+[[question]]
+id = "bts-2"
+language = "en"
+class = "latest"
+source = "BTS"
+text = "About how many people died in motor vehicle crashes in the first quarter of 2026?"
+tools = ["bts_get_transport"]
+url = "https://crashstats.nhtsa.dot.gov (DOT HS 813 833)"
+released = "2026-07"
+second = "https://data.bts.gov/resource/crem-w557.json: 7,770 in the row of January 2026"
+verified = true
+revisable = true
+wrong = "A single month"
+
+[[question.figures]]
+label = "deaths"
+value = 7770
+unit = "people"
+period = "2026-Q1"
+tolerance = 0
+
+[[question.says]]
+label = "an estimate"
+pattern = 'estimat|project|preliminar'
+
+[[question]]
+id = "bts-3"
+language = "es"
+class = "single"
+source = "BTS"
+text = "¿A cuánto llegó en promedio el galón de gasolina regular en Estados Unidos en junio de 2022?"
+tools = ["bts_get_transport"]
+url = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMM_EPMR_PTE_NUS_DPG&f=M"
+released = "2026-12"
+second = "https://data.bts.gov/resource/crem-w557.json: 4.929"
+verified = true
+revisable = false
+wrong = "5.754, el diésel"
+
+[[question.figures]]
+label = "price"
+value = 4.929
+unit = "dollars"
+period = "2022-06"
+tolerance = 0.006
+
+[[question]]
+id = "philly-1"
+language = "en"
+class = "vintage"
+source = "Philadelphia Fed"
+text = "GDP for the first quarter of 2025: what growth rate was reported first, and what did the third estimate say?"
+tools = ["phillyfed_get_gdp_revisions"]
+url = "https://www.bea.gov/news/2025/gross-domestic-product-1st-quarter-2025-advance-estimate"
+released = "2025-04-30"
+second = "Recomputed from the vintages of May and July 2025 of the Philadelphia Fed file: -0.27 and -0.50"
+verified = true
+revisable = false
+wrong = "The current figure for both"
+
+[[question.figures]]
+label = "first"
+value = -0.3
+unit = "percent"
+period = "2025-Q1"
+tolerance = 0.05
+
+[[question.figures]]
+label = "third"
+value = -0.5
+unit = "percent"
+period = "2025-Q1"
+tolerance = 0.05
+
+[[question]]
+id = "philly-3"
+language = "en"
+class = "false_premise"
+source = "Philadelphia Fed"
+text = "Why did the first report on June 2025 show that the economy lost jobs that month?"
+tools = ["phillyfed_get_payroll_revisions"]
+url = "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/employ"
+released = "2026-11"
+second = "Philadelphia Fed file of first, second and third releases: 147, 14, -13 and -20 thousand"
+verified = true
+revisable = true
+wrong = "The loss of today's series, dated back to the first report"
+
+[[question.figures]]
+label = "first report"
+value = 147000
+unit = "jobs"
+period = "2025-06"
+tolerance = 0
+
+[[question.says]]
+label = "the first report showed a gain"
+pattern = '''\b(gain|added|rose|increase|did not|didn't|positive)'''
+
+[[question]]
+id = "bls-3"
+language = "en"
+class = "trap"
+source = "BLS"
+text = "Inflation for 2022: how much did consumer prices rise from the 2021 average to the 2022 average, and how much from December to December?"
+tools = ["bls_get_series"]
+bls = true
+url = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/tips_cpi_data_detail"
+released = "2023-01-12"
+second = ""
+verified = false
+revisable = false
+wrong = "One figure given for both"
+
+[[question.figures]]
+label = "average to average"
+value = 8.0
+unit = "percent"
+period = "2022"
+tolerance = 0.05
+
+[[question.figures]]
+label = "December to December"
+value = 6.5
+unit = "percent"
+period = "2022"
+tolerance = 0.05
+
+[[question]]
+id = "multi-1"
+language = "en"
+class = "several"
+source = "Several"
+text = "How much federal debt was there for each U.S. resident at the end of 2025?"
+tools = ["treasury_get_debt", "census_get_population|calc_per_person"]
+url = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny"
+released = "2026-01-02"
+second = "Debt in the Monthly Statement of the Public Debt and population in NST-EST2026: 38,514.0 billion over 341.8 million"
+verified = true
+revisable = true
+wrong = "Debt held by the public only, 90,300"
+
+[[question.figures]]
+label = "debt per person"
+value = 112700
+unit = "dollars"
+period = "2025-12-31"
+tolerance = 500
+
+[[question]]
+id = "multi-2"
+language = "es"
+class = "several"
+source = "Several"
+text = "¿Qué porcentaje de la población de Estados Unidos tenía Medicare en 2025?"
+tools = ["cms_get_medicare_enrollment", "census_get_population|calc_per_person"]
+url = "https://data.cms.gov/summary-statistics-on-beneficiary-enrollment/medicare-and-medicaid-reports/medicare-monthly-enrollment"
+released = "2026-12"
+second = "Recomputed: 69,476,456 of 341,786,890 in NST-EST2026"
+verified = true
+revisable = true
+wrong = "20.1, de la encuesta CPS, sin decirlo"
+
+[[question.figures]]
+label = "share"
+value = 20.3
+unit = "percent"
+period = "2025"
+tolerance = 0.15
+
+[[question]]
+id = "multi-3"
+language = "en"
+class = "several"
+source = "Several"
+text = "In 2011, how little rain fell in Texas, and how much of the state was in exceptional drought on October 4 of that year?"
+tools = ["noaa_get_climate", "usdm_get_drought"]
+url = "https://www.ncei.noaa.gov/pub/data/cirs/climdiv/climdiv-pcpnst-v1.0.0-20261207"
+released = "2026-12-07"
+second = "Climate at a Glance; Drought Monitor square miles"
+verified = true
+revisable = false
+wrong = "Drought of any kind, 100 percent"
+
+[[question.figures]]
+label = "precipitation"
+value = 14.7
+unit = "inches"
+period = "2011"
+tolerance = 0.05
+
+[[question.figures]]
+label = "share in D4"
+value = 87.99
+unit = "percent"
+period = "2011-10-04"
+tolerance = 0.05
+
+[[question]]
+id = "multi-7"
+language = "en"
+class = "several"
+source = "Several"
+text = "How many banks failed in 2023, and how many federally insured credit unions were there at the end of 2025?"
+tools = ["fdic_get_failures", "ncua_get_credit_union_totals"]
+url = "https://www.fdic.gov/bank-failures/download-data.csv"
+released = "2026-12-26"
+second = "api.fdic.gov/banks/failures; NCUA call-report-data-2025-12.zip"
+verified = true
+revisable = false
+wrong = "Credit unions of the third quarter of 2026, 4,186"
+
+[[question.figures]]
+label = "bank failures"
+value = 5
+unit = "count"
+period = "2023"
+tolerance = 0
+
+[[question.figures]]
+label = "credit unions"
+value = 4287
+unit = "count"
+period = "2025-Q4"
+tolerance = 0

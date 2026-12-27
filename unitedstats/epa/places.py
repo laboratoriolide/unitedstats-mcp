@@ -73,7 +73,7 @@ def read_place(text: str) -> Wanted:
         name, state = text, None
     else:
         state = state_named(ending)
-    key = plain(name)
+    key = "new york" if plain(name) == "new york city" else plain(name)
     if not key:
         raise InvalidInput("Give the name of a county or a metro area.")
     if key in NATION_NAMES or (not comma and key in NAMES and key != "new york"):

@@ -10,7 +10,7 @@ from unitedstats.answer_check.schemas import (
     Wanted,
 )
 from unitedstats.bts.client import fetch
-from unitedstats.bts.constants import SERIES, Name
+from unitedstats.bts.constants import OLD_DEATHS, REVISED_DEATHS, SERIES, Name
 from unitedstats.bts.transport import period_of, read
 from unitedstats.core.errors import InvalidInput
 from unitedstats.core.models import Provenance
@@ -33,17 +33,20 @@ async def _read(series_id: str, wanted: Wanted) -> tuple[ReadSeries, list[Proven
     yearly: Literal["average", "sum", "unknown"] = (
         "sum" if series.adds_up and not adjusted else "unknown"
     )
+    values = {
+        period_of(month, series): value
+        for month, value in read(table, series, fields).items()
+    }
+    revised = name == "traffic_deaths" and OLD_DEATHS in values.items()
     found = ReadSeries(
-        {
-            period_of(month, series): ReadObservation(value)
-            for month, value in read(table, series, fields).items()
-        },
+        {period: ReadObservation(value) for period, value in values.items()},
         units=series.units,
         seasonally_adjusted=adjusted,
         adjusted_twin=f"{name}{ADJUSTED}" if series.adjusted and not adjusted else None,
         place="United States",
         title=series.title,
         yearly=yearly,
+        note=REVISED_DEATHS if revised else None,
     )
     return found, [table.provenance]
 

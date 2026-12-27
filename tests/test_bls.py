@@ -64,6 +64,15 @@ def test_key_uses_v2(fake, monkeypatch):
     assert "test-key" not in result.model_dump_json()
 
 
+def test_a_refused_key_is_not_repeated(fake, monkeypatch):
+    monkeypatch.setenv("BLS_API_KEY", "test-key")
+    message = "The key:test-key provided by the User is invalid."
+    fake({"status": "REQUEST_NOT_PROCESSED", "message": [message], "Results": {}})
+    with pytest.raises(UpstreamUnavailable) as error:
+        asyncio.run(client.get_series(["LNS14000000"]))
+    assert "invalid" in str(error.value) and "test-key" not in str(error.value)
+
+
 @pytest.mark.parametrize(
     "code, expected",
     [("M13", "2026"), ("Q03", "2026-Q3"), ("S01", "2026-H1"), ("A01", "2026")],

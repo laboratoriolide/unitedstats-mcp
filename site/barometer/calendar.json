@@ -1,0 +1,257 @@
+{
+ "captured": "2026-12-26T13:59:02+00:00",
+ "calls": [
+  {
+   "tool": "us_get_release_calendar",
+   "arguments": {
+    "days": 35
+   },
+   "answer": {
+    "today": "2026-12-26",
+    "from_date": "2026-12-26",
+    "to_date": "2027-01-30",
+    "releases": [
+     {
+      "title": "Construction Spending (Construction Put in Place)",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-04",
+      "time": "10:00",
+      "period": "November 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Job Openings and Labor Turnover Survey",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-05",
+      "time": "10:00",
+      "period": "November 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "U.S. International Trade in Goods and Services",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-07",
+      "time": "08:30",
+      "period": "November 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "U.S. International Trade in Goods and Services, November 2026",
+      "agency": "U.S. Bureau of Economic Analysis",
+      "date": "2027-01-07",
+      "time": "08:30",
+      "period": null,
+      "source": "https://www.bea.gov/news/schedule"
+     },
+     {
+      "title": "Full Report - Manufacturers' Shipments, Inventories and Orders",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-07",
+      "time": "10:00",
+      "period": "November 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Employment Situation",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-08",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "Monthly Wholesale Trade: Sales and Inventories",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-08",
+      "time": "10:00",
+      "period": "November 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Consumer Credit (G.19)",
+      "agency": "Board of Governors of the Federal Reserve System",
+      "date": "2027-01-08",
+      "time": "15:00",
+      "period": "November 2026",
+      "source": "https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf"
+     },
+     {
+      "title": "Consumer Price Index",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-13",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "Real Earnings",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-13",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "Business Formation Statistics",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-13",
+      "time": "10:00",
+      "period": "December 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Producer Price Index",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-14",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "Advance Monthly Sales for Retail and Food Services",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-15",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "U.S. Import and Export Price Indexes",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-15",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "Industrial Production and Capacity Utilization (G.17)",
+      "agency": "Board of Governors of the Federal Reserve System",
+      "date": "2027-01-15",
+      "time": "09:15",
+      "period": "December 2026",
+      "source": "https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf"
+     },
+     {
+      "title": "Manufacturing and Trade: Inventories and Sales",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-15",
+      "time": "10:00",
+      "period": "November 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "New Residential Construction (Building Permits, Housing Starts, and Housing Completions)",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-20",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Usual Weekly Earnings of Wage and Salary Workers",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-20",
+      "time": "10:00",
+      "period": "fourth quarter of 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "State Employment and Unemployment",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-26",
+      "time": "10:00",
+      "period": "December 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "FOMC interest rate decision",
+      "agency": "Board of Governors of the Federal Reserve System",
+      "date": "2027-01-27",
+      "time": null,
+      "period": null,
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+     },
+     {
+      "title": "Advance Economic Indicators Report (International Trade, Retail, & Wholesale)",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-27",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Advance Report on Durable Goods--Manufacturers' Shipments, Inventories, and Orders",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-27",
+      "time": "08:30",
+      "period": "December 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Business Employment Dynamics",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-27",
+      "time": "10:00",
+      "period": "second quarter of 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     },
+     {
+      "title": "New Residential Sales",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-27",
+      "time": "10:00",
+      "period": "December 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "Preliminary U.S. Imports for Consumption of Steel Products",
+      "agency": "U.S. Census Bureau",
+      "date": "2027-01-27",
+      "time": "10:00",
+      "period": "December 2026",
+      "source": "https://www.census.gov/economic-indicators/calendar-listview.html"
+     },
+     {
+      "title": "GDP (Advance Estimate), 4th Quarter and Year 2026",
+      "agency": "U.S. Bureau of Economic Analysis",
+      "date": "2027-01-28",
+      "time": "08:30",
+      "period": null,
+      "source": "https://www.bea.gov/news/schedule"
+     },
+     {
+      "title": "Personal Income and Outlays, December 2026",
+      "agency": "U.S. Bureau of Economic Analysis",
+      "date": "2027-01-28",
+      "time": "08:30",
+      "period": null,
+      "source": "https://www.bea.gov/news/schedule"
+     },
+     {
+      "title": "Employment Cost Index",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "date": "2027-01-29",
+      "time": "08:30",
+      "period": "fourth quarter of 2026",
+      "source": "https://www.bls.gov/schedule/2027/"
+     }
+    ],
+    "left_out": 0,
+    "citation": "U.S. Census Bureau, release calendar, https://www.census.gov/economic-indicators/calendar-listview.html; U.S. Bureau of Labor Statistics, release calendar, https://www.bls.gov/schedule/2027/; U.S. Bureau of Economic Analysis, release calendar, https://www.bea.gov/news/schedule; Board of Governors of the Federal Reserve System, release calendar, https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf; Board of Governors of the Federal Reserve System, release calendar, https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+    "warnings": [
+     "The BLS and Federal Reserve dates were copied from official calendars on 2026-12-24. An agency can move a release: for a date that matters, give the link in `source` too.",
+     "The Fed calls each meeting date tentative until the meeting before it confirms it."
+    ],
+    "provenance": {
+     "source": "release-calendars",
+     "url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+     "queried_at": "2026-12-26T13:59:01.923907Z",
+     "cached": false,
+     "limits": null,
+     "licence": null,
+     "notice": "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov."
+    }
+   }
+  }
+ ]
+}

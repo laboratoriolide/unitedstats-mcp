@@ -55,7 +55,8 @@ SCOPE = (
 REPORTERS = (
     "Not every lender reports: the smallest are exempt. The closed-end loans a year that "
     "make a lender report went from 25 to 100 in 2020 and back to 25 for 2023, when 653 "
-    "more lenders reported. Part of a change between years can come from that."
+    "more lenders reported. The limit for home equity lines fell in 2022, so more of them "
+    "are counted from then. Part of a change between years can come from that."
 )
 AMOUNTS = (
     "originated_amount adds up loans that the public data round to the middle of a "
@@ -217,6 +218,26 @@ def find_place(text: str) -> Place:
     )
 
 
+# Or a code, which can only be a county's.
+SAYS_COUNTY = re.compile(
+    r"\b(?:county|parish|borough|census area|municipality|municipio)\b|\d{5}",
+    re.IGNORECASE,
+)
+
+
+def city_warnings(places: list[str] | None) -> list[str]:
+    """'Houston, Texas' is read as Houston County, which is far from the city."""
+    warnings = []
+    for text in places or []:
+        place = find_place(text) if text.strip().casefold() != "all states" else None
+        if place and place.kind == "counties" and not SAYS_COUNTY.search(text):
+            warnings.append(
+                f"{text!r} was read as {place.name}, not as a city: this tool has no "
+                "cities. For a city, use its county or its metro area."
+            )
+    return warnings
+
+
 def resolve(
     places: list[str] | None,
     by: Group | None,
@@ -320,7 +341,7 @@ async def get_home_loans(
             absent.append(request)
     if not rows:
         raise NotFound(_absent(absent))
-    warnings = notes(requests)
+    warnings = city_warnings(places) + notes(requests)
     if absent:
         warnings.append(_absent(absent))
     if any(0 < r.applications - r.withdrawn - r.incomplete < FEW for r in rows):

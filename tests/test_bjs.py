@@ -1,17 +1,13 @@
 """Offline tests of crime, from the Bureau of Justice Statistics' survey of victims."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 from bjs_files import TABLES, report
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -305,17 +301,16 @@ def test_plans(question, tool, arguments):
 @pytest.mark.parametrize(
     "question", ["How much crime is there in Chicago?", "Which state has most crime?"]
 )
-def test_local_crime_is_named_as_missing(question):
-    plan = plan_query(question)
-    assert plan.not_covered[0].label.startswith("Crime by state")
-    assert plan.topics
+def test_local_crime_goes_to_the_fbi(question):
+    tools = {s.tool for topic in plan_query(question).topics for s in topic.steps}
+    assert tools & {"fbi_get_city_crime", "fbi_get_yearly_crime"}
 
 
 def test_other_crimes_are_not_in_the_survey():
     plan = plan_query("How many hate crimes were there?")
-    assert not plan.topics and plan.not_covered[0].label.startswith("Crime by state")
+    assert not plan.topics and plan.not_covered[0].label.startswith("Hate crimes")
     murders = plan_query("What is the murder rate?")
-    assert murders.topics[0].label.startswith("Deaths")
+    assert murders.topics[0].label.startswith("Crimes known to police")
 
 
 def test_a_plan_across_the_two_surveys_warns():
@@ -371,12 +366,10 @@ def expected(tool, arguments):
     return {key: (r.value, r.standard_error) for key, r in keyed.items()}
 
 
-def written(path, tool):
+def written(rows, tool):
     def number(text):
         return None if text in ("", "NA") else float(text)
 
-    with open(path, encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
     names = {
         "bjs_get_violent_crime_trend": ("year", "counted"),
         "bjs_get_victimization_by_group": ("year", "label", "column"),
@@ -411,47 +404,16 @@ def site(served):
 
 def execute(tool, arguments, language, site, folder):
     script = reproduce_code(tool, arguments, language).scripts[0].code
-    ending = {
-        "python": '\ndata.write_csv("out.csv")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE, fileEncoding = "UTF-8")\n',
-    }[language]
-    code = script.replace(SITE + "/document", site + "/document") + ending
-    path = folder / "script"
-    path.write_text(code, encoding="utf-8")
-    runner = {"python": sys.executable, "r": "Rscript"}[language]
-    subprocess.run(
-        [runner, str(path)],
-        cwd=folder,
-        check=True,
-        env=os.environ | {"PYTHONIOENCODING": "utf-8"},
-    )
-    return written(folder / "out.csv", tool)
+    code = script.replace(SITE + "/document", site + "/document")
+    return written(script_rows(code, language, folder), tool)
 
 
+@pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize("tool, arguments", SCRIPTS)
-def test_python_scripts_give_the_same_rows(tool, arguments, site, tmp_path):
-    assert execute(tool, arguments, "python", site, tmp_path) == expected(
+def test_scripts_give_the_same_rows(tool, arguments, language, site, tmp_path):
+    assert execute(tool, arguments, language, site, tmp_path) == expected(
         tool, arguments
     )
-
-
-R_PACKAGES = "library(dplyr); library(httr2); library(readxl)"
-
-
-@pytest.fixture(scope="module")
-def r_ready():
-    if not shutil.which("Rscript"):
-        pytest.skip("R is not installed")
-    found = subprocess.run(
-        ["Rscript", "-e", R_PACKAGES], check=False, capture_output=True
-    )
-    if found.returncode:
-        pytest.skip("R lacks a package")
-
-
-@pytest.mark.parametrize("tool, arguments", SCRIPTS)
-def test_r_scripts_give_the_same_rows(tool, arguments, site, tmp_path, r_ready):
-    assert execute(tool, arguments, "r", site, tmp_path) == expected(tool, arguments)
 
 
 def test_scripts_refuse_what_the_tools_refuse():

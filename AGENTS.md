@@ -10,7 +10,8 @@ For people and AI agents who change this repository. The [README](README.md) say
 | `unitedstats/core/` | What every agency uses: HTTP calls, cache, errors, provenance |
 | `unitedstats/docs/` | The agencies' definitions and methods, searchable |
 | `unitedstats/hosting/` | The web server: settings, token, limits. Local use needs none of it |
-| `unitedstats/planner/`, `answer_check/`, `calc/`, `reproduce/`, `export/`, `archive/` | Tools that work across agencies |
+| `unitedstats/planner/`, `answer_check/`, `calc/`, `reproduce/`, `export/`, `chart/`, `archive/` | Tools that work across agencies |
+| `unitedstats/prompts/` | Ready-made requests that clients show as actions |
 | `benchmark/` | Questions with known answers |
 | `scripts/` | Checks against the real agencies, run by the "Live" workflows |
 
@@ -26,7 +27,7 @@ For people and AI agents who change this repository. The [README](README.md) say
 - **Refuse an answer that is too large; never cut it without saying so.** `core/size.py` refuses any answer over 100 KB. Give each tool an argument that narrows it.
 - **Take field names from a real answer, not from documentation.** Tests with made-up answers repeat the mistakes of whoever wrote them. Add a script to `scripts/` and run it with a "Live" workflow, because some agencies block cloud machines.
 - **Check the terms of use before adding a source,** and carry any notice the agency requires in `Provenance.notice`.
-- **No API keys,** except the free one for BEA.
+- **No API keys,** except the free one for BEA. A person may add their own: for BLS (`BLS_API_KEY`) and, in local use only, those listed in `core/keys.py`, each of which turns on the tools of its agency. Every other tool must work without them.
 
 ## Checks
 

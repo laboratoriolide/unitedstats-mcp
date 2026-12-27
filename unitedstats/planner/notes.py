@@ -39,7 +39,10 @@ def named_places(question: str) -> list[Place]:
             Place(city.name, "city", (city.name, *city.acs_names))
             for city in questions.cities(question)
         ),
-        *(Place(name, "country", (name,)) for name in questions.countries(question)),
+        *(
+            Place(name, "country", (name,))
+            for name in (*questions.countries(question), *questions.abroad(question))
+        ),
     ]
 
 
@@ -90,7 +93,7 @@ def _place_note(kind: str, places: str, steps: list[PlanStep], topics: str) -> s
     if kind == "country":
         return (
             f"The figures of {topics} are for the United States, not for {places}. If "
-            "the question asks about that country itself, say that this server covers "
+            "the question asks about that place itself, say that this server covers "
             "only the United States."
         )
     if kind == "state":
@@ -250,6 +253,20 @@ def overall_notes(question: str, plan: list[Planned]) -> list[str]:
     return notes
 
 
+CHART = re.compile(r"\b(?:charts?|graphs?|plot(?:s|ted)?|visuali[sz]\w*)\b")
+
+
+def chart_notes(question: str, plan: list[Planned]) -> list[str]:
+    if not plan or not CHART.search(question.lower()):
+        return []
+    note = (
+        "For the chart, call make_chart with the tool and arguments of a step. It "
+        "fetches the figures itself and marks margins of error and preliminary "
+        "figures. Do not type figures into a chart."
+    )
+    return [note]
+
+
 def notes(question: str, plan: list[Planned]) -> list[str]:
     # The documentation and the archive hold no figure of a place or a year.
     plan = [p for p in plan if not all(s.tool.startswith("us_") for s in p.steps)]
@@ -260,4 +277,5 @@ def notes(question: str, plan: list[Planned]) -> list[str]:
         *county_notes(question, plan),
         *overall_notes(question, plan),
         *year_notes(question, plan),
+        *chart_notes(question, plan),
     ]

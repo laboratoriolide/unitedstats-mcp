@@ -66,8 +66,8 @@ def caller(scope: Scope, proxy_hops: int) -> str:
     if isinstance(found, ipaddress.IPv6Address):
         if found.ipv4_mapped:
             return str(found.ipv4_mapped)
-        # One home or office usually holds a whole /64.
-        return str(ipaddress.ip_network((found, 64), strict=False))
+        # One home or office can hold a whole /56.
+        return str(ipaddress.ip_network((found, 56), strict=False))
     return str(found)
 
 

@@ -4,12 +4,7 @@ Every script must give what the tool gives from the same copies.
 """
 
 import asyncio
-import csv
 import json
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
@@ -17,6 +12,7 @@ from urllib.parse import parse_qsl, urlsplit
 import census_files
 import pytest
 import treasury_api
+from script_runner import script_rows
 from test_answer_check_sources import (
     agencies,  # noqa: F401  serves the copies to the tools
 )
@@ -40,10 +36,6 @@ TOOLS = {
     "calc_real_values": calc_real_values,
     "calc_per_person": calc_per_person,
     "calc_acs_total": calc_acs_total,
-}
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
 }
 
 
@@ -140,10 +132,6 @@ def server(more_places):
 
 
 def run_script(tool, arguments, language, url, folder):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
     for real, local in {
         V1.url: f"{url}/bls",
@@ -154,20 +142,7 @@ def run_script(tool, arguments, language, url, folder):
         "https://www2.census.gov": url,
     }.items():
         code = code.replace(real, local)
-    path = folder / "script"
-    path.write_text(code + SAVE[language], encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable if language == "python" else rscript, str(path)],
-        check=False,
-        cwd=folder,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, f"{done.stderr}\n{code}"
-    with open(folder / "out.csv", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+    return script_rows(code, language, folder)
 
 
 def near(value):
@@ -480,3 +455,8 @@ def test_a_new_line_cannot_end_a_comment(tool, arguments, language):
     assert "import os" not in lines and "stop(1)" not in lines
     if language == "python":
         compile(script, "script", "exec")
+
+
+def test_a_sum_for_another_state_is_reported():
+    found = check(SHARE, "1", "2025", geography="Ohio")
+    assert "geography" in [p.check for p in found.problems], found

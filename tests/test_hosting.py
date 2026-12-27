@@ -9,7 +9,7 @@ from fastmcp import Client, FastMCP
 
 from unitedstats.core.timeouts import ToolTimeoutMiddleware
 from unitedstats.hosting import limits
-from unitedstats.hosting.app import NoArguments, build
+from unitedstats.hosting.app import NoArguments, NoExportLinks, build
 from unitedstats.hosting.limits import RateLimit, caller
 from unitedstats.hosting.settings import Settings, read
 from unitedstats.server import mcp
@@ -131,8 +131,8 @@ def scope(forwarded=None, peer="10.0.0.1"):
         (["6.6.6.6, 203.0.113.5"], 1, "203.0.113.5"),
         (["6.6.6.6", "203.0.113.5"], 1, "203.0.113.5"),
         (["203.0.113.5, 10.0.0.9"], 2, "203.0.113.5"),
-        (["2001:db8:1:2::1"], 1, "2001:db8:1:2::/64"),
-        (["[2001:db8:1:2::9]:443"], 1, "2001:db8:1:2::/64"),
+        (["2001:db8:1:2::1"], 1, "2001:db8:1::/56"),
+        (["[2001:db8:1:ff::9]:443"], 1, "2001:db8:1::/56"),
         # Not an address, or fewer entries than proxies: the peer.
         (["unknown"], 1, "10.0.0.1"),
         (["203.0.113.5"], 2, "10.0.0.1"),
@@ -289,6 +289,18 @@ def test_logs_leave_out_what_was_asked(caplog):
     assert "SECRET" in answer.text.upper()
     assert "bls_get_series" in caplog.text
     assert "SECRET" not in caplog.text.upper()
+
+
+def test_the_access_log_leaves_out_links_to_files():
+    def shown(path):
+        args = ("1.2.3.4:5", "GET", path, "1.1", 200)
+        text = '%s - "%s %s HTTP/%s" %d'
+        return NoExportLinks().filter(
+            logging.LogRecord("uvicorn.access", 20, "", 0, text, args, None)
+        )
+
+    assert shown("/mcp") and shown("/health")
+    assert not shown("/exports/secret/data.xlsx")
 
 
 def test_settings_defaults_are_local():

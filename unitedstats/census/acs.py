@@ -321,7 +321,7 @@ def _not_listed(what: str, dataset: Dataset) -> str:
     return f"The {dataset} ACS has no entry for {what}. {reach}"
 
 
-def _open_ended(estimate: float) -> str:
+def open_ended(estimate: float) -> str:
     # Census writes "250,000+" as 250001 and "2,500-" as 2499.
     if estimate == int(estimate) and int(estimate) % 10 == 1:
         bound = f"{int(estimate) - 1:,} or more"
@@ -345,7 +345,7 @@ def _cells(
     if estimate in CODES:
         return None, None, CODES[int(estimate)]
     if margin == OPEN_ENDED:
-        return None, None, _open_ended(estimate)
+        return None, None, open_ended(estimate)
     if margin == CONTROLLED:
         return estimate, None, CONTROLLED_NOTE
     if margin in CODES:

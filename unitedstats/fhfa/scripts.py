@@ -1,6 +1,6 @@
-"""Python and R scripts for the FHFA tools.
+"""Python, R and Stata scripts for the FHFA tools.
 
-Every text that reaches the code is written as a quoted string that both languages
+Every text that reaches the code is written as a quoted string that all three languages
 read the same way, after a check on its characters.
 """
 
@@ -29,13 +29,16 @@ from unitedstats.fhfa.constants import (
     IndexName,
     Level,
 )
+from unitedstats.reproduce import stata
 from unitedstats.reproduce.schemas import ReproductionCode, Script
 
 # Pins is a class of our own, so a caller cannot send one.
 STRICT = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 # Letters and the punctuation of place names, such as "Coeur d'Alene, ID". The code
-# writes them between double quotes, so none of these can end the text.
-PLACE = re.compile(r"[\w .,()/&'-]{1,100}")
+# writes them between double quotes, so none of these can end the text. Stata would also
+# replace what follows a backtick or a dollar sign, which are not here either. One slash
+# is a name, as in "Louisville/Jefferson County, KY-IN"; two begin a comment in Stata.
+PLACE = re.compile(r"(?!.*//)[\w .,()/&'-]{1,100}")
 
 PYTHON = """\
 {header}
@@ -199,6 +202,53 @@ data <- data |>
   arrange(desc({by}), place_name) |>
   mutate(rank = row_number(), .before = 1)
 {cut}"""
+STATA = """\
+{fetch}
+* The file also has distress-free and nonmetropolitan versions of some indexes.
+
+keep if hpi_type == "traditional" | level == "Puerto Rico"
+keep if hpi_flavor == "{index}" & frequency == "{frequency}"
+rename period number
+generate period = yr + "-{period}
+generate double value = real({column})
+
+* By date, not by row: some metros miss quarters in their early years.
+
+generate time = real(yr) * {per_year} + real(number)
+egen place = group(place_id)
+xtset place time
+{changes}
+drop if missing(value)
+keep place_id place_name level period value change_*
+{end}"""
+GET_STATA = """
+* By code or name. "denver" is the metro whose name starts with it.
+
+generate byte wanted = 0
+generate name = ustrlower(place_name)
+foreach place in {places} {{
+    generate byte same = inlist("`place'", ustrlower(place_id), name)
+    quietly count if same
+    if r(N) == 0 {{
+        replace same = inlist(1, strpos(name, "`place'-"), strpos(name, "`place',"), ///
+            strpos(name, "`place' "))
+    }}
+    replace wanted = 1 if same
+    drop same
+}}
+keep if wanted
+drop wanted name
+{keep}gsort place_id -period
+"""
+RANK_STATA = """
+keep if level == "{level}" & place_id != "USA"
+gsort -period
+keep if period == {period}
+drop if missing({by})
+gsort -{by} place_name
+generate rank = _n
+order rank
+{cut}"""
 
 
 def _scripts(
@@ -207,7 +257,7 @@ def _scripts(
     frequency: Frequency,
     adjusted: bool,
     changes: dict[str, int],
-    ends: tuple[str, str],
+    ends: tuple[str, str, str],
     pins: Pins | None,
 ) -> ReproductionCode:
     quarterly = frequency == "quarterly"
@@ -243,12 +293,24 @@ def _scripts(
         ),
         end=ends[1],
     )
+    do = STATA.format(
+        fetch=stata.fetch_csv(url, "hpi_master.csv"),
+        **shared,
+        period='Q" + number' if quarterly else '" + string(real(number), "%02.0f")',
+        changes="\n".join(
+            f"generate double {name} = round((value / L{steps}.value - 1) * 100, 0.01)"
+            for name, steps in changes.items()
+        ),
+        end=ends[2],
+    )
     result = ReproductionCode(
         tool=tool,
         source_url=url,
         scripts=[
             Script(language="python", code=python, packages=["polars"]),
             Script(language="r", code=r, packages=["dplyr", "httr2"]),
+            # The dated copies are packed with gzip, which plain Stata cannot open.
+            *([] if pins else [stata.script(str(shared["header"]), do)]),
         ],
         notes=[
             "Units: an index with a base period of 100, not a price. Changes in percent.",
@@ -279,6 +341,12 @@ def prices_scripts(
     start, end = check_range(start, end, frequency)
     count = 0 if start or end else STEPS_PER_YEAR[frequency] + 1
     quoted = ", ".join(json.dumps(n, ensure_ascii=False) for n in names)
+    # A year alone stands for all of it.
+    keep = f'keep if period >= "{start}"\n' if start else ""
+    if end:
+        keep += f'keep if substr(period, 1, {len(end)}) <= "{end}"\n'
+    if count:
+        keep = f"bysort place_id (period): keep if _n > _N - {count}\n"
     return _scripts(
         "fhfa_get_house_prices",
         index,
@@ -306,6 +374,7 @@ def prices_scripts(
                     else ""
                 ),
             ),
+            GET_STATA.format(places=" ".join(f'"{n}"' for n in names), keep=keep),
         ),
         pins,
     )
@@ -346,6 +415,11 @@ def ranking_scripts(
                     ("data <- arrange(data, desc(rank))\n" if lowest else "")
                     + f"data <- slice_head(data, n = {limit})\n"
                 ),
+            ),
+            RANK_STATA.format(
+                **values,
+                period=f'"{period}"' if period else "period[1]",
+                cut=("gsort -rank\n" if lowest else "") + f"keep if _n <= {limit}\n",
             ),
         ),
         pins,

@@ -22,15 +22,15 @@ from typing import Any
 from benchmark import wide
 from benchmark.questions import QUESTIONS, percent_change
 from benchmark.run import question_status, run, saved_replies
+from scripts import barometer, site_coverage, site_files
 from scripts.site_examples import EXAMPLES, Language, partners
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
 from unitedstats.bls import client as bls
 from unitedstats.calc.tools import calc_difference_test
+from unitedstats.cdc import health_measures
 from unitedstats.census.tools import census_get_acs
-from unitedstats.core import search
 from unitedstats.planner.tools import plan_query
-from unitedstats.planner.topics import NOT_COVERED
 from unitedstats.reproduce.tools import BUILDERS, reproduce_code
 from unitedstats.server import mcp
 
@@ -39,6 +39,10 @@ SITE = ROOT / "site"
 OUT = ROOT / "build" / "site"
 REPO = "https://github.com/laboratoriolide/unitedstats-mcp"
 SITE_URL = "https://laboratoriolide.github.io/unitedstats-mcp/"
+# The public server, as in the README and docs/azure.md.
+SERVER_URL = (
+    "https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp"
+)
 COMMAND = "uvx"
 ARGS = ["--from", f"git+{REPO}", "unitedstats-mcp"]
 LANGUAGES = ("en", "es")
@@ -56,7 +60,11 @@ def notices(content: Any) -> list[str]:
         if notice := getattr(constants, "NOTICE", None):
             # Only the New York Fed's has a blank, for the rates in the result.
             found.append(notice.replace("{names}", "reference rate"))
-    return found
+        # Census has a second one, for its data API.
+        if notice := getattr(constants, "API_NOTICE", None):
+            found.append(notice)
+    # Another CDC center publishes the health of adults.
+    return [*found, health_measures.NOTICE]
 
 
 async def facts() -> dict[str, Any]:
@@ -99,6 +107,7 @@ async def facts() -> dict[str, Any]:
         "problems": check.problems,
         "benchmark": outcomes,
         "tools": list(await mcp._list_tools()),
+        "coverage": site_coverage.read(),
     }
 
 
@@ -189,7 +198,7 @@ def source_cards(content: Any, tools: list[Any], lang: str) -> str:
 
 
 def tool_entry(tool: Any) -> str:
-    text = tool.description or ""
+    text = tool.description
     first, _, rest = text.partition("\n")
     inputs = ", ".join(
         f"<code>{name}</code>" for name in (tool.parameters or {}).get("properties", {})
@@ -218,27 +227,57 @@ def tool_groups(content: Any, tools: list[Any], lang: str) -> str:
         ),
     }[lang]
     groups.append(("shared", *shared, rest))
+    words = {"en": ("tool", "tools"), "es": ("herramienta", "herramientas")}[lang]
     return "\n".join(
-        f'<div class="group" id="{key}"><div><h2>{escape(name)}</h2>'
-        f"<p>{escape(text)}</p></div>"
-        f'<div lang="en">{"".join(tool_entry(tool) for tool in own)}</div></div>'
+        f'<details class="agency" id="{key}"><summary><h3>{escape(name)}</h3>'
+        f"<span>{len(own)} {words[len(own) != 1]}</span></summary>"
+        f"<p>{escape(text)}</p>"
+        f'<div lang="en">{"".join(tool_entry(tool) for tool in own)}</div></details>'
         for key, name, text, own in groups
     )
 
 
-def search_index(tools: list[Any]) -> str:
-    """The server's own search (core/search.py), as data for site/assets/site.js."""
-    index = search.Index([search.searchable(tool) for tool in tools])
-    known = search.SPANISH | search.EVERYDAY
-    data = {
-        "names": [tool.name for tool in tools],
-        "counts": index.counts,
-        "norms": [round(norm, 4) for norm in index.norms],
-        "known": {word: search.words(text) for word, text in known.items()},
-        "stop": sorted(search.STOP_WORDS),
-        "repeat": search.REPEAT,
+def coverage_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str]:
+    """What it covers and what it lacks, for the tools page."""
+    subjects, rows = found["coverage"]
+    gaps = content["gaps"]
+    return {
+        "topic_count": str(len(rows)),
+        "subject_links": site_coverage.subject_links(subjects, lang),
+        "place_options": site_coverage.place_options(lang),
+        "place_rules": site_coverage.place_rules(),
+        "subject_groups": site_coverage.subject_groups(subjects, rows, lang),
+        "gap_count": str(len(site_coverage.LACKS)),
+        "gap_rows": site_coverage.gap_rows(len(rows), gaps, lang),
+        "search_index": site_coverage.search_index(rows, gaps),
     }
-    return json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def tested_values(content: Any) -> dict[str, str]:
+    """What the tests page says of the other tests, counted in the repository."""
+    prefixes = {source["prefix"]: source["name"] for source in content["sources"]}
+    later = {question.tool for question in wide.QUESTIONS}
+    first = {
+        step.tool
+        for question in QUESTIONS
+        for topic in plan_query(question.text).topics
+        for step in topic.steps
+    }
+
+    def reached(tools: set[str]) -> set[str]:
+        return {p for p in prefixes if any(tool.startswith(p) for tool in tools)}
+
+    without = [n for p, n in prefixes.items() if p not in reached(first | later)]
+    tests = sum(
+        len(re.findall(r"^(?:async )?def test_", path.read_text("utf-8"), re.MULTILINE))
+        for path in (ROOT / "tests").glob("test_*.py")
+    )
+    return {
+        "asked_sources": str(len(reached(later))),
+        "unasked_sources": "; ".join(escape(name) for name in without),
+        "code_tests": str(tests // 100 * 100),
+        "live_checks": str(len(list((ROOT / "scripts").glob("live_check*.py")))),
+    }
 
 
 def client_panels(content: Any, lang: str) -> str:
@@ -246,8 +285,8 @@ def client_panels(content: Any, lang: str) -> str:
     codes = {
         "{command}": " ".join([COMMAND, *ARGS]),
         "{json}": json.dumps({"mcpServers": entry}, indent=2),
-        "{vscode}": json.dumps({"servers": entry}, indent=2),
     }
+    check = {"en": "To check", "es": "Para comprobarlo"}[lang]
     panels = []
     for client in content["clients"]:
         code = client["code"]
@@ -256,10 +295,33 @@ def client_panels(content: Any, lang: str) -> str:
         name = client.get(f"name_{lang}", client["name"])
         panels.append(
             f'<article class="panel" id="{client["name"].lower().replace(" ", "-")}" '
-            f'data-tab="{name}"><h3>{name}</h3><p>{client[lang]}</p>'
-            f"{code_block(code)}</article>"
+            f'data-tab="{name}"><h4>{name}</h4><p>{client[lang]}</p>'
+            f"{code_block(code)}"
+            f'<p class="worked"><strong>{check}:</strong> {client[f"ok_{lang}"]}</p>'
+            "</article>"
         )
     return "\n".join(panels)
+
+
+def system_panels(content: Any, lang: str) -> str:
+    """The commands that install uv and Git, one tab per system."""
+    return "\n".join(
+        f'<article class="panel" id="{system["name"].lower()}" '
+        f'data-tab="{system["name"]}"><h4>{system["name"]}</h4>'
+        f"{code_block(system['uv'])}{code_block(system['git'])}"
+        + (f"<p>{system[lang]}</p>" if lang in system else "")
+        + "</article>"
+        for system in content["systems"]
+    )
+
+
+def ask_items(asks: list[Any], lang: str) -> str:
+    """Questions to try. site.js adds a copy button to each data-ask."""
+    return "\n".join(
+        f"<li><h3>{escape(ask['name'] if lang == 'en' else ask['name_es'])}</h3>"
+        f"<p data-ask>{escape(ask[lang])}</p></li>"
+        for ask in asks
+    )
 
 
 def benchmark_rows(content: Any, benchmark: list[tuple[Any, str]], lang: str) -> str:
@@ -321,7 +383,6 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "noviembre",
         "diciembre",
     ]
-    examples = content["examples"].values()
     return {
         "lang": lang,
         "alt_lang": "es" if lang == "en" else "en",
@@ -344,8 +405,15 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "examples": example_panels(content, lang),
         "source_cards": source_cards(content, found["tools"], lang),
         "tool_groups": tool_groups(content, found["tools"], lang),
-        "search_index": search_index(found["tools"]),
+        **coverage_values(found, content, lang),
         "clients": client_panels(content, lang),
+        "systems": system_panels(content, lang),
+        "server_code": code_block(SERVER_URL),
+        # Importing the server proves that it and all it needs were downloaded.
+        "check_code": code_block(
+            f"{COMMAND} {' '.join(ARGS[:-1])} python -c "
+            "\"import unitedstats.server; print('UnitedStats is ready')\""
+        ),
         "install_code": code_block(
             f"claude mcp add --scope user unitedstats -- {' '.join([COMMAND, *ARGS])}"
         ),
@@ -353,10 +421,13 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "update_code": code_block(
             f"{COMMAND} --refresh {' '.join(ARGS[:-1])} python -c \"print('Updated')\""
         ),
-        "asks": "\n".join(f"<li>{escape(e[lang]['question'])}</li>" for e in examples),
+        "asks": ask_items(content["asks"], lang),
+        "first_asks": ask_items(content["asks"][:6], lang),
         "gaps": "".join(
-            f'<li>{escape(gap.label)}: <a href="{gap.url}">{escape(gap.agency)}</a></li>'
-            for gap in NOT_COVERED
+            f'<li lang="{lang}">'
+            f"{escape(gap.label if lang == 'en' else content['gaps'][gap.label])}: "
+            f'<a href="{gap.url}" lang="en">{escape(gap.agency)}</a></li>'
+            for gap in site_coverage.LACKS
         ),
         "tally": "".join(f'<i class="{s.lower()}"></i>' for _, s in found["benchmark"]),
         "range_rows": range_row(before, lang) + range_row(after, lang),
@@ -374,6 +445,7 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "benchmark_rows": benchmark_rows(content, found["benchmark"], lang),
         "passed": str(sum(s == "PASS" for _, s in found["benchmark"])),
         "more_questions": str(len(wide.QUESTIONS)),
+        **tested_values(content),
         "asked": str(len(found["benchmark"])),
         "notices": "\n".join(
             f"<li>{escape(notice)}</li>" for notice in notices(content)
@@ -385,12 +457,17 @@ def build(out: Path = OUT) -> None:
     content = tomllib.loads((SITE / "content.toml").read_text(encoding="utf-8"))
     layout = (SITE / "layout.html").read_text(encoding="utf-8")
     found = asyncio.run(facts())
+    if problems := site_coverage.check(
+        *found["coverage"], found["tools"], content["gaps"]
+    ):
+        raise SystemExit("\n".join(["The tools page is out of date.", *problems]))
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(SITE / "assets", out / "assets")
     for logo in ("logo.svg", "logo.png"):
         shutil.copy(ROOT / "unitedstats" / logo, out / "assets")
+    pages = []  # In English, for llms.txt.
     for lang in LANGUAGES:
-        values = page_values(found, content, lang)
+        values = page_values(found, content, lang) | barometer.values(lang)
         folder = out if lang == "en" else out / lang
         folder.mkdir(exist_ok=True)
         for source in sorted((SITE / "pages").glob("*.html")):
@@ -402,10 +479,52 @@ def build(out: Path = OUT) -> None:
                 "title": render(title, lang, values),
                 "description": render(description, lang, values),
                 "main": render(main, lang, values),
+                "folder": "" if lang == "en" else f"{lang}/",
+                "robots": "",
+                "structured_data": "",
             }
+            if source.stem == "index":
+                page["structured_data"] = site_files.structured_data(
+                    page["description"], lang, SITE_URL, REPO
+                )
+            if lang == "en":
+                pages.append((source.name, page["title"], page["description"]))
+            html = site_files.describe_charts(render(layout, lang, values | page), lang)
             (folder / source.name).write_text(
-                render(layout, lang, values | page), encoding="utf-8"
+                site_files.mark_current(html, source.name), encoding="utf-8"
             )
+    write_files(out, layout, page_values(found, content, "en"), pages, found, content)
+
+
+def write_files(
+    out: Path,
+    layout: str,
+    values: dict[str, str],
+    pages: list[tuple[str, str, str]],
+    found: dict[str, Any],
+    content: Any,
+) -> None:
+    """What is not a page of the menu: the error page, the sitemap and llms.txt."""
+    title, description, main = (
+        (SITE / "404.html").read_text(encoding="utf-8").split("\n", 2)
+    )
+    page = {
+        "file": "",
+        "folder": "",
+        "alt_href": "es/index.html",
+        "title": title,
+        "description": description,
+        "main": main,
+        "robots": '<meta name="robots" content="noindex">',
+        "structured_data": "",
+    }
+    html = site_files.not_found(render(layout, "en", values | page), SITE_URL)
+    (out / "404.html").write_text(html, encoding="utf-8")
+    sitemap = site_files.sitemap([file for file, _, _ in pages], SITE_URL)
+    (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    command = " ".join([COMMAND, *ARGS])
+    text = site_files.llms(content, found["tools"], pages, command, SITE_URL, REPO)
+    (out / "llms.txt").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

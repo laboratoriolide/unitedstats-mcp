@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from unitedstats.archive import store
 from unitedstats.archive.pins import Pins
+from unitedstats.bea import scripts as bea
 from unitedstats.bjs import scripts as bjs
 from unitedstats.bls import scripts as bls
 from unitedstats.bts import scripts as bts
@@ -26,9 +27,13 @@ from unitedstats.core.errors import InvalidInput
 from unitedstats.core.messages import find_name
 from unitedstats.dhs import flow_scripts as dhs_flows
 from unitedstats.dhs import scripts as dhs
+from unitedstats.eia import scripts as eia
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
+from unitedstats.fbi import file_scripts as fbi
+from unitedstats.fbi.scripts import crime_scripts
 from unitedstats.fdic import scripts as fdic
+from unitedstats.fec import scripts as fec
 from unitedstats.fema import scripts as fema
 from unitedstats.fhfa import scripts as fhfa
 from unitedstats.fna import scripts as fna
@@ -41,7 +46,9 @@ from unitedstats.noaa import scripts as noaa
 from unitedstats.nyfed import scripts as nyfed
 from unitedstats.phillyfed import scripts as phillyfed
 from unitedstats.phillyfed.gdp_scripts import growth_scripts
+from unitedstats.reproduce import stata
 from unitedstats.reproduce.schemas import Language, ReproductionCode, Script
+from unitedstats.scorecard import scripts as scorecard
 from unitedstats.treasury import scripts as treasury
 from unitedstats.usaspending import scripts as usaspending
 from unitedstats.usdm import scripts as usdm
@@ -87,6 +94,8 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "fdic_get_failures": fdic.failures_scripts,
     "fdic_get_local_deposits": fdic.deposits_scripts,
     "hmda_get_home_loans": hmda.home_loans_scripts,
+    "fec_get_candidate_money": fec.candidate_scripts,
+    "fec_get_committee_money": fec.committee_scripts,
     "ncua_get_credit_union_totals": ncua.totals_scripts,
     "frb_get_series": frb.series_scripts,
     "dhs_get_immigration": dhs.immigration_scripts,
@@ -111,14 +120,22 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "bjs_get_victimization": bjs.victimization_scripts,
     "bjs_get_violent_crime_trend": bjs.trend_scripts,
     "bjs_get_victimization_by_group": bjs.group_scripts,
+    "fbi_get_yearly_crime": fbi.yearly_scripts,
+    "fbi_get_city_crime": fbi.city_scripts,
+    "fbi_get_reported_crime": crime_scripts,
     "noaa_get_climate": noaa.climate_scripts,
     "noaa_rank_places": noaa.ranking_scripts,
     "usdm_get_drought": usdm.drought_scripts,
     "usdm_rank_places": usdm.ranking_scripts,
     "epa_get_air_quality": epa.air_quality_scripts,
     "epa_rank_air_quality": epa.ranking_scripts,
+    "eia_get_energy": eia.energy_scripts,
     "phillyfed_get_payroll_revisions": phillyfed.revisions_scripts,
     "phillyfed_get_gdp_revisions": growth_scripts,
+    "bea_get_table": bea.table_scripts,
+    "bea_get_state_data": bea.state_scripts,
+    "scorecard_get_colleges": scorecard.colleges_scripts,
+    "scorecard_compare_state": scorecard.state_scripts,
 }
 
 
@@ -127,6 +144,20 @@ WITH_COPIES = [
     name
     for name, builder in BUILDERS.items()
     if "pins" in inspect.signature(builder).parameters
+]
+
+# Tools whose builder also writes a Stata do-file.
+WITH_STATA = [
+    "census_get_trade",
+    "nyfed_get_rates",
+    "treasury_get_debt",
+    "treasury_get_budget",
+    "treasury_get_budget_breakdown",
+    "treasury_get_interest_rates",
+    "treasury_get_interest_expense",
+    "fhfa_get_house_prices",
+    "fhfa_rank_house_prices",
+    "irs_get_state_income",
 ]
 
 INSTALL = {"python": "pip install {}", "r": "install.packages(c({}))"}
@@ -141,17 +172,10 @@ pl.Config.set_tbl_formatting("ASCII_FULL_CONDENSED")
 """
 
 
-def _complete(result: ReproductionCode, script: Script, folder: str) -> Script:
-    """Adds what a script needs to be used without this server: its packages, and the
-    units and warnings of the figures."""
-    names = script.packages
-    if script.language == "r":
-        packages = ", ".join(f'"{name}"' for name in names)
-    else:
-        packages = " ".join(names)
-    lines = [f"# Packages: {INSTALL[script.language].format(packages)}", "#"]
-    lines += ["# Before using the figures:"]
-    for note in result.notes:
+def _warnings(notes: list[str]) -> list[str]:
+    """The units and warnings, as comments of Python and R."""
+    lines = ["# Before using the figures:"]
+    for note in notes:
         # It also joins lines, so no text can leave the comment.
         lines += textwrap.wrap(
             note,
@@ -161,6 +185,38 @@ def _complete(result: ReproductionCode, script: Script, folder: str) -> Script:
             break_long_words=False,
             break_on_hyphens=False,
         )
+    return lines
+
+
+def _complete_stata(result: ReproductionCode, script: Script, folder: str) -> Script:
+    """The same for a do-file, whose comments start with an asterisk."""
+    header = HEADER.match(script.code)
+    assert header, "a script starts with its title"
+    lines = [
+        *header[0].replace("`data`", "the data in memory").splitlines(),
+        "# Packages: none. It needs Stata 18 or newer.",
+        "#",
+        *_warnings(result.notes),
+    ]
+    comments = "".join(f"*{stata.comment(line[1:])}\n" for line in lines)
+    body = script.code[header.end() :].replace("data/raw", folder)
+    # Stata makes one level at a time.
+    made = body.replace(f'capture mkdir "{folder}"', stata.make_folder(folder))
+    return script.model_copy(update={"code": comments + made})
+
+
+def _complete(result: ReproductionCode, script: Script, folder: str) -> Script:
+    """Adds what a script needs to be used without this server: its packages, and the
+    units and warnings of the figures."""
+    if script.language == "stata":
+        return _complete_stata(result, script, folder)
+    names = script.packages
+    if script.language == "r":
+        packages = ", ".join(f'"{name}"' for name in names)
+    else:
+        packages = " ".join(names)
+    lines = [f"# Packages: {INSTALL[script.language].format(packages)}", "#"]
+    lines += _warnings(result.notes)
     header = HEADER.match(script.code)
     assert header, "a script starts with its title"
     body = script.code[header.end() :]
@@ -185,6 +241,15 @@ def reproduce_code(
             f"No script for {tool_name!r}. Tools with scripts: {', '.join(BUILDERS)}. "
             "A census_get_report_table result links to its Excel file in provenance."
         )
+    if language == "stata" and (pins or name not in WITH_STATA):
+        why = (
+            "with as_of, because Stata cannot open the packed copies"
+            if pins
+            else f"for {name}. Tools that have one: {', '.join(WITH_STATA)}"
+        )
+        raise InvalidInput(
+            f"There is no Stata version {why}. Ask again with language python or r."
+        )
     if pins and name not in WITH_COPIES:
         raise InvalidInput(
             f"No dated copies are kept of the data of {name}. as_of works with "
@@ -205,7 +270,8 @@ def reproduce_code(
     scripts = [
         _complete(result, script, folder)
         for script in result.scripts
-        if language in ("all", script.language)
+        if script.language == language
+        or (language == "all" and script.language != "stata")
     ]
     return result.model_copy(update={"scripts": scripts})
 
@@ -217,13 +283,18 @@ async def reproduce_code_tool(
     language: Language | Literal["all"] = "all",
     as_of: str | None = None,
 ) -> ReproductionCode:
-    """Get a Python or R script that fetches the same data from the agency.
+    """Get a Python, R or Stata script that fetches the same data from the agency.
 
     Use it to move a result into an analysis script, replicate a figure or check it
     without this server. Pass the name of the data tool and the arguments you called
-    it with. The scripts need no API key. Their first lines say the packages, the units
-    and the warnings of the figures. There is none for census_get_report_table,
-    nyfed_get_target_changes and us_get_vintage.
+    it with. The scripts need no API key, unless the tool itself needs yours. Their first
+    lines say the packages, the units and the warnings of the figures. There is none for
+    census_get_report_table, nyfed_get_target_changes and us_get_vintage. For
+    us_get_place_profile, pass the tool and arguments of each of its figures.
+
+    "all" gives Python and R. Ask for "stata" by name: a do-file with no added command,
+    for Census trade, FHFA prices, IRS income by state, New York Fed rates and Treasury.
+    For other tools it says there is none; offer Python or R then.
 
     Agencies revise their figures, so a script can return others later. For figures that
     must stay the same, as in a paper, add as_of, a date such as 2026-12-23: the script

@@ -1,4 +1,4 @@
-"""Python and R scripts for nyfed_get_rates.
+"""Python, R and Stata scripts for nyfed_get_rates.
 
 Rates come from a fixed list and dates are parsed, so nothing a caller types can
 become code.
@@ -12,6 +12,7 @@ from pydantic import ConfigDict, validate_call
 from unitedstats.nyfed import constants
 from unitedstats.nyfed.client import request_url, resolve_request
 from unitedstats.nyfed.constants import RATES, RateId
+from unitedstats.reproduce import stata
 from unitedstats.reproduce.schemas import ReproductionCode, Script
 
 PYTHON = """\
@@ -123,6 +124,56 @@ data <- bind_rows(lapply(requests, fetch)) |>
   arrange(rate, desc(date))
 print(data)
 """
+# The API also sends its rows as CSV, which Stata can read. Its columns are found by their
+# headings, so a new column does not move them.
+HEADINGS = {
+    "percentRate": "Rate (%)",
+    "average30day": "30-Day Average SOFR",
+    "average90day": "90-Day Average SOFR",
+    "average180day": "180-Day Average SOFR",
+    "index": "SOFR Index",
+}
+STATA = """
+* 1. Fetch, keeping each raw reply, and prepare
+
+* Of each rate: its address, and the heading of the column with its value.
+
+{requests}
+tempfile data
+local first = 1
+foreach rate in {names} {{
+    copy "`address_`rate''" "data/raw/nyfed_`rate'.csv", replace
+
+    * All as text, with the headings in the first row.
+
+    import delimited using "data/raw/nyfed_`rate'.csv", ///
+        varnames(nonames) stringcols(_all) bindquote(strict) encoding("utf-8") clear
+    foreach column of varlist _all {{
+        if `column'[1] == "Effective Date" rename `column' day
+        else if `column'[1] == "`heading_`rate''" rename `column' text_value
+        else if `column'[1] == "Target Rate From (%)" rename `column' text_low
+        else if `column'[1] == "Target Rate To (%)" rename `column' text_high
+        else if strpos(`column'[1], "Volume") == 1 rename `column' text_volume
+    }}
+    drop in 1
+    generate rate = "`rate'"
+    generate date = daily(day, "MDY")
+    format date %tdCCYY-NN-DD
+
+    * An empty text is a value the New York Fed does not publish: it becomes missing (.).
+
+    generate double value = real(text_value)
+    generate double target_low = real(text_low)
+    generate double target_high = real(text_high)
+    generate double volume_billions = real(text_volume)
+    keep rate date value target_low target_high volume_billions
+    if !`first' append using "`data'"
+    save "`data'", replace
+    local first = 0
+}}
+
+gsort rate -date
+"""
 
 
 @validate_call(config=ConfigDict(extra="forbid"))
@@ -138,6 +189,15 @@ def rates_scripts(
         ]
         for name in names
     ]
+    do = STATA.format(
+        names=" ".join(names),
+        requests="".join(
+            f'local address_{name} "{url}"\n'
+            f'local heading_{name} "{HEADINGS[RATES[name].field]}"\n'
+            for name in names
+            for url in [request_url(RATES[name].path, start, end)]
+        ).replace(".json", ".csv"),
+    )
     now = datetime.now(UTC)
     header = (
         f"# {', '.join(names)}, {f'{start} to {end}' if start else 'newest value'}\n"
@@ -171,6 +231,7 @@ def rates_scripts(
                 ),
                 packages=["dplyr", "httr2", "jsonlite"],
             ),
+            stata.script(header, do),
         ],
         notes=[
             *(f"Units of {n}, {RATES[n].title}: {RATES[n].units}." for n in names),
