@@ -150,6 +150,16 @@ def test_without_a_folder_nothing_is_fetched(monkeypatch):
     assert runs == []
 
 
+@pytest.mark.parametrize("name", ["export_excel", "mcp_unitedstats_export_excel"])
+def test_an_export_cannot_hold_another(tmp_path, monkeypatch, name):
+    monkeypatch.setattr(files, "folder", tmp_path)
+    server, runs = make_server()
+    inner = {"tool_name": "numbers", "arguments": {"n": 1}}
+    with pytest.raises(ToolError, match="not its own"):
+        call(server, "export_excel", tool_name=name, arguments=inner)
+    assert runs == []
+
+
 def test_errors_of_the_exported_tool_are_clear(tmp_path, monkeypatch):
     monkeypatch.setattr(files, "folder", tmp_path)
     server, _ = make_server()

@@ -442,6 +442,11 @@ def _strip(code: str) -> str:
     return re.sub(r"^# Output: .*\n", "", code, count=1, flags=re.MULTILINE)
 
 
+def _one_line(text: str) -> str:
+    """Titles hold what the caller wrote, and a new line would end the comment."""
+    return " ".join(text.split())
+
+
 def _join(
     tool: str,
     title: str,
@@ -451,7 +456,7 @@ def _join(
     notes: list[str],
 ) -> ReproductionCode:
     head = (
-        f"# {title}\n"
+        f"# {_one_line(title)}\n"
         f"# Written by UnitedStats ({tool}) on {datetime.now(UTC):%Y-%m-%d}\n"
         "# The calculation is UnitedStats' own, not the agency's.\n"
         "# Output: `data` at the end, and the raw files in data/raw/\n"
@@ -474,7 +479,7 @@ def _join(
                     code = code.replace(f'"{name}', f'"input_{number}_{name}')
             copy = part.python if language == "python" else part.r
             blocks.append(
-                f"{ROW}\n# Input {number}: {part.title}\n{ROW}\n{code}\n\n"
+                f"{ROW}\n# Input {number}: {_one_line(part.title)}\n{ROW}\n{code}\n\n"
                 f"# Keep the figures of the calculation ----\n\n{copy}\n"
             )
         blocks.append(f"{ROW}\n# Calculation\n{ROW}\n\n{end.strip()}\nprint(data)\n")
