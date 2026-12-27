@@ -223,7 +223,8 @@ async def reproduce_code_tool(
     without this server. Pass the name of the data tool and the arguments you called
     it with. The scripts need no API key. Their first lines say the packages, the units
     and the warnings of the figures. There is none for census_get_report_table,
-    nyfed_get_target_changes and us_get_vintage.
+    nyfed_get_target_changes and us_get_vintage. For us_get_place_profile, pass the
+    tool and arguments of each of its figures.
 
     Agencies revise their figures, so a script can return others later. For figures that
     must stay the same, as in a paper, add as_of, a date such as 2026-12-23: the script

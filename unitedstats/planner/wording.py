@@ -10,6 +10,8 @@ from collections.abc import Callable
 from unitedstats.bls.search import named_occupations
 from unitedstats.census import questions
 from unitedstats.census.constants import STATE_FIPS
+from unitedstats.core.errors import InvalidInput, NotFound
+from unitedstats.profile import places
 
 # Any words of the same sentence, up to a length.
 NEAR = r"[^.?!]{0,40}?"
@@ -337,6 +339,54 @@ NEXT_RELEASE = (
     r"\b(?:when|(?:what|which) (?:day|date|time))\b (?:will|do|does|is|are)\b"
     rf"{NEAR}\b(?:published?|released?|announced?|come out)\b"
 )
+
+# A state or a county by itself: nothing but the end of the question may follow its name.
+_A_PLACE = (
+    r"(?:of |on )?(?:the )?(?:state of )?"
+    rf"(?P<place>(?:{STATES})|(?:[a-z][\w.'-]* ){{1,4}}"
+    r"(?:county|parish|borough|municipality|census area|planning region)"
+    r"(?:(?:,| in|, in) [a-z][a-z. ]{1,20}?)?)(?: state)?"
+)
+_KEY_FACTS = (
+    r"(?:(?:quick |general |statistical |demographic |economic |brief )*"
+    r"(?:profile|overview|snapshot|fact ?sheet|portrait)"
+    r"|(?:key|main|quick|basic) (?:facts|figures|numbers|stat(?:istic)?s|data))"
+)
+_ASKS_ABOUT = (
+    r"(?:tell me (?:more |everything )?about|describe"
+    r"|(?:what|how much) (?:can you (?:say|tell me)|do you know|should i know"
+    r"|is there to know) about)"
+)
+_THE_NATION = (
+    rf"(?:the (?:rest of the )?(?:nation|country)|{US})(?: as a whole| overall)?"
+)
+_END = r"\s*(?:[.?!]|$)"
+_ABOUT_A_PLACE = [
+    re.compile(pattern + _END)
+    for pattern in (
+        rf"\b(?:{_ASKS_ABOUT}|{_KEY_FACTS} (?:about|for|of|on)) {_A_PLACE}",
+        rf"\bwhat(?:'s| is) {_A_PLACE} like",
+        rf"\bhow (?:does|do) {_A_PLACE} compare (?:to|with) {_THE_NATION}",
+        rf"\b{_A_PLACE}(?:'s)? (?:at a glance|{_KEY_FACTS})",
+    )
+]
+
+
+def about_a_place(text: str) -> tuple[str, str]:
+    """The words that ask for all about one place, and its name. Empty if none do."""
+    for pattern in _ABOUT_A_PLACE:
+        if match := pattern.search(text):
+            place = re.sub(r",? in (?=[a-z. ]+$)", ", ", match["place"])
+            try:
+                place = places.find(place).name
+            except NotFound:
+                continue
+            except InvalidInput:
+                # Several states have that county, and the tool names them.
+                place = place.title()
+            return match[0].strip(), place
+    return "", ""
+
 
 # A figure of an earlier report. "Published in November" may ask for one too.
 REVISED = (

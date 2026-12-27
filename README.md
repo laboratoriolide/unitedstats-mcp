@@ -111,6 +111,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `us_list_archive` | Lists the files kept with their past versions, and since when |
 | `us_get_vintage` | Returns a figure as it was published on a past date, or every version kept |
 | `us_get_release_calendar` | Lists when the next figures come out: BLS, BEA, Census indicators, and the main Federal Reserve releases and meetings |
+| `us_get_place_profile` | Returns the key figures of a state or a county in one call, [each beside the national figure](#profile-of-a-place) |
 | `us_search_docs` | Finds how an agency defines or measures something, in its own words, with a citation |
 | `us_read_doc` | Returns the full text of a section that `us_search_docs` found |
 | `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
@@ -735,6 +736,26 @@ The `epa_` tools read the [yearly files of the air quality index](https://aqs.ep
 - The archive below does not keep these files.
 
 UnitedStats is not affiliated with or endorsed by EPA.
+
+## Profile of a place
+
+`us_get_place_profile` answers "tell me about Cook County" in one call. It takes one state or county and reads the same files as the agencies' own tools:
+
+| Figure | State | County |
+|---|---|---|
+| Population, growth, and migration within the country and from abroad | Population Estimates | Population Estimates |
+| Household income, rent, home values, homeowners, bachelor's degrees, foreign-born people | ACS | ACS |
+| Poverty | ACS | SAIPE |
+| Adults with obesity and who smoke | CDC survey (BRFSS) | CDC model (PLACES) |
+| Area in drought | Drought Monitor | Drought Monitor |
+| House prices over a year | FHFA | None published in this index |
+| Days with good air | None published | EPA |
+
+- Each figure has the national one of the same period beside it, its own citation, and what to pass to `check_answer` and `reproduce_code`. CDC's survey of the states has no national rate, so its median of the states takes that place and says so.
+- `comparison` says above or below only if the margins of error allow it: a test at the 90 percent level for the ACS, and intervals that do not overlap for SAIPE and PLACES. Figures without a margin are compared only where they are counts from records or areas on a map.
+- The ACS figures are from the newest year. A county too small for it, under 65,000 people, gets the five-year average, and so does the nation beside it.
+- A source that fails, or takes more than 60 seconds, is listed in `missing` with the reason, and the rest is returned.
+- Unemployment is not in it, because of the [daily limit of BLS](#bls-limits). The answer gives the series to ask `bls_get_series` for.
 
 ## Past versions of figures
 

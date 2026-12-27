@@ -193,6 +193,18 @@ def _calendar(question: str) -> tuple[PlanStep, ...]:
     )
 
 
+def _place_profile(question: str) -> tuple[PlanStep, ...]:
+    _, place = wording.about_a_place(question.lower())
+    return (
+        PlanStep(
+            "us_get_place_profile",
+            "The key figures of the place beside those of the nation, from several "
+            "agencies",
+            {"place": place},
+        ),
+    )
+
+
 def _documentation(question: str) -> tuple[PlanStep, ...]:
     return (
         PlanStep(
@@ -4513,6 +4525,23 @@ TOPICS = (
         ),
         _calendar,
         asks=said(wording.NEXT_RELEASE),
+    ),
+    Topic(
+        "Key figures of a state or county",
+        (),
+        (),
+        (
+            (
+                "Say that a place is above or below the nation only where `comparison` "
+                "says so. Each figure has its own period: give it."
+            ),
+            (
+                "Say what `missing` lists. Unemployment is not in the profile: it "
+                "comes from bls_get_series."
+            ),
+        ),
+        _place_profile,
+        asks=lambda text: wording.about_a_place(text)[0],
     ),
     Topic(
         "Definitions and methods",

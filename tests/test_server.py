@@ -31,6 +31,7 @@ def test_three_entry_tools():
         ("codebook answer codes of a variable", "census_search_variables"),
         ("when is the next CPI release", "us_get_release_calendar"),
         ("economic calendar this week", "us_get_release_calendar"),
+        ("profile of a county", "us_get_place_profile"),
         ("definition of a household", "us_search_docs"),
         ("methodology documentation", "us_search_docs"),
         ("inflation", "bls_get_series"),

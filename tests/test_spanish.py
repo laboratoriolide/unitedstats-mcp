@@ -18,6 +18,7 @@ from unitedstats.planner.topics import NOT_COVERED, TOPICS
 FIRST_TOPIC = {
     "Health of adults": "¿Qué estado tiene más obesidad?",
     "Dates of the next releases": "¿Cuándo sale el próximo dato de inflación?",
+    "Key figures of a state": "Háblame de Texas",
     "Consumer prices": "¿Cuánto subieron los precios al consumidor?",
     "Retail sales": "¿Cuánto crecieron las ventas el mes pasado?",
     "Home building": "¿Cuántas viviendas iniciadas hubo en noviembre?",
