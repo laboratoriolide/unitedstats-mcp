@@ -162,6 +162,7 @@ def bls(monkeypatch):
     monkeypatch.setattr(client, "post_json", post)
     monkeypatch.setattr(client, "datetime", Now)
     monkeypatch.setattr(cache, "datetime", Now)
+    monkeypatch.setattr("unitedstats.bls.checks.datetime", Now)
     monkeypatch.setattr(cache.time, "monotonic", lambda: bls.now.timestamp())
     yield bls
     cache.clear()
