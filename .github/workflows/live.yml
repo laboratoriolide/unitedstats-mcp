@@ -15,6 +15,7 @@ on:
       - "unitedstats/bls/**"
       - "scripts/live_check.py"
       - "benchmark/**"
+      - "!benchmark/exam/**"
       - ".github/workflows/live.yml"
 
 permissions:
@@ -23,6 +24,7 @@ permissions:
 jobs:
   bls:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -45,6 +47,7 @@ jobs:
   occupations:
     if: inputs.occupations
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

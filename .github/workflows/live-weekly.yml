@@ -19,6 +19,7 @@ permissions:
 jobs:
   list:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       scripts: ${{ steps.find.outputs.scripts }}
     steps:
@@ -54,6 +55,7 @@ jobs:
     # A job that ran out of time is a failure too. A run by hand on a branch opens none.
     if: always() && needs.check.result != 'success' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       issues: write
     env:

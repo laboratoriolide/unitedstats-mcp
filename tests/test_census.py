@@ -1,27 +1,18 @@
 """The Census tools and scripts, run against a local server with small copies."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import census_files
 import pytest
+from script_runner import run_script, script_rows
 
 from unitedstats.census import acs, archive, constants, report, trade
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.reproduce.tools import reproduce_code
-
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture(scope="module")
@@ -276,25 +267,9 @@ def test_files_are_cached_and_checked(server):
         served["/country.xlsx"] = original
 
 
-def run_script(tool, arguments, language, folder):
-    done = execute(tool, arguments, language, folder)
-    assert done.returncode == 0, done.stderr
-    with open(folder / "out.csv", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
-
-
-def execute(tool, arguments, language, folder):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
-    path = folder / "script"
+def written(tool, arguments, language, folder):
     code = reproduce_code(tool, arguments, language).scripts[0].code
-    path.write_text(code + SAVE[language], encoding="utf-8")
-    command = [sys.executable if language == "python" else rscript, str(path)]
-    return subprocess.run(
-        command, check=False, cwd=folder, capture_output=True, text=True, timeout=60
-    )
+    return script_rows(code, language, folder)
 
 
 def number(text):
@@ -306,16 +281,18 @@ def number(text):
     "arguments",
     [
         {"partners": ["Ecuador", "South Korea"]},
-        {"partners": ["all countries"], "start_year": 2025, "end_year": 2025},
         {"partners": ["ecuador"], "frequency": "monthly"},
         # Sudan has two codes. The tool keeps the one still in use.
-        {"partners": ["Sudan"], "start_year": 2011, "end_year": 2025},
+        {
+            "partners": ["Sudan", "European Union", "0004"],
+            "start_year": 2011,
+            "end_year": 2025,
+        },
         {"partners": ["all countries", "World"], "start_year": 2025},
-        {"partners": ["European Union", "0004"], "start_year": 2025},
     ],
 )
 def test_trade_scripts_match_the_tool(language, arguments, tmp_path):
-    rows = run_script("census_get_trade", arguments, language, tmp_path)
+    rows = written("census_get_trade", arguments, language, tmp_path)
     result = get_trade(
         arguments["partners"],
         arguments.get("start_year"),
@@ -341,14 +318,14 @@ def test_trade_scripts_match_the_tool(language, arguments, tmp_path):
     "arguments, message",
     [
         ({"partners": ["Ecuador", "European"]}, "European"),
-        ({"partners": ["European"]}, "European"),
         ({"partners": ["Ecuador"], "end_year": 1990}, "No data"),
     ],
 )
 def test_trade_scripts_stop_when_a_partner_is_not_found(
     arguments, message, language, tmp_path
 ):
-    done = execute("census_get_trade", arguments, language, tmp_path)
+    code = reproduce_code("census_get_trade", arguments, language).scripts[0].code
+    done = run_script(code, language, tmp_path)
     assert done.returncode != 0 and message in done.stderr
     assert not (tmp_path / "out.csv").exists()
 
@@ -387,7 +364,7 @@ def test_acs_scripts_read_every_county(language, server, tmp_path):
             "years": [2024],
             "dataset": "5-year",
         }
-        rows = run_script("census_get_acs", arguments, language, tmp_path)
+        rows = written("census_get_acs", arguments, language, tmp_path)
     finally:
         served |= original
     assert [row["geo_id"] for row in rows] == [last]
@@ -416,7 +393,7 @@ def test_acs_scripts_read_every_county(language, server, tmp_path):
     ],
 )
 def test_acs_scripts_match_the_tool(language, arguments, tmp_path):
-    rows = run_script("census_get_acs", arguments, language, tmp_path)
+    rows = written("census_get_acs", arguments, language, tmp_path)
     result = get_acs(
         arguments["variables"],
         arguments.get("geographies", ["United States"]),

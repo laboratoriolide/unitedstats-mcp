@@ -1,12 +1,7 @@
 """Offline tests of enrollment in Medicare, Medicaid and CHIP, from CMS."""
 
 import asyncio
-import csv
 import json
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -14,6 +9,7 @@ from urllib.parse import urlencode
 
 import pytest
 from cms_files import ROWS, medicaid_csv, medicare_answer
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -572,40 +568,20 @@ MEDICAID = "cms_get_medicaid_enrollment"
 def test_script_runs(
     fake_server, tmp_path, language, tool, arguments, columns, expected
 ):
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if not runner:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
     code = code.replace(constants.MEDICARE_API, f"{fake_server}/medicare")
     code = code.replace(constants.MEDICAID_RECORD, f"{fake_server}/record")
-    save = {
-        "python": '\ndata.write_csv("out.csv")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE, na = "")\n',
-    }
-    path = tmp_path / "script"
-    path.write_text(code + save[language], encoding="utf-8")
-    done = subprocess.run(
-        [runner, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
-        | {"PYTHONUTF8": "1"},
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
 
     def plain(text):
         try:
-            return float(text) if text else None
+            return None if text == "NA" else float(text)
         except ValueError:
             return text
 
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = [tuple(plain(row[c]) for c in columns) for row in csv.DictReader(file)]
+    rows = [
+        tuple(plain(row[c]) for c in columns)
+        for row in script_rows(code, language, tmp_path)
+    ]
     assert rows == expected
 
 

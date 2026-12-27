@@ -1,11 +1,6 @@
 """Offline tests of Census's economic indicators."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -13,6 +8,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from indicator_files import FILES, HV, MARTS
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -310,10 +306,6 @@ def fake_server():
 
 @pytest.mark.parametrize("language", ["python", "r"])
 def test_script_runs(language, fake_server, tmp_path):
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if not runner:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     arguments = {
         "indicators": [
             "MARTS/44X72/MPCSM/US/SA",
@@ -324,28 +316,11 @@ def test_script_runs(language, fake_server, tmp_path):
         "end_year": 2026,
     }
     code = reproduce_code("census_get_indicators", arguments, language).scripts[0].code
-    save = {
-        "python": '\ndata.write_csv("out.csv")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-    }
-    path = tmp_path / "script"
-    path.write_text(
-        code.replace("https://www.census.gov", fake_server) + save[language]
-    )
-    done = subprocess.run(
-        [runner, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv") as file:
-        rows = [
-            (r["indicator"], r["date"], float(r["value"])) for r in csv.DictReader(file)
-        ]
+    code = code.replace("https://www.census.gov", fake_server)
+    rows = [
+        (r["indicator"], r["date"], float(r["value"]))
+        for r in script_rows(code, language, tmp_path)
+    ]
     assert rows == [
         ("HV/RATE/HOR/US/NSA", "2026-07-01", 65.3),
         ("HV/RATE/HOR/US/NSA", "2026-04-01", 65.0),

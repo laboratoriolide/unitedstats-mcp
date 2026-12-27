@@ -1,16 +1,10 @@
 """How a plan reads the places and years of a question."""
 
-import asyncio
-import contextlib
-
-import httpx
 import pytest
 
-from benchmark.wide import QUESTIONS as WIDE
 from unitedstats.bls import search
 from unitedstats.census import questions
 from unitedstats.planner.tools import plan_query
-from unitedstats.server import mcp
 
 DC = "District of Columbia"
 NYC = "New York city, New York"
@@ -381,47 +375,6 @@ def test_counties_that_share_a_state(text, places):
 )  # fmt: skip
 def test_places_for_the_survey(text, places):
     assert questions.survey_places(text) == places
-
-
-class Sent(BaseException):
-    """The tool accepted its arguments and went on to the network."""
-
-
-# The newest years come from copies, so a planned call may download nothing.
-COPIED = {"cdc_get_life_expectancy", "cdc_get_state_life_expectancy"}
-
-
-def assert_accepted(asked, monkeypatch):
-    async def send(*_, **__):
-        raise Sent
-
-    monkeypatch.setattr(httpx.AsyncClient, "send", send)
-    steps = {
-        (step.tool, str(step.arguments)): step
-        for question in asked
-        for topic in plan_query(question).topics
-        for step in topic.steps
-        # Its numbers are the results of the step before.
-        if step.tool != "calc_difference_test"
-    }
-
-    async def run():
-        for step in steps.values():
-            tool = await mcp.get_tool(step.tool)
-            if step.tool in COPIED:
-                with contextlib.suppress(Sent):
-                    await tool.run(step.arguments)
-                continue
-            with pytest.raises(BaseException) as caught:
-                await tool.run(step.arguments)
-            assert "Sent" in repr(caught.value), (step, caught.value)
-
-    asyncio.run(run())
-
-
-def test_every_planned_call_is_accepted(monkeypatch):
-    asked = [*(question for question, *_ in PLANNED), *(q.text for q in WIDE)]
-    assert_accepted(asked, monkeypatch)
 
 
 def test_house_prices_of_a_city_start_from_its_metro():

@@ -1,17 +1,13 @@
 """Offline tests of the credit union tools, from NCUA's Call Report files."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 from ncua_files import FOLDER, PAGE_HTML, PATHS, TABLES, archive
+from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
@@ -377,35 +373,11 @@ def fake_server():
     ],
 )
 def test_script_gives_the_rows_of_the_tool(fake_server, tmp_path, language, arguments):
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if not runner:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(TOTALS, arguments, language).scripts[0].code
-    save = {
-        "python": '\ndata.write_csv("out.csv")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-    }
-    path = tmp_path / "script"
-    path.write_text(code.replace(SITE, fake_server) + save[language], encoding="utf-8")
-    done = subprocess.run(
-        [runner, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv", encoding="utf-8") as file:
-        rows = [
-            {
-                k: v if k in ("place", "quarter") else round(float(v))
-                for k, v in r.items()
-            }
-            for r in csv.DictReader(file)
-        ]
+    rows = [
+        {k: v if k in ("place", "quarter") else round(float(v)) for k, v in r.items()}
+        for r in script_rows(code.replace(SITE, fake_server), language, tmp_path)
+    ]
     ours = run(units.get_totals(**arguments)).rows
     assert rows == [
         {k: v for k, v in row.model_dump().items() if k in rows[0]} for row in ours

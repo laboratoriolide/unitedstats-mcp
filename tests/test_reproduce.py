@@ -1,15 +1,11 @@
 """The scripts are run for real, against a local server that answers like BLS."""
 
-import csv
 import json
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from script_runner import script_rows
 
 from unitedstats.bls import constants
 from unitedstats.core.errors import InvalidInput
@@ -20,10 +16,6 @@ from unitedstats.reproduce.tools import (
 )
 
 IDS = ["LNS14000000", "CUSR0000SA0"]
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
 
 
 @pytest.fixture
@@ -67,28 +59,8 @@ def fake_bls():
 
 
 def run_script(result, language, url, folder):
-    rscript = shutil.which("Rscript")
-    if language == "r" and not rscript:
-        # CI sets REQUIRE_R, so a missing R cannot pass unnoticed there.
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = next(s.code for s in result.scripts if s.language == language)
-    path = folder / "script"
-    path.write_text(code.replace(constants.V1.url, url) + SAVE[language])
-    command = [sys.executable if language == "python" else rscript, str(path)]
-    env = {**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
-    done = subprocess.run(
-        command,
-        check=False,
-        cwd=folder,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(folder / "out.csv") as file:
-        return list(csv.DictReader(file))
+    return script_rows(code.replace(constants.V1.url, url), language, folder)
 
 
 @pytest.mark.parametrize("language", ["python", "r"])

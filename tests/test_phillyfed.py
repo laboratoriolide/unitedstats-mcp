@@ -1,18 +1,14 @@
 """The tools and their scripts on a piece of the real files: 2024 to 2026."""
 
 import asyncio
-import csv
 import functools
 import itertools
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from array import array
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from script_runner import script_rows
 
 from benchmark.run import PAYROLL_REPLY, saved_replies
 from unitedstats.answer_check import compare
@@ -358,12 +354,6 @@ def url():
     server.shutdown()
 
 
-SAVE = {
-    "python": '\ndata.write_csv("out.csv", null_value="NA")\n',
-    "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-}
-
-
 @pytest.mark.parametrize("language", ["python", "r"])
 @pytest.mark.parametrize(
     "tool, arguments",
@@ -379,26 +369,9 @@ SAVE = {
     ],
 )
 def test_scripts_give_what_the_tool_gives(language, tool, arguments, url, tmp_path):
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if runner is None:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
     assert constants.FOLDER in code
-    script = tmp_path / "script"
-    script.write_text(code.replace(constants.FOLDER, url) + SAVE[language])
-    done = subprocess.run(
-        [runner, str(script)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
-    with open(tmp_path / "out.csv") as file:
-        rows = list(csv.DictReader(file))
+    rows = script_rows(code.replace(constants.FOLDER, url), language, tmp_path)
     if tool == TOOL:
         wanted = [
             {"month": m.month, **v.model_dump()}

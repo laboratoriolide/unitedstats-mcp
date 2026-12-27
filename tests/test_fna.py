@@ -1,16 +1,12 @@
 """Offline tests of SNAP, from USDA's Food and Nutrition Administration."""
 
 import asyncio
-import csv
-import os
-import shutil
-import subprocess
-import sys
 import threading
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from script_runner import script_rows
 from snap_files import COSTS, FOLDER, PAGE_HTML, TABLES, lines, monthly_zip, xlsx
 
 from unitedstats.answer_check.schemas import CitedFigure
@@ -324,27 +320,8 @@ SNAP_COLUMNS = ("place", "period", "persons", "households", "benefits", "months"
 def test_script_runs(
     fake_server, tmp_path, language, tool, arguments, columns, length, expected
 ):
-    runner = sys.executable if language == "python" else shutil.which("Rscript")
-    if not runner:
-        assert not os.environ.get("REQUIRE_R"), "Rscript is not installed"
-        pytest.skip("Rscript is not installed")
     code = reproduce_code(tool, arguments, language).scripts[0].code
-    save = {
-        "python": '\ndata.write_csv("out.csv")\n',
-        "r": '\nwrite.csv(data, "out.csv", row.names = FALSE)\n',
-    }
-    path = tmp_path / "script"
-    path.write_text(code.replace(SITE, fake_server) + save[language])
-    done = subprocess.run(
-        [runner, str(path)],
-        check=False,
-        cwd=tmp_path,
-        env={**os.environ, "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"},
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert done.returncode == 0, done.stderr
+    code = code.replace(SITE, fake_server)
 
     def plain(value):
         try:
@@ -352,8 +329,10 @@ def test_script_runs(
         except ValueError:
             return value
 
-    with open(tmp_path / "out.csv") as file:
-        rows = [tuple(plain(row[c]) for c in columns) for row in csv.DictReader(file)]
+    rows = [
+        tuple(plain(row[c]) for c in columns)
+        for row in script_rows(code, language, tmp_path)
+    ]
     assert len(rows) == length
     assert tuple(map(plain, expected)) in rows
 
