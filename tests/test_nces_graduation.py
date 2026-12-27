@@ -345,23 +345,21 @@ def test_years_the_table_lacks_are_said():
 @pytest.mark.parametrize(
     "question",
     [
-        "What is the college graduation rate?",
-        "What are the graduation rates of public universities?",
         "What is the high school dropout rate?",
         "How many students drop out of high school?",
     ],
 )
 def test_other_measures_are_not_covered(question):
     plan = plan_query(question)
-    # Of colleges, there are only the rates of each one.
-    assert all(tool.startswith("scorecard_") for tool, _ in steps(question))
+    assert not steps(question)
     assert "Dropout rates" in " ".join(gap.label for gap in plan.not_covered)
 
 
-def test_a_question_about_both_gets_the_part_there_is():
+def test_a_question_about_both_gets_both():
     plan = plan_query("What are the high school and college graduation rates?")
-    assert "High school graduation rates" in [topic.label for topic in plan.topics]
-    assert plan.not_covered
+    labels = [topic.label for topic in plan.topics]
+    assert "High school graduation rates" in labels
+    assert any(label.startswith("Colleges") for label in labels)
 
 
 @pytest.fixture(scope="module")

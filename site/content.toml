@@ -481,7 +481,7 @@ tool = "ncua_get_credit_union_totals"
 # missing or no longer there.
 [gaps]
 "Schools: enrollment and other tests (SAT, ACT, PISA)" = "Escuelas: matrícula y otras pruebas (SAT, ACT, PISA)"
-"Dropout rates, and a national graduation rate of colleges" = "Deserción escolar y una tasa nacional de graduación universitaria"
+"Dropout rates" = "Tasas de deserción escolar"
 "Home sales of existing homes, and of new and existing homes together" = "Ventas de casas usadas, y de nuevas y usadas juntas"
 "Unemployment insurance: who gets it, for how long and how much it pays" = "Seguro de desempleo: quién lo recibe, por cuánto tiempo y cuánto paga"
 "Minimum wages of cities and counties" = "Salarios mínimos de ciudades y condados"

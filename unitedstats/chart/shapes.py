@@ -66,6 +66,35 @@ def _same(units: str, titles: dict[str, str]) -> Figures:
 SERIES = {"value": Figure("{title}", "{units}", "value")}
 
 
+DEBT_MEASURES = {
+    "balance": "Household debt",
+    "debt_per_person": "Debt per person with a credit report",
+    "delinquent": "Household debt late by 30 days or more",
+    "seriously_delinquent": "Household debt late by 90 days or more",
+    "mortgage_seriously_delinquent": "Mortgage debt late by 90 days or more",
+    "new_delinquent": "Household debt newly late by 30 days, in four quarters",
+    "new_seriously_delinquent": "Household debt newly late by 90 days, in four quarters",
+}
+LOANS = {
+    "total": "all loans",
+    "mortgage": "mortgages",
+    "home_equity_line": "home equity lines",
+    "auto_loan": "auto loans",
+    "credit_card": "credit cards",
+    "student_loan": "student loans",
+    "other": "other loans",
+}
+
+
+def _household_debt(data: Row) -> Figures:
+    title = DEBT_MEASURES[data["measure"]]
+    return _same("{units}", {loan: f"{title}: {name}" for loan, name in LOANS.items()})
+
+
+def _state_debt(data: Row) -> Figures:
+    return {"value": Figure(DEBT_MEASURES[data["measure"]], "{units}", "value")}
+
+
 def _estimates(data: Row) -> Figures:
     lines = data["variables"]
     title = lines[0]["label"] if len(lines) == 1 else lines[0]["title"]
@@ -236,6 +265,18 @@ SHAPES: dict[str, Shape] = {
             )
         },
         "date",
+    ),
+    "nyfed_get_household_debt": Shape("rows", (), _household_debt),
+    "nyfed_get_state_debt": Shape("rows", ("state",), _state_debt),
+    "frb_get_wealth_distribution": Shape(
+        "groups.observations",
+        ("group",),
+        {
+            "share": Figure(
+                "{component}: share of each group", "{share_units}", "share"
+            ),
+            "level": Figure("{component} of each group", "{level_units}", "level"),
+        },
     ),
     "calc_real_values": Shape(
         "figures",
@@ -871,6 +912,26 @@ NOT_DRAWN = {
     "scorecard_get_colleges": "Its measures have different units and years.",
     "scorecard_compare_state": (
         "One figure does not rank colleges by quality, and a chart would look like it."
+    ),
+    "dol_get_weekly_claims": (
+        "The nation is adjusted for season and the states are not, and the newest weeks "
+        "are advance figures. Write them with those words."
+    ),
+    "whd_get_minimum_wages": (
+        "Some states have several rates, by region or employer, and one bar would hide "
+        "that."
+    ),
+    "whd_get_minimum_wage_history": (
+        "Some of its rates are ranges, or per day or week, and others are missing."
+    ),
+    "whd_get_tipped_wages": (
+        "The cash wage and the tip credit only make sense together, with their rule."
+    ),
+    "nces_get_graduation_rates": (
+        "Some rates come only as 'at least 90 percent', and a chart would leave them out."
+    ),
+    "nces_compare_graduation_rates": (
+        "Some rates come only as 'at least 90 percent', and a chart would leave them out."
     ),
     "nyfed_get_target_changes": (
         "It lists only the days of a change. nyfed_get_rates with EFFR gives a series."

@@ -32,7 +32,7 @@ RATES = {
     "RXI_N.*.TH": (r"\bbaht\b", "Thailand"),
     "RXI_N.*.MA": (r"\bringgit\b", "Malaysia"),
     "RXI_N.*.SL": (r"\bsri lankan? rupees?\b", "Sri Lanka"),
-    "RXI_N.*.VE": (r"\bbol[ií]var(?:es)?\b", "Venezuela"),
+    "RXI_N.*.VE": (r"\bbol[ií]var(?:e?s)?\b", "Venezuela"),
 }
 BROAD_INDEX = "JRXWTFB_N.*"
 # Without a currency in the question: the dollar index, the euro and the yen.

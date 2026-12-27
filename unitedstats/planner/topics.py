@@ -6172,11 +6172,11 @@ NOT_COVERED = (
         on_fred=True,
     ),
     Gap(
-        "Dropout rates, and a national graduation rate of colleges",
+        "Dropout rates",
         ("dropout rate",),
         "National Center for Education Statistics",
         "https://nces.ed.gov/programs/digest/",
-        asks=said(wording.NOT_THE_RATE),
+        asks=said(wording.DROPOUTS),
     ),
     Gap(
         "Weather forecasts, daily or city weather, and snowfall",

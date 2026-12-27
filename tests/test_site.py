@@ -265,14 +265,14 @@ def test_what_is_out_of_date_is_named(coverage):
             subjects,
             [*others, life._replace(block=wrong)],
             [*tools, mute],
-            {k: v for k, v in gaps.items() if k != "Home sales"}
+            {k: v for k, v in gaps.items() if k != "Tariff rates"}
             | {"Closed": "Cerrado"},
         )
     )
     for part in (
         "new_tool has no description",
         '["Poverty"]',
-        'no Spanish name for "Home sales"',
+        'no Spanish name for "Tariff rates"',
         'names "Closed"',
         "do not mention 1776",
         "do not mention metro",

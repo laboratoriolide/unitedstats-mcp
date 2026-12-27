@@ -934,10 +934,10 @@ def test_today_is_not_a_question_about_the_weather():
 
 
 def rates(question):
-    """The series of the first step on exchange rates, with its note."""
-    topics = plan_query(question).topics
-    topic = next(t for t in topics if t.label.startswith("Exchange rates"))
-    return topic.steps[0].arguments["series_names"], topic.steps[0].note
+    """The series of the first step on exchange rates, with the plan's notes."""
+    plan = plan_query(question)
+    topic = next(t for t in plan.topics if t.label.startswith("Exchange rates"))
+    return topic.steps[0].arguments["series_names"], " ".join(plan.guidance)
 
 
 @pytest.mark.parametrize(
