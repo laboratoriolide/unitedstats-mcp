@@ -20,6 +20,78 @@ class DifferenceTest(BaseModel):
     method: str
 
 
+class ChangeInput(BaseModel):
+    name: str = Field(
+        min_length=1,
+        max_length=200,
+        description="The place or item, such as 'Texas' or 'Eggs'.",
+    )
+    first: float | None = Field(
+        default=None,
+        description="The figure for `first_period`. Null if it is not published.",
+    )
+    last: float | None = Field(
+        default=None,
+        description="The figure for `last_period`. Null if it is not published.",
+    )
+    first_margin_of_error: float | None = Field(
+        default=None,
+        description="0 for an estimate the agency says has no sampling error.",
+    )
+    last_margin_of_error: float | None = None
+
+
+class ChangedFigure(BaseModel):
+    rank: int | None = Field(default=None, description="Tied figures share it.")
+    tied: bool | None = Field(
+        default=None, description="Whether another figure has the same rank."
+    )
+    name: str
+    first: float | None
+    first_margin_of_error: float | None
+    last: float | None
+    last_margin_of_error: float | None
+    change: float | None = Field(
+        default=None, description="Last minus first, in `change_unit`."
+    )
+    change_margin_of_error: float | None = Field(
+        default=None, description="In `change_unit`, at `confidence_level`."
+    )
+    percent_change: float | None = Field(
+        default=None, description="Null for rates in percent, or see `note`."
+    )
+    percent_change_margin_of_error: float | None = Field(
+        default=None, description="At `confidence_level`."
+    )
+    annual_growth_percent: float | None = Field(
+        default=None,
+        description="Compound average per year. Under one year apart, an annual rate.",
+    )
+    significant: bool | None = Field(
+        default=None, description="Null if there was nothing to test."
+    )
+    conclusion: str | None = Field(default=None, description="Of the test.")
+    note: str | None = Field(default=None, description="Why something is missing.")
+
+
+class ChangeResult(BaseModel):
+    unit: str
+    change_unit: str
+    first_period: str | None
+    last_period: str
+    years: float | None = Field(
+        description="From one period to the other. Null if they are not alike."
+    )
+    confidence_level: int
+    ranked_by: str | None
+    total: int = Field(description="How many figures were given.")
+    figures: list[ChangedFigure]
+    formula: str
+    notes: list[str]
+    warnings: list[str]
+    method: str | None = Field(description="Of the significance test, if one was run.")
+
+
 class AdjustedFigure(BaseModel):
     period: str
     published: float = Field(description="As the agency prints it, in `units`.")
