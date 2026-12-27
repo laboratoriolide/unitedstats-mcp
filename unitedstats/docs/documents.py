@@ -154,6 +154,8 @@ DOCUMENTS: tuple[Document, ...] = (
         ),
         NYFED_LICENCE,
         DEBT_NOTICE,
+    ),
+    Document(
         "frb-h6-money-stock",
         "frb",
         "Money Stock Measures (H.6): About and Technical Questions and Answers",

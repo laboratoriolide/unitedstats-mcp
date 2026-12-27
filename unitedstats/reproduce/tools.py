@@ -27,8 +27,8 @@ from unitedstats.core.errors import InvalidInput
 from unitedstats.core.messages import find_name
 from unitedstats.dhs import flow_scripts as dhs_flows
 from unitedstats.dhs import scripts as dhs
-from unitedstats.eia import scripts as eia
 from unitedstats.dol import scripts as dol
+from unitedstats.eia import scripts as eia
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
 from unitedstats.fbi import file_scripts as fbi

@@ -6,7 +6,9 @@ from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
-from frb_files import G17, G19, H15
+from frb_files import G17, G19, H6, H10, H15
+from frb_wealth_files import DFA, pack
+from frb_wealth_files import FILES as WEALTH_FILES
 from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import Wanted
@@ -208,20 +210,28 @@ def fake_server():
     server.shutdown()
 
 
+def run_script(tool, arguments, language, server, folder):
+    """The rows of the CSV file that the script's table makes."""
+    code = reproduce_code(tool, arguments, language).scripts[0].code
+    code = code.replace("https://www.federalreserve.gov", server)
+    return script_rows(code, language, folder)
+
+
 @pytest.mark.parametrize("language", ["python", "r"])
 def test_script_runs(language, fake_server, tmp_path):
     arguments = {
-        "series_names": ["IP.B50001.S", "DTCTL_@%A_BA.M", "DTCTLVENA_N.M"],
+        "series_names": [
+            "IP.B50001.S",
+            "DTCTL_@%A_BA.M",
+            "DTCTLVENA_N.M",
+            "M2.M",
+            "RXI$US_N.B.EU",
+        ],
         "end_year": 2026,
         "latest": 1,
     }
-    code = reproduce_code("frb_get_series", arguments, language).scripts[0].code
-    code = code.replace("https://www.federalreserve.gov", fake_server)
-    rows = {
-        (r["series"], r["date"]): float(r["value"])
-        for r in script_rows(code, language, tmp_path)
-    }
-    assert rows == {
+    rows = run_script("frb_get_series", arguments, language, fake_server, tmp_path)
+    assert {(r["series"], r["date"]): float(r["value"]) for r in rows} == {
         ("IP.B50001.S", "2026-11-30"): 102.2902,
         ("DTCTL_@%A_BA.M", "2026-10-31"): 1.42,
         ("DTCTLVENA_N.M", "2026-09-30"): 42734.14,

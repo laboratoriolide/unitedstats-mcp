@@ -467,7 +467,9 @@ def _check_period(
     year, kind, size = parts(period)
     months = asked(question, kind)
     if not months:
-        if str(year) in question:
+        # "2021-22" names the school year 2021-2022.
+        short = kind == "R" and f"{year - size}-{year % 100:02d}" in question
+        if short or str(year) in question:
             return True, None
         return False, _other_year(period, series, question, cited)
     latest = latest_like(series, period) or period

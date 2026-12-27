@@ -210,6 +210,7 @@ HINTS: dict[str, str] = {
     "Colleges: costs, admission, graduation, debt and later earnings": (
         "college university campus tuition admission admitted accepted attend degree "
         "undergraduate freshman dorm scholarship ivy harvard yale princeton stanford"
+    ),
     "High school graduation rates": (
         "graduate graduation diploma finish complete high school senior student"
     ),
@@ -243,9 +244,8 @@ HINTS: dict[str, str] = {
     "Unauthorized immigrant population (an estimate, not a count)": (
         "undocumented unauthorized illegal immigrant"
     ),
-    "Minimum wage (the wage series here are averages, not the legal minimum)": (
-        "minimum wage legal floor"
-    ),
+    "Minimum wages of cities and counties": "minimum wage local ordinance",
+    "How many workers earn the minimum wage": "minimum wage earner share",
     "GDP and economic growth, as they stand now": "gdp economy economic growth size",
     "Consumer spending and PCE inflation": "consumer spend pce",
     "Personal income and saving": "personal income save saving",

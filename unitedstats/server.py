@@ -38,8 +38,8 @@ from unitedstats.core.timeouts import ToolTimeoutMiddleware
 from unitedstats.dhs import flow_tools as dhs_flows
 from unitedstats.dhs import tools as dhs
 from unitedstats.docs import tools as docs
-from unitedstats.eia import tools as eia
 from unitedstats.dol import tools as dol
+from unitedstats.eia import tools as eia
 from unitedstats.epa import tools as epa
 from unitedstats.ers import tools as ers
 from unitedstats.export import files

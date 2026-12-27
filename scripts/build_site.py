@@ -60,6 +60,8 @@ def notices(content: Any) -> list[str]:
         if notice := getattr(constants, "NOTICE", None):
             # Only the New York Fed's has a blank, for the rates in the result.
             found.append(notice.replace("{names}", "reference rate"))
+        if notice := getattr(constants, "DEBT_NOTICE", None):
+            found.append(notice)  # The New York Fed's too, for household debt.
         # Census has a second one, for its data API.
         if notice := getattr(constants, "API_NOTICE", None):
             found.append(notice)

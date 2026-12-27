@@ -1265,6 +1265,8 @@ def _campaign_money(question: str) -> tuple[PlanStep, ...]:
             note,
         ),
     )
+
+
 def _household_debt(question: str) -> tuple[PlanStep, ...]:
     text = question.lower()
     when, note = HOUSEHOLD_DEBT.dates(question, "quarter")
@@ -2000,6 +2002,8 @@ def _colleges(question: str) -> tuple[PlanStep, ...]:
             note,
         ),
     )
+
+
 # What a question calls the student groups of the graduation rates.
 GRADUATION_GROUPS: tuple[tuple[str, Group], ...] = (
     (r"\b(?:black|african[- ]american)\b", "black"),
@@ -5615,6 +5619,8 @@ TOPICS = (
         unless=wording.NOT_ONE_COLLEGE,
         takes=("state", "city"),
         local_only=("Department of Education", "https://collegescorecard.ed.gov/"),
+    ),
+    Topic(
         "High school graduation rates",
         ("graduation rate", "graduation gap"),
         (),
@@ -6181,8 +6187,12 @@ NOT_COVERED = (
     Gap(
         "Home sales of existing homes, and of new and existing homes together",
         ("home sale", "house sale", "homes sold", "houses sold"),
-        "Census Bureau (new homes) and National Association of Realtors (existing)",
-        "https://www.census.gov/construction/nrs/",
+        "National Association of Realtors, which is not a government agency",
+        "https://www.nar.realtor/research-and-statistics/housing-statistics/existing-home-sales",
+        asks=said(
+            rf"{wording.OTHER_HOME_SALES}|\b(?:homes|houses) (?:are|were) sold\b"
+        ),
+        unless=wording.NEW_HOMES_SOLD,
         on_fred=True,
     ),
     Gap(
@@ -6205,11 +6215,18 @@ NOT_COVERED = (
         "https://ohss.dhs.gov/topics/immigration/illegal/population-estimates",
     ),
     Gap(
-        "Minimum wage (the wage series here are averages, not the legal minimum)",
-        ("minimum wage",),
-        "Department of Labor",
-        "https://www.dol.gov/agencies/whd/minimum-wage",
-        on_fred=True,
+        "Minimum wages of cities and counties",
+        (),
+        "The city, the county, or the state's labor office",
+        "https://www.dol.gov/agencies/whd/state/contacts",
+        asks=wording.local_minimum_wage,
+    ),
+    Gap(
+        "How many workers earn the minimum wage",
+        (),
+        "Bureau of Labor Statistics",
+        "https://www.bls.gov/cps/",
+        asks=said(wording.MINIMUM_WAGE_WORKERS),
     ),
     Gap(
         "Recessions: when they start and end",
@@ -6223,13 +6240,6 @@ NOT_COVERED = (
         ("s&p 500", "sp500", "dow jones", "nasdaq", "vix"),
         "the companies that own the indexes, not a government agency",
         "https://fred.stlouisfed.org/categories/32255",
-        on_fred=True,
-    ),
-    Gap(
-        "Money supply and exchange rates",
-        ("money supply", "money stock", "m2", "exchange rate"),
-        "Federal Reserve Board",
-        "https://www.federalreserve.gov/data.htm",
         on_fred=True,
     ),
     Gap(
@@ -6269,7 +6279,7 @@ NOT_COVERED = (
         ("mortgage",),
         "Freddie Mac",
         "https://www.freddiemac.com/pmms",
-        unless=wording.NOT_MORTGAGE_RATES,
+        unless=f"{wording.NOT_MORTGAGE_RATES}|{wording.MORTGAGE_DEBT}",
         on_fred=True,
     ),
 )
