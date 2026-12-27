@@ -88,8 +88,10 @@ ROWS = {DECLARATIONS.entity: DISASTERS, SUMMARIES.entity: AMOUNTS}
 def answer(entity, params):
     rows = ROWS[entity]
     page = rows[: int(params["$top"])]
+    # FEMA's count can be wrong without a filter.
+    count = len(rows) if "$filter" in params else len(rows) + 151
     return {
-        "metadata": {"entityname": entity, "count": len(rows)},
+        "metadata": {"entityname": entity, "count": count},
         entity: [{f: r[f] for f in params["$select"].split(",")} for r in page],
     }
 

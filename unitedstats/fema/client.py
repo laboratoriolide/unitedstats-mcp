@@ -102,8 +102,11 @@ async def _fetch(dataset: Dataset) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     seen: set[int] = set()
     total = None
+    # Every row. Without a filter FEMA's count can be wrong: on 2026-12-26 it was 4,218
+    # for 4,067 summaries.
+    every = {"$filter": "disasterNumber ge 0"}
     while True:
-        query = params(dataset)
+        query = params(dataset) | every
         if rows:
             query["$skip"] = str(len(rows))
         payload = await get_json(dataset.url, query)
