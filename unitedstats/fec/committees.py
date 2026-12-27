@@ -15,6 +15,7 @@ from unitedstats.fec.constants import (
     JOINT,
     KINDS,
     NATIONAL_PARTY,
+    NO_TRAINING,
     PARTY,
     SUPER_PAC,
     UNITS,
@@ -115,7 +116,7 @@ async def get_committee_money(
         )
     rows.sort(key=lambda row: -(row.raised or 0))
     shown = rows[:top]
-    warnings = []
+    warnings = [NO_TRAINING]
     if name is not None and len(rows) > 1:
         warnings.append(
             f"{len(rows)} committees match. Different groups can have similar names: "

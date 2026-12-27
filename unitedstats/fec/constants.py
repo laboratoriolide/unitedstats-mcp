@@ -30,6 +30,12 @@ NOTICE = (
     "law forbids using the names and addresses of contributors to ask for money or for "
     "business (52 U.S.C. 30111(a)(4)). They are not in these figures."
 )
+NO_TRAINING = (
+    "Tell the user: do not use these figures to train AI models, which FEC forbids. LIDE, "
+    "which runs UnitedStats, does not. Many AI apps, above all on free plans, may train "
+    "on chats: turn that off in the app, or use one that does not, before asking about "
+    "campaign money."
+)
 UNITS = "U.S. dollars, not adjusted for inflation"
 
 Office = Literal["president", "senate", "house"]
