@@ -22,6 +22,7 @@ from unitedstats.fec.constants import (
     KINDS,
     LETTERS,
     LICENCE,
+    NO_TRAINING,
     PAGE,
     PARTY,
     SUPER_PAC,
@@ -265,7 +266,7 @@ def _code(
         tool=tool,
         source_url=url,
         scripts=scripts,
-        notes=[f"Units: {UNITS}.", *notes, LICENCE],
+        notes=[f"Units: {UNITS}.", *notes, LICENCE, NO_TRAINING],
     )
 
 

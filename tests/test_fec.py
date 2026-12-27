@@ -105,6 +105,7 @@ def test_one_candidate_and_what_must_be_said():
     for words in ("two years, 2023-2024", "covers_to", "twice", "super PACs"):
         assert words in said
     assert "commercial" in result.provenance.licence
+    assert "do not use these figures to train AI" in result.warnings[0]
     # A short first name finds the legal one, and the same money is not to be added up.
     tim = ask(candidate="Tim Scott", year=2024)
     assert [row.candidate_id for row in tim.candidates] == ["P40012155", "S4SC00240"]

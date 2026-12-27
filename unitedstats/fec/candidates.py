@@ -12,6 +12,7 @@ from unitedstats.fec.constants import (
     JOINT,
     KINDS,
     LETTERS,
+    NO_TRAINING,
     OFFICES,
     PARTIES,
     PARTY,
@@ -274,7 +275,7 @@ async def get_candidate_money(
         )
     names = {row.number: row.name for row in table.rows}
     rows = [r for r in table.rows if scope.holds(r.number, r.state, r.district)]
-    warnings = []
+    warnings = [NO_TRAINING]
     if candidate is not None:
         rows, whole = _named(rows, candidate)
         if not rows:

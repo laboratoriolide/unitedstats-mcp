@@ -469,6 +469,9 @@ The `fec_` tools read three [bulk files](https://www.fec.gov/data/browse-data/?t
 
 The FEC forbids [commercial use](https://github.com/fecgov/FEC/blob/master/ACCEPTABLE-USE-POLICY.md) of this information, which for it includes training AI models. It does not endorse this product.
 
+> [!WARNING]
+> **Do not train AI models with these figures.** LIDE does not. Many AI apps, above all on free plans, may train on your chats: before you ask about campaign money, turn that off in the app's settings, or use an app or plan that does not do it.
+
 ## Home loans (HMDA)
 
 `hmda_get_home_loans` reads the [HMDA Data Browser API](https://ffiec.cfpb.gov/documentation/api/data-browser/) of the Federal Financial Institutions Examination Council and the Consumer Financial Protection Bureau (CFPB). Lenders file these reports under the Home Mortgage Disclosure Act. The API needs no key. The data are in the [public domain](https://www.consumerfinance.gov/privacy/website-privacy-policy/), and the CFPB asks to be cited. Results are cached for six hours.

@@ -39,7 +39,7 @@ from unitedstats.eia.constants import MEASURES, MeasureName
 from unitedstats.fbi import constants as fbi
 from unitedstats.fdic.constants import FIRST_YEAR as BANKS_FIRST_YEAR
 from unitedstats.fec.constants import FIRST_YEAR as CAMPAIGNS_FIRST_YEAR
-from unitedstats.fec.constants import Office
+from unitedstats.fec.constants import NO_TRAINING, Office
 from unitedstats.hmda.constants import FIRST_YEAR as HOME_LOANS_FIRST_YEAR
 from unitedstats.irs.constants import (
     INCOME_FIRST_YEAR,
@@ -4676,6 +4676,7 @@ TOPICS = (
         ),
         (),
         (
+            NO_TRAINING,
             (
                 "Say that the figures cover two years, and the day they run to. A "
                 "campaign for president lasts up to four years and one for the Senate "

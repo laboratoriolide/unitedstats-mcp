@@ -24,6 +24,8 @@ async def fec_get_candidate_money(
     debts, and how much came from individuals, PACs, the party and the candidate. The
     figures are for the two years that hold `year`, such as 2023-2024, back to 1979, and
     the newest by default. Never who the donors are. The first call can take 40 seconds.
+    FEC forbids training AI models with these figures: warn a user whose AI app may train
+    on chats, as many do on free plans.
     Keywords: campaign finance, campaign money, fundraising, war chest, cash on hand,
     donations, contributions, FEC filings, election, presidential race, Senate race,
     House race, congressional district.
@@ -46,6 +48,8 @@ async def fec_get_committee_money(
     the largest: 'party', 'pac', 'super_pac' or 'joint' (joint fundraising committees).
     The figures are for the two years that hold `year`, such as 2023-2024, back to 1995,
     and the newest by default. Never who the donors are.
+    FEC forbids training AI models with these figures: warn a user whose AI app may train
+    on chats, as many do on free plans.
     Keywords: campaign finance, political action committee, party fundraising,
     Democratic National Committee, Republican National Committee, DCCC, NRCC, DSCC,
     NRSC, outside spending, independent expenditures.
