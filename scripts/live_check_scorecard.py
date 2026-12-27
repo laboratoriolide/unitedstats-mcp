@@ -13,6 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from unitedstats.core.errors import Refused
 from unitedstats.reproduce.tools import reproduce_code
 from unitedstats.scorecard import colleges
 
@@ -99,5 +100,9 @@ async def main() -> None:
         expect(f"the {script.language} script gives the same", same, True)
 
 
-asyncio.run(main())
+try:
+    asyncio.run(main())
+except Refused as refusal:
+    # The site refuses some cloud machines and accepts others.
+    print(f"::warning::The College Scorecard was not checked: {refusal}")
 sys.exit(f"{failures} differences" if failures else 0)

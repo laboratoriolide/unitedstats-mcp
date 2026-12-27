@@ -307,6 +307,12 @@ async def known() -> None:
 async def newest() -> None:
     for source, series_id in NEWEST:
         reading = await READERS[source]({series_id: Wanted(set(), False)})
+        if source == "scorecard" and "HTTP 403" in str(reading.unavailable):
+            # The site refuses some cloud machines and accepts others.
+            print(
+                f"::warning::{series_id} was not checked: the site refused this machine"
+            )
+            continue
         if series_id not in reading.series:
             problems.append(f"{series_id}: {reading.errors or reading.unavailable}")
             continue

@@ -47,8 +47,8 @@ raw_dir.mkdir(parents=True, exist_ok=True)
 tables = {{}}
 for name, url in URLS.items():
     request = urllib.request.Request(url, headers={{"User-Agent": "unitedstats-script"}})
-    # BTS sometimes returns temporary server errors, so try up to three times.
-    for wait in (2, 4, None):
+    # BTS sometimes returns temporary server errors, so try up to five times.
+    for wait in (2, 4, 8, 16, None):
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
                 raw = response.read()
@@ -107,8 +107,8 @@ download <- function(name) {{
   path <- file.path("data/raw", paste0(name, ".json"))
   request(urls[[name]]) |>
     req_user_agent("unitedstats-script") |>
-    # BTS sometimes returns temporary server errors, so try up to three times.
-    req_retry(max_tries = 3, is_transient = function(resp) {{
+    # BTS sometimes returns temporary server errors, so try up to five times.
+    req_retry(max_tries = 5, is_transient = function(resp) {{
       resp_status(resp) %in% c(429, 500, 502, 503, 504)
     }}) |>
     req_perform(path = path)
