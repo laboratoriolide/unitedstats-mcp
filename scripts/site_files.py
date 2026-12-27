@@ -82,7 +82,7 @@ the agency that a result names as the source of a figure, not UnitedStats.
 
 - Public server, over HTTP, with nothing to install: `{server}`. Everyone who uses it \
 shares the daily limit on jobs and prices.
-- On your own computer, with uv and Git installed: `{command}`
+- On your own computer, with uv installed: `{command}`
 - [Steps for each AI program]({site_url}install.html)
 
 A client sees `plan_query`, `search_tools` and `call_tool`. Start with `plan_query`, \

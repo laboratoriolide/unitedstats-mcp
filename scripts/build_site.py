@@ -44,7 +44,8 @@ SERVER_URL = (
     "https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp"
 )
 COMMAND = "uvx"
-ARGS = ["--from", f"git+{REPO}", "unitedstats-mcp"]
+PACKAGE = "unitedstats-mcp"  # On PyPI, where its command has the same name.
+ARGS = [PACKAGE]
 LANGUAGES = ("en", "es")
 AXIS = (1_000_000, 1_120_000)  # The survey chart, in people.
 TICKS = (1_000_000, 1_100_000)
@@ -306,13 +307,11 @@ def client_panels(content: Any, lang: str) -> str:
 
 
 def system_panels(content: Any, lang: str) -> str:
-    """The commands that install uv and Git, one tab per system."""
+    """The command that installs uv, one tab per system."""
     return "\n".join(
         f'<article class="panel" id="{system["name"].lower()}" '
         f'data-tab="{system["name"]}"><h4>{system["name"]}</h4>'
-        f"{code_block(system['uv'])}{code_block(system['git'])}"
-        + (f"<p>{system[lang]}</p>" if lang in system else "")
-        + "</article>"
+        f"{code_block(system['uv'])}</article>"
         for system in content["systems"]
     )
 
@@ -413,7 +412,7 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         "server_code": code_block(SERVER_URL),
         # Importing the server proves that it and all it needs were downloaded.
         "check_code": code_block(
-            f"{COMMAND} {' '.join(ARGS[:-1])} python -c "
+            f"{COMMAND} --from {PACKAGE} python -c "
             "\"import unitedstats.server; print('UnitedStats is ready')\""
         ),
         "install_code": code_block(
@@ -421,7 +420,7 @@ def page_values(found: dict[str, Any], content: Any, lang: str) -> dict[str, str
         ),
         # Any command in the package works. This one stops by itself.
         "update_code": code_block(
-            f"{COMMAND} --refresh {' '.join(ARGS[:-1])} python -c \"print('Updated')\""
+            f"{COMMAND} --refresh --from {PACKAGE} python -c \"print('Updated')\""
         ),
         "asks": ask_items(content["asks"], lang),
         "first_asks": ask_items(content["asks"][:6], lang),
