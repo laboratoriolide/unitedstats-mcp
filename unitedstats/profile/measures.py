@@ -32,6 +32,8 @@ from unitedstats.usdm import client as usdm
 
 NATION = "United States"
 PUERTO_RICO = "Puerto Rico"
+FEW_PEOPLE = 1_000
+A_FEW_MOVE_IT = "The place has so few people that a handful of them moves this rate."
 NATION_ID = "0100000US"
 CENSUS_LEVEL, CDC_LEVEL = 90, 95
 FIVE_YEARS = (
@@ -114,6 +116,8 @@ async def read_population(place: Place) -> Found:
     if grew is not None and nation_grew is not None:
         # A difference of a hundredth is within what Census revises each year.
         verdict = Verdicts(plainly(round(grew, 1), round(nation_grew, 1)), RECORDS)
+        if here.population is not None and here.population < FEW_PEOPLE:
+            verdict = Verdicts("not compared", A_FEW_MOVE_IT)
         figures.append(
             figure(
                 "percent_change",
@@ -495,7 +499,11 @@ async def read_house_prices(place: Place) -> Found:
         comparison="not compared",
         why="FHFA gives no margin of error for this index. Give the two figures, and do "
         "not call a small difference real.",
-        notes=[result.note, *([newest.note] if newest.note else [])],
+        notes=[
+            result.note,
+            *([newest.note] if newest.note else []),
+            *result.warnings,
+        ],
         citation=here.citation,
         check={
             "source": "fhfa",
