@@ -1616,7 +1616,7 @@ wheels = [
 
 [[package]]
 name = "unitedstats-mcp"
-version = "0.0.1.dev1"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },

@@ -8,7 +8,7 @@ UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research
 
 ## Status
 
-Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, new home sales and business applications among them, the reference rates and the household debt report of the New York Fed, industrial production (G.17), consumer credit (G.19), market interest rates (H.15), the money stock (H.6), exchange rates (H.10) and the distribution of household wealth from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), weekly claims for unemployment insurance and minimum wages from the Department of Labor, school test scores and high school graduation rates from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), crimes known to police from the FBI, the money of campaigns, parties and PACs from the Federal Election Commission (FEC), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own. The release on PyPI is still a placeholder.
+Early development. The server covers the Bureau of Labor Statistics (BLS), seven Census Bureau sources, new home sales and business applications among them, the reference rates and the household debt report of the New York Fed, industrial production (G.17), consumer credit (G.19), market interest rates (H.15), the money stock (H.6), exchange rates (H.10) and the distribution of household wealth from the Federal Reserve Board, the federal debt and budget from the Treasury, the house price index of the Federal Housing Finance Agency (FHFA), births, deaths, life expectancy and the health of adults from the CDC, Medicare and Medicaid enrollment from the Centers for Medicare & Medicaid Services (CMS), green cards, naturalizations, border encounters, refugees, asylum and deportations from the Department of Homeland Security (DHS), disasters and disaster aid from the Federal Emergency Management Agency (FEMA), tax return statistics by state from the Internal Revenue Service (IRS), banks and bank failures from the Federal Deposit Insurance Corporation (FDIC), credit unions from the National Credit Union Administration (NCUA), home loan applications and denials from the FFIEC and the Consumer Financial Protection Bureau (CFPB), federal contracts, grants and other awards from USAspending.gov, temperature and precipitation from NOAA, drought levels from the U.S. Drought Monitor, air quality from the Environmental Protection Agency (EPA), food prices, farm finances and food security from the Economic Research Service (ERS) of the USDA, SNAP (food stamps) from its Food and Nutrition Administration (FNA), traffic deaths, air travel, driving, transit and fuel prices from the Bureau of Transportation Statistics (BTS), weekly claims for unemployment insurance and minimum wages from the Department of Labor, school test scores and high school graduation rates from the National Center for Education Statistics (NCES), the costs and results of each college from the College Scorecard of the Department of Education, crime victimization from the Bureau of Justice Statistics (BJS), crimes known to police from the FBI, the money of campaigns, parties and PACs from the Federal Election Commission (FEC), and electricity, oil, natural gas, fuel prices and carbon dioxide from the Energy Information Administration (EIA). For payroll jobs and GDP growth it also has the past estimates, kept by the Philadelphia Fed. With a [BEA key](#gdp-and-income-with-a-bea-key) it reads GDP and income from the Bureau of Economic Analysis (BEA). It runs locally, on a [public server](#public-server), or on a web server of your own.
 
 ## Tools
 
@@ -152,7 +152,19 @@ Each also takes `language`: `en` (the default) or `es`, for an answer in Spanish
 
 ## Run it
 
-It needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
+It needs [uv](https://docs.astral.sh/uv/), which gets Python 3.12 or later if you lack it. This runs the newest release from [PyPI](https://pypi.org/project/unitedstats-mcp/):
+
+```bash
+uvx unitedstats-mcp
+```
+
+A client starts the server by itself. To add it to Claude Code:
+
+```bash
+claude mcp add unitedstats -- uvx unitedstats-mcp
+```
+
+To run the code of the main branch, which can be ahead of the release, clone it:
 
 ```bash
 git clone https://github.com/laboratoriolide/unitedstats-mcp
@@ -160,7 +172,7 @@ cd unitedstats-mcp
 uv run unitedstats-mcp
 ```
 
-A client starts the server by itself. To add it to Claude Code, with the path of your clone:
+To add your clone to Claude Code, with its path:
 
 ```bash
 claude mcp add unitedstats -- uv run --directory /path/to/unitedstats-mcp unitedstats-mcp
@@ -218,7 +230,7 @@ The image does not start without a token unless `UNITEDSTATS_REQUIRE_AUTH=0`, wh
 | `UNITEDSTATS_ARCHIVE_DIR` | none | A folder with your own [past versions](#past-versions-of-figures), read in place of the copies on GitHub. Applies to local use too |
 | `UNITEDSTATS_DOCS_FILE` | none | Your own [library of definitions](#definitions-and-methods), read in place of the one on GitHub. Applies to local use too |
 
-[docs/azure.md](docs/azure.md) has the steps and the cost of hosting it on Azure.
+[docs/azure.md](https://github.com/laboratoriolide/unitedstats-mcp/blob/main/docs/azure.md) has the steps and the cost of hosting it on Azure.
 
 Behind a proxy, set `UNITEDSTATS_PROXY_HOPS`. Without it every caller looks like the proxy, and all of them share its limits. A value that is too high lets callers choose their own address and avoid the limit.
 
@@ -283,7 +295,7 @@ The CDC tools read [data.cdc.gov](https://data.cdc.gov/), the open data site of 
 
 In the number of births by state, New York leaves out New York City, which CDC does not say. In the weekly number of deaths, the city has its own row.
 
-Life expectancy after 2017 for the nation, and after 2021 for the states, is copied into [`life_tables.py`](unitedstats/cdc/life_tables.py) from CDC's reports. The open data site does not have those years, the site with the reports refuses programs, and the [robots.txt](https://ftp.cdc.gov/robots.txt) of the one with the Excel files closes it to them. Add each new year by hand: the nation's comes out in December or January, and the states' some months later.
+Life expectancy after 2017 for the nation, and after 2021 for the states, is copied into [`life_tables.py`](https://github.com/laboratoriolide/unitedstats-mcp/blob/main/unitedstats/cdc/life_tables.py) from CDC's reports. The open data site does not have those years, the site with the reports refuses programs, and the [robots.txt](https://ftp.cdc.gov/robots.txt) of the one with the Excel files closes it to them. Add each new year by hand: the nation's comes out in December or January, and the states' some months later.
 
 The data are in the public domain. They are available free of charge at data.cdc.gov, and their use here does not imply endorsement by CDC, HHS or the United States Government.
 
@@ -1254,4 +1266,4 @@ UnitedStats is an independent project developed by Daniel Sánchez at Laboratori
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Parts of it come from [MapleStats](https://github.com/dsanchezp18/maplestats-mcp), copyright 2026 Daniel Sánchez Pazmiño, also MIT. The data keeps each agency's own terms, which every result states.
+The code is under the [MIT licence](https://github.com/laboratoriolide/unitedstats-mcp/blob/main/LICENSE). Parts of it come from [MapleStats](https://github.com/dsanchezp18/maplestats-mcp), copyright 2026 Daniel Sánchez Pazmiño, also MIT. The data keeps each agency's own terms, which every result states.
