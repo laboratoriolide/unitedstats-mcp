@@ -43,6 +43,7 @@ AGENCIES = {
     "noaa": "National Oceanic and Atmospheric Administration",
     "usdm": "U.S. Drought Monitor",
     "epa": "U.S. Environmental Protection Agency",
+    "eia": "U.S. Energy Information Administration",
     "cdc": "Centers for Disease Control and Prevention",
     "cms": "Centers for Medicare & Medicaid Services",
     "dhs": "U.S. Department of Homeland Security",

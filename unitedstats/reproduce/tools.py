@@ -27,6 +27,7 @@ from unitedstats.core.errors import InvalidInput
 from unitedstats.core.messages import find_name
 from unitedstats.dhs import flow_scripts as dhs_flows
 from unitedstats.dhs import scripts as dhs
+from unitedstats.eia import scripts as eia
 from unitedstats.epa import scripts as epa
 from unitedstats.ers import scripts as ers
 from unitedstats.fdic import scripts as fdic
@@ -119,6 +120,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "usdm_rank_places": usdm.ranking_scripts,
     "epa_get_air_quality": epa.air_quality_scripts,
     "epa_rank_air_quality": epa.ranking_scripts,
+    "eia_get_energy": eia.energy_scripts,
     "phillyfed_get_payroll_revisions": phillyfed.revisions_scripts,
     "phillyfed_get_gdp_revisions": growth_scripts,
     "bea_get_table": bea.table_scripts,
@@ -274,11 +276,10 @@ async def reproduce_code_tool(
 
     Use it to move a result into an analysis script, replicate a figure or check it
     without this server. Pass the name of the data tool and the arguments you called
-    it with. Those of the bea_ tools need your own key, and the rest
-    need none. Their first lines say the packages, the units and the warnings of the
-    figures. There is none for census_get_report_table,
-    nyfed_get_target_changes and us_get_vintage. For us_get_place_profile, pass the
-    tool and arguments of each of its figures.
+    it with. The scripts need no API key, unless the tool itself needs yours. Their first
+    lines say the packages, the units and the warnings of the figures. There is none for
+    census_get_report_table, nyfed_get_target_changes and us_get_vintage. For
+    us_get_place_profile, pass the tool and arguments of each of its figures.
 
     "all" gives Python and R. Ask for "stata" by name: a do-file with no added command,
     for Census trade, FHFA prices, IRS income by state, New York Fed rates and Treasury.

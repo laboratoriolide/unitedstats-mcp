@@ -560,6 +560,37 @@ limpio (?:esta|es) el aire | clean is the air
 esmog | smog
 (?:emision(?:es)? de )?gases de efecto invernadero | greenhouse gas emissions
 emision(?:es)? de carbono | carbon emissions
+emision(?:es)? de co2 | CO2 emissions
+(?:emision(?:es)? de )?dioxido de carbono | carbon dioxide emissions
+electricidad | electricity
+(?:precio|costo|tarifa)s? de (?:la )?(?:electricidad|luz|energia electrica) | electricity prices
+(?:cuesta|vale) la (?:electricidad|luz) | is the price of electricity
+(?:recibo|factura|cuenta)s? de (?:la )?(?:electricidad|luz) | electricity bills
+kilovatios?[- ]?hora | kilowatt hour
+(?:generacion|produccion) de (?:electricidad|energia electrica) | electricity generation
+(?:se )?(?:genera|produce) la electricidad | is electricity generated from
+energia nuclear | nuclear energy
+energia solar | solar energy
+energia eolica | wind energy
+energias? renovables? | renewable energy
+centrales electricas | power plants
+carbon | coal
+petroleo | oil
+petroleo crudo | crude oil
+crudo | crude oil
+(?:precio|costo)s? del (?:petroleo|crudo) | crude oil prices
+produccion de (?:petroleo|crudo) | crude oil production
+barril de petroleo | barrel of oil
+barril | barrel
+gas natural | natural gas
+(?:precio|costo)s? del gas natural | natural gas prices
+almacenad@ | in storage
+almacenamiento | storage
+costa oeste | West Coast
+costa este | East Coast
+costa del golfo | Gulf Coast
+semana | week
+semanal | weekly
 obesidad | obesity
 obes[oa]s? | obese
 sobrepeso | overweight

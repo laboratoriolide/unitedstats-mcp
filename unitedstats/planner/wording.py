@@ -156,6 +156,81 @@ FUEL_PRICES = (
     rf"|\bgallon of (?:regular )?{_FUEL}\b"
     rf"|\bhow (?:much|expensive) (?:is|was|does|did) {_FUEL}\b"
 )
+# Where or how often EIA has fuel prices, and the national figures by month do not.
+_FUEL_AREAS = (
+    r"\b(?:west|east|gulf) coast\b|\bmidwest\b|\bnew england\b|\brocky mountains?\b"
+    r"|\b(?:by|each|every|per|which|what) (?:region|state|city)\b|\b(?:regions|states|cities)\b"
+    r"|\bweek(?:ly|s)?\b|\b(?:boston|chicago|cleveland|denver|houston|los angeles|miami"
+    r"|new york city|san francisco|seattle)\b"
+)
+_POWER = r"(?:electricity|electric power)"
+_POWER_PRICE = (
+    rf"\b{_POWER} (?:prices?|rates?|costs?|bills?)\b|\b(?:electric|power) bills?\b"
+    rf"|\b(?:prices?|costs?) (?:of|for) (?:residential )?{_POWER}\b"
+    rf"|\b(?:expensive|cheap(?:est|er)?|pays?|costs?|much (?:is|does|did)){NEAR}\b{_POWER}\b"
+    r"|\bkwhs?\b|\bkilowatt[- ]?hours?\b"
+)
+_FUELS = (
+    r"(?:coal|natural gas|nuclear|wind|solar|hydro\w*|geothermal|renewables?"
+    r"|renewable energy)"
+)
+_POWER_MADE = (
+    rf"\b{_POWER} (?:generation|production|mix|sources?|output)\b"
+    rf"|\b{_POWER}\b{NEAR}\b(?:generated?|produced?|made|comes?|came) (?:in|from|by|with)?\b"
+    rf"|\b(?:generat\w+|produc\w+|share|percent){NEAR}\b{_POWER}\b"
+    rf"|\b{_POWER}\b{NEAR}\b{_FUELS}\b|\b{_FUELS}\b{NEAR}\b{_POWER}\b"
+    rf"|\bpower (?:does|do|did|comes?|came)\b{NEAR}\b{_FUELS}\b"
+    r"|\b(?:coal|nuclear|wind|solar|hydro\w*|geothermal|renewable) "
+    r"(?:power|energy|generation|electricity)\b"
+)
+OIL = (
+    r"\b(?:crude(?: oil)?|petroleum|(?<!olive )(?<!cooking )(?<!palm )oil) "
+    r"(?:spot )?(?:prices?|production|output|stocks?|inventor(?:y|ies)|storage|reserves?)\b"
+    r"|\b(?:price|cost|barrel|production|output|stocks?|inventor(?:y|ies)) of "
+    r"(?:crude(?: oil)?|petroleum|oil)\b"
+    rf"|\bproduc(?:e|es|ed|ing)\b{NEAR}\b(?:crude|oil)\b"
+    rf"|\b(?:crude|oil)\b{NEAR}\b(?:in storage|(?:is|was|were) produced)\b"
+    r"|\bwti\b|\bwest texas intermediate\b|\bbrent\b|\bbarrel\b"
+)
+NATURAL_GAS = (
+    r"\bnatural gas (?:spot )?(?:prices?|costs?|bills?|storage|stocks?|inventor(?:y|ies))\b"
+    r"|\b(?:prices?|costs?) (?:of|for) natural gas\b|\bhenry hub\b"
+    rf"|\bnatural gas\b{NEAR}\b(?:storage|stored|costs?)\b"
+    rf"|\b(?:pays?|paid|expensive|cheap(?:est|er)?|stored?)\b{NEAR}\bnatural gas\b"
+)
+CARBON = r"\bcarbon (?:dioxide )?emissions?\b|\bcarbon dioxide\b|\bco2\b"
+# Said of electricity, these ask for the consumer price index, which needs no key.
+_CPI = r"\bcpi\b|\binflation\b|\bconsumer prices?\b|\bindex\b"
+_MOVED = r"\b(?:gone|went|go|going) (?:up|down)\b|\b(?:ris\w+|rose|rais\w+|increas\w+|fell|fall\w*)\b"
+
+
+def power_price(text: str) -> str:
+    """A price of electricity by place or customer, or in cents.
+
+    How much it rose in the nation is a question for the consumer price index.
+    """
+    local = questions.states(text) or re.search(r"\bstates?\b|\bregions?\b", text)
+    if re.search(_CPI, text) or (re.search(_MOVED, text) and not local):
+        return ""
+    match = re.search(_POWER_PRICE, text)
+    return match[0] if match else ""
+
+
+def power_made(text: str) -> str:
+    """How electricity is made, but not who works at it or what they earn."""
+    if re.search(r"\b(?:jobs?|work\w*|employ\w+|earn\w*|wages?|index)\b", text):
+        return ""
+    match = re.search(_POWER_MADE, text)
+    return match[0] if match else ""
+
+
+def local_fuel_price(text: str) -> str:
+    """A price at the pump by region, state or city, or by week."""
+    match = re.search(FUEL_PRICES, text)
+    local = questions.states(text) or re.search(_FUEL_AREAS, text)
+    return match[0] if match and local else ""
+
+
 # With the word before it, so that it is not read as an origin in the population.
 STOPPED_AT_THE_BORDER = (
     r"(?:\b\w+ )?(?:(?:were|was|are|been|have|has) ){0,2}\b(?:encounter(?:ed)?|caught"

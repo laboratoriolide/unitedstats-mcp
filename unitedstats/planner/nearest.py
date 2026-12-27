@@ -167,6 +167,19 @@ HINTS: dict[str, str] = {
         "road highway traffic subway bus train metro transit rider freight"
     ),
     "Gasoline and diesel prices": "gasoline gas diesel fuel pump gallon fill tank",
+    "Electricity prices by state and kind of customer": (
+        "electricity electric power bill kilowatt utility"
+    ),
+    "How electricity is generated: coal, gas, nuclear, wind, solar": (
+        "electricity power plant grid coal nuclear wind solar renewable turbine reactor"
+    ),
+    "Crude oil: prices, production and stocks": (
+        "oil crude petroleum barrel drilling rig well"
+    ),
+    "Natural gas: prices and storage": "natural gas heating pipeline methane",
+    "Carbon dioxide emissions from energy, by state": (
+        "carbon dioxide co2 emission emit polluter"
+    ),
     "School test scores in reading and mathematics": (
         "test score exam student pupil kid child school learn learning reading math "
         "mathematics grader grade proficient literacy"

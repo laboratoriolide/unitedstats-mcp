@@ -110,6 +110,25 @@ GAPS = {
 }
 
 
+# Without the person's own key these are among what the plan lacks.
+NEEDS_KEY = {
+    "Gasoline and diesel prices by region": "¿Cuál es el precio de la gasolina en Florida?",
+    "Electricity prices": "¿Cuánto cuesta la electricidad en Texas?",
+    "How electricity is generated": "¿Cómo se genera la electricidad en Ohio?",
+    "Crude oil": "¿A cuánto está el barril de petróleo?",
+    "Natural gas": "¿Cuál es el precio del gas natural?",
+    "Carbon dioxide": "¿Cuántas emisiones de dióxido de carbono tiene Texas?",
+}
+
+
+@pytest.mark.parametrize("label, question", NEEDS_KEY.items())
+def test_topics_that_need_a_key(label, question, monkeypatch):
+    gaps = [gap for gap in plan_query(question).not_covered if gap.key]
+    assert [gap.label.startswith(label) for gap in gaps] == [True]
+    monkeypatch.setattr(keys, "_held", {gaps[0].key: "made-up"})
+    assert any(t.label.startswith(label) for t in plan_query(question).topics)
+
+
 @pytest.mark.parametrize("label, question", FIRST_TOPIC.items())
 def test_best_topic(label, question, monkeypatch):
     # Some topics need the key of their agency.
@@ -125,7 +144,7 @@ def test_what_the_server_lacks(label, question):
 
 def test_every_topic_has_a_question_in_spanish():
     """A new topic needs its words in planner/spanish.py and a question above."""
-    asked = [(t.label, FIRST_TOPIC) for t in TOPICS]
+    asked = [(t.label, NEEDS_KEY if t.key else FIRST_TOPIC) for t in TOPICS]
     asked += [(gap.label, GAPS) for gap in NOT_COVERED]
     assert [name for name, known in asked if not name.startswith(tuple(known))] == []
 
