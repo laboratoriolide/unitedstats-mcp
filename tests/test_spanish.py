@@ -148,7 +148,7 @@ def test_what_the_server_lacks(label, question):
 def test_every_topic_has_a_question_in_spanish():
     """A new topic needs its words in planner/spanish.py and a question above."""
     # Without its key, a topic is one of the gaps.
-    asked = [(t.label, (GAPS | NEEDS_KEY) if t.key else FIRST_TOPIC) for t in TOPICS]
+    asked = [(t.label, FIRST_TOPIC | (NEEDS_KEY if t.key else {})) for t in TOPICS]
     asked += [(gap.label, GAPS) for gap in NOT_COVERED]
     assert [name for name, known in asked if not name.startswith(tuple(known))] == []
 

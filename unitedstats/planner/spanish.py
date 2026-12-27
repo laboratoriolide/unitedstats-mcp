@@ -576,11 +576,9 @@ energias? renovables? | renewable energy
 centrales electricas | power plants
 carbon | coal
 petroleo | oil
-petroleo crudo | crude oil
 crudo | crude oil
 (?:precio|costo)s? del (?:petroleo|crudo) | crude oil prices
 produccion de (?:petroleo|crudo) | crude oil production
-barril de petroleo | barrel of oil
 barril | barrel
 gas natural | natural gas
 (?:precio|costo)s? del gas natural | natural gas prices
@@ -755,7 +753,6 @@ recesion | recession
 ingresos? disponibles? | disposable income
 tasa de ahorro (?:personal|de los hogares|de las familias) | personal saving rate
 (?:ahorro|ahorros) personal(?:es)? | personal saving
-nivel(?:es)? de precios | price level
 paridad(?:es)? (?:regional(?:es)? )?de precios | price parities
 mas car@s? para vivir | most expensive to live
 mas barat@s? para vivir | cheapest to live

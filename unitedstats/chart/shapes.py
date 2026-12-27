@@ -836,12 +836,15 @@ SHAPES: dict[str, Shape] = {
 }
 
 _VERSIONS = "Its figures are versions of the same number, which a table shows better."
+_UNTRIED = "Its charts have not been tried with real figures yet."
 # Data tools that are not drawn, and why.
 NOT_DRAWN = {
     "census_get_report_table": "Each of its columns has another unit.",
     "census_get_api_data": "It does not say the unit of each variable.",
     "calc_acs_total": "It returns one figure. Write it with its margin of error.",
     "calc_difference_test": "It returns the result of a test, not a series.",
+    "bea_get_table": _UNTRIED,
+    "bea_get_state_data": _UNTRIED,
     "scorecard_get_colleges": "Its measures have different units and years.",
     "scorecard_compare_state": (
         "One figure does not rank colleges by quality, and a chart would look like it."
