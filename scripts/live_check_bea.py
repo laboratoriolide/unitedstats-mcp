@@ -173,7 +173,8 @@ async def answers() -> None:
 async def main() -> None:
     key = os.environ.get(api.KEY, "").strip()
     if not key:
-        sys.exit(f"Set {api.KEY} to your own free key: {keys.KEYS[api.KEY].signup}")
+        print(f"::warning::Not checked: {api.KEY} is not set.")
+        return
     keys.hold({api.KEY: key})
     # A small run of its own may use more of the allowance than the server does.
     api.MAX_CALLS = 60
