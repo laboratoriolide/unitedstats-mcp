@@ -112,7 +112,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `us_get_release_calendar` | Lists when the next figures come out: BLS, BEA, Census indicators, and the main Federal Reserve releases and meetings |
 | `us_search_docs` | Finds how an agency defines or measures something, in its own words, with a citation |
 | `us_read_doc` | Returns the full text of a section that `us_search_docs` found |
-| `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
+| `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key, or a [Stata do-file](#stata-do-files) for ten of the tools. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
 | `export_excel` | Puts the result of a data tool in an Excel workbook, with a sheet for its sources |
 
 ## Run it
@@ -778,12 +778,33 @@ Each November, copy the next year there from the [BLS](https://www.bls.gov/sched
 
 To build the library yourself, run `uv run python -m unitedstats.docs.collect library.json.gz` and set `UNITEDSTATS_DOCS_FILE` to that file.
 
+## Stata do-files
+
+`reproduce_code` with `language` set to `stata` writes a do-file for these tools. It uses only commands that come with Stata, with no package and no Python, and needs Stata 18 or newer.
+
+- `census_get_trade`
+- `fhfa_get_house_prices`, `fhfa_rank_house_prices`
+- `irs_get_state_income`
+- `nyfed_get_rates`
+- `treasury_get_debt`, `treasury_get_budget`, `treasury_get_budget_breakdown`, `treasury_get_interest_rates`, `treasury_get_interest_expense`
+
+For any other tool it says that there is no Stata version and offers Python or R. Some of them cannot have one:
+
+- `www2.census.gov`, which has the population estimates, the American Community Survey, SAIPE and County Business Patterns, refuses Stata's own downloads. We do not hide what is asking.
+- BLS answers in JSON and the Federal Reserve in XML, which plain Stata does not read.
+- The zip files of the Census indicators hold a file that Stata would write outside your folder.
+- The dated copies that `as_of` reads are packed with gzip, which Stata cannot open.
+
+The rest are not written yet.
+
+`all`, the default, gives Python and R. Ask for `stata` by name. The tests check the text of the do-files but do not run Stata. After changing one, run it and compare its figures with the tool's.
+
 ## Adding an agency
 
 Each agency is a folder like `unitedstats/bls/`: `client.py` fetches and checks, `schemas.py` defines the results, `tools.py` holds the tools and `scripts.py` writes the code for `reproduce_code`. Then:
 
 1. Add the tools to `unitedstats/server.py`, with the everyday words for them in each docstring. `search_tools` matches on those words.
-2. Add the script builders to `BUILDERS` in `unitedstats/reproduce/tools.py`.
+2. Add the script builders to `BUILDERS` in `unitedstats/reproduce/tools.py`. If plain Stata can read the files, and the agency answers it, add a do-file with `unitedstats/reproduce/stata.py` and name the tool in `WITH_STATA`.
 3. Write a reader that returns its series in the shape `Reading` in `unitedstats/answer_check/schemas.py`, as `unitedstats/frb/checks.py` does, and add it to `READERS` in `unitedstats/answer_check/tools.py`. Say how its series are written in `SERIES_IDS`, and add one of each kind to `scripts/live_check_answers.py`. Until then `check_answer` lists the agency's figures as not checked.
 4. Add its topics to `unitedstats/planner/topics.py`, any everyday words for them to `wording.py`, and remove them from `NOT_COVERED` there. Add their Spanish words to `unitedstats/planner/spanish.py` and a question to `tests/test_spanish.py`, which fails until each topic has one.
 5. If it publishes files that get revised, describe them in an `archive.py` like `unitedstats/bls/archive.py` and add them to `unitedstats/archive/files.py`. Let its script builders take `pins`, as `unitedstats/fhfa/scripts.py` does, and add a case to `scripts/live_check_copies.py`; `tests/test_pins.py` fails until each file has one.

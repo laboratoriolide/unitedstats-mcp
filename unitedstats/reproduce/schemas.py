@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Language = Literal["python", "r"]
+Language = Literal["python", "r", "stata"]
 
 
 class Script(BaseModel):

@@ -1,9 +1,9 @@
-"""Python and R scripts for the Treasury tools.
+"""Python, R and Stata scripts for the Treasury tools.
 
 Each script makes the tool's own request, whose address is written into it, and repeats
 the tool's calculation. Dates pass the client's checks and are the only text of the
 caller in the address; names of categories and securities go through json.dumps, whose
-strings are valid in Python and R.
+strings are valid in Python and R, or through `stata.text`.
 """
 
 import json
@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 
 from pydantic import ConfigDict, validate_call
 
+from unitedstats.reproduce import stata
 from unitedstats.reproduce.schemas import ReproductionCode, Script
 from unitedstats.treasury import budget, debt, interest
 from unitedstats.treasury.client import DEFAULT_PERIODS, Request
@@ -75,8 +76,28 @@ print(data)
 """
 
 
+# Every value arrives as text. real() makes a missing one, written "null", a period.
+# Only the CSV answer has the apostrophe; without this step, real() gives no number.
+STATA_FETCH = (
+    stata.fetch_csv("{url}&format=csv", "treasury.csv")
+    + """
+* Treasury writes an apostrophe before a negative amount: '-12.50
+
+foreach column of varlist *_amt {{
+    replace `column' = subinstr(`column', "'", "", 1)
+}}
+"""
+)
+
+
 def _code(
-    tool: str, title: str, request: Request, python: str, r: str, notes: list[str]
+    tool: str,
+    title: str,
+    request: Request,
+    python: str,
+    r: str,
+    do: str,
+    notes: list[str],
 ) -> ReproductionCode:
     header = (
         f"# {title}\n"
@@ -101,25 +122,37 @@ def _code(
                 code=R.format(header=header, url=request.url, prepare=r.strip("\n")),
                 packages=["dplyr", "httr2", "jsonlite"],
             ),
+            # The API sends the same rows as CSV, which Stata can read.
+            stata.script(header, STATA_FETCH.format(url=request.url) + do),
         ],
         notes=notes,
     )
 
 
-def _keep(start: str | None, end: str | None) -> tuple[str, str]:
+def _keep(start: str | None, end: str | None) -> tuple[str, str, str]:
     """Code that keeps the periods the tool returns, newest first."""
     python = 'data = data.sort("period", descending=True)'
     r = "data <- arrange(data, desc(period))"
+    do = "gsort -period\n"
     if start is None and end is None:
         return (
             f"{python}.head({DEFAULT_PERIODS})",
             f"{r} |> head({DEFAULT_PERIODS})",
+            f"{do}keep if _n <= {DEFAULT_PERIODS}\n",
         )
     for sign, bound in ((">=", start), ("<=", end)):
         if bound:
             python += f'.filter(pl.col("period") {sign} "{bound}")'
             r += f' |> filter(period {sign} "{bound}")'
-    return python, r
+            do += f'keep if period {sign} "{bound}"\n'
+    return python, r, do
+
+
+def _columns(words: str, amounts: str) -> str:
+    """Stata code that keeps these columns and shows dollars in full."""
+    return (
+        f"keep {words} {amounts}\norder {words} {amounts}\nformat {amounts} %22.2fc\n"
+    )
 
 
 DOLLARS = "Units: U.S. dollars."
@@ -169,6 +202,36 @@ data <- data |>
   slice_max(date, n = 1, by = period) |>
   filter(period < max(period))
 """
+DEBT_STATA = """
+generate period = {period}
+generate date = daily(record_date, "YMD")
+format date %tdCCYY-NN-DD
+generate double total = real(tot_pub_debt_out_amt)
+generate double held_by_public = real(debt_held_public_amt)
+generate double intragovernmental = real(intragov_hold_amt)
+
+* Treasury writes 0 for the two parts on dates where it only has the total.
+
+replace intragovernmental = . if held_by_public == 0 | missing(held_by_public)
+replace held_by_public = . if held_by_public == 0
+"""
+MONTH_END_STATA = """
+* Keep the last day of each month, and drop the newest month, which may not be over.
+
+bysort period (date): keep if _n == _N
+gsort -period
+drop in 1
+"""
+DEBT_YEAR_STATA = """
+* Until 1842 the fiscal year ended on December 31, and the debt is dated a day later.
+
+generate year = real(substr(record_date, 1, 4))
+replace year = year - 1 if substr(record_date, 5, 6) == "-01-01"
+generate period = string(year)
+generate date = daily(record_date, "YMD")
+format date %tdCCYY-NN-DD
+generate double total = real(debt_outstanding_amt)
+"""
 DEBT_YEAR_PY = """
 # Until 1842 the fiscal year ended on December 31, and the debt is dated a day later.
 year = pl.col("record_date").str.head(4).cast(pl.Int64)
@@ -198,15 +261,19 @@ def debt_scripts(
     end: str | None = None,
 ) -> ReproductionCode:
     request, start, end = debt.resolve(frequency, start, end)
-    keep_py, keep_r = _keep(start, end)
+    keep_py, keep_r, keep_do = _keep(start, end)
+    amounts = "total held_by_public intragovernmental"
     if frequency == "fiscal_year":
-        python, r = DEBT_YEAR_PY, DEBT_YEAR_R
+        python, r, do = DEBT_YEAR_PY, DEBT_YEAR_R, DEBT_YEAR_STATA
+        amounts = "total"
     elif frequency == "day":
         python = DEBT_PY.format(cut="")
         r = DEBT_R.format(period="record_date")
+        do = DEBT_STATA.format(period="record_date")
     else:
         python = DEBT_PY.format(cut=".str.head(7)") + MONTH_END_PY
         r = DEBT_R.format(period="substr(record_date, 1, 7)") + MONTH_END_R
+        do = DEBT_STATA.format(period="substr(record_date, 1, 7)") + MONTH_END_STATA
     notes = [DOLLARS, *debt.debt_warnings(frequency), NEWER]
     if frequency == "fiscal_year":
         notes.append(FISCAL)
@@ -216,6 +283,7 @@ def debt_scripts(
         request,
         python + "\n" + keep_py,
         r + "\n" + keep_r,
+        f"{do}\n{keep_do}{_columns('period date', amounts)}",
         notes,
     )
 
@@ -285,6 +353,37 @@ data <- data |>
   filter(classification_desc == "Year-to-Date") |>
   mutate(period = as.character(fiscal_year))
 """
+BUDGET_STATA = """
+* A statement prints two fiscal years: lines "1.x" are the year before its own.
+
+generate fiscal_year = real(substr(record_date, 1, 4))
+replace fiscal_year = fiscal_year + 1 if real(substr(record_date, 6, 2)) >= 10
+replace fiscal_year = fiscal_year - 1 if substr(sequence_number_cd, 1, 2) == "1."
+{lines}
+* Of the statements that print a period, keep the newest.
+
+bysort period (record_date): keep if _n == _N
+generate double receipts = real(current_month_gross_rcpt_amt)
+generate double outlays = real(current_month_gross_outly_amt)
+generate double deficit = real(current_month_dfct_sur_amt)
+generate statement = substr(record_date, 1, 7)
+"""
+BUDGET_MONTH_STATA = """\
+generate month = .
+local number = 0
+foreach name in January February March April May June July August September ///
+    October November December {
+    local ++number
+    replace month = `number' if classification_desc == "`name'"
+}
+drop if missing(month)
+replace fiscal_year = fiscal_year - 1 if month >= 10
+generate period = string(fiscal_year) + "-" + string(month, "%02.0f")
+"""
+BUDGET_YEAR_STATA = """\
+keep if classification_desc == "Year-to-Date"
+generate period = string(fiscal_year)
+"""
 
 
 @validate_call(config=STRICT)
@@ -295,7 +394,7 @@ def budget_scripts(
     statement: str | None = None,
 ) -> ReproductionCode:
     request, start, end = budget.resolve_budget(frequency, start, end, statement)
-    keep_py, keep_r = _keep(start, end)
+    keep_py, keep_r, keep_do = _keep(start, end)
     monthly = frequency == "month"
     notes = [DOLLARS, budget.NOMINAL, budget.statement_warning(statement), NEWER]
     if not monthly:
@@ -313,6 +412,10 @@ def budget_scripts(
         BUDGET_R.format(lines=BUDGET_MONTH_R if monthly else BUDGET_YEAR_R)
         + "\n"
         + keep_r,
+        BUDGET_STATA.format(lines=BUDGET_MONTH_STATA if monthly else BUDGET_YEAR_STATA)
+        + "\n"
+        + keep_do
+        + _columns("period statement", "receipts outlays deficit"),
         notes,
     )
 
@@ -322,6 +425,10 @@ data = data.filter(pl.col("record_date") == pl.col("record_date").max())
 """
 NEWEST_R = """
 data <- filter(data, record_date == max(record_date))
+"""
+NEWEST_STATA = """
+gsort -record_date
+keep if record_date == record_date[1]
 """
 BREAKDOWN_PY = """
 # Lines of type "S" are headings. Each figure belongs to the side of the last one above.
@@ -365,25 +472,50 @@ data <- data |>
     prior_year_to_date = as.numeric(prior_fytd_rcpt_outly_amt)
   )
 """
+BREAKDOWN_STATA = """
+* Lines of type "S" are headings. Each figure belongs to the side of the last one above.
+
+generate line = real(src_line_nbr)
+gsort -record_date line
+generate side = "receipts" if classification_desc == "Receipts"
+replace side = "outlays" if classification_desc == "Net Outlays"
+replace side = side[_n - 1] if side == ""
+drop if data_type_cd == "S"
+generate month = substr(record_date, 1, 7)
+rename classification_desc category
+generate double month_amount = real(current_month_rcpt_outly_amt)
+generate double fiscal_year_to_date = real(current_fytd_rcpt_outly_amt)
+generate double prior_year_to_date = real(prior_fytd_rcpt_outly_amt)
+"""
 
 
 @validate_call(config=STRICT)
 def breakdown_scripts(
     months: list[str] | None = None, categories: list[str] | None = None
 ) -> ReproductionCode:
-    python, r = BREAKDOWN_PY, BREAKDOWN_R
+    python, r, do = BREAKDOWN_PY, BREAKDOWN_R, BREAKDOWN_STATA
     if months is None:
-        python, r = NEWEST_PY + python, NEWEST_R + r
+        python, r, do = NEWEST_PY + python, NEWEST_R + r, NEWEST_STATA + do
     if categories is not None:
         names = ", ".join(json.dumps(c.strip().lower()) for c in categories)
         python += f'data = data.filter(pl.col("category").str.to_lowercase().is_in([{names}]))'
         r += f"data <- filter(data, tolower(category) %in% c({names}))"
+        do += "generate byte wanted = 0\n" + "".join(
+            "replace wanted = 1 if ustrlower(category) == "
+            f"{stata.text(c.strip().lower())}\n"
+            for c in categories
+        )
+        do += "keep if wanted\n"
     return _code(
         "treasury_get_budget_breakdown",
         "U.S. federal receipts by source and outlays by function",
         budget.resolve_breakdown(months),
         python,
         r,
+        do
+        + _columns(
+            "month side category", "month_amount fiscal_year_to_date prior_year_to_date"
+        ),
         [
             DOLLARS,
             budget.NOMINAL,
@@ -417,15 +549,25 @@ data <- data |>
     rate = as.numeric(avg_interest_rate_amt)
   )
 """
+RATES_STATA = """
+generate line = real(src_line_nbr)
+gsort -record_date line
+generate month = substr(record_date, 1, 7)
+rename security_type_desc security_type
+rename security_desc security
+generate double rate = real(avg_interest_rate_amt)
+keep month security_type security rate
+order month security_type security rate
+"""
 
 
 @validate_call(config=STRICT)
 def rates_scripts(
     start: str | None = None, end: str | None = None, security: str | None = None
 ) -> ReproductionCode:
-    python, r = RATES_PY, RATES_R
+    python, r, do = RATES_PY, RATES_R, RATES_STATA
     if start is None and end is None:
-        python, r = NEWEST_PY + python, NEWEST_R + r
+        python, r, do = NEWEST_PY + python, NEWEST_R + r, NEWEST_STATA + do
     if security is not None:
         text = json.dumps(security.strip().lower())
         python += (
@@ -433,12 +575,15 @@ def rates_scripts(
             f".str.contains({text}, literal=True))"
         )
         r += f"data <- filter(data, grepl({text}, tolower(security), fixed = TRUE))"
+        piece = stata.text(security.strip().lower())
+        do += f"keep if strpos(ustrlower(security), {piece}) > 0\n"
     return _code(
         "treasury_get_interest_rates",
         "Average interest rates on the U.S. national debt, percent per year",
         interest.resolve_rates(start, end),
         python,
         r,
+        do,
         ["Units: percent per year.", *interest.RATE_WARNINGS, NEWER],
     )
 
@@ -496,6 +641,25 @@ data <- data |>
     )
   ) |>
   slice_max(record_date, n = 1, by = period)"""
+INTEREST_STATA = """
+generate double total = real({amount})
+generate double public_issues = total ///
+    if expense_catg_desc == "INTEREST EXPENSE ON PUBLIC ISSUES"
+collapse (sum) total public_issues, by(record_date)
+replace total = round(total, 0.01)
+replace public_issues = round(public_issues, 0.01)
+generate double government_accounts = round(total - public_issues, 0.01)
+{period}
+"""
+INTEREST_MONTH_STATA = """\
+generate period = substr(record_date, 1, 7)"""
+INTEREST_YEAR_STATA = """
+* The last month of each fiscal year holds the sum of the year.
+
+generate year = real(substr(record_date, 1, 4))
+replace year = year + 1 if real(substr(record_date, 6, 2)) >= 10
+generate period = string(year)
+bysort period (record_date): keep if _n == _N"""
 
 
 @validate_call(config=STRICT)
@@ -505,7 +669,7 @@ def interest_scripts(
     end: str | None = None,
 ) -> ReproductionCode:
     request, start, end = interest.resolve_interest(frequency, start, end)
-    keep_py, keep_r = _keep(start, end)
+    keep_py, keep_r, keep_do = _keep(start, end)
     monthly = frequency == "month"
     amount = "month_expense_amt" if monthly else "fytd_expense_amt"
     notes = [DOLLARS, *interest.INTEREST_WARNINGS, NEWER]
@@ -525,5 +689,12 @@ def interest_scripts(
         )
         + "\n"
         + keep_r,
+        INTEREST_STATA.format(
+            amount=amount,
+            period=INTEREST_MONTH_STATA if monthly else INTEREST_YEAR_STATA,
+        )
+        + "\n"
+        + keep_do
+        + _columns("period", "total public_issues government_accounts"),
         notes,
     )

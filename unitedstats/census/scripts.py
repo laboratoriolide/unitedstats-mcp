@@ -5,6 +5,7 @@ both read, so nothing a caller types can become code.
 """
 
 import json
+import re
 from datetime import UTC, datetime
 from typing import Literal
 
@@ -13,8 +14,16 @@ from pydantic import ConfigDict, validate_call
 from unitedstats.archive.pins import Pins
 from unitedstats.census import acs, constants
 from unitedstats.census.schemas import Dataset
-from unitedstats.census.trade import ALIASES, HEADLINE, WORLDS, units
+from unitedstats.census.trade import (
+    ALIASES,
+    ALL,
+    HEADLINE,
+    WORLDS,
+    _words,
+    units,
+)
 from unitedstats.core.errors import InvalidInput
+from unitedstats.reproduce import stata
 from unitedstats.reproduce.schemas import ReproductionCode, Script
 
 # Pins is a class of our own, so a caller cannot send one.
@@ -235,6 +244,136 @@ data <- bind_rows(lapply(1:12, function(number) {
     )
 })) |>
   arrange(code, desc(period))"""
+
+TRADE_STATA = """
+* 1. Fetch, keeping the file as published
+
+copy "{url}" "data/raw/census_trade_country.xlsx", replace
+
+* 2. Prepare
+
+import excel using "data/raw/census_trade_country.xlsx", firstrow clear
+destring year, replace
+drop if missing(year)
+rename (CTY_CODE CTYNAME) (code partner)
+
+* Months not published yet are zeros. World trade (code 0015) is never zero, so its
+* last month with trade is the last one published.
+
+quietly summarize year if code == "0015"
+local latest_year = r(max)
+local months JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC
+local latest_month = 0
+forvalues number = 1/12 {{
+    local month : word `number' of `months'
+    quietly count if code == "0015" & year == `latest_year' ///
+        & E`month' != 0 & !missing(E`month')
+    if r(N) > 0 local latest_month = `number'
+}}
+local end_year = {end}
+local start_year = {start}
+
+* The words of the newest name of each partner, without "the", "of" and "and".
+
+bysort code (year): generate newest_year = year[_N]
+by code: generate name = strlower(partner[_N])
+replace name = " " + ustrregexra(name, "[^a-z]+", " ") + " "
+foreach word in the of and {{
+    replace name = subinstr(name, " `word' ", " ", .)
+}}
+generate byte wanted = 0
+{choose}
+* A partner can have no trade in these years: say so.
+
+keep if wanted
+generate byte asked = inrange(year, `start_year', `end_year')
+bysort code: egen byte covered = max(asked)
+quietly count if !covered
+if r(N) > 0 {{
+    display "No data in these years for:"
+    list code partner if !covered & year == newest_year, noobs
+}}
+keep if asked
+
+* Millions of U.S. dollars, goods on a Census basis. Not seasonally adjusted, except
+* code 0004.
+
+{rows}
+generate double balance = exports - imports
+keep {columns}
+order {columns}
+gsort code -period
+"""
+STATA_ALL = """
+* Codes under 1000 are regions, trade agreements and product groups.
+
+replace wanted = 1 if code >= "1000"
+"""
+STATA_CODES = """
+foreach code in {codes} {{
+    replace wanted = 1 if code == "`code'"
+}}
+"""
+STATA_NAMES = """
+* By name: the same words, in any order. "korea south" is "Korea, South".
+
+foreach words in {names} {{
+    generate byte same = wordcount(name) == wordcount("`words'")
+    foreach word in `words' {{
+        replace same = 0 if strpos(name, " `word' ") == 0
+    }}
+    quietly count if same
+    if r(N) == 0 {{
+        display as error "No partner is called `words'. Use a full name or a code."
+        exit 111
+    }}
+
+    * Sudan and a few others have a second code for earlier borders.
+
+    quietly summarize newest_year if same
+    replace wanted = 1 if same & newest_year == r(max)
+    drop same
+}}
+"""
+STATA_ANNUAL = """\
+generate period = string(year)
+rename (EYR IYR) (exports imports)
+
+* Fewer than 12 months means the year is incomplete.
+
+generate months = 12
+replace months = `latest_month' if year == `latest_year'"""
+STATA_MONTHLY = """\
+forvalues number = 1/12 {
+    local month : word `number' of `months'
+    rename (E`month' I`month') (exports`number' imports`number')
+}
+keep code partner year exports* imports*
+reshape long exports imports, i(code year) j(month)
+drop if year == `latest_year' & month > `latest_month'
+generate period = string(year) + "-" + string(month, "%02.0f")"""
+
+
+def _stata_partners(names: list[str]) -> str:
+    """The code that marks the partners. Only digits and the letters a to z reach it."""
+    codes = [name for name in names if re.fullmatch("[0-9]{4}", name)]
+    every = any(name.lower() == ALL for name in names)
+    words = [
+        # "?" is in no name, so a name without letters is reported as not found.
+        " ".join(sorted(_words(name))) or "?"
+        for name in names
+        if name not in codes and name.lower() != ALL
+    ]
+    return (
+        (STATA_ALL if every else "")
+        + (STATA_CODES.format(codes=" ".join(codes)) if codes else "")
+        + (
+            STATA_NAMES.format(names=" ".join(f'"{word}"' for word in words))
+            if words
+            else ""
+        )
+    )
+
 
 ACS_PYTHON = """\
 {header}
@@ -471,12 +610,24 @@ def trade_scripts(
         end=end_year or "NA",
         r_loop=R_MONTHLY if monthly else R_ANNUAL,
     )
+    do = TRADE_STATA.format(
+        url=url,
+        start=start_year or f"`end_year' - {shared['span']}",
+        end=end_year or "`latest_year'",
+        choose=_stata_partners(names),
+        rows=STATA_MONTHLY if monthly else STATA_ANNUAL,
+        columns="code partner period "
+        + ("" if monthly else "months ")
+        + "exports imports balance",
+    )
     result = ReproductionCode(
         tool="census_get_trade",
         source_url=url,
         scripts=[
             Script(language="python", code=python, packages=["openpyxl", "polars"]),
             Script(language="r", code=r, packages=["dplyr", "httr2", "readxl"]),
+            # The dated copies are packed with gzip, which plain Stata cannot open.
+            *([] if pins else [stata.script(str(shared["header"]), do)]),
         ],
         notes=[
             f"Units: {units(WORLDS)}.",
