@@ -594,6 +594,14 @@ state = "DISASTERS"
 
 # Working with the figures
 
+["Key figures of a state or county"]
+subject = "work"
+es = "Cifras principales de un estado o condado"
+ask_en = "Tell me about Travis County, Texas."
+ask_es = "Háblame del condado de Travis, Texas."
+state = "newest"
+county = "newest"
+
 ["Definitions and methods"]
 subject = "work"
 es = "Definiciones y métodos"
@@ -625,7 +633,7 @@ county = "PER_PERSON"
 ["Sums and shares of survey estimates"]
 subject = "work"
 es = "Sumas y porcentajes de cifras de encuestas"
-ask_en = "What share of people in Texas and Ohio combined is Hispanic?"
+ask_en = "How many people are in poverty in Texas and Ohio combined?"
 ask_es = "¿Cuánta gente pobre suman Texas y Ohio?"
 nation = "ACS"
 state = "ACS"
@@ -671,9 +679,23 @@ ask_en = "Check the figures in this text against the agencies."
 ask_es = "Revisa las cifras de este texto con las agencias."
 tools = ["check_answer"]
 
-["A script in R or Python with the same data"]
+["Percent change, average yearly growth and rankings"]
 subject = "work"
-es = "Un código en R o Python con los mismos datos"
+es = "Cambio porcentual, crecimiento anual promedio y clasificaciones"
+ask_en = "How fast did it grow each year, on average?"
+ask_es = "¿Cuánto creció al año, en promedio?"
+tools = ["calc_change"]
+
+["A chart of the figures"]
+subject = "work"
+es = "Un gráfico de las cifras"
+ask_en = "Draw a chart of these figures."
+ask_es = "Haz un gráfico de estas cifras."
+tools = ["make_chart"]
+
+["A script in R, Python or Stata with the same data"]
+subject = "work"
+es = "Un código en R, Python o Stata con los mismos datos"
 ask_en = "Give me an R script that gets these data."
 ask_es = "Dame un código en R que obtenga estos datos."
 tools = ["reproduce_code"]

@@ -256,9 +256,9 @@ def gap_rows(start: int, names: dict[str, str], lang: str) -> str:
         "es": ("Sin datos:", "Mira en:"),
     }[lang]
     return "".join(
-        f'<li class="gap" data-n="{start + n}"><h4>'
+        f'<li class="gap" data-n="{start + n}"><h3>'
         f'<span class="no">{no}</span> '
-        f"{escape(gap.label if lang == 'en' else names[gap.label])}</h4>"
+        f"{escape(gap.label if lang == 'en' else names[gap.label])}</h3>"
         f'<p>{see} <a href="{gap.url}" lang="en">{escape(gap.agency)}</a></p></li>'
         for n, gap in enumerate(topics.NOT_COVERED)
     )

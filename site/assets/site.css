@@ -269,7 +269,7 @@ footer li{margin-top:6px}
 .topics,.where,.gaps{list-style:none;padding:0}
 .topic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px 36px;padding-block:16px;border-bottom:1px solid var(--line)}
 .group .topic:nth-child(1 of :not([hidden])){padding-top:0}
-.topic h4,.gap h4{margin:0;font-size:18px;line-height:1.35;font-weight:700}
+.topic h4,.gap h3{margin:0;font-size:18px;line-height:1.35;font-weight:700}
 .topic p{color:var(--soft);font-size:16px}
 .topic q{color:var(--ink)}
 .topic .uses{font-size:14px;margin-top:4px}

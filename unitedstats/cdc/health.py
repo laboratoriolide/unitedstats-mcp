@@ -186,7 +186,10 @@ def _gaps(rows: list[StateHealthRow], asked: Asked) -> list[str]:
 
 async def _older(measure: StateMeasure, asked: Asked, newest: str) -> list[str]:
     """Whether CDC has a newer year, without the states asked for."""
+    # With the nation among the rows, the newest year is the survey's.
     if asked.window.start or asked.window.end or not asked.named:
+        return []
+    if NATION in asked.named:
         return []
     median = await fetch(resolve(measure, [NATION]).request)
     last = max((text(row, "year") for row in median.rows), default=newest)

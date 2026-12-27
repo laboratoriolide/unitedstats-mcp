@@ -25,8 +25,10 @@ async def export_excel(
     """
     files.check()
     # Exports inside exports would run many calls for the price of one.
-    if find_name(tool_name, ["export_excel"]):
-        raise InvalidInput("export_excel needs the name of a data tool, not its own.")
+    if find_name(tool_name, ["export_excel", "make_chart"]):
+        raise InvalidInput(
+            "export_excel needs the name of a data tool, not its own or make_chart."
+        )
     # Through call_tool, so that names and arguments get the usual clear errors.
     result = await ctx.fastmcp.call_tool(
         "call_tool", {"name": tool_name, "arguments": arguments}
