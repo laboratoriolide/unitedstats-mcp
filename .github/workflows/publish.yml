@@ -1,4 +1,4 @@
-name: Publish to PyPI
+name: Publish to PyPI and the MCP Registry
 
 # Run by hand. The job that builds and tests runs code from many packages, so it cannot
 # publish. The job that can publish only takes its files, and only from main.
@@ -50,3 +50,28 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # The registry checks that the run belongs to this organization.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install mcp-publisher
+        # Checked against a known hash, because this job can publish under our name. For
+        # a newer version, take both values from the checksums file of its release.
+        env:
+          VERSION: v1.8.1
+          SHA256: a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc
+        run: |
+          curl -fsSL -o publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/$VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$SHA256  publisher.tar.gz" | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+      # The registry reads the mcp-name line of the README on PyPI, which can take a
+      # minute to show a new version.
+      - run: sleep 60
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

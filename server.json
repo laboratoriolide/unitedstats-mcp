@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.laboratoriolide/unitedstats-mcp",
+  "title": "UnitedStats",
+  "description": "US official statistics, cited: jobs, prices, population, trade, health, budget and more",
+  "repository": {
+    "url": "https://github.com/laboratoriolide/unitedstats-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://laboratoriolide.github.io/unitedstats-mcp/",
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "unitedstats-mcp",
+      "version": "0.1.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BEA_API_KEY",
+          "description": "Your own free BEA key. Turns on the tools for GDP and income.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "UNITEDSTATS_EXPORT_DIR",
+          "description": "Folder where export_excel saves its files. Without it the tool is off.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://unitedstats-mcp.gentlecliff-3b1e258e.eastus.azurecontainerapps.io/mcp"
+    }
+  ]
+}
