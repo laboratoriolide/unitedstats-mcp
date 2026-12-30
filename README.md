@@ -2,6 +2,8 @@
 
 # UnitedStats
 
+<!-- The MCP Registry reads this line on PyPI. mcp-name: io.github.laboratoriolide/unitedstats-mcp -->
+
 **US official statistics, cited.**
 
 UnitedStats is a project by Laboratorio LIDE, an Ecuadorian development research lab, to build a Model Context Protocol (MCP) server for US official statistics, building on ideas and core code from MapleStats.
