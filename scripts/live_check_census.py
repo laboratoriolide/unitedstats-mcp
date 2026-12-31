@@ -7,6 +7,7 @@ figures read on census.gov, and that the Python and R scripts agree with the too
 import asyncio
 import csv
 import io
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,8 @@ import time
 import zipfile
 from pathlib import Path
 from statistics import median
+
+import httpx
 
 from unitedstats.calc.tools import calc_difference_test
 from unitedstats.census import (
@@ -28,7 +31,7 @@ from unitedstats.census import (
     variables,
 )
 from unitedstats.core import cache
-from unitedstats.core.http import get_file
+from unitedstats.core.http import USER_AGENT, get_file
 from unitedstats.profile.country import PEOPLE_OF, us_get_country_profile
 from unitedstats.reproduce.tools import reproduce_code
 
@@ -502,12 +505,32 @@ async def check_variables() -> None:
         check(f"{query!r} in {dataset}", name in names[:5], True)
 
 
+async def say_which_files_exist() -> None:
+    """The page lists files that the site does not have. Which ones does it have?"""
+    async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}) as client:
+        for flow, layout in product_trade.LAYOUTS.items():
+            page = await client.get(getattr(product_trade.constants, layout.page))
+            links = re.findall(r'href="([^"]*\.zip[^"]*)"', page.text, re.IGNORECASE)
+            newest = [link for link in dict.fromkeys(links) if "/2025/" in link]
+            print("    ", flow, len(links), "links, such as", newest[:2], links[-1:])
+            for year in (2026, 2025, 2024, 2023, 2018, 2010):
+                found = []
+                for month in range(1, 13):
+                    url = product_trade.file_url(flow, product_trade.Month(year, month))
+                    head = await client.head(url, follow_redirects=True)
+                    size = int(head.headers.get("content-length", 0)) // 1024**2
+                    changed = head.headers.get("last-modified", "")[5:16]
+                    found.append(f"{month}: {head.status_code} {size} MB {changed}")
+                print("    ", flow, year, "; ".join(found))
+
+
 async def check_products() -> None:
     """Trade by product against the totals that Census publishes elsewhere."""
     for flow in product_trade.LAYOUTS:
         months = await product_trade.published(flow)
         print("    ", flow, "by product:", months[0], "to", months[-1])
     check("files of 2010", months[0], (product_trade.FIRST_YEAR, 1))
+    await say_which_files_exist()
 
     # The same zip has a line for each country, which the products must add up to.
     december = product_trade.Month(2025, 12)
