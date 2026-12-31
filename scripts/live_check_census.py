@@ -513,15 +513,20 @@ async def say_which_files_exist() -> None:
             links = re.findall(r'href="([^"]*\.zip[^"]*)"', page.text, re.IGNORECASE)
             newest = [link for link in dict.fromkeys(links) if "/2025/" in link]
             print("    ", flow, len(links), "links, such as", newest[:2], links[-1:])
-            for year in (2026, 2025, 2024, 2023, 2018, 2010):
-                found = []
-                for month in range(1, 13):
-                    url = product_trade.file_url(flow, product_trade.Month(year, month))
-                    head = await client.head(url, follow_redirects=True)
-                    size = int(head.headers.get("content-length", 0)) // 1024**2
-                    changed = head.headers.get("last-modified", "")[5:16]
-                    found.append(f"{month}: {head.status_code} {size} MB {changed}")
-                print("    ", flow, year, "; ".join(found))
+            asked = [(2026, 10), *((2025, month) for month in range(12, 0, -1))]
+            asked += [(2024, 12), (2023, 12), (2018, 12), (2010, 1)]
+            for at in asked:
+                url = product_trade.file_url(flow, product_trade.Month(*at))
+                started = time.monotonic()
+                try:
+                    async with client.stream("GET", url) as answer:
+                        size = int(answer.headers.get("content-length", 0)) / 1024**2
+                        kind = answer.headers.get("content-type")
+                        changed = answer.headers.get("last-modified")
+                        said = f"{answer.status_code} {size:.0f} MB {kind} {changed}"
+                except httpx.TransportError as exc:
+                    said = type(exc).__name__
+                print("       ", at, said, f"{time.monotonic() - started:.1f} s")
 
 
 async def check_products() -> None:
