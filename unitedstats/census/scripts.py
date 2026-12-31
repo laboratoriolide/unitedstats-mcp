@@ -19,8 +19,8 @@ from unitedstats.census.trade import (
     ALL,
     HEADLINE,
     WORLDS,
-    _words,
     units,
+    words,
 )
 from unitedstats.core.errors import InvalidInput
 from unitedstats.reproduce import stata
@@ -358,9 +358,9 @@ def _stata_partners(names: list[str]) -> str:
     """The code that marks the partners. Only digits and the letters a to z reach it."""
     codes = [name for name in names if re.fullmatch("[0-9]{4}", name)]
     every = any(name.lower() == ALL for name in names)
-    words = [
+    spelled = [
         # "?" is in no name, so a name without letters is reported as not found.
-        " ".join(sorted(_words(name))) or "?"
+        " ".join(sorted(words(name))) or "?"
         for name in names
         if name not in codes and name.lower() != ALL
     ]
@@ -368,8 +368,8 @@ def _stata_partners(names: list[str]) -> str:
         (STATA_ALL if every else "")
         + (STATA_CODES.format(codes=" ".join(codes)) if codes else "")
         + (
-            STATA_NAMES.format(names=" ".join(f'"{word}"' for word in words))
-            if words
+            STATA_NAMES.format(names=" ".join(f'"{word}"' for word in spelled))
+            if spelled
             else ""
         )
     )

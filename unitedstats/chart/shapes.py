@@ -321,6 +321,20 @@ SHAPES: dict[str, Shape] = {
             },
         ),
     ),
+    "census_get_trade_by_product": Shape(
+        "products",
+        ("name",),
+        {
+            "value": Figure("U.S. {flow} of goods by product", "{units}", "value"),
+            "average_duty_rate": Figure(
+                "Average duty rate on U.S. imports, calculated duty over value",
+                "Percent",
+                "average_duty_rate",
+            ),
+        },
+        about="{partner}",
+        of="total_products",
+    ),
     "census_get_acs": Shape("observations", ("geography", "line"), _estimates),
     "census_get_population": Shape(
         "places.observations",

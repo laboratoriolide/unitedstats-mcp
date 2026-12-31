@@ -13,6 +13,12 @@ INDICATOR_RELEASES = (time(8, 30), time(10))
 
 TRADE_FILE = "https://www.census.gov/foreign-trade/balance/country.xlsx"
 TRADE_PAGE = "https://www.census.gov/foreign-trade/balance/"
+# Every product with every country, a file for each month. The pages list the files, and
+# the layouts are in census.gov/foreign-trade/reference/products/layouts (imdb.html and
+# exdb.html, read 2026-12-31).
+IMPORT_PRODUCTS_PAGE = "https://www.census.gov/foreign-trade/data/IMDB.html"
+EXPORT_PRODUCTS_PAGE = "https://www.census.gov/foreign-trade/data/EXDB.html"
+PRODUCT_FILES = "https://www.census.gov/trade/downloads"
 
 ACS_FILES = "https://www2.census.gov/programs-surveys/acs/summary_file"
 # Earlier years are published in another layout.

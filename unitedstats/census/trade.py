@@ -85,21 +85,21 @@ def units(codes: Iterable[str]) -> str:
     return f"{UNITS}, {kinds.pop()}"
 
 
-def _words(text: str) -> frozenset[str]:
+def words(text: str) -> frozenset[str]:
     # "South Korea" finds "Korea, South".
     return frozenset(re.findall(r"[a-z]+", text.lower())) - {"the", "of", "and"}
 
 
-def _code(partner: str, data: TradeFile, warnings: list[str]) -> str:
+def find_code(partner: str, data: TradeFile, warnings: list[str]) -> str:
     text = partner.strip()
     code = ALIASES.get(text.lower(), text)
     if code in data.rows:
         return code
     names = {c: years[max(years)].name for c, years in data.rows.items()}
-    wanted = _words(text)
+    wanted = words(text)
     if not wanted:
         raise InvalidInput(f"Not a country name or code: {partner!r}")
-    same = [c for c, name in names.items() if _words(name) == wanted]
+    same = [c for c, name in names.items() if words(name) == wanted]
     if same:
         # Israel, Sudan and a few others have a second code for earlier borders.
         chosen = max(same, key=lambda c: max(data.rows[c]))
@@ -110,7 +110,7 @@ def _code(partner: str, data: TradeFile, warnings: list[str]) -> str:
             if c != chosen
         ]
         return chosen
-    near = [c for c, name in names.items() if wanted <= _words(name)]
+    near = [c for c, name in names.items() if wanted <= words(name)]
     if len(near) == 1:
         return near[0]
     if near:
@@ -145,17 +145,21 @@ def observations(
     return found
 
 
+async def load_file() -> files.Loaded[TradeFile]:
+    return await files.load(
+        constants.TRADE_FILE,
+        parse,
+        keep_seconds=cache.until_release(constants.TRADE_RELEASE),
+    )
+
+
 async def get_trade(
     partners: list[str],
     start_year: int | None,
     end_year: int | None,
     frequency: Literal["annual", "monthly"],
 ) -> TradeResult:
-    loaded = await files.load(
-        constants.TRADE_FILE,
-        parse,
-        keep_seconds=cache.until_release(constants.TRADE_RELEASE),
-    )
+    loaded = await load_file()
     data = loaded.value
     warnings: list[str] = []
     monthly = frequency == "monthly"
@@ -170,7 +174,7 @@ async def get_trade(
             # Codes under 1000 are regions, trade agreements and product groups.
             codes += [c for c in sorted(data.rows) if c >= "1000"]
         else:
-            codes.append(_code(partner, data, warnings))
+            codes.append(find_code(partner, data, warnings))
     if not codes:
         raise InvalidInput("Name at least one trading partner.")
 

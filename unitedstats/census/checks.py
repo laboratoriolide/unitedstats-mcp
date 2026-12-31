@@ -19,12 +19,13 @@ from unitedstats.census import (
     indicator_notes,
     indicators,
     population,
+    product_trade,
     report,
     small_area,
     trade,
 )
 from unitedstats.census.questions import states
-from unitedstats.census.schemas import Dataset, Report, ReportRow
+from unitedstats.census.schemas import Dataset, Flow, Report, ReportRow
 from unitedstats.core.errors import InvalidInput, NotFound
 from unitedstats.core.models import Provenance
 
@@ -56,6 +57,52 @@ async def _trade(rest: str, wanted: Wanted) -> Read:
         partners=(found.name, partner),
     )
     return series, [result.provenance]
+
+
+PRODUCT_FORM = "'product/imports/average_duty_rate/0306/Ecuador'"
+PRODUCT_UNITS = {
+    "value": "Dollars",
+    "dutiable_value": "Dollars",
+    "calculated_duty": "Dollars",
+    "average_duty_rate": "Percent",
+    "share_of_value": "Percent",
+}
+
+
+async def _product(rest: str, wanted: Wanted) -> Read:
+    flow_name, name, product, partner = split_id(rest, 4, PRODUCT_FORM)
+    flow: Flow = "exports" if flow_name.lower() == "exports" else "imports"
+    pick(flow_name, product_trade.LAYOUTS, "flow of trade")
+    measure = pick(name, PRODUCT_UNITS, "measure of trade by product")
+    codes = None if product.lower() == product_trade.ALL_PRODUCTS else [product]
+    newest = (await product_trade.published(flow))[-1].year
+    years = {newest}
+    for period in wanted.periods:
+        year = parts(period).year
+        years |= {year, year - 1} if wanted.changes else {year}
+    observations: dict[str, ReadObservation] = {}
+    sources, title, country = [], "", partner
+    for year in sorted(years):
+        if not product_trade.FIRST_YEAR <= year <= newest:
+            continue
+        result = await product_trade.get_products(partner, flow, year, 4, codes, 1)
+        row = result.products[0] if codes else result.total
+        value = getattr(row, measure)
+        if value is None:
+            raise InvalidInput(f"Exports have no {measure}: only imports pay duties.")
+        observations[str(year)] = ReadObservation(value, partial=result.months)
+        sources.append(result.provenance)
+        title, country = row.name, result.partner
+    series = ReadSeries(
+        observations,
+        units=PRODUCT_UNITS[measure],
+        seasonally_adjusted=False,
+        place=None if states(country) else NATION,
+        partners=(country, partner),
+        title=f"{title}, U.S. {flow}, {measure.replace('_', ' ')}",
+        note=product_trade.DUTY if "dut" in measure else None,
+    )
+    return series, sources
 
 
 async def _acs(rest: str, wanted: Wanted, dataset: Dataset) -> Read:
@@ -389,6 +436,7 @@ KINDS: dict[str, Callable[[str, Wanted], Awaitable[Read]]] = {
     "acs1": lambda rest, wanted: _acs(rest, wanted, "1-year"),
     "acs5": lambda rest, wanted: _acs(rest, wanted, "5-year"),
     "trade": _trade,
+    "product": _product,
     "population": _population,
     "report": _report,
     "poverty": lambda rest, wanted: _report(rest, wanted, "poverty"),

@@ -114,6 +114,7 @@ def _series(purpose: str, *series_ids: str) -> PlanStep:
 
 # The first year of each source, and the last one if a plan has to name it.
 TRADE = Source("census_get_trade", 1985)
+PRODUCT_TRADE = Source("census_get_trade_by_product", 2010)
 STATE_CLAIMS = Source("dol_get_weekly_claims", 1986)
 IMMIGRATION = Source("dhs_get_immigration", 2015, EDITION)
 ENCOUNTERS = Source("dhs_get_border_encounters", 2021)
@@ -227,6 +228,42 @@ def _place_profile(question: str) -> tuple[PlanStep, ...]:
             "agencies",
             {"place": place},
         ),
+    )
+
+
+def _country_profile(question: str) -> tuple[PlanStep, ...]:
+    _, country = wording.about_a_country(question.lower())
+    return (
+        PlanStep(
+            "us_get_country_profile",
+            "Trade in goods, duties on imports and the people from the country who "
+            "live in the United States",
+            {"country": country},
+        ),
+    )
+
+
+def _products(question: str) -> tuple[PlanStep, ...]:
+    """The products of the trade with each country named, one step for each flow."""
+    text = question.lower()
+    sells = re.search(
+        r"\bexports? to\b|\b(?:us|u\.s\.|states|we|american) (?:exports?|sells?)\b"
+        r"|\b(?:exports?|sells?|sold)\b.*\bto\b",
+        text,
+    )
+    duties = re.search(r"\btariffs?\b|\bdut(?:y|ies)\b", text)
+    flow = "exports" if sells and not duties else "imports"
+    years, note = PRODUCT_TRADE.one_year(question)
+    when = {"year": years["years"][0]} if years else {}
+    return tuple(
+        PlanStep(
+            "census_get_trade_by_product",
+            f"The largest {flow} by product"
+            + (", with the duties calculated on them" if flow == "imports" else ""),
+            {"partner": country, "flow": flow} | when,
+            note,
+        )
+        for country in questions.countries(question)[:3]
     )
 
 
@@ -4246,6 +4283,24 @@ TOPICS = (
         unless=wording.IMPORT_DUTIES,
     ),
     Topic(
+        "Trade by product and duties on imports",
+        (),
+        (),
+        (
+            (
+                "The average duty rate is calculated on real imports, with those that "
+                "enter free. It is not the legal rate of a product or the rate in force "
+                "today: say which one you give."
+            ),
+            (
+                "Calculated duty is an estimate, without antidumping and countervailing "
+                "duties. Do not call it duty paid or collected."
+            ),
+        ),
+        _products,
+        asks=wording.products_with_a_country,
+    ),
+    Topic(
         "Household income",
         (
             "household income",
@@ -6078,6 +6133,23 @@ TOPICS = (
         ),
         _place_profile,
         asks=lambda text: wording.about_a_place(text)[0],
+    ),
+    Topic(
+        "Bilateral profile: trade, duties and people",
+        (),
+        (),
+        (
+            (
+                "People born in a country and people of that origin are two counts that "
+                "overlap. Name the one you give, and never add them."
+            ),
+            (
+                "Each figure has its own period, citation and margin of error. Give them "
+                "with it."
+            ),
+        ),
+        _country_profile,
+        asks=lambda text: wording.about_a_country(text)[0],
     ),
     Topic(
         "Definitions and methods",

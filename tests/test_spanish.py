@@ -45,6 +45,8 @@ FIRST_TOPIC = {
     "Federal funds": "¿Cuál es la tasa de interés de la Fed?",
     "Productivity": "¿Cuánto creció la productividad laboral?",
     "Trade in goods": "¿Cuál fue la balanza comercial con Ecuador en 2025?",
+    "Trade by product": "¿Qué arancel pagan los productos de Ecuador?",
+    "Bilateral profile": "Dame un perfil de Ecuador y Estados Unidos",
     "Household income": "¿Cuál fue el ingreso mediano de los hogares en 2025?",
     "Population": "¿Cuál es la población de Estados Unidos?",
     "Moves between states": "¿Quiénes se van de California?",
