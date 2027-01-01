@@ -207,7 +207,9 @@ for (at in rep(tries[tries <= this_month], each = 5)) {{
   month <- at %% 12L + 1L
   name <- sprintf("IMDB%02d%02d.ZIP", year %% 100L, month)
   path <- file.path("data/raw", name)
+  # On a new connection each time, or the same server answers again.
   answer <- request(sprintf("{base}/%d/Merch/im_m/%s", year, name)) |>
+    req_options(fresh_connect = TRUE, forbid_reuse = TRUE) |>
     req_user_agent("{agent}") |>
     req_error(is_error = function(response) resp_status(response) != 404 &&
       resp_status(response) >= 400) |>

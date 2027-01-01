@@ -559,13 +559,23 @@ async def check_duties() -> None:
     arguments = {"partners": ["Ecuador", "World"]}
     for language in RUNNER:
         rows = script_rows("census_get_import_duties", arguments, language)
+        # A script can end with an older month too, if the site denies it the newest.
+        # Then its figures have to be those of that month.
+        month = max(r["period"] for r in rows if "-" in r["period"])
+        read = duties.Month(int(month[:4]), int(month[5:]))
+        if read != at:
+            print("     the script read", read, "and the tool", at)
+        file = (await duties.load(read)).value
         check(
             f"duties, {language} script",
             [(r["code"], r["period"], int(float(r["calculated_duty"]))) for r in rows],
             [
-                (p.code, o.period, o.calculated_duty)
-                for p in result.partners
-                for o in p.observations
+                (code, period, amounts.duty)
+                for code in ("3310", "world")
+                for period, amounts in (
+                    (month[:4], file[code].year),
+                    (month, file[code].month),
+                )
             ],
         )
 
