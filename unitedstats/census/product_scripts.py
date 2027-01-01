@@ -292,7 +292,7 @@ rows <- bind_rows(
   read_rows(sprintf("%d-%02d", year, month), 1L, c{month})
 )
 world <- rows |>
-  summarise(across(where(is.numeric) & !months, sum), .by = c(period, months)) |>
+  summarise(across(c(imports, dutiable_value, calculated_duty), sum), .by = c(period, months)) |>
   mutate(code = "world", partner = "All countries")
 
 wanted <- key(partners)
