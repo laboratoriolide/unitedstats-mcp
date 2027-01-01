@@ -32,6 +32,7 @@ def served(monkeypatch):
         monkeypatch.setattr(constants, "ACS_FILES", f"{url}/acs")
         monkeypatch.setattr(constants, "END_USE_FILES", f"{url}/enduse")
         monkeypatch.setattr(constants, "DUTY_FILES", f"{url}/downloads")
+        monkeypatch.setattr(duties, "PAUSE", 0)
 
         class Today(datetime):
             @classmethod

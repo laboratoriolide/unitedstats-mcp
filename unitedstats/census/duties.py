@@ -13,7 +13,7 @@ from unitedstats.census.files import Loaded
 from unitedstats.census.schemas import DutiesResult, DutyObservation, PartnerDuties
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
-from unitedstats.core.http import get_zip_member
+from unitedstats.core.http import Download, get_zip_member
 
 WORLD = "world"
 ALL_COUNTRIES = "All countries"
@@ -21,6 +21,9 @@ MAX_PARTNERS = 60
 FIRST_YEAR = 2010
 # The file of a month comes with the totals by country, or a little later.
 MONTHS_BACK = 3
+# Census's site at times answers 404 for one of these files and gives it a moment later.
+TIMES_TO_ASK = 3
+PAUSE = 2.0
 # Census's site can take minutes with one of these, and revises them once a year.
 KEEP_SECONDS = 24 * 60 * 60
 UNITS = "U.S. dollars, nominal, not seasonally adjusted. Rates and shares in percent"
@@ -100,11 +103,20 @@ def file_url(at: Month) -> str:
     )
 
 
+async def fetch(url: str) -> Download:
+    for _ in range(TIMES_TO_ASK - 1):
+        try:
+            return await get_zip_member(url, constants.DUTY_MEMBER)
+        except NotFound:
+            await asyncio.sleep(PAUSE)
+    return await get_zip_member(url, constants.DUTY_MEMBER)
+
+
 async def load(at: Month) -> Loaded[dict[str, Duties]]:
     url = file_url(at)
 
     async def read() -> Loaded[dict[str, Duties]]:
-        file = await get_zip_member(url, constants.DUTY_MEMBER)
+        file = await fetch(url)
         try:
             value = await asyncio.to_thread(parse, file.content, at)
         except ValueError as exc:

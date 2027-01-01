@@ -172,7 +172,8 @@ data <- bind_rows(tibble(code = "all", name = "All products", value = whole), ch
 print(data)
 """
 
-# The zip of a month comes about five weeks after it. Census's list of them is late.
+# The zip of a month comes about five weeks after it. Census's list of them is late, and
+# its site at times answers 404 for a file that it has, so the scripts ask 3 times.
 DUTIES_FETCH = """\
 today = date.today()
 if YEAR is None:
@@ -180,7 +181,7 @@ if YEAR is None:
 else:
     months = [(YEAR, month) for month in range(11, -1, -1)]
     months = [m for m in months if m <= (today.year, today.month - 1)]
-for YEAR, before in months:
+for YEAR, before in [m for m in months for _ in range(3)]:
     MONTH = before + 1
     name = f"IMDB{{YEAR % 100:02d}}{{MONTH:02d}}.ZIP"
     try:
@@ -188,6 +189,7 @@ for YEAR, before in months:
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise
+        time.sleep(2)  # the site can say 404 for a file that it has
     else:
         break
 else:
@@ -200,7 +202,7 @@ today <- as.POSIXlt(Sys.Date())
 this_month <- (today$year + 1900L) * 12L + today$mon
 tries <- if (is.na(year)) this_month - 0:6 else year * 12L + 11:0
 raw <- NULL
-for (at in tries[tries <= this_month]) {{
+for (at in rep(tries[tries <= this_month], each = 3)) {{
   year <- at %/% 12L
   month <- at %% 12L + 1L
   name <- sprintf("IMDB%02d%02d.ZIP", year %% 100L, month)
@@ -214,6 +216,7 @@ for (at in tries[tries <= this_month]) {{
     raw <- path
     break
   }}
+  Sys.sleep(2) # the site can say 404 for a file that it has
 }}
 if (is.null(raw)) stop("Census has no file for these months.")
 message("Read from ", name)
@@ -404,7 +407,7 @@ def duty_scripts(partners: list[str], year: int | None = None) -> ReproductionCo
     python = PYTHON_START.format(
         header=header,
         agent=AGENT,
-        imports="import zipfile\nfrom datetime import date\n",
+        imports="import time\nimport urllib.error\nimport zipfile\nfrom datetime import date\n",
         packages="",
         settings=f"{about}PARTNERS = {json.dumps(names)}\n"
         f"YEAR = {year}  # None for the latest",

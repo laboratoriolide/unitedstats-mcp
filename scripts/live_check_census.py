@@ -31,7 +31,6 @@ from unitedstats.census import (
 from unitedstats.census.schemas import TradeObservation
 from unitedstats.core import cache
 from unitedstats.core.errors import NotFound, UpstreamError, UpstreamUnavailable
-from unitedstats.core.http import get_zip_member
 from unitedstats.profile.country import PEOPLE_OF, us_get_country_profile
 from unitedstats.reproduce.tools import reproduce_code
 
@@ -532,7 +531,7 @@ async def check_duties() -> None:
     started = time.monotonic()
     at, loaded = await duties.find_file(None)
     print("     newest file of duties:", at, round(time.monotonic() - started, 1), "s")
-    content = (await get_zip_member(loaded.url, duties.constants.DUTY_MEMBER)).content
+    content = (await duties.fetch(loaded.url)).content
     line = next(x for x in content.decode("latin-1").splitlines() if x[:4] == "3310")
     # The same line has general imports, which the file by country has too.
     general = [o for o in await _months("Ecuador") if o.period[:4] == str(at.year)]
