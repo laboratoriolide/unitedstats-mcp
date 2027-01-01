@@ -114,7 +114,7 @@ for section in re.split(r'<div id="(?:[a-z]{2}|wdc|cnmi)">', page)[1:]:
             found.add(place)
             group = None
         elif "applicable" in kind:
-            group = words
+            group = words.rstrip(":")
         elif re.match("No state minimum wage law|American Samoa has special", words):
             rows.append([place, None, words])
             found.add(place)
@@ -146,7 +146,7 @@ read_place <- function(section) {
     parts <- strsplit(sub("^[^$]+", "", words[i]), "; ")[[1]]
     where <- ifelse(grepl("(", parts, fixed = TRUE),
       sub("^[^(]+\\\\((.*)\\\\)$", "\\\\1", parts),
-      if (i > 1 && is_group[i - 1]) words[i - 1] else NA
+      if (i > 1 && is_group[i - 1]) sub(":$", "", words[i - 1]) else NA
     )
     rate <- as.numeric(sub("^\\\\$([0-9.]+).*", "\\\\1", parts))
     data.frame(place = place, rate = rate, applies_to = where)
@@ -395,7 +395,8 @@ def current_scripts(places: list[str] | None = None) -> ReproductionCode:
             (
                 "Many states change their rate on January 1, and some on July 1. If the "
                 "date that the script prints is before the last of those days, the rates "
-                "can be out of date."
+                "can be out of date. If it is a few days before one, they can be those of "
+                "that day on: the tool's `effective_date` says it."
             ),
             (
                 "The script does not compare the page with the Division's other table, as "

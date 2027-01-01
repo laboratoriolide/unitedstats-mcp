@@ -1,4 +1,7 @@
-"""The Division's pages of minimum wages as read on 2026-12-25, cut to what matters.
+"""The Division's pages of minimum wages, cut to what matters.
+
+Those of the rates in force as read on 2027-01-01, a day after they got the new rates,
+and those of the history as read on 2026-12-25.
 
 The words and figures are its own. Gone are most attributes, the paragraphs on overtime,
 and all but five years of the history.
@@ -7,75 +10,75 @@ and all but five years of the history.
 from unitedstats.whd import constants as c
 
 STATES = """\
-<p>Updated November 5, 2026</p>
+<p>Updated December 31, 2026</p>
 <div id="states">
 <div id="al"><h2>Alabama</h2><p>No state minimum wage law.</p><p><strong>Employers subject to the Fair Labor Standards Act must pay the current Federal minimum wage of $7.25 per hour.</strong></p></div>
 <div id="ak"><h2>Alaska</h2><p><strong>Basic Minimum Rate (per hour): $14.00</strong></p></div>
-<div id="as"><h2>American Samoa</h2><p>American Samoa has special minimum wage rates.</p></div>
-<div id="az"><h2>Arizona</h2><p><strong>Basic Minimum Rate (per hour): $15.15</strong></p></div>
-<div id="ar"><h2>Arkansas</h2><p class="applicable">Applicable to employers with 4 or more employees</p><p><strong>Basic Minimum Rate (per hour): $11.00</strong></p></div>
-<div id="ca"><h2>California</h2><p class="applicable"><strong>Basic Minimum Rate (per hour): $16.90</strong></p><p>The minimum wage will be adjusted annually based upon a set formula.</p></div>
-<div id="co"><h2>Colorado</h2><p><strong>Basic Minimum Rate (per hour): $15.16</strong></p><p>Minimum wage rate and overtime provisions applicable to retail and service, commercial support service, food and beverage, and health and medical industries.</p></div>
-<div id="ct"><h2>Connecticut</h2><p><strong>Basic Minimum Rate (per hour): $16.94</strong></p><p>In restaurants and hotel restaurants, for the 7th consecutive day of work, premium pay is required at time and one half the minimum rate.</p></div>
+<div id="as"><h2>American Samoa</h2><p>American Samoa has <a href="/agencies/whd/state/minimum-wage/american-samoa">special minimum wage rates</a>.</p></div>
+<div id="az"><h2>Arizona</h2><p><strong>Basic Minimum Rate (per hour): $15.65</strong></p></div>
+<div id="ar"><h2>Arkansas</h2><p><strong>Basic Minimum Rate (per hour): $11.00</strong></p></div>
+<div id="ca"><h2>California</h2><p><strong>Basic Minimum Rate (per hour): $17.40</strong></p></div>
+<div id="co"><h2>Colorado</h2><p><strong>Basic Minimum Rate (per hour): $15.71</strong></p></div>
+<div id="ct"><h2>Connecticut</h2><p><strong>Basic Minimum Rate (per hour): $17.48</strong></p><p>In restaurants and hotel restaurants, for the 7th consecutive day of work, premium pay is required at time and one half the minimum rate.</p></div>
 <div id="de"><h2>Delaware</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p><p>The State adopts the federal minimum wage rate by reference if the federal rate is greater than the State rate.</p></div>
-<div id="wdc"><h2>District of Columbia</h2><p><strong>Basic Minimum Rate (per hour): $18.40</strong></p><p>The minimum wage is adjusted annually on July 1 based on a set formula.</p></div>
-<div id="fl"><h2>Florida</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p><p>The Florida minimum wage is scheduled to be updated annually based on a set formula beginning January 1, 2028.</p></div>
-<div id="ga"><h2>Georgia</h2><p class="applicable">Applicable to employers of 6 or more employees</p><p><strong>Basic Minimum Rate (per hour): $5.15</strong></p><p>The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act when the federal rate is greater than the State rate.</p><p><strong>Employers subject to the Fair Labor Standards Act must pay the current Federal minimum wage of $7.25 per hour.</strong></p></div>
+<div id="wdc"><h2>District of Columbia</h2><p><strong>Basic Minimum Rate (per hour): $18.40</strong></p></div>
+<div id="fl"><h2>Florida</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p></div>
+<div id="ga"><h2>Georgia</h2><p><strong>Basic Minimum Rate (per hour): $5.15</strong></p><p><strong>Employers subject to the Fair Labor Standards Act must pay the current Federal minimum wage of $7.25 per hour.</strong></p></div>
 <div id="gu"><h2>Guam</h2><p><strong>Basic Minimum Rate (per hour): $9.25</strong></p></div>
-<div id="hi"><h2>Hawaii</h2><p><strong>Basic Minimum Rate (per hour): $16.00</strong></p><p>An employee earning a guaranteed monthly compensation of $4,000 or more is exempt from the State minimum wage and overtime law.</p><p>Domestic service workers are subject to Hawaii's minimum wage and overtime requirements. Act 248, Regular Session 2013.</p><p>The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act unless the State wage rate is higher than the federal rate.</p></div>
+<div id="hi"><h2>Hawaii</h2><p><strong>Basic Minimum Rate (per hour): $16.00</strong></p></div>
 <div id="id"><h2>Idaho</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
-<div id="il"><h2>Illinois</h2><p class="applicable">Applicable to employers of 4 or more employees, excluding family members</p><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p></div>
-<div id="in"><h2>Indiana</h2><p class="applicable">Applicable to employers of 2 or more employees</p><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
+<div id="il"><h2>Illinois</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p></div>
+<div id="in"><h2>Indiana</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
 <div id="ia"><h2>Iowa</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The Iowa minimum wage equals the federal minimum wage rate if it is set below the federal rate.</p></div>
-<div id="ks"><h2>Kansas</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act.</p></div>
+<div id="ks"><h2>Kansas</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
 <div id="ky"><h2>Kentucky</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The 7th day overtime law, which is separate from the minimum wage law, requires employers who permit covered employees to work seven days in any one workweek to pay the employee at a rate of time and one-half for hours worked on the seventh day when employees work all seven days of the workweek. The 7th day overtime law does not apply when the employee is not permitted to work over 40 hours total in the workweek.</p><p>The state adopts the federal minimum wage rate by reference if the federal rate is greater than the State rate.</p></div>
 <div id="la"><h2>Louisiana</h2><p>No state minimum wage law.</p><p><strong>Employers subject to the Fair Labor Standards Act must pay the current Federal minimum wage of $7.25 per hour.</strong></p></div>
-<div id="me"><h2>Maine</h2><p><strong>Basic Minimum Rate (per hour): $15.10</strong></p><p>If the highest federal minimum wage is increased in excess of the State minimum wage in effect, then the State minimum wage will increase to the same amount, effective on the same date as the increase in the federal minimum wage.</p><p>The minimum wage is adjusted annually based on a set formula.</p></div>
+<div id="me"><h2>Maine</h2><p><strong>Basic Minimum Rate (per hour): $15.70</strong></p><p>If the highest federal minimum wage is increased in excess of the State minimum wage in effect, then the State minimum wage will increase to the same amount, effective on the same date as the increase in the federal minimum wage.</p></div>
 <div id="md"><h2>Maryland</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p></div>
 <div id="ma"><h2>Massachusetts</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p><p>In no case shall the Massachusetts minimum wage rate be less than $0.50 higher than the effective federal minimum rate.</p></div>
-<div id="mi"><h2>Michigan</h2><p class="applicable">Applicable to employers of 2 or more employees</p><p><strong>Basic Minimum Rate (per hour): $13.73</strong></p><p>The Michigan minimum wage is scheduled to increase on January 1, 2027 to $15.00 per hour and then will be adjusted annually based on a set formula.</p><p>The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act unless the State wage rate is higher than the federal rate.&nbsp;</p></div>
-<div id="mn"><h2>Minnesota</h2><p><strong>Basic Minimum Rate (per hour): $11.41</strong></p><p>The minimum wage is adjusted annually based on a set formula.</p></div>
+<div id="mi"><h2>Michigan</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p></div>
+<div id="mn"><h2>Minnesota</h2><p><strong>Basic Minimum Rate (per hour): $11.87</strong></p></div>
 <div id="ms"><h2>Mississippi</h2><p>No state minimum wage law.</p><p><strong>Employers subject to the Fair Labor Standards Act must pay the current Federal minimum wage of $7.25 per hour.</strong></p></div>
-<div id="mo"><h2>Missouri</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p><p>In addition to the exemption for federally covered employment, the law exempts, among others, employees of a retail or service business with gross annual sales or business done of less than $500,000.</p></div>
-<div id="mt"><h2>Montana</h2><p class="applicable">Businesses with gross annual sales of more than $110,000</p><p><strong>Basic Minimum Rate (per hour): $10.85</strong></p><p class="applicable">Businesses not covered by the Fair Labor Standards Act with gross annual sales of $110,000 or less</p><p><strong>Basic Minimum Rate (per hour): $4.00</strong></p><p>A business not covered by the federal Fair Labor Standards Act whose gross annual sales are $110,000 or less may pay $4.00 per hour. However, if an individual employee is producing or moving goods between states or otherwise covered by the federal Fair Labor Standards Act, that employee must be paid the greater of either the federal minimum wage or Montana's minimum wage.</p><p>The minimum wage is adjusted annually based on a set formula.</p></div>
-<div id="ne"><h2>Nebraska</h2><p class="applicable">Applicable to employers of 4 or more employees</p><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p></div>
+<div id="mo"><h2>Missouri</h2><p><strong>Basic Minimum Rate (per hour): $15.00</strong></p></div>
+<div id="mt"><h2>Montana</h2><p class="applicable">Businesses with gross annual sales of more than $110,000</p><p><strong>Basic Minimum Rate (per hour): $11.20</strong></p><p><strong>Premium Pay After Designated Hours</strong><a href="#footnote"><strong><sup>1</sup></strong></a><strong>:</strong> Weekly - 40</p><p class="applicable">Businesses not covered by the Fair Labor Standards Act with gross annual sales of $110,000 or less</p><p><strong>Basic Minimum Rate (per hour): $4.00</strong></p><p><strong>Premium Pay After Designated Hours</strong><a href="#footnote"><strong><sup>1</sup></strong></a><strong>:</strong> Weekly - 40</p></div>
+<div id="ne"><h2>Nebraska</h2><p><strong>Basic Minimum Rate (per hour): $15.26</strong></p></div>
 <div id="nv"><h2>Nevada</h2><p><strong>Basic Minimum Rate (per hour): $12.00</strong></p></div>
 <div id="nh"><h2>New Hampshire</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The New Hampshire minimum wage equals the federal minimum wage when set below the federal rate.</p></div>
-<div id="nj"><h2>New Jersey</h2><p><strong>Basic Minimum Rate (per hour): $15.92</strong></p><p>The minimum wage is adjusted annually based on a set formula.</p><p>There is a minimum wage of $15.23 per hour for employers who employ fewer than 6 people and employees engaged in seasonal employment.</p></div>
+<div id="nj"><h2>New Jersey</h2><p><strong>Basic Minimum Rate (per hour): $16.48</strong></p><p>There is a minimum wage of $16.25 per hour for employers who employ fewer than 6 people and employees engaged in seasonal employment.</p></div>
 <div id="nm"><h2>New Mexico</h2><p><strong>Basic Minimum Rate (per hour): $12.00</strong></p></div>
-<div id="ny"><h2>New York</h2><p><strong>Basic Minimum Rate (per hour): $17.00 (New York City, Nassau County, Suffolk County, &amp; Westchester County); $16.00 (remainder of the state)</strong></p><p>The New York minimum wage equals the federal minimum wage when set below the federal rate.</p><p>Employees receive 1 hour of pay at minimum wage rate in addition to owed wages when spread of hours exceeds 10 hours, there is a split shift, or both.</p></div>
+<div id="ny"><h2>New York</h2><p><strong>Basic Minimum Rate (per hour): $17.00 (New York City, Nassau County, Suffolk County, &amp; Westchester County); $16.00 (remainder of the state)</strong></p></div>
 <div id="nc"><h2>North Carolina</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
 <div id="nd"><h2>North Dakota</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
 <div id="cnmi"><h2>Northern Mariana Islands</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
-<div id="oh"><h2>Ohio</h2><p class="applicable">Employers with annual gross receipts of $405,000 or more</p><p><strong>Basic Minimum Rate (per hour): $11.00</strong></p><p class="applicable">Employers with annual gross receipts under $405,000</p><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The minimum wage is adjusted annually based on a set formula</p></div>
-<div id="ok"><h2>Oklahoma</h2><p class="applicable">Employers with ten or more full time employees at any one location or employers with annual gross sales over $100,000 irrespective of number of full time employees.</p><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p class="applicable">All other employers</p><p><strong>Basic Minimum Rate (per hour): $2.00</strong></p><p>The Oklahoma state minimum wage law does not contain current dollar minimums. Instead the state adopts the federal minimum wage rate by reference.</p><p>The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act.</p></div>
-<div id="or"><h2>Oregon</h2><p><strong>Basic Minimum Rate (per hour): $15.55 (standard state rate); $16.80 (Portland Metro Area); $14.55 (Non-Urban counties)</strong></p><p>The Oregon minimum wage is adjusted annually on July 1 based on a set formula. There is a higher minimum wage in the Portland metro area and a lower minimum wage in non-urban counties. See Minimum wage increase schedule.</p></div>
+<div id="oh"><h2>Ohio</h2><p class="applicable">Employers with annual gross receipts of $419,000 or more</p><p><strong>Basic Minimum Rate (per hour): $11.40</strong></p><p><strong>Premium Pay After Designated Hours</strong><a href="#footnote"><strong><sup>1</sup></strong></a><strong>:</strong> Weekly - 40</p><p class="applicable">Employers with annual gross receipts under $419,000</p><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p><strong>Premium Pay After Designated Hours</strong><a href="#footnote"><strong><sup>1</sup></strong></a><strong>:</strong> Weekly - 40</p></div>
+<div id="ok"><h2>Oklahoma</h2><p class="applicable">Employers with ten or more full time employees at any one location or employers with annual gross sales over $100,000 irrespective of number of full time employees:</p><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>For such employers, the Oklahoma state minimum wage law adopts the federal minimum wage rate by reference, rather than containing an actual minimum wage rate.</p><p class="applicable">All other employers not covered by the Fair Labor Standards Act:</p><p><strong>Basic Minimum Rate (per hour): $2.00</strong></p></div>
+<div id="or"><h2>Oregon</h2><p><strong>Basic Minimum Rate (per hour): $15.55 (standard state rate); $16.80 (Portland Metro Area); $14.55 (Non-Urban counties)</strong></p></div>
 <div id="pa"><h2>Pennsylvania</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
-<div id="pr"><h2>Puerto Rico</h2><p class="applicable">Applicable to all employees covered by the federal Fair Labor Standards Act (FLSA) except for agricultural employees and employees of municipalities and the Commonwealth of Puerto Rico.</p><p><strong>Basic Minimum Rate (per hour): $10.50</strong></p><p>Employers covered by the FLSA but who are not subject to the Puerto Rico Minimum Wage Act must pay at least the federal minimum wage of $7.25 per hour.</p></div>
-<div id="ri"><h2>Rhode Island</h2><p><strong>Basic Minimum Rate (per hour): $16.00</strong></p><p>Time and one-half premium pay for work on Sundays and holidays in retail and certain other businesses is required under two laws that are separate from the minimum wage law.</p></div>
+<div id="pr"><h2>Puerto Rico</h2><p><strong>Basic Minimum Rate (per hour): $10.50</strong></p></div>
+<div id="ri"><h2>Rhode Island</h2><p><strong>Basic Minimum Rate (per hour): $17.00</strong></p><p>Time and one-half premium pay for work on Sundays and holidays in retail and certain other businesses is required under two laws that are separate from the minimum wage law.</p></div>
 <div id="sc"><h2>South Carolina</h2><p>No state minimum wage law.</p><p><strong>Employers subject to the Fair Labor Standards Act must pay the current federal minimum wage of $7.25 per hour.</strong></p></div>
-<div id="sd"><h2>South Dakota</h2><p><strong>Basic Minimum Rate (per hour): $11.85</strong></p><p>The minimum wage is adjusted annually based on a set formula.</p></div>
+<div id="sd"><h2>South Dakota</h2><p><strong>Basic Minimum Rate (per hour): $12.30</strong></p></div>
 <div id="tn"><h2>Tennessee</h2><p>No state minimum wage law.</p><p><strong>Employers subject to the Fair Labor Standards Act must pay the current Federal minimum wage of $7.25 per hour.</strong></p></div>
-<div id="tx"><h2>Texas</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act.</p><p>The Texas State minimum wage law does not contain current dollar minimums. Instead the State adopts the federal minimum wage rate by reference.</p></div>
+<div id="tx"><h2>Texas</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The Texas State minimum wage law does not contain an actual minimum wage rate. Instead, the State adopts the federal minimum wage rate by reference.</p></div>
 <div id="ut"><h2>Utah</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p><p>The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act.</p></div>
-<div id="vt"><h2>Vermont</h2><p class="applicable">Applicable to employers of two or more employees</p><p><strong>Basic Minimum Rate (per hour): $14.42</strong></p><p>The Vermont minimum wage is adjusted annually based on a set formula. The State minimum wage is automatically replaced with the federal minimum wage rate if it is higher than the State minimum.</p></div>
-<div id="vi"><h2>Virgin Islands</h2><p><strong>Basic Minimum Rate (per hour): $10.50</strong></p></div>
-<div id="va"><h2>Virginia</h2><p class="applicable"><strong>Basic Minimum Rate (per hour): $12.77</strong></p><p>The Virginia minimum wage is adjusted annually based on a set formula.</p></div>
-<div id="wa"><h2>Washington</h2><p><strong>Basic Minimum Rate (per hour): $17.13</strong></p><p>The minimum wage is adjusted annually based on a set formula.</p></div>
-<div id="wv"><h2>West Virginia</h2><p class="applicable">Applicable to employers of 6 or more employees at one location</p><p><strong>Basic Minimum Rate (per hour): $8.75</strong></p></div>
+<div id="vt"><h2>Vermont</h2><p><strong>Basic Minimum Rate (per hour): $14.91</strong></p><p class="applicable">The State minimum wage is automatically replaced with the federal minimum wage rate if it is higher than the State minimum.</p><p><strong>Premium Pay After Designated Hours</strong><a href="#footnote"><strong><sup>1</sup></strong></a><strong>:</strong> Weekly - 40</p></div>
+<div id="vi"><h2>Virgin Islands</h2><p><strong>Basic Minimum Rate (per hour): $12.00</strong></p></div>
+<div id="va"><h2>Virginia</h2><p><strong>Basic Minimum Rate (per hour): $13.75</strong></p></div>
+<div id="wa"><h2>Washington</h2><p><strong>Basic Minimum Rate (per hour): $17.73</strong></p></div>
+<div id="wv"><h2>West Virginia</h2><p><strong>Basic Minimum Rate (per hour): $8.75</strong></p></div>
 <div id="wi"><h2>Wisconsin</h2><p><strong>Basic Minimum Rate (per hour): $7.25</strong></p></div>
 <div id="wy"><h2>Wyoming</h2><p><strong>Basic Minimum Rate (per hour): $5.15</strong></p><p>Employers subject to the Fair Labor Standards Act must pay the current Federal minimum wage of $7.25 per hour.</p></div>
 </div>
 """
 BOTH = """\
-<table><caption><strong>Consolidated State Minimum Wage Update Table</strong><sup>1</sup><br><strong>(Effective Date: September 30, 2026)</strong></caption>
+<table><caption><strong>Consolidated State Minimum Wage Update Table</strong><sup>1</sup><br><strong>(Effective Date: January 1, 2027)</strong></caption>
 <tr><th>Greater than federal MW</th><th>Equals federal MW of $7.25</th><th>No state MW or state MW is lower than $7.25.<br>Employers covered by the FLSA must pay the federal MW of $7.25.</th></tr>
 <tr><td>AK $14.00</td><td>CNMI</td><td>AL</td></tr>
 <tr><td>AR $11.00</td><td>IA</td><td>GA</td></tr>
-<tr><td>AZ $15.15</td><td>ID</td><td>LA</td></tr>
-<tr><td>CA $16.90</td><td>IN</td><td>MS</td></tr>
-<tr><td>CO $15.16</td><td>KS</td><td>SC</td></tr>
-<tr><td>CT $16.94</td><td>KY</td><td>TN</td></tr>
+<tr><td>AZ $15.65</td><td>ID</td><td>LA</td></tr>
+<tr><td>CA $17.40</td><td>IN</td><td>MS</td></tr>
+<tr><td>CO $15.71</td><td>KS</td><td>SC</td></tr>
+<tr><td>CT $17.48</td><td>KY</td><td>TN</td></tr>
 <tr><td>DC $18.40</td><td>NC</td><td>WY</td></tr>
 <tr><td>DE $15.00</td><td>ND</td><td>AS<sup>2</sup></td></tr>
 <tr><td>FL $15.00</td><td>NH</td><td>&nbsp;</td></tr>
@@ -83,115 +86,107 @@ BOTH = """\
 <tr><td>IL $15.00</td><td>PA</td><td>&nbsp;</td></tr>
 <tr><td>MA $15.00</td><td>TX</td><td>&nbsp;</td></tr>
 <tr><td>MD $15.00</td><td>UT</td><td>&nbsp;</td></tr>
-<tr><td>ME $15.10</td><td>WI</td><td>&nbsp;</td></tr>
-<tr><td>MI $13.73</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>MN $11.41</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>ME $15.70</td><td>WI</td><td>&nbsp;</td></tr>
+<tr><td>MI $15.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>MN $11.87</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>MO $15.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>MT $10.85<sup>3</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>NE $15.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>NJ $15.92 or $15.23<sup>4</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>MT $11.20<sup>3</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>NE $15.26</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>NJ $16.48<sup>4</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>NM $12.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>NV $12.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>NY $17.00 or $16.00<sup>5</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>OH $11.00 or $7.25<sup>6</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>OH $11.40<sup>6</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>OR $16.80 or $15.55 or $14.55<sup>7</sup></td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>PR $10.50</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>RI $16.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>SD $11.85</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>VA $12.77</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>VT $14.42</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>WA $17.13</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>RI $17.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>SD $12.30</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>VA $13.75</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>VT $14.91</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>WA $17.73</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>WV $8.75</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>VI $10.50</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>VI $12.00</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>GU $9.25</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td><strong>30 States + DC, GU, PR&nbsp;&amp; VI</strong></td><td><strong>13 States + CNMI</strong></td><td><strong>7 States + AS</strong></td></tr>
 </table>
-<p>This document was last revised on November 5, 2026.</p>
+<p>This document was last revised on December 31, 2026.</p>
 """
 TIPPED = """\
-<p><strong>November 5, 2026</strong></p>
+<p><strong>Effective January 1, 2027</strong></p>
 <table><caption><strong>Table of Minimum Hourly Wages for Tipped Employees, by State</strong></caption>
 <tr><th>Jurisdiction</th><th>Basic Combined Cash &amp; Tip Minimum Wage Rate</th><th>Maximum Tip Credit Against Minimum Wage</th><th>Minimum Cash Wage <sup>1</sup></th><th>Definition of Tipped Employee by Minimum Tips received (monthly unless otherwise specified)</th></tr>
 <tr><td><strong>FEDERAL: </strong>Fair Labor Standards Act (FLSA)</td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
 <tr><td colspan="5"><strong>State requires employers to pay tipped employees full state minimum wage before tips</strong></td></tr>
 <tr><td><strong>Alaska</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$14.00</td><td>&nbsp;</td></tr>
-<tr><td><strong>California</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$16.90</td><td>&nbsp;</td></tr>
+<tr><td><strong>California</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$17.40</td><td>&nbsp;</td></tr>
 <tr><td><strong>Guam</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$9.25</td><td>&nbsp;</td></tr>
-<tr><td><strong>Minnesota</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$11.41</td><td>&nbsp;</td></tr>
+<tr><td><strong>Minnesota</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$11.87</td><td>&nbsp;</td></tr>
 <tr><td><strong>Montana:</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>Business with gross annual sales over $110,000</td><td>&nbsp;</td><td>&nbsp;</td><td>$10.85</td><td>&nbsp;</td></tr>
+<tr><td>Business with gross annual sales over $110,000</td><td>&nbsp;</td><td>&nbsp;</td><td>$11.20</td><td>&nbsp;</td></tr>
 <tr><td>Business not covered by the Fair Labor Standards Act with gross annual sales of $110,000 or less</td><td>&nbsp;</td><td>&nbsp;</td><td>$4.00</td><td>&nbsp;</td></tr>
 <tr><td><p><strong>Nevada</strong>&nbsp;</p><p>&nbsp;</p></td><td>&nbsp;</td><td>&nbsp;</td><td>$12.00</td><td>&nbsp;</td></tr>
 <tr><td><p><strong>Oregon</strong></p><p>The Oregon minimum wage varies by region.</p></td><td>&nbsp;</td><td>&nbsp;</td><td>$15.55 (standard statewide); $16.80 (Portland metro); $14.55 (nonurban counties)</td><td>&nbsp;</td></tr>
-<tr><td><strong>Washington</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$17.13</td><td>&nbsp;</td></tr>
+<tr><td><strong>Washington</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>$17.73</td><td>&nbsp;</td></tr>
 <tr><td colspan="5"><strong>State requires employers to pay tipped employees a minimum cash wage above the minimum cash wage required under the federal Fair Labor Standards Act ($2.13/hour)</strong></td></tr>
-<tr><td><strong>Arizona</strong></td><td>$15.15</td><td>$3.00</td><td>$12.15</td><td>Not specified</td></tr>
+<tr><td><strong>Arizona</strong></td><td>$15.65</td><td>$3.00</td><td>$12.65</td><td>Not specified</td></tr>
 <tr><td><strong>Arkansas</strong></td><td>$11.00</td><td>$8.37</td><td>$2.63</td><td>Not specified</td></tr>
-<tr><td><strong>Colorado</strong></td><td>$15.16</td><td>$3.02</td><td>$12.14</td><td>More than $30</td></tr>
-<tr><td><strong>Connecticut </strong><sup>2</sup></td><td>$16.94</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-<tr><td>Hotel, restaurant</td><td>&nbsp;</td><td>$10.56</td><td>$6.38</td><td>Not specified</td></tr>
-<tr><td>Bartenders who customarily receive tips</td><td>&nbsp;</td><td>$8.71</td><td>$8.23</td><td>&nbsp;</td></tr>
+<tr><td><strong>Colorado</strong></td><td>$15.71</td><td>$3.02</td><td>$12.69</td><td>More than $30</td></tr>
+<tr><td><strong>Connecticut</strong></td><td>$17.48</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td><em>Hotel, restaurant</em></td><td>&nbsp;</td><td>$11.10</td><td>$6.38</td><td>Not specified</td></tr>
+<tr><td><em>Bartenders who customarily receive tips</em></td><td>&nbsp;</td><td>$9.25</td><td>$8.23</td><td>&nbsp;</td></tr>
 <tr><td><strong>Delaware</strong></td><td>$15.00</td><td>$12.77</td><td>$2.23</td><td>More than $30</td></tr>
-<tr><td><strong>District of Columbia</strong><sup>3</sup></td><td>$18.40</td><td>$8.10</td><td>$10.30</td><td>Not specified</td></tr>
-<tr><td><strong>Florida</strong><sup>4</sup></td><td>$15.00</td><td>$3.02</td><td>$11.98</td><td>More than $30</td></tr>
+<tr><td><strong>District of Columbia</strong></td><td>$18.40</td><td>$8.10</td><td>$10.30 (not less than 56% the applicable minimum wage)</td><td>Not specified</td></tr>
+<tr><td><strong>Florida</strong></td><td>$15.00</td><td>$3.02</td><td>$11.98</td><td>More than $30</td></tr>
 <tr><td><strong>Hawaii*</strong></td><td>$16.00</td><td>$1.25</td><td>$14.75</td><td>&nbsp;</td></tr>
 <tr><td colspan="5">*Hawaii: Tip Credit in Hawaii is permissible if the combined amount the employee receives from the employer and in tips is at least $7.00 more than the applicable minimum wage.</td></tr>
 <tr><td><strong>Idaho</strong></td><td>$7.25</td><td>$3.90</td><td>$3.35</td><td>More than $30</td></tr>
 <tr><td><strong>Illinois</strong></td><td>$15.00</td><td>40% of the applicable minimum wage ($6.00)</td><td>$9.00</td><td>Not specified</td></tr>
 <tr><td><strong>Iowa</strong></td><td>$7.25</td><td>40% of the applicable minimum wage ($2.90)</td><td>$4.35</td><td>More than $30</td></tr>
-<tr><td><strong>Maine</strong></td><td>$15.10</td><td>50% of the applicable minimum wage ($7.55)</td><td>$7.55</td><td>More than $191</td></tr>
+<tr><td><strong>Maine</strong></td><td>$15.70</td><td>50% of the applicable minimum wage ($7.85)</td><td>$7.85</td><td>More than $199</td></tr>
 <tr><td><strong>Maryland</strong></td><td>$15.00</td><td>$11.37</td><td>$3.63</td><td>More than $30</td></tr>
 <tr><td><strong>Massachusetts</strong></td><td>$15.00</td><td>$8.25</td><td>$6.75</td><td>More than $20</td></tr>
-<tr><td><strong>Michigan</strong><sup>15</sup></td><td>$13.73</td><td>$8.24</td><td>$5.49</td><td>Not specified</td></tr>
+<tr><td><strong>Michigan</strong></td><td>$15.00</td><td>$8.70</td><td>$6.30</td><td>Not specified</td></tr>
 <tr><td><strong>Missouri</strong></td><td>$15.00</td><td>50% of the applicable minimum wage ($7.50)</td><td>$7.50</td><td>Not specified</td></tr>
 <tr><td><strong>New Hampshire</strong></td><td>$7.25</td><td>$3.98</td><td>$3.27</td><td>More than $30</td></tr>
-<tr><td><strong>New Jersey </strong><sup>6</sup></td><td>$15.92</td><td>$9.87</td><td>$6.05</td><td>More than $30</td></tr>
+<tr><td><strong>New Jersey</strong><sup>2</sup></td><td>$16.48</td><td>$9.87</td><td>$6.61</td><td>More than $30</td></tr>
 <tr><td><strong>New Mexico</strong></td><td>&nbsp; $12.00</td><td>&nbsp; $9.00</td><td>$3.00</td><td>More than $30</td></tr>
 <tr><td><strong>New York</strong></td><td>$17.00 (NYC, Long Island, &amp; Westchester); $16.00 (remainder of NY state)</td><td>Tipped workers' minimum wage rates vary by region and type of employer. See New York's Minimum Wage: Overview.</td><td>&nbsp;</td><td>Not specified</td></tr>
 <tr><td><strong>North Dakota</strong></td><td>$7.25</td><td>33% of the applicable minimum wage ($2.39)</td><td>$4.86</td><td>More than $30</td></tr>
-<tr><td><strong>Ohio </strong><sup>7</sup><strong>&nbsp;</strong><br><br>Employers with annual gross receipts of $405,000 or more</td><td>$11.00</td><td>$5.50</td><td>$5.50</td><td>More than $30</td></tr>
-<tr><td><strong>Oklahoma </strong><sup>8</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>Not specified</td></tr>
+<tr><td><strong>Ohio</strong><sup>3</sup></td><td>$11.40</td><td>$5.70</td><td>$5.70</td><td>More than $30</td></tr>
+<tr><td><strong>Oklahoma</strong><sup>4</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>Not specified</td></tr>
 <tr><td><strong>Pennsylvania</strong></td><td>$7.25</td><td>$4.42</td><td>$2.83</td><td>$135 per month</td></tr>
-<tr><td><strong>Rhode Island</strong></td><td>$16.00</td><td>$12.11</td><td>$3.89</td><td>More than $30</td></tr>
-<tr><td><strong>South Dakota</strong></td><td>$11.85</td><td>50% of the applicable minimum wage ($5.92)</td><td>$5.93</td><td>More than $35</td></tr>
-<tr><td><strong>Vermont&nbsp;</strong></td><td>$14.42</td><td>50% of the applicable minimum wage ($7.21)</td><td>$7.21</td><td>More than $120<br>&nbsp;</td></tr>
-<tr><td><strong>Virgin Islands</strong></td><td>$10.50</td><td>$6.30</td><td>40% of the applicable minimum wage ($4.20)</td><td>Not specified</td></tr>
-<tr><td><strong>Wisconsin </strong><sup>9</sup></td><td>$7.25</td><td>$4.92</td><td>$2.33</td><td>Not specified</td></tr>
-<tr><td><strong>West Virginia </strong><sup>10</sup></td><td>$8.75</td><td>70% of the applicable minimum wage ($6.13)</td><td>$2.62</td><td>Not specified</td></tr>
-<tr><td colspan="5"><strong>State minimum cash wage payment is the same as that required under the federal Fair Labor Standards Act ($2.13/hr.)&nbsp;</strong></td></tr>
-<tr><td><strong>Alabama </strong><sup>11</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Rhode Island</strong></td><td>$17.00</td><td>$13.11</td><td>$3.89</td><td>More than $30</td></tr>
+<tr><td><strong>South Dakota</strong></td><td>$12.30</td><td>50% of the applicable minimum wage ($6.15)</td><td>$6.15</td><td>More than $35</td></tr>
+<tr><td><strong>Vermont</strong></td><td>$14.91</td><td>50% of the applicable minimum wage ($7.45)</td><td>$7.46</td><td>More than $120<br>&nbsp;</td></tr>
+<tr><td><strong>Virgin Islands</strong></td><td>$12.00</td><td>$7.20</td><td>40% of the applicable minimum wage ($4.80)</td><td>Not specified</td></tr>
+<tr><td><strong>Wisconsin</strong></td><td>$7.25</td><td>$4.92</td><td>$2.33</td><td>Not specified</td></tr>
+<tr><td><strong>West Virginia</strong></td><td>$8.75</td><td>70% of the applicable minimum wage ($6.13)</td><td>$2.62</td><td>Not specified</td></tr>
+<tr><td colspan="5"><strong>State minimum cash wage payment is the same as that required under the federal Fair Labor Standards Act ($2.13/hr.)</strong><sup>5</sup></td></tr>
+<tr><td><strong>Alabama</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
 <tr><td><strong>American Samoa</strong></td><td>Special minimum wage rates</td><td>&nbsp;</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Georgia </strong><sup>11</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Georgia</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
 <tr><td><strong>Indiana</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Kansas </strong><sup>12</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>Not specified</td></tr>
+<tr><td><strong>Kansas</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>Not specified</td></tr>
 <tr><td><strong>Kentucky</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Louisiana </strong><sup>11</sup><strong>&nbsp;</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Mississippi </strong><sup>11</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Nebraska</strong></td><td>$15.00</td><td>$12.87</td><td>$2.13</td><td>Not specified</td></tr>
-<tr><td><strong>North Carolina </strong><sup>13</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $20</td></tr>
+<tr><td><strong>Louisiana</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Mississippi</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Nebraska</strong></td><td>$15.26</td><td>$13.13</td><td>$2.13</td><td>Not specified</td></tr>
+<tr><td><strong>North Carolina</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $20</td></tr>
 <tr><td><strong>Commonwealth of the Northern Mariana Islands</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
 <tr><td><strong>Puerto Rico&nbsp;</strong></td><td>$10.50</td><td>$8.37</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>South Carolina </strong><sup>11</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Tennessee </strong><sup>11</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Texas </strong><sup>12</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $20</td></tr>
-<tr><td><strong>Utah </strong><sup>12</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Virginia</strong></td><td>$12.77</td><td>$10.64</td><td>$2.13</td><td>More than $30</td></tr>
-<tr><td><strong>Wyoming </strong><sup>14</sup></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>South Carolina</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Tennessee</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Texas</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $20</td></tr>
+<tr><td><strong>Utah</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Virginia</strong></td><td>$13.75</td><td>$11.62</td><td>$2.13</td><td>More than $30</td></tr>
+<tr><td><strong>Wyoming</strong></td><td>$7.25</td><td>$5.12</td><td>$2.13</td><td>More than $30</td></tr>
 </table>
 <p><strong><sup>1</sup></strong> Other additional deductions are permitted, for example for meals and lodging.</p>
-<p><strong><sup>2</sup></strong><strong> Connecticut.</strong> The Connecticut minimum wage is adjusted annually based on a set formula.</p>
-<p><strong><sup>3</sup></strong> <strong>District of Columbia.</strong> Employers must currently pay a minimum cash wage of at least 56% the standard minimum wage and may claim the remaining difference in tip credit.</p>
-<p><strong><sup>4</sup></strong> <strong>Florida.</strong> The Florida minimum wage is scheduled to be updated annually based on a set formula beginning January 1, 2028.</p>
-<p><strong><sup>6</sup></strong> <strong>New Jersey.</strong> An employer is eligible to apply a tip credit against the full state minimum hourly wage only if the tipped employees have been informed in advance of the amount of the cash wage that is to be paid; the amount of the tip credit claimed by the employer; that all tips received must be retained by the employee, except in case of a valid tip pool arrangement limited to tipped employees; and of the requirements of the relevant New Jersey regulations. There is a minimum wage of $15.23 per hour for employers who employ fewer than 6 people and employees engaged in seasonal employment.</p>
-<p><strong><sup>7</sup></strong> <strong>Ohio.</strong> For employees of employers with gross annual sales of less than $405,000, the state minimum wage is $7.25 per hour.</p>
-<p><strong><sup>8</sup></strong> <strong>Oklahoma.</strong> For employers with fewer than 10 full-time employees at any one location who have gross annual sales of $100,000 or less, the basic minimum rate is $2.00 per hour. Employers with ten or more full time employees at any one location or annual gross sales over $100,000 that are not covered by the FLSA can take a tip credit of no more than 50 percent ($3.62) of the applicable minimum wage of $7.25. &nbsp;The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act.</p>
-<p><strong><sup>9</sup></strong> <strong>Wisconsin.</strong> A cash wage of $2.13 per hour may be paid to an opportunity employee -– an employee who is not yet 20 years old and who has been in employment status with a particular employer for 90 or fewer consecutive calendar days from the date of initial employment -- who is a tipped employee. (The minimum wage for opportunity employees is $5.90 per hour.)</p>
-<p><strong><sup>10</sup></strong> <strong>West Virginia.</strong> The state minimum wage law applies only to employers with six or more employees and to state agencies.</p>
-<p><strong><sup>11</sup></strong> The following states do not have state minimum wage laws: <strong>Alabama</strong>, <strong>Louisiana</strong>, <strong>Mississippi</strong>, <strong>South Carolina</strong>, and <strong>Tennessee</strong>. <strong>Georgia</strong> has a state minimum wage law, but it does not apply to tipped employees. Employers in these states must pay employees covered by the Federal Fair Labor Standards Act at least the federal minimum wage.</p>
-<p><strong><sup>12</sup></strong> The minimum wage laws in <strong>Kansas</strong>, <strong>Oklahoma</strong>, <strong>Texas</strong>, and <strong>Utah</strong> exclude from coverage any employment that is subject to the federal Fair Labor Standards Act.</p>
-<p><strong><sup>13</sup></strong> <strong>North Carolina.</strong> Tip credit is not permitted unless the employer obtains from each employee, either monthly or each pay period, a signed certification of the amount of tips received. Employers must notify employees in advance of the amount of cash wages they will be paid and the amount that wages will be increased using the tip credit.</p>
-<p><strong><sup>14 </sup></strong><strong>Wyoming.</strong> The Wyoming minimum wage is $5.15 per hour. Employers must pay employees covered by the federal Fair Labor Standards Act at least the federal minimum wage.</p>
-<p><strong><sup>15 </sup></strong><strong>Michigan.</strong> The minimum direct cash wage for tipped employees in Michigan is scheduled to increase annually until it reaches 50 percent of the state minimum wage in 2031. Additionally, the Michigan minimum wage is scheduled to increase on January 1, 2027 (to $15.00 per hour); it is then scheduled to be adjusted annually based on a set formula.</p>
+<p><strong><sup>2</sup></strong> <strong>New Jersey.</strong> There is a minimum wage of $16.25 per hour for employers who employ fewer than 6 people and employees engaged in seasonal employment.</p>
+<p><strong><sup>3</sup></strong> <strong>Ohio.</strong> For employees of employers with gross annual sales of less than $405,000, the state minimum wage is $7.25 per hour.</p>
+<p><strong><sup>4</sup></strong> <strong>Oklahoma.</strong> For employers with fewer than 10 full-time employees at any one location who have gross annual sales of $100,000 or less, the basic minimum rate is $2.00 per hour. Employers with ten or more full time employees at any one location or annual gross sales over $100,000 that are not covered by the FLSA can take a tip credit of no more than 50 percent ($3.62) of the applicable minimum wage of $7.25. &nbsp;The State law excludes from coverage any employment that is subject to the federal Fair Labor Standards Act.</p>
+<p><strong><sup>5</sup></strong> The following states do not have state minimum wage laws: <strong>Alabama</strong>, <strong>Louisiana</strong>, <strong>Mississippi</strong>, <strong>South Carolina</strong>, and <strong>Tennessee</strong>. <strong>Georgia</strong> has a state minimum wage law, but it does not apply to tipped employees. Employers in these states must pay employees covered by the Federal Fair Labor Standards Act at least the federal minimum wage.</p>
+<p>This document was last revised December 31, 2026.</p>
 """
 HISTORY = """\
 <table><caption>Minimum Wage changes by state for 1968 to 1981.</caption>

@@ -1,7 +1,7 @@
 """The minimum wages in force, from the Division's page for the states."""
 
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import NamedTuple
 
 from unitedstats.core.errors import InvalidInput, UpstreamError, UpstreamUnavailable
@@ -52,10 +52,17 @@ OF_THE_WAGE = re.compile(
     r"minimum (?:wage|rate)|wage rate|exclude|exempt", re.IGNORECASE
 )
 YEARLY = re.compile(r"adjusted annually|updated annually|scheduled to", re.IGNORECASE)
+# A line that says which employers the next rate is for. The page marks these lines with
+# the class "applicable", but also some others.
+GROUP = re.compile(
+    r"(?:Applicable to|Business(?:es)?|Employers|All other employers)\b(?!.*\b(?:must|may)\b)"
+)
 # The page's id for a place, where it is not the postal code.
 SECTIONS = {"wdc": "DC"}
 # Days before a usual date of change when a reader must be told of it.
 SOON = 60
+# The Division puts the new rates on its pages up to this many days before they start.
+AHEAD = 31
 
 
 class State(NamedTuple):
@@ -68,6 +75,15 @@ class Current(NamedTuple):
     page: Page
     federal: float
     places: dict[str, State]
+    effective: str = ""  # the day these rates are for, if the other table agrees
+
+
+def _of_the_wage(text: str) -> bool:
+    return (
+        bool(OF_THE_WAGE.search(text))
+        and not OVERTIME.search(text)
+        and not text.startswith("Employers subject to the Fair Labor")
+    )
 
 
 def parse(page: Page) -> Current:
@@ -94,28 +110,34 @@ def parse(page: Page) -> Current:
             state.rates.extend(found)
         elif "Basic Minimum" in block.text:
             raise broken(page.url, f"the rate of {name} reads {block.text!r}")
-        elif block.kind == "applicable":
-            group[name] = block.text
+        elif block.kind == "applicable" or GROUP.match(block.text):
+            _without_rate(page, name, state, group.get(name))
+            group[name] = block.text.rstrip(":")
         elif block.text == "No state minimum wage law.":
             said[name] = True
         elif "special minimum wage rates" in block.text:
             places[name] = state._replace(special=True)
-        elif (
-            OF_THE_WAGE.search(block.text)
-            and not OVERTIME.search(block.text)
-            and not block.text.startswith("Employers subject to the Fair Labor")
-        ):
+        elif _of_the_wage(block.text):
             state.notes.append(block.text)
     check_places(page.url, set(places), set(PLACES))
     for name, state in places.items():
         if bool(state.rates) + state.special + said.get(name, False) != 1:
             raise broken(page.url, f"it has no single rate for {name}")
-        if group.get(name):
-            raise broken(page.url, f"a group of employers of {name} has no rate")
+        _without_rate(page, name, state, group.get(name))
+        if len(state.rates) > 1 and not all(rate.applies_to for rate in state.rates):
+            raise broken(page.url, f"it does not say who each rate of {name} is for")
     federal = {m for b in page.blocks for m in FEDERAL.findall(b.text)}
     if len(federal) != 1:
         raise broken(page.url, "it does not say one federal rate")
     return Current(page, float(federal.pop()), places)
+
+
+def _without_rate(page: Page, name: str, state: State, text: str | None) -> None:
+    """What to do with a line marked as a group of employers that no rate follows."""
+    if text and GROUP.match(text):
+        raise broken(page.url, f"{name} has no rate for the group {text!r}")
+    if text and _of_the_wage(text):
+        state.notes.append(text)
 
 
 def disagreements(current: Current, table: Page) -> list[str]:
@@ -169,17 +191,34 @@ def resolve(places: list[str]) -> list[str]:
     return list(dict.fromkeys(names))
 
 
-def timing(page: Page) -> str:
-    """How old the page is, and whether January 1 or July 1 makes it out of date."""
+def timing(page: Page, effective: str) -> str:
+    """The day the rates are for, and whether January 1 or July 1 makes them old."""
     updated, read = page.updated, day(page)
     text = f"The Division updated this page on {updated}; it was read on {read}."
+    if effective > f"{read}":
+        return (
+            f"{text} It already has the rates for {effective}, which is still to come. "
+            "Give that date with them. Those that change that day are not in force yet, "
+            "and the page no longer has the ones they replace."
+        )
+    if effective:
+        text += (
+            f" The rates are those in force on {effective}. One that did not change that "
+            "day began earlier."
+        )
     changes = [date(y, m, 1) for y in (read.year, read.year + 1) for m in (1, 7)]
+    changes = [d for d in changes if effective < f"{d}"]
     passed = [d for d in changes if updated[:7] < f"{d:%Y-%m}" and d <= read]
     coming = [d for d in changes if 0 < (d - read).days <= SOON]
     if passed:
         text += (
             f" Many states change their rate on January 1 and some on July 1, and the "
             f"page is older than {passed[-1]}: these rates can be out of date. Say so."
+        )
+    elif coming and not effective and _may_be_ahead(updated, coming[0]):
+        text += (
+            f" It does not say whether these are already the rates of {coming[0]}. Say "
+            "so, and check with the state."
         )
     elif coming:
         text += (
@@ -188,6 +227,11 @@ def timing(page: Page) -> str:
             + ". Do not give these as the rates from that day on, and tell the user."
         )
     return text
+
+
+def _may_be_ahead(updated: str, change: date) -> bool:
+    """Whether a page updated then can have the rates of a later day of change."""
+    return f"{change - timedelta(days=AHEAD):%Y-%m}" <= updated[:7] < f"{change:%Y-%m}"
 
 
 def _compare(rate: float, federal: float) -> Compared:
@@ -274,7 +318,7 @@ async def read() -> tuple[Current, list[str], Page | None]:
             "and check with the state."
         )
         return current, [text], other
-    return current, [], other
+    return current._replace(effective=other.effective), [], other
 
 
 async def get_current(places: list[str] | None) -> CurrentResult:
@@ -291,7 +335,7 @@ async def get_current(places: list[str] | None) -> CurrentResult:
         if current.places[name].notes
     ]
     page = current.page
-    warnings = [timing(page), *warnings, LEGAL]
+    warnings = [timing(page, current.effective), *warnings, LEGAL]
     if rows:
         warnings.append(COVERED)
     yearly = [n.place for n in notes if any(YEARLY.search(t) for t in n.notes)]
@@ -306,6 +350,7 @@ async def get_current(places: list[str] | None) -> CurrentResult:
         federal_rate=current.federal,
         rows=[*rows_of(NATION, current), *rows],
         notes=notes,
+        effective_date=current.effective or None,
         page_updated=page.updated,
         citation=cite("State Minimum Wage Laws", page),
         warnings=[*warnings, LOCAL, TIPS],

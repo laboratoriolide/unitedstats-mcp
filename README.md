@@ -103,7 +103,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `ers_get_food_security` | Returns the share of households that are food insecure, by group or state |
 | `fna_get_snap` | Returns the people and households in SNAP (food stamps) and their benefits, for the nation or states, by month or fiscal year |
 | `fna_get_snap_costs` | Returns what SNAP costs the federal government by fiscal year: benefits, other costs and the total |
-| `whd_get_minimum_wages` | Returns the minimum wage in force, federal and by state, with the rates by region or size of employer and the date of the page |
+| `whd_get_minimum_wages` | Returns the minimum wage in force, federal and by state, with the rates by region or size of employer and the day they are for |
 | `whd_get_minimum_wage_history` | Returns every change of the federal minimum wage since 1938, or the rate of each state by year up to 2024 |
 | `whd_get_tipped_wages` | Returns the least an employer pays in cash to workers who get tips, and the tip credit, federal and by state |
 | `bts_get_transport` | Returns national traffic deaths, airline passengers, flights on time, vehicle miles, transit trips, fuel prices or the Transportation Services Index, by month, quarter or year |
@@ -781,21 +781,21 @@ UnitedStats is not affiliated with or endorsed by the U.S. Department of Labor.
 
 The `whd_` tools read five web pages of the [Wage and Hour Division](https://www.dol.gov/agencies/whd/minimum-wage) of the Department of Labor. They need no key and are [in the public domain](https://www.dol.gov/general/aboutdol/copyright). Results are cached for six hours. UnitedStats is not affiliated with or endorsed by the Department of Labor, and does not give legal advice.
 
-| Page | Years | Updated, as read on December 25, 2026 |
+| Page | Years | Updated, as read on January 1, 2027 |
 |---|---|---|
-| [State laws](https://www.dol.gov/agencies/whd/minimum-wage/state), compared with the [consolidated table](https://www.dol.gov/agencies/whd/mw-consolidated) | In force | November 5, 2026 |
-| [Tipped workers](https://www.dol.gov/agencies/whd/state/minimum-wage/tipped) | In force | November 5, 2026 |
+| [State laws](https://www.dol.gov/agencies/whd/minimum-wage/state), compared with the [consolidated table](https://www.dol.gov/agencies/whd/mw-consolidated) | In force on January 1, 2027 | December 31, 2026 |
+| [Tipped workers](https://www.dol.gov/agencies/whd/state/minimum-wage/tipped) | In force on January 1, 2027 | December 31, 2026 |
 | [Changes by state](https://www.dol.gov/agencies/whd/state/minimum-wage/history) | 1968 to 2024, with gaps before 2000 | January 2025 |
 | [Federal changes](https://www.dol.gov/agencies/whd/minimum-wage/history/chart) | Since October 24, 1938 | Not given; the last change is of July 24, 2009 |
 
 - They cover the 50 states, the District of Columbia and five territories. The history leaves out American Samoa and the Northern Mariana Islands.
-- Many states change their rate on January 1, and the page can take weeks to follow. Every result gives the date of the page and says when a usual day of change is near or has passed since then.
+- Many states change their rate on January 1. The page can take weeks to follow, or have the new rates some days before: on December 31, 2026 it already had those of 2027, and no longer those of 2026. Every result gives the day the rates are for, as `effective_date`, and the date of the page. It says when that day is still to come, and when a usual day of change is near or has passed since.
 - Where a state has no law or a lower rate, the federal minimum applies to most workers. Results give both.
 - New York, Oregon and others have several rates, by region or size of employer. The history has only one for some of them: New York's leaves out New York City.
-- The pages are read strictly: if a state is missing or the layout changes, the tool fails and gives no wage. If the two pages of current rates disagree, the result says so.
+- The pages are read strictly: if a state is missing, a rate does not say which employers it is for or the layout changes, the tool fails and gives no wage. If the two pages of current rates disagree, the result says so.
 - Three figures of the history are likely misprints, and results leave them out and say so: $12.00 for Florida and $5.15 for Georgia in 1981, and a federal $1.00 for some jobs in 1970.
 - Amounts are in the dollars of their time. `calc_real_values` adjusts `federal` and `history/Texas` for inflation.
-- Not covered: the minimum wages of cities and counties, except for the regions on the page of the states; the rates of 2025; lower rates for young workers and students; overtime; and how many people earn the minimum, which BLS publishes.
+- Not covered: the minimum wages of cities and counties, except for the regions on the page of the states; the rates of 2025 and 2026; lower rates for young workers and students; overtime; and how many people earn the minimum, which BLS publishes.
 
 ## Transport
 

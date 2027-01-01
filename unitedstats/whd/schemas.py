@@ -9,6 +9,11 @@ Compared = Literal[
 ]
 TipRule = Literal["full minimum before tips", "above federal", "same as federal"]
 
+EFFECTIVE = (
+    "The day the Division gives these rates for, which can be one to come. Those that "
+    "did not change that day began earlier. None if its pages do not settle it."
+)
+
 
 class WageRow(BaseModel):
     place: str
@@ -40,6 +45,7 @@ class CurrentResult(BaseModel):
         "the highest rate first. A place with several rates has a row for each."
     )
     notes: list[PlaceNote]
+    effective_date: str | None = Field(description=EFFECTIVE)
     page_updated: str = Field(description="When the Division last updated its page.")
     citation: str
     warnings: list[str]
@@ -104,6 +110,7 @@ class TippedRow(BaseModel):
 class TippedResult(BaseModel):
     rows: list[TippedRow] = Field(description="The federal rule, then the places.")
     notes: list[PlaceNote]
+    effective_date: str | None = Field(description=EFFECTIVE)
     page_updated: str
     citation: str
     warnings: list[str]

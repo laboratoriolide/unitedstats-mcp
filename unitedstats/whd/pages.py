@@ -23,6 +23,10 @@ MONTHS = "|".join(calendar.month_name[1:])
 UPDATED = re.compile(
     rf"(?:Updated |last revised (?:on|in)? ?|^)((?:{MONTHS})(?: \d{{1,2}},)? \d{{4}})\.?$"
 )
+# The day that the rates of a page are for, in the title of a table or on its own line.
+EFFECTIVE = re.compile(
+    rf"\(?Effective(?: Date:)? ((?:{MONTHS}) \d{{1,2}}, \d{{4}})\)?$"
+)
 DOLLARS = re.compile(r"\$(\d{1,2}\.\d\d)")
 # More than this for an hour is a misreading.
 HIGHEST = 60
@@ -55,6 +59,7 @@ class Page(NamedTuple):
     updated: str  # '2026-11-05', or '2025-01' if the page gives no day
     retrieved_at: datetime
     cached: bool = False
+    effective: str = ""  # the day its rates are for, if the page says it
 
 
 def clean(text: str) -> str:
@@ -149,12 +154,18 @@ async def load(url: str, dated: bool = True) -> Page:
         }
         if dated and not dates:
             raise broken(url, "it does not say when it was updated")
+        titles = [table.caption for table in reader.tables]
+        titles += [b.text for b in reader.blocks if b.text.startswith("Effective")]
+        effective = {_date(m[1]) for t in titles if (m := EFFECTIVE.search(t))}
+        if len(effective) > 1:
+            raise broken(url, "it gives two days for its rates")
         return Page(
             url,
             reader.blocks,
             reader.tables,
             max(dates, default=""),
             download.retrieved_at,
+            effective=max(effective, default=""),
         )
 
     page, cached = await cache.load(f"whd:{url}", make, CACHE_SECONDS)

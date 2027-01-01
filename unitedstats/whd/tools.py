@@ -15,7 +15,7 @@ async def whd_get_minimum_wages(places: list[str] | None = None) -> CurrentResul
     federal rate too, and says which states have no law or a lower rate, where the
     federal one applies to most workers. New York, Oregon and others have a row for each
     region or size of employer. Not for cities or counties. Many states change on
-    January 1: read `page_updated` and the warnings.
+    January 1: give the day in `effective_date`, and read the warnings.
     Keywords: minimum wage, lowest legal pay, highest minimum wage by state, federal
     minimum wage, $7.25, states without a minimum wage.
     """
