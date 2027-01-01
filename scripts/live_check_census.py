@@ -7,7 +7,6 @@ figures read on census.gov, and that the Python and R scripts agree with the too
 import asyncio
 import csv
 import io
-import re
 import subprocess
 import sys
 import tempfile
@@ -17,7 +16,6 @@ from pathlib import Path
 from statistics import median
 
 import httpx
-from openpyxl import load_workbook
 
 from unitedstats.calc.tools import calc_difference_test
 from unitedstats.census import (
@@ -507,61 +505,36 @@ async def check_variables() -> None:
 
 
 async def say_which_files_exist() -> None:
-    """How the files by product can be read: their size, and whether in part."""
-    base = "https://www.census.gov/foreign-trade/statistics/product/enduse"
+    """Whether the files of past years come at all, if given more time."""
+    limits = httpx.Limits(max_connections=4)
     async with httpx.AsyncClient(
-        headers={"User-Agent": USER_AGENT}, timeout=40, follow_redirects=True
+        headers={"User-Agent": USER_AGENT},
+        timeout=httpx.Timeout(100, connect=20, pool=None),
+        limits=limits,
+        follow_redirects=True,
     ) as client:
 
-        async def part(url: str, where: str) -> bytes:
-            started = time.monotonic()
-            try:
-                answer = await client.get(url, headers={"Range": f"bytes={where}"})
-            except httpx.TransportError as exc:
-                print("       ", url[-12:], where, type(exc).__name__)
-                return b""
-            seconds = time.monotonic() - started
-            size = answer.headers.get("content-range")
-            print("       ", url[-12:], where, answer.status_code, size, seconds)
-            return answer.content if answer.status_code == 206 else b""
+        async def ask(at: tuple[int, int]) -> str:
+            url = product_trade.file_url("imports", product_trade.Month(*at))
+            said = []
+            for _ in range(2):
+                started = time.monotonic()
+                try:
+                    answer = await client.get(url, headers={"Range": "bytes=-65536"})
+                    got = f"{answer.status_code} {answer.headers.get('content-range')}"
+                except httpx.TransportError as exc:
+                    got = type(exc).__name__
+                said.append(f"{got} {time.monotonic() - started:.0f} s")
+            return f"{at} {said}"
 
-        for flow, at in (
-            ("imports", (2026, 10)),
-            ("exports", (2026, 10)),
-            ("imports", (2025, 12)),
-            ("imports", (2024, 12)),
-        ):
-            url = product_trade.file_url(flow, product_trade.Month(*at))
-            end = await part(url, "-65536")
-            start = end.find(b"PK\x01\x02")
-            if start < 0:
-                continue
-            # Only the list of members: enough for zipfile to name them.
-            with zipfile.ZipFile(io.BytesIO(end[start:])) as archive:
-                members = archive.infolist()
-            for member in members:
-                print("         ", member.filename, member.compress_size, end=" ")
-                print(member.file_size, member.compress_type)
-            if flow == "imports":
-                one = next(m for m in members if "IMP_CTY" in m.filename.upper())
-                size = int(one.compress_size)
-                first = one.header_offset + len(end[:start]) * 0
-                print("         header", one.header_offset, one.orig_filename, first)
-                print("         size", size)
-        for flow in ("imports", "exports"):
-            started = time.monotonic()
-            answer = await client.get(f"{base}/{flow}/enduse_{flow}.xlsx")
-            print("    ", flow, answer.status_code, len(answer.content), end=" ")
-            print(answer.headers.get("last-modified"), time.monotonic() - started)
-            book = load_workbook(io.BytesIO(answer.content), read_only=True)
-            rows = list(book.worksheets[0].iter_rows(values_only=True))
-            print("    ", book.sheetnames, len(rows), time.monotonic() - started)
-            for row in [*rows[:4], *rows[-2:]]:
-                print("       ", row)
-            own = [row for row in rows if "3310" in map(str, row)]
-            print("     Ecuador:", len(own))
-            for row in own[:12]:
-                print("       ", row)
+        asked = [(2026, 9), (2026, 1), (2025, 12), (2024, 12), (2023, 12), (2019, 12)]
+        for line in await asyncio.gather(*(ask(at) for at in asked)):
+            print("       ", line)
+    found = await variables.search_variables(
+        "calculated duty", "timeseries/intltrade/imports/hs", None, has_key=False
+    )
+    for match in found.matches[:8]:
+        print("       ", match.name, match.label)
 
 
 async def check_products() -> None:
