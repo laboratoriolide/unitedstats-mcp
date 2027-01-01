@@ -273,7 +273,7 @@ async def read_origin(country: str) -> Part:
         )
     result = await acs.get_acs([questions.ORIGINS[people]], [NATION], None, "1-year")
     # Census could move the line: its label must still name these people.
-    if _last(result.variables[0]).lower() != people:
+    if _last(result.variables[0]).lower().partition(" (")[0] != people:
         raise NotFound(f"Census changed the lines of table {ORIGINS}.")
     label = f"People of {people.title()} origin who live in the United States"
     figure = _people("origin", label, ORIGIN, result.observations[0], result)

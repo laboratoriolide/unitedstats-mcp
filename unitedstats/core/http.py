@@ -275,6 +275,9 @@ def _download(response: httpx.Response, url: str, page: bool = False) -> Downloa
 
 # Where a zip lists its files: at its end, after all of them.
 ZIP_END_BYTES = 64 * 1024
+# Census's site at times answers 404 for a part of a file and gives it a moment later.
+TIMES_TO_ASK = 5
+PAUSE = 1.0
 _ENTRY = struct.Struct("<4s6H3I5H2I")
 _LOCAL = struct.Struct("<4s5H3I2H")
 _LIST = struct.Struct("<4s4H2IH")
@@ -316,7 +319,13 @@ async def get_zip_member(url: str, name: str) -> Download:
 
 
 async def _part(url: str, where: str) -> httpx.Response:
-    return await _request("GET", url, headers={"Range": f"bytes={where}"})
+    headers = {"Range": f"bytes={where}"}
+    for _ in range(TIMES_TO_ASK - 1):
+        try:
+            return await _request("GET", url, headers=headers)
+        except NotFound:
+            await asyncio.sleep(PAUSE)
+    return await _request("GET", url, headers=headers)
 
 
 def _find_member(end: bytes, name: str) -> tuple[int, int, int, int, int, int] | None:

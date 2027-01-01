@@ -12,7 +12,7 @@ from script_runner import script_rows
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
 from unitedstats.census import acs, constants, duties, product_trade
-from unitedstats.core import cache
+from unitedstats.core import cache, http
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.planner.tools import plan_query
 from unitedstats.profile import country
@@ -32,7 +32,7 @@ def served(monkeypatch):
         monkeypatch.setattr(constants, "ACS_FILES", f"{url}/acs")
         monkeypatch.setattr(constants, "END_USE_FILES", f"{url}/enduse")
         monkeypatch.setattr(constants, "DUTY_FILES", f"{url}/downloads")
-        monkeypatch.setattr(duties, "PAUSE", 0)
+        monkeypatch.setattr(http, "PAUSE", 0)
 
         class Today(datetime):
             @classmethod

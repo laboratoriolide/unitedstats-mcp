@@ -31,6 +31,7 @@ from unitedstats.census import (
 from unitedstats.census.schemas import TradeObservation
 from unitedstats.core import cache
 from unitedstats.core.errors import NotFound, UpstreamError, UpstreamUnavailable
+from unitedstats.core.http import get_zip_member
 from unitedstats.profile.country import PEOPLE_OF, us_get_country_profile
 from unitedstats.reproduce.tools import reproduce_code
 
@@ -531,7 +532,7 @@ async def check_duties() -> None:
     started = time.monotonic()
     at, loaded = await duties.find_file(None)
     print("     newest file of duties:", at, round(time.monotonic() - started, 1), "s")
-    content = (await duties.fetch(loaded.url)).content
+    content = (await get_zip_member(loaded.url, duties.constants.DUTY_MEMBER)).content
     line = next(x for x in content.decode("latin-1").splitlines() if x[:4] == "3310")
     # The same line has general imports, which the file by country has too.
     general = [o for o in await _months("Ecuador") if o.period[:4] == str(at.year)]
@@ -595,13 +596,17 @@ async def check_country_profile() -> None:
 
     nation = ["United States"]
     origins = await acs.get_acs(["B03001"], nation, None, "1-year")
-    labels = {v.label.rpartition(" > ")[2].lower() for v in origins.variables}
+    labels = {
+        v.label.rpartition(" > ")[2].lower().partition(" (")[0]
+        for v in origins.variables
+    }
     check("origins with another name", set(PEOPLE_OF.values()) - labels, set())
     places = await acs.get_acs(["B05006"], nation, None, "1-year")
     known = {trade.words(v.label.rpartition(" > ")[2]) for v in places.variables}
     lost = [name for name in PEOPLE_OF if trade.words(name) not in known]
-    check("birthplaces with another name", lost, [])
-    for name in ("Mexico", "China", "South Korea", "Germany"):
+    # The 1-year table has no line for Paraguay, and the profile says so.
+    check("birthplaces without a line", lost, ["Paraguay"])
+    for name in ("Mexico", "Dominican Republic", "China", "Germany"):
         other = await us_get_country_profile(name)
         print(
             "    ", other.country, len(other.figures), [m.label for m in other.missing]

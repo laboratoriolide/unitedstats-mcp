@@ -173,7 +173,7 @@ print(data)
 """
 
 # The zip of a month comes about five weeks after it. Census's list of them is late, and
-# its site at times answers 404 for a file that it has, so the scripts ask 3 times.
+# its site at times answers 404 for a file that it has, so the scripts ask 5 times.
 DUTIES_FETCH = """\
 today = date.today()
 if YEAR is None:
@@ -181,7 +181,7 @@ if YEAR is None:
 else:
     months = [(YEAR, month) for month in range(11, -1, -1)]
     months = [m for m in months if m <= (today.year, today.month - 1)]
-for YEAR, before in [m for m in months for _ in range(3)]:
+for YEAR, before in [m for m in months for _ in range(5)]:
     MONTH = before + 1
     name = f"IMDB{{YEAR % 100:02d}}{{MONTH:02d}}.ZIP"
     try:
@@ -202,7 +202,7 @@ today <- as.POSIXlt(Sys.Date())
 this_month <- (today$year + 1900L) * 12L + today$mon
 tries <- if (is.na(year)) this_month - 0:6 else year * 12L + 11:0
 raw <- NULL
-for (at in rep(tries[tries <= this_month], each = 3)) {{
+for (at in rep(tries[tries <= this_month], each = 5)) {{
   year <- at %/% 12L
   month <- at %% 12L + 1L
   name <- sprintf("IMDB%02d%02d.ZIP", year %% 100L, month)
