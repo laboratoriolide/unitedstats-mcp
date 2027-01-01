@@ -16,6 +16,7 @@ from unitedstats.census import (
     acs,
     constants,
     county_business,
+    duties,
     indicator_notes,
     indicators,
     population,
@@ -59,50 +60,77 @@ async def _trade(rest: str, wanted: Wanted) -> Read:
     return series, [result.provenance]
 
 
-PRODUCT_FORM = "'product/imports/average_duty_rate/0306/Ecuador'"
-PRODUCT_UNITS = {
-    "value": "Dollars",
-    "dutiable_value": "Dollars",
-    "calculated_duty": "Dollars",
-    "average_duty_rate": "Percent",
-    "share_of_value": "Percent",
-}
-
-
-async def _product(rest: str, wanted: Wanted) -> Read:
-    flow_name, name, product, partner = split_id(rest, 4, PRODUCT_FORM)
-    flow: Flow = "exports" if flow_name.lower() == "exports" else "imports"
-    pick(flow_name, product_trade.LAYOUTS, "flow of trade")
-    measure = pick(name, PRODUCT_UNITS, "measure of trade by product")
-    codes = None if product.lower() == product_trade.ALL_PRODUCTS else [product]
-    newest = (await product_trade.published(flow))[-1].year
+def _years(wanted: Wanted, newest: int) -> list[int]:
+    """The newest year, those cited and, for a change, the ones before them."""
     years = {newest}
     for period in wanted.periods:
         year = parts(period).year
         years |= {year, year - 1} if wanted.changes else {year}
-    observations: dict[str, ReadObservation] = {}
-    sources, title, country = [], "", partner
-    for year in sorted(years):
-        if not product_trade.FIRST_YEAR <= year <= newest:
+    return sorted(years)
+
+
+async def _product(rest: str, wanted: Wanted) -> Read:
+    form = "'product/imports/00120/Ecuador': flow, category and country"
+    flow_name, category, partner = split_id(rest, 3, form)
+    flow: Flow = "exports" if flow_name.lower() == "exports" else "imports"
+    pick(flow_name, ("imports", "exports"), "flow of trade")
+    every = category.lower() == product_trade.ALL_PRODUCTS
+    codes = None if every else [category]
+    newest = await product_trade.get_products(partner, flow, None, codes, 1)
+    observations = {}
+    for year in _years(wanted, int(newest.period)):
+        try:
+            result = await product_trade.get_products(partner, flow, year, codes, 1)
+        except NotFound:
             continue
-        result = await product_trade.get_products(partner, flow, year, 4, codes, 1)
-        row = result.products[0] if codes else result.total
-        value = getattr(row, measure)
-        if value is None:
-            raise InvalidInput(f"Exports have no {measure}: only imports pay duties.")
-        observations[str(year)] = ReadObservation(value, partial=result.months)
-        sources.append(result.provenance)
-        title, country = row.name, result.partner
+        row = result.total if every else result.products[0]
+        observations[result.period] = ReadObservation(row.value)
+    name = newest.total.name if every else newest.products[0].name
     series = ReadSeries(
         observations,
-        units=PRODUCT_UNITS[measure],
+        units="Dollars",
         seasonally_adjusted=False,
-        place=None if states(country) else NATION,
-        partners=(country, partner),
-        title=f"{title}, U.S. {flow}, {measure.replace('_', ' ')}",
-        note=product_trade.DUTY if "dut" in measure else None,
+        place=None if states(newest.partner) else NATION,
+        partners=(newest.partner, partner),
+        title=f"{name}, U.S. {flow}",
     )
-    return series, sources
+    return series, [newest.provenance]
+
+
+DUTY_UNITS = {
+    "average_duty_rate": "Percent",
+    "dutiable_share": "Percent",
+    "calculated_duty": "Dollars",
+    "dutiable_value": "Dollars",
+    "imports": "Dollars",
+}
+
+
+async def _duty(rest: str, wanted: Wanted) -> Read:
+    name, partner = split_id(rest, 2, "'duty/average_duty_rate/Ecuador'")
+    measure = pick(name, DUTY_UNITS, "measure of duties")
+    newest = await duties.get_duties([partner], None)
+    found = newest.partners[0]
+    results = [newest]
+    last = int(found.observations[0].period)
+    # Only the years cited, not those a change is from: each can take a minute.
+    for year in sorted({parts(period).year for period in wanted.periods}):
+        if duties.FIRST_YEAR <= year < last:
+            results.append(await duties.get_duties([partner], year))
+    series = ReadSeries(
+        {
+            o.period: ReadObservation(getattr(o, measure), partial=o.months)
+            for result in results
+            for o in result.partners[0].observations
+        },
+        units=DUTY_UNITS[measure],
+        seasonally_adjusted=False,
+        place=None if states(found.name) else NATION,
+        partners=(found.name, partner),
+        title=f"{measure.replace('_', ' ')} on U.S. imports from {found.name}",
+        note=duties.DUTY,
+    )
+    return series, [result.provenance for result in results]
 
 
 async def _acs(rest: str, wanted: Wanted, dataset: Dataset) -> Read:
@@ -437,6 +465,7 @@ KINDS: dict[str, Callable[[str, Wanted], Awaitable[Read]]] = {
     "acs5": lambda rest, wanted: _acs(rest, wanted, "5-year"),
     "trade": _trade,
     "product": _product,
+    "duty": _duty,
     "population": _population,
     "report": _report,
     "poverty": lambda rest, wanted: _report(rest, wanted, "poverty"),

@@ -8,12 +8,20 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 @contextmanager
 def serve(files: dict[str, bytes]) -> Iterator[str]:
-    """Its address. A path that `files` lacks is a 404."""
+    """Its address. A path that `files` lacks is a 404. It can give a part."""
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             body = files.get(self.path)
-            self.send_response(200 if body else 404)
+            status = 200 if body else 404
+            asked = self.headers.get("Range", "").removeprefix("bytes=")
+            if body and asked:
+                first, _, last = asked.partition("-")
+                # "-500" is the last 500 bytes, and "10-19" ten from the eleventh.
+                start = int(first) if first else -int(last)
+                end = int(last) + 1 if first else None
+                status, body = 206, body[start:end]
+            self.send_response(status)
             self.send_header("Content-Length", str(len(body or b"")))
             self.end_headers()
             self.wfile.write(body or b"")

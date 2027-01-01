@@ -21,7 +21,7 @@ from unitedstats.census import scripts as census
 from unitedstats.census.county_business_scripts import county_business_scripts
 from unitedstats.census.indicator_scripts import indicator_scripts
 from unitedstats.census.population_scripts import population_scripts
-from unitedstats.census.product_scripts import product_scripts
+from unitedstats.census.product_scripts import duty_scripts, product_scripts
 from unitedstats.census.small_area_scripts import small_area_scripts
 from unitedstats.cms import scripts as cms
 from unitedstats.core.errors import InvalidInput
@@ -79,6 +79,7 @@ BUILDERS: dict[str, Callable[..., ReproductionCode]] = {
     "cdc_get_county_health": health_scripts.county_health_scripts,
     "census_get_trade": census.trade_scripts,
     "census_get_trade_by_product": product_scripts,
+    "census_get_import_duties": duty_scripts,
     "census_get_acs": census.acs_scripts,
     "census_get_population": population_scripts,
     "census_get_small_areas": small_area_scripts,

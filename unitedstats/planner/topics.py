@@ -114,7 +114,8 @@ def _series(purpose: str, *series_ids: str) -> PlanStep:
 
 # The first year of each source, and the last one if a plan has to name it.
 TRADE = Source("census_get_trade", 1985)
-PRODUCT_TRADE = Source("census_get_trade_by_product", 2010)
+PRODUCT_TRADE = Source("census_get_trade_by_product", 2016, 2025)
+DUTIES = Source("census_get_import_duties", 2010)
 STATE_CLAIMS = Source("dol_get_weekly_claims", 1986)
 IMMIGRATION = Source("dhs_get_immigration", 2015, EDITION)
 ENCOUNTERS = Source("dhs_get_border_encounters", 2021)
@@ -244,26 +245,37 @@ def _country_profile(question: str) -> tuple[PlanStep, ...]:
 
 
 def _products(question: str) -> tuple[PlanStep, ...]:
-    """The products of the trade with each country named, one step for each flow."""
-    text = question.lower()
+    """What is bought from each country named, or sold to it."""
     sells = re.search(
         r"\bexports? to\b|\b(?:us|u\.s\.|states|we|american) (?:exports?|sells?)\b"
         r"|\b(?:exports?|sells?|sold)\b.*\bto\b",
-        text,
+        question.lower(),
     )
-    duties = re.search(r"\btariffs?\b|\bdut(?:y|ies)\b", text)
-    flow = "exports" if sells and not duties else "imports"
+    flow = "exports" if sells else "imports"
     years, note = PRODUCT_TRADE.one_year(question)
     when = {"year": years["years"][0]} if years else {}
     return tuple(
         PlanStep(
             "census_get_trade_by_product",
-            f"The largest {flow} by product"
-            + (", with the duties calculated on them" if flow == "imports" else ""),
+            f"The largest {flow} by product",
             {"partner": country, "flow": flow} | when,
             note,
         )
         for country in questions.countries(question)[:3]
+    )
+
+
+def _import_duties(question: str) -> tuple[PlanStep, ...]:
+    years, note = DUTIES.one_year(question)
+    when = {"year": years["years"][0]} if years else {}
+    return (
+        PlanStep(
+            "census_get_import_duties",
+            "The duty calculated on the imports of each country and its average rate, "
+            "beside that of all countries",
+            {"partners": [*questions.countries(question), "World"]} | when,
+            note,
+        ),
     )
 
 
@@ -4283,7 +4295,7 @@ TOPICS = (
         unless=wording.IMPORT_DUTIES,
     ),
     Topic(
-        "Trade by product and duties on imports",
+        "Duties and average tariff on imports",
         (),
         (),
         (
@@ -4295,6 +4307,20 @@ TOPICS = (
             (
                 "Calculated duty is an estimate, without antidumping and countervailing "
                 "duties. Do not call it duty paid or collected."
+            ),
+            "There are no duties by product here. Say so if the question asks for them.",
+        ),
+        _import_duties,
+        asks=wording.duties_on_a_country,
+    ),
+    Topic(
+        "Trade by product with a partner",
+        (),
+        (),
+        (
+            (
+                "Products are Census's end-use categories, by full year. They are not "
+                "tariff codes: name the category as Census does."
             ),
         ),
         _products,

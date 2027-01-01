@@ -6,21 +6,20 @@ figures read on census.gov, and that the Python and R scripts agree with the too
 
 import asyncio
 import csv
-import io
 import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 from pathlib import Path
 from statistics import median
 
-import httpx
-
+from unitedstats.answer_check.schemas import CitedFigure
+from unitedstats.answer_check.tools import check_answer
 from unitedstats.calc.tools import calc_difference_test
 from unitedstats.census import (
     acs,
     county_business,
+    duties,
     population,
     product_trade,
     questions,
@@ -29,8 +28,10 @@ from unitedstats.census import (
     trade,
     variables,
 )
+from unitedstats.census.schemas import TradeObservation
 from unitedstats.core import cache
-from unitedstats.core.http import USER_AGENT, get_file
+from unitedstats.core.errors import NotFound, UpstreamError, UpstreamUnavailable
+from unitedstats.core.http import get_zip_member
 from unitedstats.profile.country import PEOPLE_OF, us_get_country_profile
 from unitedstats.reproduce.tools import reproduce_code
 
@@ -504,95 +505,74 @@ async def check_variables() -> None:
         check(f"{query!r} in {dataset}", name in names[:5], True)
 
 
-async def say_which_files_exist() -> None:
-    """Whether the files of past years come at all, if given more time."""
-    limits = httpx.Limits(max_connections=4)
-    async with httpx.AsyncClient(
-        headers={"User-Agent": USER_AGENT},
-        timeout=httpx.Timeout(100, connect=20, pool=None),
-        limits=limits,
-        follow_redirects=True,
-    ) as client:
-
-        async def ask(at: tuple[int, int]) -> str:
-            url = product_trade.file_url("imports", product_trade.Month(*at))
-            said = []
-            for _ in range(2):
-                started = time.monotonic()
-                try:
-                    answer = await client.get(url, headers={"Range": "bytes=-65536"})
-                    got = f"{answer.status_code} {answer.headers.get('content-range')}"
-                except httpx.TransportError as exc:
-                    got = type(exc).__name__
-                said.append(f"{got} {time.monotonic() - started:.0f} s")
-            return f"{at} {said}"
-
-        asked = [(2026, 9), (2026, 1), (2025, 12), (2024, 12), (2023, 12), (2019, 12)]
-        for line in await asyncio.gather(*(ask(at) for at in asked)):
-            print("       ", line)
-    found = await variables.search_variables(
-        "calculated duty", "timeseries/intltrade/imports/hs", None, has_key=False
-    )
-    for match in found.matches[:8]:
-        print("       ", match.name, match.label)
-
-
 async def check_products() -> None:
-    """Trade by product against the totals that Census publishes elsewhere."""
-    for flow in product_trade.LAYOUTS:
-        months = await product_trade.published(flow)
-        print("    ", flow, "by product:", months[0], "to", months[-1])
-    check("files of 2010", months[0], (product_trade.FIRST_YEAR, 1))
-    await say_which_files_exist()
-    sys.exit("Only a look at the files.")
-
-    # The same zip has a line for each country, which the products must add up to.
-    december = product_trade.Month(2025, 12)
-    file = await get_file(product_trade.file_url("imports", december))
-    print("     bytes of the file:", len(file.content))
-    with zipfile.ZipFile(io.BytesIO(file.content)) as archive:
-        line = next(
-            text.decode("latin-1")
-            for text in product_trade._lines(archive, "IMP_CTY.TXT")
-            if text.startswith(b"3310")
+    """The products must add up to the totals by country, from another file."""
+    yearly = await trade.get_trade(["Ecuador"], None, None, "annual")
+    totals = {o.period: o for o in yearly.partners[0].observations}
+    for flow in ("imports", "exports"):
+        result = await product_trade.get_products("Ecuador", flow, None, None, 5)
+        check(
+            f"{flow} by product, Ecuador, {result.period}: their sum",
+            round(result.total.value / 1e6, 1),
+            round(getattr(totals[result.period], flow), 1),
         )
-    published = tuple(int(line[start : start + 15]) for start in (325, 340, 355))
-    started = time.monotonic()
-    result = await product_trade.get_products("Ecuador", "imports", 2025, 4, None, 10)
-    print("     seconds:", round(time.monotonic() - started, 1))
-    total = result.total
-    check(
-        "imports from Ecuador, 2025: value, dutiable value and duty",
-        (total.value, total.dutiable_value, total.calculated_duty),
-        published,
-    )
-    print("     average duty rate:", total.average_duty_rate)
-    for product in result.products:
-        print("    ", product.model_dump_json())
-    yearly = await trade.get_trade(["Ecuador"], 2025, 2025, "annual")
-    general = yearly.partners[0].observations[0]
-    # General imports count the goods that enter bonded warehouses too.
-    apart = abs(total.value / 1e6 / general.imports - 1)
-    check("within 3 percent of general imports", apart < 0.03, True)
-    sold = await product_trade.get_products("Ecuador", "exports", 2025, 4, None, 5)
-    check(
-        "exports to Ecuador, 2025, as in the file by country",
-        round(sold.total.value / 1e6, 1),
-        round(general.exports, 1),
-    )
-    for product in sold.products:
-        print("    ", product.model_dump_json())
-    for language in RUNNER:
-        for arguments, found in (
-            ({"partner": "Ecuador", "year": 2025}, result),
-            ({"partner": "3310", "flow": "exports", "year": 2025, "top": 5}, sold),
-        ):
+        for product in result.products:
+            print("    ", product.name, product.value, product.share_of_value)
+        arguments = {"partner": "Ecuador", "flow": flow, "top": 5}
+        for language in RUNNER:
             rows = script_rows("census_get_trade_by_product", arguments, language)
             check(
-                f"{found.flow} by product, {language} script",
+                f"{flow} by product, {language} script",
                 [(r["code"], int(float(r["value"]))) for r in rows],
-                [(p.code, p.value) for p in (found.total, *found.products)],
+                [(p.code, p.value) for p in (result.total, *result.products)],
             )
+
+
+async def check_duties() -> None:
+    started = time.monotonic()
+    at, loaded = await duties.find_file(None)
+    print("     newest file of duties:", at, round(time.monotonic() - started, 1), "s")
+    content = (await get_zip_member(loaded.url, duties.constants.DUTY_MEMBER)).content
+    line = next(x for x in content.decode("latin-1").splitlines() if x[:4] == "3310")
+    # The same line has general imports, which the file by country has too.
+    general = [o for o in await _months("Ecuador") if o.period[:4] == str(at.year)]
+    upto = sum(o.imports for o in general if int(o.period[5:]) <= at.month)
+    found = round(int(line[400:415]) / 1e6, 1)
+    check(f"general imports of {at.year} in the file of duties", found, round(upto, 1))
+    result = await duties.get_duties(["Ecuador", "World"], None)
+    for partner in result.partners:
+        for row in partner.observations:
+            print("    ", partner.name, row.model_dump_json())
+    here = result.partners[0].observations[0]
+    near = abs(here.imports / 1e6 / upto - 1) < 0.05
+    check("within 5 percent of general imports", near, True)
+    # Census's site is slow with older files, and that is not an error of ours.
+    for year in (at.year - 1, at.year - 2):
+        started = time.monotonic()
+        try:
+            past = await duties.get_duties(["Ecuador", "World"], year)
+            rates = [p.observations[0].average_duty_rate for p in past.partners]
+            print("     rates of", year, rates, end=" ")
+        except (NotFound, UpstreamError, UpstreamUnavailable) as exc:
+            print("     no file of", year, exc, end=" ")
+        print(round(time.monotonic() - started, 1), "s")
+    arguments = {"partners": ["Ecuador", "World"]}
+    for language in RUNNER:
+        rows = script_rows("census_get_import_duties", arguments, language)
+        check(
+            f"duties, {language} script",
+            [(r["code"], r["period"], int(float(r["calculated_duty"]))) for r in rows],
+            [
+                (p.code, o.period, o.calculated_duty)
+                for p in result.partners
+                for o in p.observations
+            ],
+        )
+
+
+async def _months(partner: str) -> list[TradeObservation]:
+    result = await trade.get_trade([partner], None, None, "monthly")
+    return result.partners[0].observations
 
 
 async def check_country_profile() -> None:
@@ -600,17 +580,20 @@ async def check_country_profile() -> None:
     started = time.monotonic()
     result = await us_get_country_profile()
     print("     seconds:", round(time.monotonic() - started, 1))
-    for figure in result.figures:
-        margin = figure.margin_of_error
-        print("    ", figure.label, figure.period, figure.value, "±", margin)
+    for f in result.figures:
+        print("    ", f.label, f.period, f.months, f.value, "±", f.margin_of_error)
     check("parts of the profile without figures", result.missing, [])
-    names = {figure.name for figure in result.figures}
-    expected = {"goods_balance", "average_duty_rate", "born_there", "origin"}
-    check("figures of the profile", expected - names, set())
     assert result.states
     print(
         "     states:", [tuple(s.model_dump().values()) for s in result.states.states]
     )
+    cited = [
+        CitedFigure(value=f.value, period=f.period, **f.check) for f in result.figures
+    ]
+    checked = await check_answer("", cited)
+    check("figures that check_answer corrects", checked.problems, [])
+    check("figures it confirms", len(checked.confirmed), len(cited))
+
     nation = ["United States"]
     origins = await acs.get_acs(["B03001"], nation, None, "1-year")
     labels = {v.label.rpartition(" > ")[2].lower() for v in origins.variables}
@@ -619,13 +602,18 @@ async def check_country_profile() -> None:
     known = {trade.words(v.label.rpartition(" > ")[2]) for v in places.variables}
     lost = [name for name in PEOPLE_OF if trade.words(name) not in known]
     check("birthplaces with another name", lost, [])
+    for name in ("Mexico", "China", "South Korea", "Germany"):
+        other = await us_get_country_profile(name)
+        print(
+            "    ", other.country, len(other.figures), [m.label for m in other.missing]
+        )
 
 
 async def main() -> None:
-    await check_products()
     await check_variables()
     await check_trade()
     await check_products()
+    await check_duties()
     await check_country_profile()
     await check_acs()
     await check_report()

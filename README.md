@@ -39,7 +39,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `cdc_get_state_health` | Returns the percent of adults with obesity, diabetes, depression or another condition or habit, by state and year |
 | `cdc_get_county_health` | Returns the same by county, estimated by a model, and ranks counties |
 | `census_get_trade` | Returns U.S. exports, imports and balance in goods with any country, by year or month |
-| `census_get_trade_by_product` | Returns the products the U.S. imports from or exports to one country, with the duties calculated on the imports and their average rate |
+| `census_get_trade_by_product` | Returns the products the U.S. buys from one country or sells to it, by year |
+| `census_get_import_duties` | Returns the duties calculated on U.S. imports from any country, and their average rate |
 | `census_search_acs` | Finds the American Community Survey (ACS) variable for a topic |
 | `census_get_acs` | Returns ACS estimates with their margins of error, for the nation, states, counties and more |
 | `census_search_datasets` | Finds which Census survey or dataset covers a topic, and its years |
@@ -609,7 +610,7 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 | `source` | `series_id` |
 |---|---|
 | `bls` | The BLS ID: `LNS14000000`, or `ENU4820110010` for the jobs of Harris County, Texas |
-| `census` | `acs1/B19013_001/Texas`, `acs5/B19013_001/Texas`, `trade/balance/Ecuador`, `product/imports/average_duty_rate/0306/Ecuador`, `population/births/Texas`, `saipe/poverty_rate/Harris County, Texas`, `report/1/Median income/All households`, `indicator/MARTS/44X72/SM/US/SA` |
+| `census` | `acs1/B19013_001/Texas`, `acs5/B19013_001/Texas`, `trade/balance/Ecuador`, `product/imports/00120/Ecuador`, `duty/average_duty_rate/Ecuador`, `population/births/Texas`, `saipe/poverty_rate/Harris County, Texas`, `report/1/Median income/All households`, `indicator/MARTS/44X72/SM/US/SA` |
 | `nyfed` | `SOFR`, `EFFR/target_high`, `hhdc/balance/mortgage`, `hhdc-state/debt_per_person/Texas` |
 | `treasury` | `debt/total`, `budget/deficit`, `breakdown/outlays/Net Interest`, `rates/Treasury Bills`, `interest/total` |
 | `fhfa` | `purchase-only/TX`, or `purchase-only-nsa/TX` if not seasonally adjusted |
@@ -1033,16 +1034,18 @@ UnitedStats is not affiliated with or endorsed by EPA.
 | Figure | Source | What it is |
 |---|---|---|
 | Exports, imports and balance in goods | Census, [trade by country](https://www.census.gov/foreign-trade/balance/c3310.html) | The last full year and the year so far. Imports are general imports |
-| The five largest products each way | Census, monthly files of [imports](https://www.census.gov/foreign-trade/data/IMDB.html) and [exports](https://www.census.gov/foreign-trade/data/EXDB.html) by product | The newest year in the files, by four-digit Harmonized System code |
-| Calculated duty and average duty rate | The same file of imports | Duty divided by the customs value of all the imports for consumption |
+| The five largest products each way | Census, [imports](https://www.census.gov/foreign-trade/statistics/product/enduse/imports/enduse_imports.xlsx) and [exports](https://www.census.gov/foreign-trade/statistics/product/enduse/exports/enduse_exports.xlsx) by end-use category | The newest full year |
+| Calculated duty and average duty rate | Census, the [monthly file of imports](https://www.census.gov/foreign-trade/data/IMDB.html) | The year so far. Duty divided by the customs value of all the imports for consumption, beside the rate of all countries |
 | People born there, and the five states where most live | ACS table B05006, one year | Born there and not a U.S. citizen at birth, with the margin of error |
 | People of that origin | ACS table B03001, one year | Hispanic or Latino people who give that origin, wherever they were born, with the margin of error. Only for Spanish-speaking countries |
 
 - **The average duty rate is not the legal tariff.** It says what was estimated on the goods that did enter, those free of duty included. The [Harmonized Tariff Schedule](https://hts.usitc.gov/) has the legal rates, and no tool here reads it.
 - **Calculated duty is not duty paid.** Census [says](https://www.census.gov/foreign-trade/guide/sec2.html) that it does not necessarily reflect it. It includes the additional duties of chapter 99 where Census accepted them, and leaves out antidumping and countervailing duties.
-- The files by product can be months behind the totals by country, so the two have their own periods. A new file comes out for each month, and the tool finds the newest on the page of each.
+- **There are no duties by product.** Census has them in a file of 2 GB for each month, too large for this server. `census_get_api_data` can read them with a person's own free Census key: dataset `timeseries/intltrade/imports/hs`, variable `CAL_DUT_YR`.
+- The monthly zip has over 200 MB, and the file by country inside it 130 KB, so only that part is downloaded. Census's site was quick with the newest month on December 31, 2026, and took from seconds to minutes with older ones, or failed. If it does not answer, the profile says so in `missing` and gives the rest.
+- Census lists the monthly files on its page with months of delay. The tool looks for the newest month of the totals by country, and then for the three before.
 - People born in a country and people of its origin overlap. They are never added.
-- `census_get_trade_by_product` has the same data for any year since 2010, down to ten-digit codes or for chosen products. Each file has every product of every country, so the first question about a country takes some seconds.
+- `census_get_trade_by_product` has ten years of about 140 categories, and `census_get_import_duties` any year since 2010 that Census's site gives.
 - Not covered: services, remittances, investment, and trade by state or port.
 
 ## Past versions of figures

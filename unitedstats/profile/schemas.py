@@ -91,7 +91,6 @@ class CountryFigure(BaseModel):
 class CountryProducts(BaseModel):
     flow: Literal["imports", "exports"]
     period: str
-    months: str | None
     products: list[ProductTrade] = Field(description="The largest, by value.")
     citation: str
     tool: str

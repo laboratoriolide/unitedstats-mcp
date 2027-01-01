@@ -571,15 +571,26 @@ country = "TRADE"
 note_en = "Goods only, without services."
 note_es = "Solo bienes, sin servicios."
 
-["Trade by product and duties on imports"]
+["Trade by product with a partner"]
 subject = "trade"
-es = "Comercio por producto y aranceles de las importaciones"
-words = "tariffs aranceles banano camarón flores"
-ask_en = "What does the US import from Ecuador, and what tariff does it pay?"
-ask_es = "¿Qué productos importa Estados Unidos de Ecuador y qué arancel pagan?"
+es = "Comercio por producto con un socio"
+words = "banano camarón flores petróleo"
+ask_en = "What does the US import from Ecuador?"
+ask_es = "¿Cuáles son las principales exportaciones de Estados Unidos a Ecuador?"
 country = "PRODUCT_TRADE"
-note_en = "The duty is a Census estimate on real imports, not the legal rate of a product."
-note_es = "El arancel es un estimado del Census sobre las importaciones reales, no la tasa legal de un producto."
+ends = true
+note_en = "By Census's end-use categories and full year. Not by tariff code."
+note_es = "Por categorías de uso final del Census y año completo. No por código arancelario."
+
+["Duties and average tariff on imports"]
+subject = "trade"
+es = "Aranceles calculados y arancel promedio de las importaciones"
+words = "aranceles"
+ask_en = "What is the average tariff on imports from Ecuador?"
+ask_es = "¿Qué arancel pagan las importaciones desde Ecuador?"
+country = "DUTIES"
+note_en = "A Census estimate on real imports, not the legal rate of a product."
+note_es = "Un estimado del Census sobre las importaciones reales, no la tasa legal de un producto."
 
 ["Industrial production and capacity utilization"]
 subject = "trade"

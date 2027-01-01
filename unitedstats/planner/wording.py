@@ -80,18 +80,28 @@ IMPORT_DUTIES = r"\b(?:import|customs) (?:dut(?:y|ies)|tax(?:es)?|tariffs?)\b"
 _TARIFFS = rf"(?:\btariffs?\b|{IMPORT_DUTIES})"
 
 
+def _with_a_country(pattern: str, text: str) -> str:
+    match = re.search(pattern, text)
+    countries = questions.countries(text)
+    # With the country, it says more than a word of another topic.
+    return f"{match[0]} {countries[0]}" if match and countries else ""
+
+
+def duties_on_a_country(text: str) -> str:
+    """ "What tariff do goods from Ecuador pay?"."""
+    return _with_a_country(rf"{_TARIFFS}|\bduties on\b", text)
+
+
 def products_with_a_country(text: str) -> str:
-    """ "What does the US import from Ecuador?", "tariffs on goods from Ecuador"."""
-    match = re.search(
-        rf"{_TARIFFS}"
-        r"|\b(?:main|top|biggest|largest|most important|which|what|by) (?:\w+ ){0,2}?"
+    """ "What does the US import from Ecuador?", "main exports to Ecuador"."""
+    if re.search(_TARIFFS, text) and not re.search(r"\bproducts?\b", text):
+        return ""
+    return _with_a_country(
+        r"\b(?:main|top|biggest|largest|most important|which|what|by) (?:\w+ ){0,2}?"
         r"(?:products?|goods|exports?|imports?)\b"
         rf"|\bwhat\b{NEAR}\b(?:import|export|buy|sell)s?\b",
         text,
     )
-    countries = questions.countries(text)
-    # With the country, it says more than a word of another topic.
-    return f"{match[0]} {countries[0]}" if match and countries else ""
 
 
 # Population

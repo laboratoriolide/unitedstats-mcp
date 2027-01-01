@@ -324,14 +324,7 @@ SHAPES: dict[str, Shape] = {
     "census_get_trade_by_product": Shape(
         "products",
         ("name",),
-        {
-            "value": Figure("U.S. {flow} of goods by product", "{units}", "value"),
-            "average_duty_rate": Figure(
-                "Average duty rate on U.S. imports, calculated duty over value",
-                "Percent",
-                "average_duty_rate",
-            ),
-        },
+        {"value": Figure("U.S. {flow} of goods by product", "{units}", "value")},
         about="{partner}",
         of="total_products",
     ),
@@ -913,6 +906,9 @@ _VERSIONS = "Its figures are versions of the same number, which a table shows be
 _UNTRIED = "Its charts have not been tried with real figures yet."
 # Data tools that are not drawn, and why.
 NOT_DRAWN = {
+    "census_get_import_duties": (
+        "It gives a year so far and its last month, which are not two points of a line."
+    ),
     "fbi_get_reported_crime": (
         "Few agencies have reported some of its months, and a line would show that as a "
         "change in crime. fbi_get_yearly_crime gives a series by year."

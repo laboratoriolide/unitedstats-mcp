@@ -1,7 +1,7 @@
 """Trade by product, its duties and the profile of a country, over small made-up files."""
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import census_files
 import product_trade_files
@@ -11,9 +11,7 @@ from script_runner import script_rows
 
 from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
-from unitedstats.census import acs, constants, product_trade
-from unitedstats.chart.points import read
-from unitedstats.chart.shapes import SHAPES
+from unitedstats.census import acs, constants, duties, product_trade
 from unitedstats.core import cache
 from unitedstats.core.errors import InvalidInput, NotFound, UpstreamError
 from unitedstats.planner.tools import plan_query
@@ -32,9 +30,8 @@ def served(monkeypatch):
         monkeypatch.setenv("no_proxy", "127.0.0.1")
         monkeypatch.setattr(constants, "TRADE_FILE", f"{url}/country.xlsx")
         monkeypatch.setattr(constants, "ACS_FILES", f"{url}/acs")
-        monkeypatch.setattr(constants, "IMPORT_PRODUCTS_PAGE", f"{url}/IMDB.html")
-        monkeypatch.setattr(constants, "EXPORT_PRODUCTS_PAGE", f"{url}/EXDB.html")
-        monkeypatch.setattr(constants, "PRODUCT_FILES", f"{url}/files")
+        monkeypatch.setattr(constants, "END_USE_FILES", f"{url}/enduse")
+        monkeypatch.setattr(constants, "DUTY_FILES", f"{url}/downloads")
 
         class Today(datetime):
             @classmethod
@@ -46,75 +43,81 @@ def served(monkeypatch):
         yield files
 
 
-def products(partner="Ecuador", flow="imports", **asked):
-    settings = {"year": None, "digits": 4, "products": None, "top": 10} | asked
-    return asyncio.run(product_trade.get_products(partner, flow, **settings))
+def products(partner="Ecuador", flow="imports", year=None, products=None, top=10):
+    return asyncio.run(product_trade.get_products(partner, flow, year, products, top))
 
 
-def test_imports_with_their_duties(served):
-    result = products()
-    assert (result.partner, result.period, result.months) == ("Ecuador", "2025", None)
-    total = result.total
-    assert (total.value, total.dutiable_value, total.calculated_duty) == (
-        2000,
-        1250,
-        125,
+def get_duties(partners=("Ecuador",), year=None):
+    return asyncio.run(duties.get_duties(list(partners), year))
+
+
+def test_products_of_the_newest_year(served):
+    result = products(top=2)
+    assert (result.partner, result.period, result.total_products) == (
+        "Ecuador",
+        "2025",
+        4,
     )
-    # Of all the imports, not of the dutiable ones.
-    assert total.average_duty_rate == 6.25
-    # Both districts count, the other country does not, and equal values go by code.
-    assert [(p.code, p.value, p.average_duty_rate) for p in result.products] == [
-        ("0306", 1000, 10.0),
-        ("0803", 1000, 2.5),
+    assert [(p.name, p.value) for p in result.products] == [
+        ("Cocoa beans", 947777858),
+        ("Fruits, frozen juices", 878614420),
     ]
-    assert result.products[0].name.startswith("CRUSTACEANS")
-    assert product_trade.DUTY in result.warnings
+    assert result.total.value == 1831842652
+    assert result.products[0].share_of_value == 51.74
+    # Not in the list of a year without trade, and a zero if asked for.
+    assert products(year=2016).total_products == 3
+    assert products(year=2016, products=["00100"]).products[0].value == 0
 
 
-def test_detail_and_chosen_products(served):
-    ten = products(digits=10, top=1)
-    assert (ten.products[0].code, ten.total_products) == ("0306170004", 2)
-    assert ten.products[0].name == "SHRIMP, FROZEN, COUNT SIZE UNDER 33"
-    chosen = products(products=["08.03", "0306.17", "99"])
-    assert {p.code: p.value for p in chosen.products} == {"0803": 1000, "030617": 1000}
-    assert any("no imports under 99" in w for w in chosen.warnings)
-    with pytest.raises(NotFound):
-        products(products=["99"])
-
-
-def test_exports_of_a_year_that_is_not_over(served):
-    result = products(flow="exports")
-    assert (result.period, result.months) == ("2026", "January to February")
-    assert (result.total.value, result.total.calculated_duty) == (7, None)
-    assert any("Do not compare" in w for w in result.warnings)
-    assert "January to February 2026" in result.citation
-
-
-def test_what_is_refused(served):
-    for asked in ({"digits": 5}, {"top": 0}, {"products": ["shrimp"]}):
+def test_products_that_cannot_be_given(served):
+    for asked in ({"top": 0}, {"products": ["shrimp"]}):
         with pytest.raises(InvalidInput):
             products(**asked)
     with pytest.raises(InvalidInput, match="group of countries"):
         products("European Union")
-    with pytest.raises(NotFound, match="2024 to 2025"):
+    with pytest.raises(NotFound, match="2016 to 2025"):
         products(year=2012)
 
 
+def test_duties_of_the_year_so_far_and_of_the_month(served):
+    # October has totals by country but no file of duties yet.
+    result = get_duties(["Ecuador", "World"])
+    ecuador, world = result.partners
+    year, month = ecuador.observations
+    assert (year.period, year.months) == ("2026", "January to September")
+    assert (year.imports, year.dutiable_value, year.calculated_duty) == (
+        2000,
+        1000,
+        125,
+    )
+    # Of all the imports, not of the dutiable ones.
+    assert (year.average_duty_rate, year.dutiable_share) == (6.25, 50.0)
+    assert (month.period, month.average_duty_rate) == ("2026-09", 10.0)
+    assert (world.name, world.observations[0].average_duty_rate) == (
+        "All countries",
+        3.12,
+    )
+    assert duties.DUTY in result.warnings and duties.AVERAGE in result.warnings
+    past = get_duties(year=2025).partners[0].observations[0]
+    assert (past.period, past.months) == ("2025", None)
+
+
 def test_a_file_laid_out_in_another_way_gives_no_figure(served):
-    path = "/files/2025/Merch/im_m/IMDB2512.ZIP"
+    path = "/downloads/2026/Merch/im_m/IMDB2609.ZIP"
+    good = served[path]
     for wrong in (
-        product_trade_files.imports_zip(2025, 12, length=700),
-        product_trade_files.imports_zip(2025, 11),
-        b"PK not a zip",
+        product_trade_files.duties_zip(2026, 9, length=600),
+        product_trade_files.duties_zip(2026, 8),
+        product_trade_files.duties_zip(2026, 9, rows=product_trade_files.DUTIES * 2),
+        # Cut short, and with a byte of the packed file changed.
+        good[:-100],
+        good.replace(b"IMP_CTY.TXT", b"IMP_XXX.TXT"),
+        good[:200_100] + bytes([good[200_100] ^ 255]) + good[200_101:],
     ):
         served[path] = wrong
         cache.clear()
         with pytest.raises(UpstreamError):
-            products()
-    served["/IMDB.html"] = b"<html>Moved</html>"
-    cache.clear()
-    with pytest.raises(UpstreamError, match="no longer lists"):
-        products()
+            get_duties()
 
 
 @pytest.mark.parametrize("language", ["python", "r"])
@@ -122,34 +125,43 @@ def test_a_file_laid_out_in_another_way_gives_no_figure(served):
     "arguments",
     [
         {"partner": "Ecuador"},
-        {"partner": "3310", "year": 2024, "digits": 10, "top": 1},
-        {"partner": "ecuador", "products": ["0803", "03"]},
-        {"partner": "Ecuador", "flow": "exports", "digits": 2},
+        {"partner": "3310", "year": 2016, "top": 1},
+        {"partner": "ecuador", "products": ["00120", "00100"], "year": 2016},
+        {"partner": "Ecuador", "flow": "exports"},
     ],
 )
-def test_scripts_match_the_tool(served, arguments, language, tmp_path):
+def test_scripts_match_the_products(served, arguments, language, tmp_path):
     tool = "census_get_trade_by_product"
     code = reproduce_code(tool, arguments, language).scripts[0].code
     rows = script_rows(code, language, tmp_path)
-    result = products(**{"flow": "imports"} | arguments)
+    result = products(**arguments)
     expected = [result.total, *result.products]
-    assert [r["code"] for r in rows] == [p.code for p in expected]
+    assert [(r["code"], float(r["value"]), r["name"]) for r in rows] == [
+        (p.code, p.value, p.name) for p in expected
+    ]
     for row, product in zip(rows, expected, strict=True):
-        assert float(row["value"]) == product.value
-        assert row["name"] == product.name
         assert float(row["share_of_value"]) == pytest.approx(
-            product.share_of_value, 0.1
+            product.share_of_value, abs=0.01
         )
-        if product.average_duty_rate is not None:
-            rate = float(row["average_duty_rate"])
-            assert rate == pytest.approx(product.average_duty_rate)
 
 
-def test_a_chart_of_the_products(served):
-    answer = products().model_dump(mode="json")
-    shape = SHAPES["census_get_trade_by_product"]
-    drawing = read(answer, shape, "average_duty_rate", {"partner": "Ecuador"})
-    assert [point.value for point in drawing.points] == [10.0, 2.5]
+@pytest.mark.parametrize("language", ["python", "r"])
+@pytest.mark.parametrize("year", [None, 2025])
+def test_scripts_match_the_duties(served, year, language, tmp_path):
+    # The scripts look for the newest file from the day they run.
+    today = date.today()
+    newest = product_trade_files.duties_zip(today.year, today.month)
+    folder = f"/downloads/{today.year}/Merch/im_m"
+    served[f"{folder}/IMDB{today.year % 100}{today.month:02d}.ZIP"] = newest
+    arguments = {"partners": ["Ecuador", "World"]} | ({"year": year} if year else {})
+    tool = "census_get_import_duties"
+    code = reproduce_code(tool, arguments, language).scripts[0].code
+    rows = {(r["code"], r["period"]): r for r in script_rows(code, language, tmp_path)}
+    expected = str(year or today.year)
+    assert float(rows["3310", expected]["average_duty_rate"]) == 6.25
+    assert float(rows["world", expected]["average_duty_rate"]) == 3.125
+    assert float(rows["3310", expected]["dutiable_share"]) == 50
+    assert len(rows) == 4
 
 
 def check(value, series, period="2025", **more):
@@ -159,12 +171,15 @@ def check(value, series, period="2025", **more):
     return asyncio.run(check_answer("", [figure]))
 
 
-def test_check_answer_reads_products(served):
-    rate = "product/imports/average_duty_rate/0306/Ecuador"
-    assert check("10.0", rate, unit="percent").confirmed == [0]
+def test_check_answer_reads_products_and_duties(served):
+    fruit = "product/imports/00120/Ecuador"
+    assert check("878.6", fruit, unit="million dollars").confirmed == [0]
+    assert check("825.1", fruit, unit="million dollars").problems
+    assert check("1831842652", "product/imports/all/3310").confirmed == [0]
+    rate = "duty/average_duty_rate/Ecuador"
+    assert check("6.25", rate, unit="percent").confirmed == [0]
+    assert check("10.0", rate, "2026-09", unit="percent").confirmed == [0]
     assert check("12.0", rate, unit="percent").problems
-    assert check("2000", "product/imports/value/all/3310").confirmed == [0]
-    assert check("5", "product/exports/calculated_duty/all/Ecuador").problems
 
 
 @pytest.fixture
@@ -219,18 +234,20 @@ def test_the_profile_of_ecuador(people):
     assert round(figures["goods_balance", "2025"].value, 1) == -543.3
     this_year = figures["goods_imports", "2026"]
     assert this_year.months == "January to October"
-    assert figures["average_duty_rate", "2025"].value == 6.25
-    assert product_trade.AVERAGE in figures["average_duty_rate", "2025"].notes
+    rate = figures["average_duty_rate", "2026"]
+    assert (rate.value, rate.months) == (6.25, "January to September")
+    assert rate.notes == [duties.AVERAGE]
+    assert figures["average_duty_rate_world", "2026"].value == 3.12
     born, origin = figures["born_there", "2025"], figures["origin", "2025"]
     assert (born.value, origin.value) == (500, 1068919)
     assert born.margin_of_error and origin.margin_of_error
     assert "never add the two" in origin.notes[0]
     # A state without an estimate is left out, not shown as zero.
     assert [s.state for s in result.states.states] == ["New York", "Texas"]
-    assert {p.flow: p.period for p in result.products} == {
-        "imports": "2025",
-        "exports": "2026",
-    }
+    assert [(p.flow, p.products[0].name) for p in result.products] == [
+        ("imports", "Cocoa beans"),
+        ("exports", "Wheat"),
+    ]
     assert all(f.citation for f in result.figures)
 
 
@@ -246,9 +263,9 @@ def test_each_figure_passes_check_answer(people):
 
 
 def test_a_part_that_fails_is_named_and_the_rest_is_given(people):
-    del people["/files/2025/Merch/im_m/IMDB2512.ZIP"]
+    del people["/downloads/2026/Merch/im_m/IMDB2609.ZIP"]
     result = asyncio.run(country.us_get_country_profile("Ecuador"))
-    assert [m.label for m in result.missing] == ["Imports by product and duties"]
+    assert [m.label for m in result.missing] == ["Duties on imports"]
     assert {f.name for f in result.figures} >= {"goods_balance", "born_there"}
 
 
@@ -267,8 +284,8 @@ def test_a_part_that_fails_is_named_and_the_rest_is_given(people):
         ),
         (
             "¿Qué arancel pagaron los productos de Ecuador en 2025?",
-            "census_get_trade_by_product",
-            {"partner": "Ecuador", "flow": "imports", "year": 2025},
+            "census_get_import_duties",
+            {"partners": ["Ecuador", "World"], "year": 2025},
         ),
         ("Tell me about Ecuador", "us_get_country_profile", {"country": "Ecuador"}),
         (

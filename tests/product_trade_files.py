@@ -1,113 +1,76 @@
-"""Small zips laid out as Census documents its files of trade by product.
+"""Small copies of Census's files of trade by product and of duties by country.
 
-The rows are made up. The positions are those of the layouts on census.gov, written here
-by hand and not taken from the code, so that a wrong position there fails.
+The rows of Ecuador in the spreadsheets were read in the published files on 2026-12-31.
+The duties are made up: their layout is the one inside the zip, IMP_CTY.lay, written
+here by hand so that a wrong position in the code fails.
 """
 
 import io
 import zipfile
 
-COUNTRIES = [("3310", "ECUADOR"), ("3010", "COLOMBIA"), ("5800", "KOREA, SOUTH")]
-GROUPS = [
-    ("03", "FISH AND CRUSTACEANS"),
-    ("0306", "CRUSTACEANS, LIVE, FRESH OR FROZEN"),
-    ("030617", "OTHER SHRIMPS AND PRAWNS, FROZEN"),
-    ("08", "EDIBLE FRUIT AND NUTS"),
-    ("0803", "BANANAS, INCLUDING PLANTAINS"),
-    ("080390", "BANANAS, FRESH OR DRIED"),
+from openpyxl import Workbook
+
+HEADING = [
+    *("CTY_CODE", "CTY_DESC", "END_USE", "COMM_DESC"),
+    *(f"value_{year}" for year in range(16, 26)),
 ]
-PRODUCTS = [
-    ("0306170004", "SHRIMP, FROZEN, COUNT SIZE UNDER 33"),
-    ("0803900025", "BANANAS, FRESH, ORGANIC"),
-]
-# Product, country, district, value, dutiable value, duty: of the year so far.
+# fmt: off
 IMPORTS = [
-    ("0306170004", "3310", "10", 600, 600, 60),
-    ("0306170004", "3310", "27", 400, 400, 40),
-    ("0803900025", "3310", "10", 1000, 250, 25),
-    ("0803900025", "3010", "10", 9999, 0, 0),
+    ("0000", "World Total", "00000", "Green coffee", 4787497547, 5181512957, 4662323890, 4618632142, 4425063378, 5193464515, 7613611877, 5924707118, 6627928195, 10309844683),
+    ("3310", "Ecuador", "00000", "Green coffee", 13854331, 9715213, 1658472, 1405099, 1599425, 2045241, 2434915, 1972510, 1387866, 4871574),
+    ("3310", "Ecuador", "00010", "Cocoa beans", 166765214, 126122885, 123490338, 116214921, 183959563, 197263339, 170183078, 171132325, 418443117, 947777858),
+    ("3310", "Ecuador", "00100", "Meat products", 0, 0, 0, 14076, 112579, 29060, 48611, 102298, 123752, 578800),
+    ("3310", "Ecuador", "00120", "Fruits, frozen juices", 595877749, 453175585, 534939214, 514510369, 566074555, 598340948, 598187244, 709966779, 825134809, 878614420),
 ]
-EXPORTS = [("0803900025", "3310", "10", 7), ("0306170004", "5800", "10", 9)]
+EXPORTS = [
+    ("3310", "Ecuador", "00000", "Wheat", 51674772, 52095775, 59427560, 90131839, 94803431, 72395117, 112365080, 71281542, 87063273, 125126014),
+    ("3310", "Ecuador", "00320", "Fruits,  frozen juices", 6625688, 14282402, 12342125, 14362178, 12619672, 9465116, 8500288, 11011089, 7683127, 9017473),
+]
+# fmt: on
+# Code, name; value, dutiable value and duty of the month, then of the year so far.
+DUTIES = [
+    ("3310", "ECUADOR", (100, 80, 10), (2000, 1000, 125)),
+    ("3010", "COLOMBIA", (100, 0, 0), (2000, 0, 0)),
+]
 
 
-def _line(length, fields):
-    """`fields` holds the first position of each value, counted from 1 as Census does."""
-    text = [" "] * length
-    for start, value in fields:
-        text[start - 1 : start - 1 + len(value)] = value
-    return "".join(text)
-
-
-def _zip(files):
+def sheet(rows):
+    book = Workbook()
+    for row in [HEADING, *rows]:
+        book.active.append(row)
     content = io.BytesIO()
-    with zipfile.ZipFile(content, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name, lines in files.items():
-            text = "".join(f"{line}\r\n" for line in lines)
-            archive.writestr(name, text.encode("latin-1"))
+    book.save(content)
     return content.getvalue()
 
 
-def _shared():
-    return {
-        "COUNTRY.TXT": [_line(61, [(1, c), (12, name)]) for c, name in COUNTRIES],
-        "HSDESC.TXT": [_line(206, [(1, c), (7, name)]) for c, name in GROUPS],
-        "CONCORD.TXT": [_line(235, [(1, c), (11, name)]) for c, name in PRODUCTS],
-    }
-
-
-def imports_zip(year, month, rows=IMPORTS, length=688):
-    lines = [
-        _line(
-            length,
-            [
-                *((1, product), (11, country), (17, district), (19, district)),
-                *((23, f"{year}"), (27, f"{month:02d}")),
-                # The figures of the month come first, and are not the ones wanted.
-                *((start, "0" * 14 + "1") for start in (74, 89, 104)),
-                *((404, f"{value:015d}"), (419, f"{dutiable:015d}")),
-                (434, f"{duty:015d}"),
-            ],
-        )
-        for product, country, district, value, dutiable, duty in rows
-    ]
-    return _zip(_shared() | {"IMP_DETL.TXT": lines})
-
-
-def exports_zip(year, month):
-    lines = [
-        _line(
-            323,
-            [
-                *((1, "1"), (2, product), (12, country), (16, district)),
-                *((18, f"{year}"), (22, f"{month:02d}")),
-                *((69, "0" * 14 + "1"), (219, f"{value:015d}")),
-            ],
-        )
-        for product, country, district, value in EXPORTS
-    ]
-    return _zip(_shared() | {"EXP_DETL.TXT": lines})
-
-
-def page(folder, prefix, months):
-    """The part of the page that matters: a link to the file of each month."""
-    links = "".join(
-        f'<a href="/trade/downloads/{y}/Merch/{folder}/{prefix}{y % 100}{m:02d}.ZIP">'
-        "ZIP</a>"
-        for y, m in months
-    )
-    return f"<!DOCTYPE html><html><body>{links}</body></html>".encode()
+def duties_zip(year, month, rows=DUTIES, length=580):
+    """The file by country after a large one, as in the zip of a month."""
+    lines = []
+    for code, name, of_month, of_year in rows:
+        text = ["0"] * length
+        # The first position of each, counted from 1 as Census does.
+        for start, value in (
+            *((1, code), (5, f"{name:30}"), (35, f"{year}{month:02d}")),
+            *zip((56, 71, 86), (f"{v:015d}" for v in of_month), strict=True),
+            *zip((326, 341, 356), (f"{v:015d}" for v in of_year), strict=True),
+        ):
+            text[start - 1 : start - 1 + len(value)] = value
+        lines.append("".join(text))
+    content = io.BytesIO()
+    with zipfile.ZipFile(content, "w", zipfile.ZIP_DEFLATED) as archive:
+        # Random-like bytes, so that the list at the end is far from the start.
+        noise = bytes(i * i % 251 for i in range(200_000))
+        archive.writestr("IMP_DETL.TXT", noise, zipfile.ZIP_STORED)
+        archive.writestr("IMP_CTY.TXT", "\r\n".join([*lines, ""]))
+        archive.writestr("Documentation/IMP_CTY.lay", "a file with a like name")
+    return content.getvalue()
 
 
 def files():
-    """By the path that the server asks for."""
-    months = [(2024, 11), (2024, 12), (2025, 1), (2025, 12)]
-    served = {
-        "/IMDB.html": page("im_m", "IMDB", months),
-        "/EXDB.html": page("ex_m", "EXDB", [*months, (2026, 2)]),
+    """By the path that the server asks for. There is no file for October 2026."""
+    return {
+        "/enduse/imports/enduse_imports.xlsx": sheet(IMPORTS),
+        "/enduse/exports/enduse_exports.xlsx": sheet(EXPORTS),
+        "/downloads/2026/Merch/im_m/IMDB2609.ZIP": duties_zip(2026, 9),
+        "/downloads/2025/Merch/im_m/IMDB2512.ZIP": duties_zip(2025, 12),
     }
-    for year in (2024, 2025):
-        name = f"/files/{year}/Merch"
-        served[f"{name}/im_m/IMDB{year % 100}12.ZIP"] = imports_zip(year, 12)
-        served[f"{name}/ex_m/EXDB{year % 100}12.ZIP"] = exports_zip(year, 12)
-    served["/files/2026/Merch/ex_m/EXDB2602.ZIP"] = exports_zip(2026, 2)
-    return served

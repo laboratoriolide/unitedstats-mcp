@@ -6,6 +6,7 @@ from unitedstats.census import (
     acs,
     api_data,
     county_business,
+    duties,
     population,
     product_trade,
     small_area,
@@ -27,6 +28,7 @@ from unitedstats.census.schemas import (
     BusinessResult,
     Dataset,
     DatasetSearchResult,
+    DutiesResult,
     Flow,
     PopulationResult,
     ProductTradeResult,
@@ -68,25 +70,40 @@ async def census_get_trade_by_product(
     partner: str,
     flow: Flow = "imports",
     year: int | None = None,
-    digits: int = 4,
     products: list[str] | None = None,
     top: int = 10,
 ) -> ProductTradeResult:
-    """Get which products the U.S. trades with one country, and the duties on imports.
+    """Get which products the U.S. buys from one country or sells to it, by year.
 
-    `partner` is one country. For `flow="imports"` each product has its value, the part
-    that was dutiable, the calculated duty and the average duty rate, and `total` has
-    them for every product together: use it for the average tariff on a country's goods.
-    For "exports" there is only the value. `year` starts in 2010 and defaults to the
-    latest. `digits` is the detail of the Harmonized System: 2 for chapters, 4 (the
-    default), 6 or 10. `products` takes codes, such as "0306" for shrimp or "0803" for
-    bananas, in place of the largest. The rate is what Census estimates was due on real
-    imports, not the legal rate of a product nor the one in force today.
+    `partner` is one country. `flow` is "imports" (the default) or "exports", seen from
+    the United States. `year` defaults to the latest full one; there are ten. Products
+    are the 140 or so end-use categories of Census, such as "Fish and shellfish", with
+    their value and share. `products` takes their codes, in place of the largest `top`.
+    For the duties on imports use census_get_import_duties.
     Keywords: main imports from, main exports to, what does the US buy from, what does
-    the US sell to, tariffs on a country, average tariff, effective tariff rate, customs
-    duties by country, HS code, bananas, shrimp, flowers, oil, Ecuador.
+    the US sell to, imports by product, exports by product, bananas, shrimp, flowers,
+    oil, Ecuador.
     """
-    return await product_trade.get_products(partner, flow, year, digits, products, top)
+    return await product_trade.get_products(partner, flow, year, products, top)
+
+
+@tool(annotations=READ_ONLY)
+async def census_get_import_duties(
+    partners: list[str], year: int | None = None
+) -> DutiesResult:
+    """Get the duties and the average tariff rate on U.S. imports from any country.
+
+    `partners` takes country names, and "World" for all countries together, to set one
+    beside the others. It gives the value of the imports, the part that was dutiable,
+    the calculated duty and the average duty rate, for the newest year so far and for
+    its last month. `year` asks for a whole past year, from 2010: Census's site is slow
+    with those and can fail. The rate is an estimate on real imports, with those that
+    enter free. It is not the legal rate of a product, nor the one in force today, and
+    there is no detail by product.
+    Keywords: tariffs on a country, average tariff, effective tariff rate, customs
+    duties by country, duty paid on imports from, trade war, Ecuador, China.
+    """
+    return await duties.get_duties(partners, year)
 
 
 @tool(annotations=READ_ONLY)

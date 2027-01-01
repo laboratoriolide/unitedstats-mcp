@@ -8,7 +8,7 @@ from typing import Any, NamedTuple
 
 from fastmcp.tools import tool
 
-from unitedstats.census import acs, product_trade, questions, trade
+from unitedstats.census import acs, duties, product_trade, questions, trade
 from unitedstats.census.schemas import AcsLine, AcsObservation, AcsResult, Flow
 from unitedstats.core.errors import NotFound, UpstreamUnavailable
 from unitedstats.core.models import Provenance
@@ -24,8 +24,13 @@ from unitedstats.profile.schemas import (
 from unitedstats.profile.tools import attempt, time_left
 
 NATION = "United States"
-TOP_PRODUCTS, PRODUCT_DIGITS = 5, 4
+TOP_PRODUCTS = 5
 TOP_STATES = 5
+RATE = "Percent of the customs value of imports for consumption"
+WORLD_RATE = (
+    "To set the rate of the country beside. Countries sell different goods, so a higher "
+    "or lower rate does not mean that the same product pays more or less."
+)
 BIRTHPLACES, ORIGINS = "B05006", "B03001"
 BORN = (
     "Counted by place of birth: people born there who were not U.S. citizens at birth, "
@@ -121,67 +126,66 @@ async def read_trade(country: str) -> Part:
 
 
 async def read_products(country: str, flow: Flow) -> Part:
-    result = await product_trade.get_products(
-        country, flow, None, PRODUCT_DIGITS, None, TOP_PRODUCTS
-    )
-    arguments: dict[str, Any] = {
-        "partner": result.partner_code,
-        "flow": flow,
-        "year": int(result.period),
-        "digits": PRODUCT_DIGITS,
-        "top": TOP_PRODUCTS,
-    }
-    figures = []
-    total = result.total
-    if flow == "imports":
-        for name, label, units, unit, value, notes in (
-            (
-                "calculated_duty",
-                "Calculated duty on U.S. imports from",
-                "Dollars",
-                "dollars",
-                total.calculated_duty,
-                [product_trade.DUTY],
-            ),
-            (
-                "average_duty_rate",
-                "Average duty rate on U.S. imports from",
-                "Percent of the customs value of imports for consumption",
-                "percent",
-                total.average_duty_rate,
-                [product_trade.AVERAGE],
-            ),
-        ):
-            assert value is not None, "imports have duties"
-            series = f"product/imports/{name}/{total.code}/{result.partner_code}"
-            figures.append(
-                CountryFigure(
-                    name=name,
-                    label=f"{label} {result.partner}",
-                    units=units,
-                    period=result.period,
-                    months=result.months,
-                    value=value,
-                    notes=notes,
-                    citation=result.citation,
-                    check={"source": "census", "series_id": series, "unit": unit},
-                    tool="census_get_trade_by_product",
-                    arguments=arguments,
-                )
-            )
+    result = await product_trade.get_products(country, flow, None, None, TOP_PRODUCTS)
     products = CountryProducts(
         flow=flow,
         period=result.period,
-        months=result.months,
         products=result.products,
         citation=result.citation,
         tool="census_get_trade_by_product",
-        arguments=arguments,
+        arguments={
+            "partner": result.partner_code,
+            "flow": flow,
+            "year": int(result.period),
+            "top": TOP_PRODUCTS,
+        },
     )
-    # The figures of duties carry their own notes.
-    said = {product_trade.DUTY, product_trade.AVERAGE}
-    warnings = [w for w in result.warnings if w not in said]
-    return Part(figures, [result.provenance], warnings, products)
+    return Part([], [result.provenance], result.warnings, products)
+
+
+async def read_duties(country: str) -> Part:
+    """Of the year so far, beside the rate of all countries together."""
+    result = await duties.get_duties([country, "World"], None)
+    by_code = {partner.code: partner for partner in result.partners}
+    if country not in by_code:
+        raise NotFound(result.warnings[0])
+
+    def figure(
+        code: str, name: str, measure: str, label: str, note: str
+    ) -> CountryFigure:
+        partner = by_code[code]
+        row = partner.observations[0]
+        rate = measure == "average_duty_rate"
+        unit = "percent" if rate else "dollars"
+        place = "all countries" if code == duties.WORLD else partner.name
+        return CountryFigure(
+            name=name,
+            label=f"{label} U.S. imports from {place}",
+            units=RATE if rate else "Dollars",
+            period=row.period,
+            months=row.months,
+            value=getattr(row, measure) or 0,
+            notes=[note],
+            citation=partner.citation,
+            check={
+                "source": "census",
+                "series_id": f"duty/{measure}/{code}",
+                "unit": unit,
+            },
+            tool="census_get_import_duties",
+            arguments={"partners": [country, "World"], "year": int(row.period)},
+        )
+
+    rate = "average_duty_rate"
+    duty = "calculated_duty"
+    figures = [
+        figure(country, duty, duty, "Calculated duty on", duties.DUTY),
+        figure(country, rate, rate, "Average duty rate on", duties.AVERAGE),
+        figure(duties.WORLD, f"{rate}_world", rate, "Average duty rate on", WORLD_RATE),
+    ]
+    # The figures carry the notes on what the duty and the rate are.
+    warnings = [w for w in result.warnings if w not in (duties.DUTY, duties.AVERAGE)]
+    return Part(figures, [result.provenance], warnings)
 
 
 # People
@@ -284,6 +288,12 @@ def _elsewhere(country: str) -> list[str]:
             "them."
         ),
         (
+            "Duties by product: on a person's own computer, with their own free Census "
+            "key, census_get_api_data has CAL_DUT_YR in the dataset "
+            "timeseries/intltrade/imports/hs. Census's files with them are too large "
+            "for this server."
+        ),
+        (
             f"Green cards, new citizens and border encounters of people from {country}: "
             "dhs_get_immigration and dhs_get_border_encounters."
         ),
@@ -310,10 +320,11 @@ async def us_get_country_profile(country: str = "Ecuador") -> CountryProfile:
     deadline = time_left()
     todo = [
         ("Trade in goods", partial(read_trade, code)),
-        ("Imports by product and duties", partial(read_products, code, "imports")),
+        ("Duties on imports", partial(read_duties, code)),
+        ("Imports by product", partial(read_products, code, "imports")),
+        ("Exports by product", partial(read_products, code, "exports")),
         ("People born there", partial(read_born, name)),
         ("People of that origin", partial(read_origin, name)),
-        ("Exports by product", partial(read_products, code, "exports")),
     ]
     found = await together(
         [partial(attempt, label, read, deadline) for label, read in todo]

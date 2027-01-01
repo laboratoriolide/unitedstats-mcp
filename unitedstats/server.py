@@ -175,6 +175,7 @@ for function in (
     cdc_health.cdc_get_county_health,
     census.census_get_trade,
     census.census_get_trade_by_product,
+    census.census_get_import_duties,
     census.census_search_acs,
     census.census_get_acs,
     census.census_search_datasets,
