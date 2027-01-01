@@ -17,6 +17,7 @@ from pathlib import Path
 from statistics import median
 
 import httpx
+from openpyxl import load_workbook
 
 from unitedstats.calc.tools import calc_difference_test
 from unitedstats.census import (
@@ -506,27 +507,61 @@ async def check_variables() -> None:
 
 
 async def say_which_files_exist() -> None:
-    """The page lists files that the site does not have. Which ones does it have?"""
-    async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}) as client:
-        for flow, layout in product_trade.LAYOUTS.items():
-            page = await client.get(getattr(product_trade.constants, layout.page))
-            links = re.findall(r'href="([^"]*\.zip[^"]*)"', page.text, re.IGNORECASE)
-            newest = [link for link in dict.fromkeys(links) if "/2025/" in link]
-            print("    ", flow, len(links), "links, such as", newest[:2], links[-1:])
-            asked = [(2026, 10), *((2025, month) for month in range(12, 0, -1))]
-            asked += [(2024, 12), (2023, 12), (2018, 12), (2010, 1)]
-            for at in asked:
-                url = product_trade.file_url(flow, product_trade.Month(*at))
-                started = time.monotonic()
-                try:
-                    async with client.stream("GET", url) as answer:
-                        size = int(answer.headers.get("content-length", 0)) / 1024**2
-                        kind = answer.headers.get("content-type")
-                        changed = answer.headers.get("last-modified")
-                        said = f"{answer.status_code} {size:.0f} MB {kind} {changed}"
-                except httpx.TransportError as exc:
-                    said = type(exc).__name__
-                print("       ", at, said, f"{time.monotonic() - started:.1f} s")
+    """How the files by product can be read: their size, and whether in part."""
+    base = "https://www.census.gov/foreign-trade/statistics/product/enduse"
+    async with httpx.AsyncClient(
+        headers={"User-Agent": USER_AGENT}, timeout=40, follow_redirects=True
+    ) as client:
+
+        async def part(url: str, where: str) -> bytes:
+            started = time.monotonic()
+            try:
+                answer = await client.get(url, headers={"Range": f"bytes={where}"})
+            except httpx.TransportError as exc:
+                print("       ", url[-12:], where, type(exc).__name__)
+                return b""
+            seconds = time.monotonic() - started
+            size = answer.headers.get("content-range")
+            print("       ", url[-12:], where, answer.status_code, size, seconds)
+            return answer.content if answer.status_code == 206 else b""
+
+        for flow, at in (
+            ("imports", (2026, 10)),
+            ("exports", (2026, 10)),
+            ("imports", (2025, 12)),
+            ("imports", (2024, 12)),
+        ):
+            url = product_trade.file_url(flow, product_trade.Month(*at))
+            end = await part(url, "-65536")
+            start = end.find(b"PK\x01\x02")
+            if start < 0:
+                continue
+            # Only the list of members: enough for zipfile to name them.
+            with zipfile.ZipFile(io.BytesIO(end[start:])) as archive:
+                members = archive.infolist()
+            for member in members:
+                print("         ", member.filename, member.compress_size, end=" ")
+                print(member.file_size, member.compress_type)
+            if flow == "imports":
+                one = next(m for m in members if "IMP_CTY" in m.filename.upper())
+                size = int(one.compress_size)
+                first = one.header_offset + len(end[:start]) * 0
+                print("         header", one.header_offset, one.orig_filename, first)
+                print("         size", size)
+        for flow in ("imports", "exports"):
+            started = time.monotonic()
+            answer = await client.get(f"{base}/{flow}/enduse_{flow}.xlsx")
+            print("    ", flow, answer.status_code, len(answer.content), end=" ")
+            print(answer.headers.get("last-modified"), time.monotonic() - started)
+            book = load_workbook(io.BytesIO(answer.content), read_only=True)
+            rows = list(book.worksheets[0].iter_rows(values_only=True))
+            print("    ", book.sheetnames, len(rows), time.monotonic() - started)
+            for row in [*rows[:4], *rows[-2:]]:
+                print("       ", row)
+            own = [row for row in rows if "3310" in map(str, row)]
+            print("     Ecuador:", len(own))
+            for row in own[:12]:
+                print("       ", row)
 
 
 async def check_products() -> None:
@@ -536,6 +571,7 @@ async def check_products() -> None:
         print("    ", flow, "by product:", months[0], "to", months[-1])
     check("files of 2010", months[0], (product_trade.FIRST_YEAR, 1))
     await say_which_files_exist()
+    sys.exit("Only a look at the files.")
 
     # The same zip has a line for each country, which the products must add up to.
     december = product_trade.Month(2025, 12)
@@ -613,6 +649,7 @@ async def check_country_profile() -> None:
 
 
 async def main() -> None:
+    await check_products()
     await check_variables()
     await check_trade()
     await check_products()
