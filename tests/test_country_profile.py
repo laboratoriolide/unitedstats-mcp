@@ -99,6 +99,7 @@ def test_duties_of_the_year_so_far_and_of_the_month(served):
         3.12,
     )
     assert duties.DUTY in result.warnings and duties.AVERAGE in result.warnings
+    assert "no file of duties for October 2026" in result.warnings[0]
     past = get_duties(year=2025).partners[0].observations[0]
     assert (past.period, past.months) == ("2025", None)
 

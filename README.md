@@ -1043,7 +1043,7 @@ UnitedStats is not affiliated with or endorsed by EPA.
 - **Calculated duty is not duty paid.** Census [says](https://www.census.gov/foreign-trade/guide/sec2.html) that it does not necessarily reflect it. It includes the additional duties of chapter 99 where Census accepted them, and leaves out antidumping and countervailing duties.
 - **There are no duties by product.** Census has them in a file of 2 GB for each month, too large for this server. `census_get_api_data` can read them with a person's own free Census key: dataset `timeseries/intltrade/imports/hs`, variable `CAL_DUT_YR`.
 - The monthly zip has over 200 MB, and the file by country inside it 130 KB, so only that part is downloaded. Census's site was quick with the newest month on December 31, 2026, and took from seconds to minutes with older ones, or failed. If it does not answer, the profile says so in `missing` and gives the rest.
-- Census lists the monthly files on its page with months of delay. The tool looks for the newest month of the totals by country, and then for the three before.
+- Census lists the monthly files on its page with months of delay. The tool looks for the newest month of the totals by country, and then for the two before. The site at times denies a file that it has, so the tool asks five times, and a warning says when it gave an older month.
 - People born in a country and people of its origin overlap. They are never added.
 - `census_get_trade_by_product` has ten years of about 140 categories, and `census_get_import_duties` any year since 2010 that Census's site gives.
 - Not covered: services, remittances, investment, and trade by state or port.

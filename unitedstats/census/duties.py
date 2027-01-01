@@ -180,6 +180,13 @@ async def get_duties(partners: list[str], year: int | None) -> DutiesResult:
             years = countries.rows[code]
             chosen[code] = years[max(years)].name
     at, loaded = await find_file(year)
+    newest = Month(countries.latest_year, countries.latest_month)
+    if year in (None, newest.year) and at != newest:
+        warnings.append(
+            f"Census's site gave no file of duties for {month_name[newest.month]} "
+            f"{newest.year}, so these end in {month_name[at.month]}. It can have that "
+            "file all the same: ask again later for the newest month."
+        )
     months = f"January to {month_name[at.month]}" if at.month < 12 else None
     found = []
     for code, name in chosen.items():
