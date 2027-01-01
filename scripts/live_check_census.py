@@ -609,7 +609,6 @@ async def check_country_profile() -> None:
 
 
 async def main() -> None:
-    await check_variables()
     await check_trade()
     await check_products()
     await check_duties()
@@ -620,6 +619,8 @@ async def main() -> None:
     await check_population()
     await check_small_areas()
     await check_county_business()
+    # Last, as it reads another site, which is down at times.
+    await check_variables()
     if problems:
         sys.exit("FAILED: " + "; ".join(problems))
     print("OK")
