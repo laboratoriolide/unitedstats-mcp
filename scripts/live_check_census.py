@@ -611,7 +611,11 @@ async def check_country_profile() -> None:
 async def main() -> None:
     await check_trade()
     await check_products()
-    await check_duties()
+    try:
+        await check_duties()
+    except (NotFound, UpstreamError, UpstreamUnavailable) as exc:
+        # Still a failure, but the other checks can go on without this file.
+        check("the files of duties", str(exc), "an answer")
     await check_country_profile()
     await check_acs()
     await check_report()
