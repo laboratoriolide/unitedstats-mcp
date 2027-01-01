@@ -11,7 +11,7 @@ from unitedstats.answer_check.schemas import (
     ReadSeries,
     Wanted,
 )
-from unitedstats.core.errors import InvalidInput
+from unitedstats.core.errors import InvalidInput, UpstreamError
 from unitedstats.core.models import Provenance
 from unitedstats.whd import current, history, tipped
 from unitedstats.whd.constants import NATION, NOT_IN_HISTORY
@@ -22,22 +22,31 @@ FORM = (
     "cash wage of tipped workers, or 'federal'"
 )
 UNITS = "U.S. dollars per hour"
+# Months in which a page can already have the rates of January 1 or July 1.
+BEFORE_A_CHANGE = ("12", "06")
 Read = tuple[ReadSeries, list[Provenance]]
 
 
-def _in_force(page: Page) -> set[str]:
-    """The day, month and year of the page, and those up to the day it was read.
+def _in_force(page: Page, effective: str) -> set[str]:
+    """The day, month and year that the rates are for, and those up to the day read.
 
-    It says nothing of the time after a New Year that came later than its update.
+    It says nothing of the time after a New Year that came later than the rates.
     """
     read = day(page)
+    if not effective and page.updated[5:7] in BEFORE_A_CHANGE:
+        raise UpstreamError(
+            f"{page.url} was updated in {page.updated[:7]}, and it is not clear whether "
+            "its rates are those of then or of the month after. Read the page itself."
+        )
     if len(page.updated) == 7:  # a month without its day
         year, month = map(int, page.updated.split("-"))
-        updated = min(read, date(year, month, monthrange(year, month)[1]))
+        first = min(read, date(year, month, monthrange(year, month)[1]))
     else:
-        updated = date.fromisoformat(page.updated)
-    last = min(read, date(updated.year, 12, 31))
-    days = {updated + timedelta(days=n) for n in range((last - updated).days + 1)}
+        first = date.fromisoformat(page.updated)
+    if effective:
+        first = max(first, date.fromisoformat(effective))
+    last = max(first, min(read, date(first.year, 12, 31)))
+    days = {first + timedelta(days=n) for n in range((last - first).days + 1)}
     return {f"{d:{form}}" for d in days for form in ("%Y-%m-%d", "%Y-%m", "%Y")}
 
 
@@ -54,9 +63,11 @@ def _choose(place: str, group: str, rates: list[tuple[str | None, float]]) -> fl
     return rates[0][1]
 
 
-def _now(page: Page, place: str, value: float, title: str, note: str | None) -> Read:
+def _now(
+    page: Page, effective: str, place: str, value: float, title: str, note: str | None
+) -> Read:
     series = ReadSeries(
-        {period: ReadObservation(value) for period in _in_force(page)},
+        {period: ReadObservation(value) for period in _in_force(page, effective)},
         units=UNITS,
         place=place,
         title=title,
@@ -74,6 +85,7 @@ async def _state(place: str, group: str) -> Read:
             raise InvalidInput(f"{place} has rates by industry, not a single one.")
         return _now(
             found.page,
+            found.effective,
             place,
             found.federal,
             f"federal minimum wage, as {place} has no law of its own",
@@ -87,7 +99,8 @@ async def _state(place: str, group: str) -> Read:
         if value < found.federal
         else None
     )
-    return _now(found.page, place, value, "minimum wage in force", note)
+    title = "minimum wage in force"
+    return _now(found.page, found.effective, place, value, title, note)
 
 
 async def _tipped(place: str, group: str) -> Read:
@@ -97,7 +110,7 @@ async def _tipped(place: str, group: str) -> Read:
         raise InvalidInput(f"The Division gives no cash wage for {place}.")
     value = _choose(place, group, [(r.applies_to, r.cash_wage or 0) for r in rows])
     title = "minimum cash wage of tipped workers"
-    return _now(found.page, place, value, title, None)
+    return _now(found.page, found.page.effective, place, value, title, None)
 
 
 async def _history(place: str, wanted: Wanted) -> Read:

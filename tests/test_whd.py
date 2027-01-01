@@ -39,7 +39,7 @@ from unitedstats.whd.constants import (
 class Served(dict):
     """The pages by address, and the day on which they are read."""
 
-    read_on = datetime(2026, 12, 25, tzinfo=UTC)
+    read_on = datetime(2027, 1, 1, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)
@@ -68,12 +68,20 @@ def change(served, url, old, new):
     served[url] = served[url].replace(old, new, 1)
 
 
+def as_in_november(served):
+    """The pages say the days they had before the rates of 2027 came in."""
+    for url in (STATE_PAGE, TABLE_PAGE, TIPPED_PAGE):
+        served[url] = served[url].replace("December 31, 2026", "November 5, 2026")
+        served[url] = served[url].replace("January 1, 2027", "September 30, 2026")
+
+
 def test_the_federal_rate_comes_first():
     result = run(current.get_current(None))
     assert [(r.place, r.rate) for r in result.rows] == [(NATION, 7.25)]
     assert result.federal_rate == 7.25
-    assert result.page_updated == "2026-11-05"
-    assert "retrieved 2026-12-25" in result.citation
+    assert result.page_updated == "2026-12-31"
+    assert result.effective_date == "2027-01-01"
+    assert "retrieved 2027-01-01" in result.citation
     assert says(result, "not what people earn") and says(result, "not legal advice")
     assert says(result, "Cities and counties")
     assert "not affiliated" in (result.provenance[0].notice or "")
@@ -115,6 +123,32 @@ def test_rates_by_region_and_size():
     small = [r for r in result.rows if r.rate == 4.0]
     assert [r.place for r in small] == ["Montana"]
     assert small[0].rate_with_federal is None  # federal law does not cover them
+    rows = run(current.get_current(["Ohio", "OK"])).rows[1:]
+    assert [(r.rate, r.applies_to) for r in rows[:2]] == [
+        (11.4, "Employers with annual gross receipts of $419,000 or more"),
+        (7.25, "Employers with annual gross receipts under $419,000"),
+    ]
+    group = "All other employers not covered by the Fair Labor Standards Act"
+    assert (rows[3].rate, rows[3].applies_to, rows[3].rate_with_federal) == (
+        2.0, group, None,
+    )  # fmt: skip
+
+
+def test_a_note_marked_as_a_group_of_employers():
+    """Vermont's note has the class of the lines that say whom a rate is for."""
+    result = run(current.get_current(["Vermont"]))
+    assert [(r.rate, r.applies_to) for r in result.rows[1:]] == [(14.91, None)]
+    assert "automatically replaced" in result.notes[0].notes[0]
+
+
+def test_a_group_of_employers_without_its_mark(served):
+    change(
+        served, STATE_PAGE, '<p class="applicable">Employers with', "<p>Employers with"
+    )
+    rows = run(current.get_current(["Ohio"])).rows
+    assert (
+        rows[1].applies_to == "Employers with annual gross receipts of $419,000 or more"
+    )
 
 
 @pytest.mark.parametrize(
@@ -122,10 +156,12 @@ def test_rates_by_region_and_size():
     [
         ((2026, 11, 10), "Rates change on 2027-01-01"),
         ((2026, 12, 25), "Rates change on 2027-01-01 in many states"),
+        ((2026, 12, 25), "in force on 2026-09-30"),
         ((2027, 1, 2), "older than 2027-01-01: these rates can be out of date"),
     ],
 )
 def test_a_new_year_makes_the_page_old(served, read_on, warning):
+    as_in_november(served)
     served.read_on = datetime(*read_on, tzinfo=UTC)
     for result in (run(current.get_current(["Ohio"])), run(tipped.get_tipped(None))):
         assert says(result, warning) and says(result, "updated this page on 2026-11-05")
@@ -133,8 +169,39 @@ def test_a_new_year_makes_the_page_old(served, read_on, warning):
 
 def test_a_page_updated_after_the_change_is_not_old(served):
     served.read_on = datetime(2027, 1, 20, tzinfo=UTC)
-    change(served, STATE_PAGE, "Updated November 5, 2026", "Updated January 8, 2027")
+    change(served, STATE_PAGE, "Updated December 31, 2026", "Updated January 8, 2027")
     assert not says(run(current.get_current(None)), "out of date")
+
+
+def test_rates_that_start_tomorrow(served):
+    """On 2026-12-31 the pages had the rates of 2027, and no longer those of 2026."""
+    served.read_on = datetime(2026, 12, 31, tzinfo=UTC)
+    for result in (run(current.get_current(["CA"])), run(tipped.get_tipped(["CA"]))):
+        assert result.effective_date == "2027-01-01"
+        assert says(result, "rates for 2027-01-01, which is still to come")
+        assert not says(result, "out of date") and not says(result, "Rates change on")
+
+
+@pytest.mark.parametrize("read_on", [(2027, 1, 1), (2027, 1, 20)])
+def test_rates_of_the_new_year_on_a_page_of_the_old_one(served, read_on):
+    served.read_on = datetime(*read_on, tzinfo=UTC)
+    for result in (run(current.get_current(["CA"])), run(tipped.get_tipped(["CA"]))):
+        assert says(result, "in force on 2027-01-01")
+        assert not says(result, "out of date") and not says(result, "Rates change on")
+
+
+def test_the_day_is_not_known_if_the_table_differs(served):
+    """The table can still be the one of September, with another day."""
+    served.read_on = datetime(2026, 12, 31, tzinfo=UTC)
+    change(served, TABLE_PAGE, "CA $17.40", "CA $16.90")
+    result = run(current.get_current(["CA"]))
+    assert result.effective_date is None
+    assert says(result, "does not say whether these are already the rates of 2027")
+    figure = CitedFigure(
+        source="whd", series_id="state/California", period="2026", value=17.4
+    )
+    checked = run(check_answer("In California in 2026?", [figure]))
+    assert checked.confirmed == []
 
 
 @pytest.mark.parametrize(
@@ -149,8 +216,14 @@ def test_a_page_updated_after_the_change_is_not_old(served):
         ("(per hour): $14.00", "(per hour): $14.00 to $15.00"),
         ("(per hour): $14.00", "(per hour): $140.00"),
         ("No state minimum wage law.", "See the state."),
+        # A group of employers loses its rate, or a rate its group.
+        ("<strong>Basic Minimum Rate (per hour): $4.00</strong>", "See the state."),
+        (
+            '<p class="applicable">Employers with annual gross receipts under',
+            "<p>Under",
+        ),
         ("Federal minimum wage of $7.25", "Federal minimum wage of $8.25"),
-        ("Updated November 5, 2026", ""),
+        ("Updated December 31, 2026", ""),
     ],
 )
 def test_a_new_layout_gives_no_wage(served, old, new):
@@ -258,36 +331,44 @@ def test_tipped_workers():
     )  # fmt: skip
     assert rows["Texas", None].rule == "same as federal"
     california = rows["California", None]
-    assert (california.cash_wage, california.max_tip_credit) == (16.9, None)
+    assert (california.cash_wage, california.max_tip_credit) == (17.4, None)
     assert california.rule == "full minimum before tips"
-    assert {r.cash_wage for r in result.rows if r.place == "Montana"} == {10.85, 4.0}
+    assert {r.cash_wage for r in result.rows if r.place == "Montana"} == {11.2, 4.0}
     assert says(result, "must pay the difference")
+
+
+def test_a_cash_wage_with_a_floor():
+    result = run(tipped.get_tipped(["DC"]))
+    row = result.rows[1]
+    assert (row.cash_wage, row.combined_rate, row.applies_to) == (10.3, 18.4, None)
+    assert "not less than 56%" in result.notes[0].notes[0]
+    assert not says(result, "do not add up")
 
 
 def test_every_place_has_a_tipped_rule(served):
     result = run(tipped.get_tipped(["all states"]))
     assert {r.place for r in result.rows} == {NATION, *PLACES}
     cache.clear()
-    change(served, TIPPED_PAGE, "<strong>Texas <", "<strong>Texes <")
+    change(served, TIPPED_PAGE, "<strong>Texas<", "<strong>Texes<")
     with pytest.raises(UpstreamError, match="no longer has the layout"):
         run(tipped.get_tipped(None))
 
 
 def test_check_answer():
     figures = [
-        ("state/Texas", "2026-12", "7.25", None),
-        ("state/New York/remainder", "2026-12", "16.00", None),
-        ("state/New York/New York City", "2026-12", "16.00", "value"),
+        ("state/Texas", "2027-01", "7.25", None),
+        ("state/New York/remainder", "2027-01", "16.00", None),
+        ("state/New York/New York City", "2027-01", "16.00", "value"),
         ("history/California", "2024", "16.00", None),
         ("history/California", "2024", "16.90", "value"),
-        ("tipped/Texas", "2026-12", "2.13", None),
+        ("tipped/Texas", "2027-01", "2.13", None),
         ("federal", "2009-07-24", "7.25", None),
         ("federal", "2009-07-23", "7.25", "value"),
         ("federal", "1968", "1.60", None),
     ]
     result = run(
         check_answer(
-            "Minimum wages in 1968, 2009, 2024 and December 2026?",
+            "Minimum wages in 1968, 2009, 2024 and January 2027?",
             [
                 CitedFigure(source="whd", series_id=s, period=p, value=v)
                 for s, p, v, _ in figures
@@ -309,17 +390,17 @@ def test_check_answer():
 def test_check_answer_tells_whose_rate_it_is(series_id, note):
     value = 7.25 if series_id == "state/Alabama" else 5.15
     figure = CitedFigure(
-        source="whd", series_id=series_id, period="2026-12", value=value
+        source="whd", series_id=series_id, period="2027-01", value=value
     )
-    result = run(check_answer("Minimum wage in December 2026?", [figure]))
+    result = run(check_answer("Minimum wage in January 2027?", [figure]))
     assert any(note in n.note for n in result.notes)
 
 
 @pytest.mark.parametrize(
     "series_id, period",
     [
-        ("state/New York", "2026-12"),  # two rates
-        ("state/American Samoa", "2026-12"),
+        ("state/New York", "2027-01"),  # two rates
+        ("state/American Samoa", "2027-01"),
         ("wage/Texas", "2026"),
         ("state/Seattle", "2026-12"),
         ("history/Florida", "1981"),  # withheld
@@ -331,7 +412,22 @@ def test_check_answer_confirms_only_what_it_can_read(series_id, period):
     assert run(check_answer("Minimum wage?", [figure])).confirmed == []
 
 
+def test_check_answer_keeps_the_years_apart(served):
+    """The rate of 2027 confirms nothing about 2026, whatever day the page is read."""
+    figures = [
+        CitedFigure(source="whd", series_id=s, period=p, value=v)
+        for s, v in (("state/California", 17.4), ("tipped/California", 17.4))
+        for p in ("2027", "2027-01", "2026", "2026-12")
+    ]
+    for read_on in ((2026, 12, 31), (2027, 1, 20)):
+        cache.clear()
+        served.read_on = datetime(*read_on, tzinfo=UTC)
+        result = run(check_answer("California in 2026 and January 2027?", figures))
+        assert result.confirmed == [0, 1, 4, 5]
+
+
 def test_a_page_of_last_year_says_nothing_of_this_one(served):
+    as_in_november(served)
     served.read_on = datetime(2027, 1, 2, tzinfo=UTC)
     figure = CitedFigure(
         source="whd", series_id="state/Texas", period="2027-01", value=7.25
@@ -453,7 +549,7 @@ def fake_server():
          ("Florida", 2024, 12, 12)),
         (PAST, {"start_year": 1997, "end_year": 2009}, ("effective_date", "rate"), 4,
          ("1997-09-01", 5.15)),
-        (TIPS, {"places": ["MT"]}, ("place", "cash_wage"), 4, ("Montana", "$10.85")),
+        (TIPS, {"places": ["MT"]}, ("place", "cash_wage"), 4, ("Montana", "$11.20")),
     ],
 )  # fmt: skip
 def test_script_runs(
@@ -503,5 +599,5 @@ def test_scripts_refuse_what_the_tools_refuse():
 
 def test_a_page_dated_by_month_only():
     page = pages.Page("", [], [], "2027-01", datetime(2027, 1, 20, tzinfo=UTC))
-    assert checks._in_force(page) == {"2027-01-20", "2027-01", "2027"}
-    assert "can be out of date" not in current.timing(page)
+    assert checks._in_force(page, "") == {"2027-01-20", "2027-01", "2027"}
+    assert "can be out of date" not in current.timing(page, "")

@@ -1604,8 +1604,9 @@ def _minimum_wage(question: str) -> tuple[PlanStep, ...]:
         "whd_get_minimum_wages",
         "The minimum wage in force, next to the federal one",
         named,
-        "whd_get_minimum_wages takes no year. It has the rates in force and, in its "
-        "notes, some of the changes to come: give no rate for a day after them."
+        "whd_get_minimum_wages takes no year. It has the rates for the day in its "
+        "`effective_date` and, at times, notes of changes to come: give no rate for "
+        "another year, before or after."
         if asked and (asked.last or today().year) > (STATE_MINIMUMS.known or 0)
         else "",
     )

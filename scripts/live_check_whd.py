@@ -16,7 +16,7 @@ from unitedstats.answer_check.schemas import CitedFigure
 from unitedstats.answer_check.tools import check_answer
 from unitedstats.reproduce.tools import reproduce_code
 from unitedstats.whd import current, history, tipped
-from unitedstats.whd.constants import NATION, PLACES, TIPPED_PAGE
+from unitedstats.whd.constants import NATION, PLACES, STATE_PAGE, TIPPED_PAGE
 from unitedstats.whd.pages import DOLLARS, load
 
 SAVE = {
@@ -27,6 +27,7 @@ RUNNER = {"python": sys.executable, "r": "Rscript"}
 # Combined rates of the table for 2024, dated July 1, in states that changed theirs in
 # January, so that the history has them too.
 SAME_IN_2024 = ("Alaska", "California", "Washington", "Connecticut", "Colorado", "Ohio")
+SEVERAL = {"Montana", "New York", "Ohio", "Oklahoma", "Oregon"}
 problems: list[str] = []
 
 
@@ -51,6 +52,16 @@ async def check_current() -> None:
     print(result.page_updated, *result.warnings, sep="\n    ")
     check("places", {r.place for r in result.rows} == {NATION, *PLACES})
     check("federal rate", result.federal_rate, 7.25)
+    check("the day the rates are for", bool(result.effective_date))
+    page = await load(STATE_PAGE)
+    print("Lines marked as groups of employers:")
+    print(*[f"    {b.section}: {b.text}" for b in page.blocks if b.kind], sep="\n")
+    groups: dict[str, list[str | None]] = {}
+    for row in result.rows:
+        groups.setdefault(row.place, []).append(row.applies_to)
+    several = {place for place, names in groups.items() if len(names) > 1}
+    check("places with several rates", several == SEVERAL)
+    check("each of them says whom it is for", all(all(groups[p]) for p in several))
     unread = ("disagree", "not compared", "could not be read")
     check(
         "the two pages of rates agree",
@@ -69,6 +80,7 @@ async def check_current() -> None:
     check("the table of tipped workers has the same rates", differs, {})
     size = len(result.model_dump_json()) / 1024
     check("all states fit in an answer", size < 100 / 2)
+    check("the table is for the same day", table.page.effective, result.effective_date)
     tips = await tipped.get_tipped(None)
     check("federal cash wage", tips.rows[0].cash_wage, 2.13)
     check("it adds up", [w for w in tips.warnings if "add up" in w], [])
@@ -102,7 +114,8 @@ async def check_history() -> None:
 
 
 async def check_answers() -> None:
-    year = (await current.get_current(None)).page_updated[:4]
+    now = await current.get_current(None)
+    year = (now.effective_date or now.page_updated)[:4]
     result = await check_answer(
         f"In {year}, 2024 and 1968?",
         [

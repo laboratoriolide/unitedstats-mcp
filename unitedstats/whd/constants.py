@@ -1,4 +1,4 @@
-"""Pages, terms and names of the Wage and Hour Division, read on 2026-12-25.
+"""Pages, terms and names of the Wage and Hour Division, read on 2027-01-01.
 
 No key is needed, and robots.txt allows the pages. dol.gov refuses some program names
 but accepts this server's own, in core/http.py.

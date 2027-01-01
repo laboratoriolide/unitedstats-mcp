@@ -38,6 +38,9 @@ RULES: tuple[tuple[str, TipRule], ...] = (
     ("State minimum cash wage payment is the same", "same as federal"),
 )
 SHARE = re.compile(r"\d+% of the applicable minimum wage \((\$\d+\.\d\d)\)")
+FLOOR = re.compile(
+    r"(\$\d+\.\d\d) \(not less than \d+% (?:of )?the applicable minimum wage\)"
+)
 FOOTNOTE = re.compile(r"(\d+) (.+)")
 # Cash wage, credit and combined rate are rounded apart.
 ROUNDING = 0.011
@@ -61,7 +64,7 @@ def _place_in(cell: Cell) -> tuple[str | None, str | None]:
 def _rates(page: Page, where: str, text: str) -> list[Rate]:
     if not text or text == "Special minimum wage rates":
         return []
-    match = SHARE.fullmatch(text)
+    match = SHARE.fullmatch(text) or FLOOR.fullmatch(text)
     return read_rates(page.url, where, match[1] if match else text)
 
 
@@ -106,6 +109,8 @@ def parse(page: Page) -> Tipped:
             notes[name].append(text[2])
         credit = [] if credit_is_text else _rates(page, name, text[2])
         cash = _rates(page, name, text[3])
+        if FLOOR.fullmatch(text[3]):
+            notes[name].append(f"Cash wage: {text[3]}")
         if len(combined) == 1:
             combined_of_name = combined[0].rate
         if not cash and not credit_is_text:
@@ -145,7 +150,7 @@ async def get_tipped(places: list[str] | None) -> TippedResult:
     names = [NATION, *(name for name in names if name != NATION)]
     tipped = await read()
     rows = [row for name in names for row in tipped.rows if row.place == name]
-    warnings = [timing(tipped.page), MAKE_UP, LEGAL, LOCAL]
+    warnings = [timing(tipped.page, tipped.page.effective), MAKE_UP, LEGAL, LOCAL]
     if wrong := [row.place for row in rows if not _adds_up(row)]:
         warnings.append(
             f"The page's cash wage and tip credit for {', '.join(wrong)} do not add up "
@@ -158,6 +163,7 @@ async def get_tipped(places: list[str] | None) -> TippedResult:
             for name in names
             if tipped.notes[name]
         ],
+        effective_date=tipped.page.effective or None,
         page_updated=tipped.page.updated,
         citation=cite("Minimum Wages for Tipped Employees", tipped.page),
         warnings=warnings,
