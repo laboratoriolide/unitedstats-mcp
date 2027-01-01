@@ -111,6 +111,8 @@ REQUIRED = {
     "bls_get_series": {"series_ids": ["CES0000000001", "XYZ123"]},
     "bls_get_latest": {"series_ids": ["LNU04000000"]},
     "census_get_trade": {"partners": ["Ecuador"]},
+    "census_get_trade_by_product": {"partner": "Ecuador"},
+    "census_get_import_duties": {"partners": ["Ecuador", "World"]},
     "census_get_acs": {"variables": ["B19013_001"], "years": [2023, 2024]},
     "census_get_indicators": {"indicators": ["MARTS/44X72/SM/US/SA"]},
     "census_get_population": {"years": [2020], "vintage": 2024},

@@ -4,7 +4,9 @@ import asyncio
 import json
 import logging
 import math
+import struct
 import time
+import zlib
 from collections import defaultdict
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager
@@ -135,7 +137,7 @@ async def _send(
         raise NotPublic(f"{url} is not open to the public (HTTP 401).")
     if response.status_code == 403:
         raise Refused(f"{url} answered HTTP 403.")
-    if response.status_code != 200:
+    if response.status_code not in (200, 206):
         raise UpstreamError(f"{url} answered HTTP {response.status_code}.")
     return response
 
@@ -177,6 +179,9 @@ async def _read(
 ) -> httpx.Response:
     """The whole answer, or its lines before the first that `past_end` accepts."""
     async with stream as response:
+        if response.status_code == 200 and "range" in response.request.headers:
+            # It would be the whole file, which is large if only a part was asked for.
+            raise UpstreamError(f"{url} no longer gives a part of the file.")
         chunks = _chunks(response, url)
         if past_end and response.status_code == 200:
             content = await _first_lines(chunks, past_end)
@@ -266,6 +271,83 @@ def _download(response: httpx.Response, url: str, page: bool = False) -> Downloa
     return Download(
         content, datetime.now(UTC), _http_date(response.headers.get("last-modified"))
     )
+
+
+# Where a zip lists its files: at its end, after all of them.
+ZIP_END_BYTES = 64 * 1024
+# Census's site at times answers 404 for a part of a file and gives it a moment later.
+TIMES_TO_ASK = 5
+PAUSE = 1.0
+_ENTRY = struct.Struct("<4s6H3I5H2I")
+_LOCAL = struct.Struct("<4s5H3I2H")
+_LIST = struct.Struct("<4s4H2IH")
+
+
+async def get_zip_member(url: str, name: str) -> Download:
+    """One file of a zip on a site that gives parts of it, unpacked.
+
+    It reads the list at the end of the zip, and then only that file. Use it for a small
+    file inside a large zip. `name` is the whole name, in any case.
+    """
+    end = (await _part(url, f"-{ZIP_END_BYTES}")).content
+    found = _find_member(end, name.lower())
+    if found is None:
+        raise UpstreamError(f"{url} has no {name}.")
+    method, crc, packed_size, size, offset, spare = found
+    if size > MAX_BYTES:
+        raise UpstreamError(f"{name} in {url} is over {MAX_BYTES // 1024**2} MB.")
+    part = await _part(
+        url, f"{offset}-{offset + _LOCAL.size + spare + packed_size - 1}"
+    )
+    try:
+        mark, *_, name_size, extra_size = _LOCAL.unpack_from(part.content)
+        start = _LOCAL.size + name_size + extra_size
+        packed = part.content[start : start + packed_size]
+        # Without a header, as zips keep it. The limit is for a file that lies.
+        content = (
+            packed
+            if method == 0
+            else zlib.decompressobj(-zlib.MAX_WBITS).decompress(packed, size + 1)
+        )
+    except (struct.error, zlib.error) as exc:
+        raise UpstreamError(f"{name} in {url} cannot be unpacked: {exc}.") from exc
+    if mark != b"PK\x03\x04" or len(content) != size or zlib.crc32(content) != crc:
+        raise UpstreamError(f"{name} in {url} did not arrive whole.")
+    return Download(
+        content, datetime.now(UTC), _http_date(part.headers.get("last-modified"))
+    )
+
+
+async def _part(url: str, where: str) -> httpx.Response:
+    headers = {"Range": f"bytes={where}"}
+    for _ in range(TIMES_TO_ASK - 1):
+        try:
+            return await _request("GET", url, headers=headers)
+        except NotFound:
+            await asyncio.sleep(PAUSE)
+    return await _request("GET", url, headers=headers)
+
+
+def _find_member(end: bytes, name: str) -> tuple[int, int, int, int, int, int] | None:
+    """Method, checksum, packed size, size and place of a file in the zip's list.
+
+    The last number is the room to leave for its name and extras before the file.
+    """
+    last = end.rfind(b"PK\x05\x06")
+    if not 0 <= last <= len(end) - _LIST.size:
+        return None
+    at = last - _LIST.unpack_from(end, last)[5]
+    while 0 <= at <= last - _ENTRY.size:
+        entry = _ENTRY.unpack_from(end, at)
+        if entry[0] != b"PK\x01\x02":
+            break
+        method, crc, packed, size, *lengths = (entry[4], *entry[7:13])
+        start = at + _ENTRY.size
+        if end[start : start + lengths[0]].decode("latin-1").lower() == name:
+            # The extras before the file can be longer than those in the list.
+            return method, crc, packed, size, entry[-1], sum(lengths) + 1024
+        at = start + sum(lengths)
+    return None
 
 
 async def get_page(

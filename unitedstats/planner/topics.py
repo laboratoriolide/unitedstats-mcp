@@ -114,6 +114,8 @@ def _series(purpose: str, *series_ids: str) -> PlanStep:
 
 # The first year of each source, and the last one if a plan has to name it.
 TRADE = Source("census_get_trade", 1985)
+PRODUCT_TRADE = Source("census_get_trade_by_product", 2016, 2025)
+DUTIES = Source("census_get_import_duties", 2010)
 STATE_CLAIMS = Source("dol_get_weekly_claims", 1986)
 IMMIGRATION = Source("dhs_get_immigration", 2015, EDITION)
 ENCOUNTERS = Source("dhs_get_border_encounters", 2021)
@@ -226,6 +228,53 @@ def _place_profile(question: str) -> tuple[PlanStep, ...]:
             "The key figures of the place beside those of the nation, from several "
             "agencies",
             {"place": place},
+        ),
+    )
+
+
+def _country_profile(question: str) -> tuple[PlanStep, ...]:
+    _, country = wording.about_a_country(question.lower())
+    return (
+        PlanStep(
+            "us_get_country_profile",
+            "Trade in goods, duties on imports and the people from the country who "
+            "live in the United States",
+            {"country": country},
+        ),
+    )
+
+
+def _products(question: str) -> tuple[PlanStep, ...]:
+    """What is bought from each country named, or sold to it."""
+    sells = re.search(
+        r"\bexports? to\b|\b(?:us|u\.s\.|states|we|american) (?:exports?|sells?)\b"
+        r"|\b(?:exports?|sells?|sold)\b.*\bto\b",
+        question.lower(),
+    )
+    flow = "exports" if sells else "imports"
+    years, note = PRODUCT_TRADE.one_year(question)
+    when = {"year": years["years"][0]} if years else {}
+    return tuple(
+        PlanStep(
+            "census_get_trade_by_product",
+            f"The largest {flow} by product",
+            {"partner": country, "flow": flow} | when,
+            note,
+        )
+        for country in questions.countries(question)[:3]
+    )
+
+
+def _import_duties(question: str) -> tuple[PlanStep, ...]:
+    years, note = DUTIES.one_year(question)
+    when = {"year": years["years"][0]} if years else {}
+    return (
+        PlanStep(
+            "census_get_import_duties",
+            "The duty calculated on the imports of each country and its average rate, "
+            "beside that of all countries",
+            {"partners": [*questions.countries(question), "World"]} | when,
+            note,
         ),
     )
 
@@ -4246,6 +4295,38 @@ TOPICS = (
         unless=wording.IMPORT_DUTIES,
     ),
     Topic(
+        "Duties and average tariff on imports",
+        (),
+        (),
+        (
+            (
+                "The average duty rate is calculated on real imports, with those that "
+                "enter free. It is not the legal rate of a product or the rate in force "
+                "today: say which one you give."
+            ),
+            (
+                "Calculated duty is an estimate, without antidumping and countervailing "
+                "duties. Do not call it duty paid or collected."
+            ),
+            "There are no duties by product here. Say so if the question asks for them.",
+        ),
+        _import_duties,
+        asks=wording.duties_on_a_country,
+    ),
+    Topic(
+        "Trade by product with a partner",
+        (),
+        (),
+        (
+            (
+                "Products are Census's end-use categories, by full year. They are not "
+                "tariff codes: name the category as Census does."
+            ),
+        ),
+        _products,
+        asks=wording.products_with_a_country,
+    ),
+    Topic(
         "Household income",
         (
             "household income",
@@ -6078,6 +6159,23 @@ TOPICS = (
         ),
         _place_profile,
         asks=lambda text: wording.about_a_place(text)[0],
+    ),
+    Topic(
+        "Bilateral profile: trade, duties and people",
+        (),
+        (),
+        (
+            (
+                "People born in a country and people of that origin are two counts that "
+                "overlap. Name the one you give, and never add them."
+            ),
+            (
+                "Each figure has its own period, citation and margin of error. Give them "
+                "with it."
+            ),
+        ),
+        _country_profile,
+        asks=lambda text: wording.about_a_country(text)[0],
     ),
     Topic(
         "Definitions and methods",

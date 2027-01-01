@@ -47,16 +47,22 @@ async def load[T](
 ) -> Loaded[T]:
     """The parsed file. With `past_end`, reading stops at the first line it accepts."""
 
-    async def read() -> Loaded[T]:
-        content, retrieved_at, last_modified = await (
-            get_lines(url, past_end) if past_end else get_file(url)
-        )
-        try:
-            # In a thread, so a large file does not hold up other callers.
-            value = await asyncio.to_thread(parse, content)
-        except (BadZipFile, LookupError, OSError, TypeError, ValueError) as exc:
-            raise UpstreamError(f"{url} is not laid out as expected: {exc}") from exc
-        return Loaded(value, url, retrieved_at, last_modified)
-
-    loaded, cached = await cache.load(url, read, keep_seconds)
+    loaded, cached = await cache.load(
+        url, lambda: read(url, parse, past_end), keep_seconds
+    )
     return loaded._replace(cached=cached)
+
+
+async def read[T](
+    url: str, parse: Callable[[bytes], T], past_end: PastEnd | None = None
+) -> Loaded[T]:
+    """The parsed file, downloaded now and not kept."""
+    content, retrieved_at, last_modified = await (
+        get_lines(url, past_end) if past_end else get_file(url)
+    )
+    try:
+        # In a thread, so a large file does not hold up other callers.
+        value = await asyncio.to_thread(parse, content)
+    except (BadZipFile, LookupError, OSError, TypeError, ValueError) as exc:
+        raise UpstreamError(f"{url} is not laid out as expected: {exc}") from exc
+    return Loaded(value, url, retrieved_at, last_modified)

@@ -568,8 +568,29 @@ ask_en = "What was the US goods trade balance with Ecuador in 2025?"
 ask_es = "¿Cuál fue la balanza comercial con Ecuador en 2025?"
 nation = "TRADE"
 country = "TRADE"
-note_en = "Goods only, without services and without detail by product."
-note_es = "Solo bienes, sin servicios y sin detalle por producto."
+note_en = "Goods only, without services."
+note_es = "Solo bienes, sin servicios."
+
+["Trade by product with a partner"]
+subject = "trade"
+es = "Comercio por producto con un socio"
+words = "banano camarón flores petróleo"
+ask_en = "What does the US import from Ecuador?"
+ask_es = "¿Cuáles son las principales exportaciones de Estados Unidos a Ecuador?"
+country = "PRODUCT_TRADE"
+ends = true
+note_en = "By Census's end-use categories and full year. Not by tariff code."
+note_es = "Por categorías de uso final del Census y año completo. No por código arancelario."
+
+["Duties and average tariff on imports"]
+subject = "trade"
+es = "Aranceles calculados y arancel promedio de las importaciones"
+words = "aranceles"
+ask_en = "What is the average tariff on imports from Ecuador?"
+ask_es = "¿Qué arancel pagan las importaciones desde Ecuador?"
+country = "DUTIES"
+note_en = "A Census estimate on real imports, not the legal rate of a product."
+note_es = "Un estimado del Census sobre las importaciones reales, no la tasa legal de un producto."
 
 ["Industrial production and capacity utilization"]
 subject = "trade"
@@ -782,6 +803,16 @@ ask_en = "Tell me about Travis County, Texas."
 ask_es = "Háblame del condado de Travis, Texas."
 state = "newest"
 county = "newest"
+
+["Bilateral profile: trade, duties and people"]
+subject = "work"
+es = "Perfil bilateral: comercio, aranceles y personas"
+words = "diáspora"
+ask_en = "Give me a profile of Ecuador and the United States."
+ask_es = "Dame un perfil de Ecuador y Estados Unidos."
+country = "newest"
+note_en = "Trade in goods, duties on imports, and the people from the country who live in the United States."
+note_es = "Comercio de bienes, aranceles de las importaciones y personas de ese país que viven en Estados Unidos."
 
 ["Definitions and methods"]
 subject = "work"

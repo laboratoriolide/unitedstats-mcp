@@ -13,6 +13,13 @@ INDICATOR_RELEASES = (time(8, 30), time(10))
 
 TRADE_FILE = "https://www.census.gov/foreign-trade/balance/country.xlsx"
 TRADE_PAGE = "https://www.census.gov/foreign-trade/balance/"
+# Every product with every country by year, by Census's end-use categories.
+END_USE_FILES = "https://www.census.gov/foreign-trade/statistics/product/enduse"
+# Imports of each month in full, with duties. The zip has over 200 MB and the file by
+# country 130 KB, so only that one is read. Its layout is in the zip, and on
+# census.gov/foreign-trade/reference/products/layouts/imdb.html (read 2026-12-31).
+DUTY_FILES = "https://www.census.gov/trade/downloads"
+DUTY_MEMBER = "IMP_CTY.TXT"
 
 ACS_FILES = "https://www2.census.gov/programs-surveys/acs/summary_file"
 # Earlier years are published in another layout.

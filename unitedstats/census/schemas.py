@@ -294,3 +294,60 @@ class VariableSearchResult(BaseModel):
     citation: str
     warnings: list[str]
     provenance: Provenance
+
+
+Flow = Literal["imports", "exports"]
+
+
+class ProductTrade(BaseModel):
+    code: str = Field(description="End-use category. 'all' is every product.")
+    name: str
+    value: int = Field(description="In dollars.")
+    share_of_value: float = Field(description="Percent of the value of all products.")
+
+
+class ProductTradeResult(BaseModel):
+    partner: str
+    partner_code: str
+    flow: Flow
+    period: str = Field(description="The year.")
+    units: str
+    total: ProductTrade
+    products: list[ProductTrade] = Field(description="Largest value first.")
+    total_products: int = Field(description="Those with trade, before `top`.")
+    warnings: list[str]
+    citation: str
+    provenance: Provenance
+
+
+class DutyObservation(BaseModel):
+    period: str = Field(description="'2026' or '2026-10'.")
+    months: str | None = Field(
+        default=None, description="What the year covers, if it is not complete."
+    )
+    imports: int = Field(description="Customs value of imports for consumption.")
+    dutiable_value: int = Field(description="The part on which a duty applied.")
+    calculated_duty: int = Field(description="Census's estimate.")
+    average_duty_rate: float | None = Field(
+        description="Calculated duty as a percent of all the imports, with those that "
+        "enter free. Not a legal rate."
+    )
+    dutiable_share: float | None = Field(
+        description="Percent of the imports on which a duty applied."
+    )
+
+
+class PartnerDuties(BaseModel):
+    code: str
+    name: str
+    observations: list[DutyObservation] = Field(
+        description="The year so far, or in full, and then its last month."
+    )
+    citation: str
+
+
+class DutiesResult(BaseModel):
+    units: str
+    partners: list[PartnerDuties]
+    warnings: list[str]
+    provenance: Provenance

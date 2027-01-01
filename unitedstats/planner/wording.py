@@ -76,6 +76,34 @@ def trade_with_a_country(text: str) -> str:
     return match[0] if match and questions.countries(text) else ""
 
 
+IMPORT_DUTIES = r"\b(?:import|customs) (?:dut(?:y|ies)|tax(?:es)?|tariffs?)\b"
+_TARIFFS = rf"(?:\btariffs?\b|{IMPORT_DUTIES})"
+
+
+def _with_a_country(pattern: str, text: str) -> str:
+    match = re.search(pattern, text)
+    countries = questions.countries(text)
+    # With the country, it says more than a word of another topic.
+    return f"{match[0]} {countries[0]}" if match and countries else ""
+
+
+def duties_on_a_country(text: str) -> str:
+    """ "What tariff do goods from Ecuador pay?"."""
+    return _with_a_country(rf"{_TARIFFS}|\bduties on\b", text)
+
+
+def products_with_a_country(text: str) -> str:
+    """ "What does the US import from Ecuador?", "main exports to Ecuador"."""
+    if re.search(_TARIFFS, text) and not re.search(r"\bproducts?\b", text):
+        return ""
+    return _with_a_country(
+        r"\b(?:main|top|biggest|largest|most important|which|what|by) (?:\w+ ){0,2}?"
+        r"(?:products?|goods|exports?|imports?)\b"
+        rf"|\bwhat\b{NEAR}\b(?:import|export|buy|sell)s?\b",
+        text,
+    )
+
+
 # Population
 GAINED_PEOPLE = (
     r"\b(?:gain|add|attract|los(?:e|t|ing)\b)\w* (?:the )?(?:most |more |fewest )?"
@@ -397,8 +425,6 @@ WHO_IS_POOR = (
     rf"\b(?:is|are|were|was|be|live|living) {_POOR}"
     rf"|\bhow poor (?:is|are|was|were)\b(?!{NEAR}\b(?:quality|health|service)\b)"
 )
-IMPORT_DUTIES = r"\b(?:import|customs) (?:dut(?:y|ies)|tax(?:es)?|tariffs?)\b"
-_TARIFFS = rf"(?:\btariffs?\b|{IMPORT_DUTIES})"
 TARIFFS_COLLECTED = (
     rf"\b(?:collect\w*|rais\w+|bring|brought|earn\w*|revenues?|money|income|ma[dk]e"
     rf"|take|took|get|got)\b{NEAR}\b(?:in|from|on|through) (?:\w+ )?{_TARIFFS}"
@@ -443,6 +469,7 @@ MINIMUM_WAGE_WORKERS = (
 )
 NOT_WAGES = (
     rf"\bpa(?:y|ys|id)\b{NEAR}\b(?:interest|tax(?:es)?|tariffs?|debt)\b"
+    rf"|\btariffs?\b{NEAR}\bpa(?:y|ys|id)\b"
     rf"|\b(?:fema|snap|food stamps) (?:pays?|paid)\b|{BANKS_EARNED}"
     rf"|{MINIMUM_WAGE}|{TIPPED_PAY}"
 )
@@ -590,6 +617,29 @@ def about_a_place(text: str) -> tuple[str, str]:
                 # Several states have that county, and the tool names them.
                 place = place.title()
             return match[0].strip(), place
+    return "", ""
+
+
+_A_COUNTRY = rf"(?P<country>{COUNTRIES})"
+_ABOUT_A_COUNTRY = [
+    re.compile(pattern)
+    for pattern in (
+        rf"\b(?:{_ASKS_ABOUT}|{_KEY_FACTS} (?:about|for|of|on)) {_A_COUNTRY}{_END}",
+        rf"\b{_A_COUNTRY}(?:'s)? (?:at a glance|{_KEY_FACTS}){_END}",
+        rf"\b(?:relation(?:s|ship)?|ties|links|profile)\b{NEAR}\b{_A_COUNTRY}\b",
+        (
+            rf"\b{_A_COUNTRY}(?: and|-| -) {US}{NEAR}"
+            r"\b(?:relation(?:s|ship)?|ties|links|profile)\b"
+        ),
+    )
+]
+
+
+def about_a_country(text: str) -> tuple[str, str]:
+    """The words that ask for all about one country, and its name."""
+    for pattern in _ABOUT_A_COUNTRY:
+        if match := pattern.search(text):
+            return match[0].strip(), questions.countries(match["country"])[0]
     return "", ""
 
 

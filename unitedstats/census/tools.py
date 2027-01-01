@@ -6,7 +6,9 @@ from unitedstats.census import (
     acs,
     api_data,
     county_business,
+    duties,
     population,
+    product_trade,
     small_area,
     trade,
     variables,
@@ -26,7 +28,10 @@ from unitedstats.census.schemas import (
     BusinessResult,
     Dataset,
     DatasetSearchResult,
+    DutiesResult,
+    Flow,
     PopulationResult,
+    ProductTradeResult,
     RankBy,
     Report,
     ReportTable,
@@ -53,11 +58,52 @@ async def census_get_trade(
     Union", "World", or "all countries" to rank partners. Data start in 1985 or
     later. Defaults to the last five years, or the last two when monthly. Goods only, on
     a Census basis: no services, so "World" is not the headline trade deficit, and no
-    detail by product.
+    detail by product: census_get_trade_by_product has it.
     Keywords: trade deficit, surplus, trading partner, exports to, imports from,
     Ecuador, China, Mexico, Canada, foreign trade, international trade.
     """
     return await trade.get_trade(partners, start_year, end_year, frequency)
+
+
+@tool(annotations=READ_ONLY)
+async def census_get_trade_by_product(
+    partner: str,
+    flow: Flow = "imports",
+    year: int | None = None,
+    products: list[str] | None = None,
+    top: int = 10,
+) -> ProductTradeResult:
+    """Get which products the U.S. buys from one country or sells to it, by year.
+
+    `partner` is one country. `flow` is "imports" (the default) or "exports", seen from
+    the United States. `year` defaults to the latest full one; there are ten. Products
+    are the 140 or so end-use categories of Census, such as "Fish and shellfish", with
+    their value and share. `products` takes their codes, in place of the largest `top`.
+    For the duties on imports use census_get_import_duties.
+    Keywords: main imports from, main exports to, what does the US buy from, what does
+    the US sell to, imports by product, exports by product, bananas, shrimp, flowers,
+    oil, Ecuador.
+    """
+    return await product_trade.get_products(partner, flow, year, products, top)
+
+
+@tool(annotations=READ_ONLY)
+async def census_get_import_duties(
+    partners: list[str], year: int | None = None
+) -> DutiesResult:
+    """Get the duties and the average tariff rate on U.S. imports from any country.
+
+    `partners` takes country names, and "World" for all countries together, to set one
+    beside the others. It gives the value of the imports, the part that was dutiable,
+    the calculated duty and the average duty rate, for the newest year so far and for
+    its last month. `year` asks for a whole past year, from 2010: Census's site is slow
+    with those and can fail. The rate is an estimate on real imports, with those that
+    enter free. It is not the legal rate of a product, nor the one in force today, and
+    there is no detail by product.
+    Keywords: tariffs on a country, average tariff, effective tariff rate, customs
+    duties by country, duty paid on imports from, trade war, Ecuador, China.
+    """
+    return await duties.get_duties(partners, year)
 
 
 @tool(annotations=READ_ONLY)

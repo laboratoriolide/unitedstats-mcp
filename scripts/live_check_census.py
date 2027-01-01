@@ -9,20 +9,30 @@ import csv
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from statistics import median
 
+from unitedstats.answer_check.schemas import CitedFigure
+from unitedstats.answer_check.tools import check_answer
 from unitedstats.calc.tools import calc_difference_test
 from unitedstats.census import (
     acs,
     county_business,
+    duties,
     population,
+    product_trade,
     questions,
     report,
     small_area,
     trade,
     variables,
 )
+from unitedstats.census.schemas import TradeObservation
+from unitedstats.core import cache
+from unitedstats.core.errors import NotFound, UpstreamError, UpstreamUnavailable
+from unitedstats.core.http import get_zip_member
+from unitedstats.profile.country import PEOPLE_OF, us_get_country_profile
 from unitedstats.reproduce.tools import reproduce_code
 
 SAVE = {
@@ -72,7 +82,7 @@ async def check_trade() -> None:
     lost = []
     for partner in questions.PARTNERS:
         try:
-            trade._code(partner, data, [])
+            trade.find_code(partner, data, [])
         except ValueError as exc:
             lost.append(str(exc))
     check("plan_query's partners missing from the file", lost, [])
@@ -495,15 +505,141 @@ async def check_variables() -> None:
         check(f"{query!r} in {dataset}", name in names[:5], True)
 
 
+async def check_products() -> None:
+    """The products must add up to the totals by country, from another file."""
+    yearly = await trade.get_trade(["Ecuador"], None, None, "annual")
+    totals = {o.period: o for o in yearly.partners[0].observations}
+    for flow in ("imports", "exports"):
+        result = await product_trade.get_products("Ecuador", flow, None, None, 5)
+        check(
+            f"{flow} by product, Ecuador, {result.period}: their sum",
+            round(result.total.value / 1e6, 1),
+            round(getattr(totals[result.period], flow), 1),
+        )
+        for product in result.products:
+            print("    ", product.name, product.value, product.share_of_value)
+        arguments = {"partner": "Ecuador", "flow": flow, "top": 5}
+        for language in RUNNER:
+            rows = script_rows("census_get_trade_by_product", arguments, language)
+            check(
+                f"{flow} by product, {language} script",
+                [(r["code"], int(float(r["value"]))) for r in rows],
+                [(p.code, p.value) for p in (result.total, *result.products)],
+            )
+
+
+async def check_duties() -> None:
+    started = time.monotonic()
+    at, loaded = await duties.find_file(None)
+    print("     newest file of duties:", at, round(time.monotonic() - started, 1), "s")
+    content = (await get_zip_member(loaded.url, duties.constants.DUTY_MEMBER)).content
+    line = next(x for x in content.decode("latin-1").splitlines() if x[:4] == "3310")
+    # The same line has general imports, which the file by country has too.
+    general = [o for o in await _months("Ecuador") if o.period[:4] == str(at.year)]
+    upto = sum(o.imports for o in general if int(o.period[5:]) <= at.month)
+    found = round(int(line[400:415]) / 1e6, 1)
+    check(f"general imports of {at.year} in the file of duties", found, round(upto, 1))
+    result = await duties.get_duties(["Ecuador", "World"], None)
+    for partner in result.partners:
+        for row in partner.observations:
+            print("    ", partner.name, row.model_dump_json())
+    here = result.partners[0].observations[0]
+    near = abs(here.imports / 1e6 / upto - 1) < 0.05
+    check("within 5 percent of general imports", near, True)
+    # Census's site is slow with older files, and that is not an error of ours.
+    for year in (at.year - 1, at.year - 2):
+        started = time.monotonic()
+        try:
+            past = await duties.get_duties(["Ecuador", "World"], year)
+            rates = [p.observations[0].average_duty_rate for p in past.partners]
+            print("     rates of", year, rates, end=" ")
+        except (NotFound, UpstreamError, UpstreamUnavailable) as exc:
+            print("     no file of", year, exc, end=" ")
+        print(round(time.monotonic() - started, 1), "s")
+    arguments = {"partners": ["Ecuador", "World"]}
+    for language in RUNNER:
+        rows = script_rows("census_get_import_duties", arguments, language)
+        # A script can end with an older month too, if the site denies it the newest.
+        # Then its figures have to be those of that month.
+        month = max(r["period"] for r in rows if "-" in r["period"])
+        read = duties.Month(int(month[:4]), int(month[5:]))
+        if read != at:
+            print("     the script read", read, "and the tool", at)
+        file = (await duties.load(read)).value
+        check(
+            f"duties, {language} script",
+            [(r["code"], r["period"], int(float(r["calculated_duty"]))) for r in rows],
+            [
+                (code, period, amounts.duty)
+                for code in ("3310", "world")
+                for period, amounts in (
+                    (month[:4], file[code].year),
+                    (month, file[code].month),
+                )
+            ],
+        )
+
+
+async def _months(partner: str) -> list[TradeObservation]:
+    result = await trade.get_trade([partner], None, None, "monthly")
+    return result.partners[0].observations
+
+
+async def check_country_profile() -> None:
+    cache.clear()
+    started = time.monotonic()
+    result = await us_get_country_profile()
+    print("     seconds:", round(time.monotonic() - started, 1))
+    for f in result.figures:
+        print("    ", f.label, f.period, f.months, f.value, "±", f.margin_of_error)
+    check("parts of the profile without figures", result.missing, [])
+    assert result.states
+    print(
+        "     states:", [tuple(s.model_dump().values()) for s in result.states.states]
+    )
+    cited = [
+        CitedFigure(value=f.value, period=f.period, **f.check) for f in result.figures
+    ]
+    checked = await check_answer("", cited)
+    check("figures that check_answer corrects", checked.problems, [])
+    check("figures it confirms", len(checked.confirmed), len(cited))
+
+    nation = ["United States"]
+    origins = await acs.get_acs(["B03001"], nation, None, "1-year")
+    labels = {
+        v.label.rpartition(" > ")[2].lower().partition(" (")[0]
+        for v in origins.variables
+    }
+    check("origins with another name", set(PEOPLE_OF.values()) - labels, set())
+    places = await acs.get_acs(["B05006"], nation, None, "1-year")
+    known = {trade.words(v.label.rpartition(" > ")[2]) for v in places.variables}
+    lost = [name for name in PEOPLE_OF if trade.words(name) not in known]
+    # The 1-year table has no line for Paraguay, and the profile says so.
+    check("birthplaces without a line", lost, ["Paraguay"])
+    for name in ("Mexico", "Dominican Republic", "China", "Germany"):
+        other = await us_get_country_profile(name)
+        print(
+            "    ", other.country, len(other.figures), [m.label for m in other.missing]
+        )
+
+
 async def main() -> None:
-    await check_variables()
     await check_trade()
+    await check_products()
+    try:
+        await check_duties()
+    except (NotFound, UpstreamError, UpstreamUnavailable) as exc:
+        # Still a failure, but the other checks can go on without this file.
+        check("the files of duties", str(exc), "an answer")
+    await check_country_profile()
     await check_acs()
     await check_report()
     await check_poverty_and_insurance()
     await check_population()
     await check_small_areas()
     await check_county_business()
+    # Last, as it reads another site, which is down at times.
+    await check_variables()
     if problems:
         sys.exit("FAILED: " + "; ".join(problems))
     print("OK")

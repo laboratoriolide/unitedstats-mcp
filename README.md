@@ -39,6 +39,8 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `cdc_get_state_health` | Returns the percent of adults with obesity, diabetes, depression or another condition or habit, by state and year |
 | `cdc_get_county_health` | Returns the same by county, estimated by a model, and ranks counties |
 | `census_get_trade` | Returns U.S. exports, imports and balance in goods with any country, by year or month |
+| `census_get_trade_by_product` | Returns the products the U.S. buys from one country or sells to it, by year |
+| `census_get_import_duties` | Returns the duties calculated on U.S. imports from any country, and their average rate |
 | `census_search_acs` | Finds the American Community Survey (ACS) variable for a topic |
 | `census_get_acs` | Returns ACS estimates with their margins of error, for the nation, states, counties and more |
 | `census_search_datasets` | Finds which Census survey or dataset covers a topic, and its years |
@@ -132,6 +134,7 @@ A client sees three tools. The rest are found with `search_tools` and run with `
 | `us_get_vintage` | Returns a figure as it was published on a past date, or every version kept |
 | `us_get_release_calendar` | Lists when the next figures come out: BLS, BEA, Census indicators, and the main Federal Reserve releases and meetings |
 | `us_get_place_profile` | Returns the key figures of a state or a county in one call, [each beside the national figure](#profile-of-a-place) |
+| `us_get_country_profile` | Returns trade, duties on imports and the people from one country who live in the United States, [in one call](#profile-of-a-country) |
 | `us_search_docs` | Finds how an agency defines or measures something, in its own words, with a citation |
 | `us_read_doc` | Returns the full text of a section that `us_search_docs` found |
 | `reproduce_code` | Writes a Python or R script that fetches the same data from the agency, with no key, or a [Stata do-file](#stata-do-files) for ten of the tools. With `as_of`, the script reads the [copy of that date](#past-versions-of-figures), so its figures never change |
@@ -607,7 +610,7 @@ EIA's data are in the [public domain](https://www.eia.gov/about/copyrights_reuse
 | `source` | `series_id` |
 |---|---|
 | `bls` | The BLS ID: `LNS14000000`, or `ENU4820110010` for the jobs of Harris County, Texas |
-| `census` | `acs1/B19013_001/Texas`, `acs5/B19013_001/Texas`, `trade/balance/Ecuador`, `population/births/Texas`, `saipe/poverty_rate/Harris County, Texas`, `report/1/Median income/All households`, `indicator/MARTS/44X72/SM/US/SA` |
+| `census` | `acs1/B19013_001/Texas`, `acs5/B19013_001/Texas`, `trade/balance/Ecuador`, `product/imports/00120/Ecuador`, `duty/average_duty_rate/Ecuador`, `population/births/Texas`, `saipe/poverty_rate/Harris County, Texas`, `report/1/Median income/All households`, `indicator/MARTS/44X72/SM/US/SA` |
 | `nyfed` | `SOFR`, `EFFR/target_high`, `hhdc/balance/mortgage`, `hhdc-state/debt_per_person/Texas` |
 | `treasury` | `debt/total`, `budget/deficit`, `breakdown/outlays/Net Interest`, `rates/Treasury Bills`, `interest/total` |
 | `fhfa` | `purchase-only/TX`, or `purchase-only-nsa/TX` if not seasonally adjusted |
@@ -1023,6 +1026,27 @@ UnitedStats is not affiliated with or endorsed by EPA.
 - The ACS figures are from the newest year. A county too small for it, under 65,000 people, gets the five-year average, and so does the nation beside it.
 - A source that fails, or takes more than 60 seconds, is listed in `missing` with the reason, and the rest is returned.
 - Unemployment is not in it, because of the [daily limit of BLS](#bls-limits). The answer gives the series to ask `bls_get_series` for.
+
+## Profile of a country
+
+`us_get_country_profile` answers "what ties Ecuador and the United States?" in one call. It takes one country, Ecuador if none is given, and needs no key:
+
+| Figure | Source | What it is |
+|---|---|---|
+| Exports, imports and balance in goods | Census, [trade by country](https://www.census.gov/foreign-trade/balance/c3310.html) | The last full year and the year so far. Imports are general imports |
+| The five largest products each way | Census, [imports](https://www.census.gov/foreign-trade/statistics/product/enduse/imports/enduse_imports.xlsx) and [exports](https://www.census.gov/foreign-trade/statistics/product/enduse/exports/enduse_exports.xlsx) by end-use category | The newest full year |
+| Calculated duty and average duty rate | Census, the [monthly file of imports](https://www.census.gov/foreign-trade/data/IMDB.html) | The year so far. Duty divided by the customs value of all the imports for consumption, beside the rate of all countries |
+| People born there, and the five states where most live | ACS table B05006, one year | Born there and not a U.S. citizen at birth, with the margin of error |
+| People of that origin | ACS table B03001, one year | Hispanic or Latino people who give that origin, wherever they were born, with the margin of error. Only for Spanish-speaking countries |
+
+- **The average duty rate is not the legal tariff.** It says what was estimated on the goods that did enter, those free of duty included. The [Harmonized Tariff Schedule](https://hts.usitc.gov/) has the legal rates, and no tool here reads it.
+- **Calculated duty is not duty paid.** Census [says](https://www.census.gov/foreign-trade/guide/sec2.html) that it does not necessarily reflect it. It includes the additional duties of chapter 99 where Census accepted them, and leaves out antidumping and countervailing duties.
+- **There are no duties by product.** Census has them in a file of 2 GB for each month, too large for this server. `census_get_api_data` can read them with a person's own free Census key: dataset `timeseries/intltrade/imports/hs`, variable `CAL_DUT_YR`.
+- The monthly zip has over 200 MB, and the file by country inside it 130 KB, so only that part is downloaded. Census's site was quick with the newest month on December 31, 2026, and took from seconds to minutes with older ones, or failed. If it does not answer, the profile says so in `missing` and gives the rest.
+- Census lists the monthly files on its page with months of delay. The tool looks for the newest month of the totals by country, and then for the two before. The site at times denies a file that it has, so the tool asks five times, and a warning says when it gave an older month.
+- People born in a country and people of its origin overlap. They are never added.
+- `census_get_trade_by_product` has ten years of about 140 categories, and `census_get_import_duties` any year since 2010 that Census's site gives.
+- Not covered: services, remittances, investment, and trade by state or port.
 
 ## Past versions of figures
 

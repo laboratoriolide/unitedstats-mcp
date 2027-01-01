@@ -61,6 +61,7 @@ from unitedstats.nyfed import debt_tools
 from unitedstats.nyfed import tools as nyfed
 from unitedstats.phillyfed import tools as phillyfed
 from unitedstats.planner.tools import plan_query
+from unitedstats.profile.country import us_get_country_profile
 from unitedstats.profile.tools import us_get_place_profile
 from unitedstats.prompts.prompts import PROMPTS
 from unitedstats.reproduce.tools import reproduce_code_tool
@@ -140,7 +141,9 @@ mcp = FastMCP(
         "us_search_docs finds "
         "how an agency defines or measures something, in its own words. "
         "us_get_release_calendar says when the next figures come out. "
-        "us_get_place_profile gives the key figures of one state or county in one call."
+        "us_get_place_profile gives the key figures of one state or county in one call, "
+        "and us_get_country_profile those of the United States with one country: trade, "
+        "duties on imports and the people from there."
     ),
 )
 names = []
@@ -152,6 +155,7 @@ for function in (
     docs.us_read_doc,
     calendar.us_get_release_calendar,
     us_get_place_profile,
+    us_get_country_profile,
     export_excel,
     make_chart,
     bls.bls_search_series,
@@ -170,6 +174,8 @@ for function in (
     cdc_health.cdc_get_state_health,
     cdc_health.cdc_get_county_health,
     census.census_get_trade,
+    census.census_get_trade_by_product,
+    census.census_get_import_duties,
     census.census_search_acs,
     census.census_get_acs,
     census.census_search_datasets,

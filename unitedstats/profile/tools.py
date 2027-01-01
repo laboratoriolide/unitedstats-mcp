@@ -78,22 +78,37 @@ def _short(reason: str) -> str:
     return cut[: end + 1] if end > 0 else f"{cut}..."
 
 
-def _failed(label: str, reason: str) -> Found:
-    return Found([], [], [], [(label, _short(reason))])
+async def attempt[T](
+    label: str, read: Callable[[], Coroutine[Any, Any, T]], deadline: float
+) -> T | Missing:
+    """What the source has, or why it gave nothing: the other sources go on."""
+    try:
+        async with asyncio.timeout_at(deadline):
+            return await read()
+    except TimeoutError:
+        reason = "The agency's site did not answer in time."
+    except (InvalidInput, NotFound, UpstreamError, UpstreamUnavailable) as exc:
+        reason = _short(str(exc))
+    except Exception:
+        logging.getLogger(__name__).exception("%s failed", label)
+        reason = "This server could not read the agency's answer."
+    return Missing(label=label, reason=reason)
+
+
+def time_left() -> float:
+    """When to stop waiting for the sources, on the clock of the loop."""
+    deadline = asyncio.get_running_loop().time() + SECONDS
+    limit = tool_limit.get()
+    if limit is not None and (end := limit.when()) is not None:
+        deadline = min(deadline, end - SPARE_SECONDS)
+    return deadline
 
 
 async def _attempt(job: Job, deadline: float) -> Found:
-    """What the job finds, or why it found nothing: the other sources go on."""
-    try:
-        async with asyncio.timeout_at(deadline):
-            return await job.read()
-    except TimeoutError:
-        return _failed(job.label, "The agency's site did not answer in time.")
-    except (InvalidInput, NotFound, UpstreamError, UpstreamUnavailable) as exc:
-        return _failed(job.label, str(exc))
-    except Exception:
-        logging.getLogger(__name__).exception("%s failed", job.label)
-        return _failed(job.label, "This server could not read the agency's answer.")
+    found = await attempt(job.label, job.read, deadline)
+    if isinstance(found, Missing):
+        return Found([], [], [], [(found.label, found.reason)])
+    return found
 
 
 def _unemployment(place: Place) -> str:
@@ -143,10 +158,7 @@ async def us_get_place_profile(place: str) -> PlaceProfile:
     state, about a county, compare a place with the country, demographics.
     """
     found = places.find(place)
-    deadline = asyncio.get_running_loop().time() + SECONDS
-    limit = tool_limit.get()
-    if limit is not None and (end := limit.when()) is not None:
-        deadline = min(deadline, end - SPARE_SECONDS)
+    deadline = time_left()
     todo = jobs(found)
     results = await together([partial(_attempt, job, deadline) for job in todo])
     figures = [figure for result in results for figure in result.figures]
